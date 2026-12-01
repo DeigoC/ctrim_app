@@ -3,6 +3,9 @@
 Clock rules use Europe/London (EU BST). Keep them in step with
 `lib/utility/notifications/london_time.dart` and
 `notification_schedule_planner.dart`.
+
+Delivery matches broadcasts: FCM topic (native) plus multicast to
+`notification_tokens/web_topics` for the same location umbrella.
 """
 
 from __future__ import annotations
@@ -19,7 +22,8 @@ from fcm_payload import (
     location_umbrella,
     looks_like_image_error,
 )
-from topic_message import build_topic_message
+from token_pruning import is_invalid_token_error, prune_invalid_tokens
+from topic_message import build_multicast_message, build_topic_message
 
 DAY_BEFORE = 'day_before'
 MORNING_OF = 'morning_of'
@@ -34,6 +38,7 @@ _CLOCK = re.compile(r'^(\d{1,2}):(\d{2})$')
 
 LOOKBACK = timedelta(hours=1)
 LOOKAHEAD = timedelta(days=3)
+_FCM_MULTICAST_BATCH_SIZE = 500
 
 
 def last_sunday_of_month(year: int, month: int) -> int:
@@ -276,6 +281,22 @@ def normalize_schedule(doc_id: str, data: dict | None) -> dict:
     }
 
 
+def web_tokens_for_topic(db, topic: str) -> list[str]:
+    """Tokens listed under `notification_tokens/web_topics` for [topic]."""
+    try:
+        doc = db.collection('notification_tokens').document('web_topics').get()
+    except Exception as exc:  # noqa: BLE001 — best-effort read
+        print(f'scheduled web_topics read failed topic={topic}: {exc}')
+        return []
+    if not getattr(doc, 'exists', False):
+        return []
+    data = doc.to_dict() or {}
+    raw = data.get(topic) or []
+    if not isinstance(raw, list):
+        return []
+    return [str(token).strip() for token in raw if str(token).strip()]
+
+
 def send_topic_notification(
     planned: dict,
     send: Callable[[messaging.Message], Any],
@@ -303,10 +324,134 @@ def send_topic_notification(
         raise
 
 
-def run_scheduled_notifications(db, now: datetime | None = None, send=None) -> None:
-    """Load enabled rows and upcoming posts, then send whatever is due."""
+def send_web_topic_notification(
+    planned: dict,
+    db,
+    *,
+    send_multicast: Callable[[messaging.MulticastMessage], Any] | None = None,
+) -> dict[str, int]:
+    """Multicast to web tokens for the planned topic (same as broadcast follow-up).
+
+    Returns success/failure counts. Empty token lists are a no-op success.
+    """
+    if send_multicast is None:
+        send_multicast = messaging.send_each_for_multicast
+
+    tokens = web_tokens_for_topic(db, planned['topic'])
+    if not tokens:
+        return {'success_count': 0, 'failure_count': 0, 'invalid_token_count': 0}
+
+    data = {'PostID': planned['post_id']}
+    image = fcm_image_url(planned.get('image_url'))
+    total_success = 0
+    total_failure = 0
+    invalid_tokens: list[str] = []
+
+    def multicast(include_images: bool) -> Any:
+        img = image if include_images else ''
+        return send_multicast(
+            build_multicast_message(
+                tokens=batch,
+                title=planned['title'],
+                body=planned['body'],
+                data=data,
+                ios_image=img,
+                android_image=img,
+            )
+        )
+
+    for start in range(0, len(tokens), _FCM_MULTICAST_BATCH_SIZE):
+        batch = tokens[start:start + _FCM_MULTICAST_BATCH_SIZE]
+        try:
+            response = multicast(True)
+        except Exception as exc:  # noqa: BLE001 — retry once without a bad image
+            if image and looks_like_image_error(exc):
+                response = multicast(False)
+            else:
+                raise
+
+        total_success += int(getattr(response, 'success_count', 0) or 0)
+        total_failure += int(getattr(response, 'failure_count', 0) or 0)
+        responses = getattr(response, 'responses', None) or []
+        for idx, send_response in enumerate(responses):
+            if getattr(send_response, 'success', False):
+                continue
+            token = batch[idx] if idx < len(batch) else ''
+            if token and is_invalid_token_error(
+                getattr(send_response, 'exception', None)
+            ):
+                invalid_tokens.append(token)
+
+    pruned = 0
+    if invalid_tokens:
+        try:
+            pruned = prune_invalid_tokens(db, invalid_tokens)
+        except Exception as exc:  # noqa: BLE001 — best-effort cleanup
+            print(
+                f'scheduled web token prune failed schedule='
+                f'{planned.get("schedule_id")}: {exc}'
+            )
+
+    return {
+        'success_count': total_success,
+        'failure_count': total_failure,
+        'invalid_token_count': pruned,
+    }
+
+
+def deliver_scheduled_notification(
+    planned: dict,
+    db,
+    *,
+    send: Callable[[messaging.Message], Any] | None = None,
+    send_multicast: Callable[[messaging.MulticastMessage], Any] | None = None,
+) -> None:
+    """Native FCM topic plus web `web_topics` multicast (broadcast parity)."""
     if send is None:
         send = messaging.send
+
+    topic_error: Exception | None = None
+    try:
+        send_topic_notification(planned, send)
+    except Exception as exc:  # noqa: BLE001 — still try web tokens
+        topic_error = exc
+        print(
+            f'scheduled topic send failed schedule={planned["schedule_id"]}: {exc}'
+        )
+
+    web_error: Exception | None = None
+    web_result = {'success_count': 0, 'failure_count': 0, 'invalid_token_count': 0}
+    try:
+        web_result = send_web_topic_notification(
+            planned,
+            db,
+            send_multicast=send_multicast,
+        )
+    except Exception as exc:  # noqa: BLE001 — keep topic outcome
+        web_error = exc
+        print(
+            f'scheduled web send failed schedule={planned["schedule_id"]}: {exc}'
+        )
+
+    if topic_error is None:
+        return
+    if web_result.get('success_count', 0) > 0:
+        return
+    if web_error is not None and topic_error is not None:
+        raise topic_error
+    if topic_error is not None:
+        raise topic_error
+    if web_error is not None:
+        raise web_error
+
+
+def run_scheduled_notifications(
+    db,
+    now: datetime | None = None,
+    send=None,
+    send_multicast=None,
+) -> None:
+    """Load enabled rows and upcoming posts, then send whatever is due."""
     now_utc = as_utc(now) or datetime.now(timezone.utc)
     assert now_utc is not None
     start = now_utc - LOOKBACK
@@ -329,7 +474,12 @@ def run_scheduled_notifications(db, now: datetime | None = None, send=None) -> N
     for planned in plan_dispatch(schedules, events, now_utc):
         ref = db.collection('notification_schedules').document(planned['schedule_id'])
         try:
-            send_topic_notification(planned, send)
+            deliver_scheduled_notification(
+                planned,
+                db,
+                send=send,
+                send_multicast=send_multicast,
+            )
         except Exception as exc:  # noqa: BLE001 — retry on the next tick
             print(
                 f'scheduled notification failed schedule={planned["schedule_id"]}: {exc}'

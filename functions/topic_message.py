@@ -25,6 +25,14 @@ def apns_android_configs(ios_image: str, android_image: str):
     return apns, android
 
 
+def _webpush(data: dict[str, str]) -> messaging.WebpushConfig:
+    return messaging.WebpushConfig(
+        fcm_options=messaging.WebpushFCMOptions(
+            link=web_click_link(data),
+        ),
+    )
+
+
 def build_topic_message(
     *,
     topic: str,
@@ -41,9 +49,26 @@ def build_topic_message(
         notification=messaging.Notification(title=title, body=body),
         apns=apns,
         android=android,
-        webpush=messaging.WebpushConfig(
-            fcm_options=messaging.WebpushFCMOptions(
-                link=web_click_link(data),
-            ),
-        ),
+        webpush=_webpush(data),
+    )
+
+
+def build_multicast_message(
+    *,
+    tokens: list[str],
+    title: str,
+    body: str,
+    data: dict[str, str],
+    ios_image: str,
+    android_image: str,
+) -> messaging.MulticastMessage:
+    """Same payload as [build_topic_message], for web tokens in `web_topics`."""
+    apns, android = apns_android_configs(ios_image, android_image)
+    return messaging.MulticastMessage(
+        tokens=tokens,
+        data=data,
+        notification=messaging.Notification(title=title, body=body),
+        apns=apns,
+        android=android,
+        webpush=_webpush(data),
     )

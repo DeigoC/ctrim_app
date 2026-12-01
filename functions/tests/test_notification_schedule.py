@@ -4,10 +4,12 @@ from datetime import datetime, timedelta, timezone
 from fcm_payload import location_umbrella
 from notification_schedule import (
     coming_up_body,
+    deliver_scheduled_notification,
     due_event,
     plan_dispatch,
     run_scheduled_notifications,
     send_topic_notification,
+    send_web_topic_notification,
     trigger_at,
 )
 
@@ -199,9 +201,10 @@ class NotificationScheduleTests(unittest.TestCase):
 
 
 class _Doc:
-    def __init__(self, doc_id, data):
+    def __init__(self, doc_id, data, exists=True):
         self.id = doc_id
         self._data = data
+        self.exists = exists
 
     def to_dict(self):
         return dict(self._data)
@@ -219,39 +222,63 @@ class _Query:
 
 
 class _Ref:
-    def __init__(self, store, doc_id):
+    def __init__(self, store, doc_id, docs_by_id=None):
         self._store = store
         self.id = doc_id
+        self._docs_by_id = docs_by_id or {}
 
     def update(self, fields):
         self._store.updates.append((self.id, fields))
 
+    def get(self):
+        doc = self._docs_by_id.get(self.id)
+        if doc is None:
+            return _Doc(self.id, {}, exists=False)
+        return doc
+
 
 class _Collection:
-    def __init__(self, docs):
+    def __init__(self, docs, docs_by_id=None):
         self._docs = docs
+        self._docs_by_id = docs_by_id or {}
         self.updates = []
 
     def where(self, *_args, **_kwargs):
         return _Query(self._docs)
 
     def document(self, doc_id):
-        return _Ref(self, doc_id)
+        return _Ref(self, doc_id, self._docs_by_id)
 
     def stream(self):
         return iter(self._docs)
 
 
+class _MulticastResponse:
+    def __init__(self, success_count, failure_count=0, responses=None):
+        self.success_count = success_count
+        self.failure_count = failure_count
+        self.responses = responses or []
+
+
 class _Db:
-    def __init__(self, schedules, events):
+    def __init__(self, schedules, events, web_topics=None):
         self.schedules = _Collection(schedules)
         self.events = _Collection(events)
+        topics = web_topics if web_topics is not None else {}
+        self.notification_tokens = _Collection(
+            [],
+            docs_by_id={
+                'web_topics': _Doc('web_topics', topics, exists=True),
+            },
+        )
 
     def collection(self, name):
         if name == 'notification_schedules':
             return self.schedules
         if name == 'events':
             return self.events
+        if name == 'notification_tokens':
+            return self.notification_tokens
         raise KeyError(name)
 
 
@@ -322,6 +349,99 @@ class RunScheduledNotificationTests(unittest.TestCase):
         run_scheduled_notifications(db, now=DAY_BEFORE, send=fail)
         fields = db.schedules.updates[0][1]
         self.assertEqual(fields, {'LastError': 'fcm down'})
+
+    def test_web_multicast_follows_the_topic_send(self):
+        db = _Db(
+            schedules=[],
+            events=[],
+            web_topics={'Belfast': ['web-token-1', 'web-token-2']},
+        )
+        planned = {
+            'schedule_id': 's1',
+            'topic': 'Belfast',
+            'title': 'Sunday Worship',
+            'body': 'Coming up · Sun, Oct 4 · 10:30',
+            'post_id': 'post-1',
+            'image_url': '',
+        }
+        topics = []
+        multicasts = []
+
+        def send_topic(message):
+            topics.append(message)
+
+        def send_multicast(message):
+            multicasts.append(message)
+            return _MulticastResponse(success_count=len(message.tokens))
+
+        deliver_scheduled_notification(
+            planned,
+            db,
+            send=send_topic,
+            send_multicast=send_multicast,
+        )
+        self.assertEqual(len(topics), 1)
+        self.assertEqual(len(multicasts), 1)
+        self.assertEqual(multicasts[0].tokens, ['web-token-1', 'web-token-2'])
+        self.assertEqual(multicasts[0].data['PostID'], 'post-1')
+        self.assertEqual(
+            multicasts[0].webpush.fcm_options.link,
+            'https://ctrim.org/post/post-1',
+        )
+
+    def test_web_success_counts_when_topic_send_fails(self):
+        db = _Db(
+            schedules=[
+                _Doc('s1', {
+                    'Enabled': True,
+                    'PostTagId': 'tag-sun',
+                    'Location': 'Belfast',
+                    'TimingKind': 'day_before',
+                    'ClockTime': '18:00',
+                }),
+            ],
+            events=[
+                _Doc('post-1', {
+                    'Title': 'Sunday Worship',
+                    'Location': 'Belfast',
+                    'TagIDs': ['tag-sun'],
+                    'EventDate': SUNDAY,
+                }),
+            ],
+            web_topics={'Belfast': ['web-token-1']},
+        )
+
+        def fail_topic(_message):
+            raise RuntimeError('topic down')
+
+        def ok_multicast(message):
+            return _MulticastResponse(success_count=len(message.tokens))
+
+        run_scheduled_notifications(
+            db,
+            now=DAY_BEFORE,
+            send=fail_topic,
+            send_multicast=ok_multicast,
+        )
+        fields = db.schedules.updates[0][1]
+        self.assertEqual(fields['LastSentPostId'], 'post-1')
+        self.assertEqual(fields['LastError'], '')
+
+    def test_empty_web_topics_is_a_noop(self):
+        db = _Db(schedules=[], events=[], web_topics={'Belfast': []})
+        result = send_web_topic_notification(
+            {
+                'topic': 'Belfast',
+                'title': 'Sunday Worship',
+                'body': 'hi',
+                'post_id': 'post-1',
+                'image_url': '',
+            },
+            db,
+            send_multicast=lambda _msg: (_ for _ in ()).throw(AssertionError()),
+        )
+        self.assertEqual(result['success_count'], 0)
+        self.assertEqual(result['failure_count'], 0)
 
 
 if __name__ == '__main__':
