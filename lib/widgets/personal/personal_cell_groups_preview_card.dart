@@ -8,8 +8,8 @@ import '../../src/localization/app_localizations.dart';
 import '../../utility/app_links.dart';
 import '../../utility/app_context.dart';
 import '../../utility/personal_cell_group_meetings.dart';
-import '../information/info_section_card.dart';
 import '../user_avatar.dart';
+import 'personal_hub_panel.dart';
 
 /// Personal home dashboard card for cell group membership and upcoming meetings.
 class PersonalCellGroupsPreviewCard extends StatefulWidget {
@@ -89,7 +89,7 @@ class _PersonalCellGroupsPreviewCardState
           body = _buildBody(context, l10n, data);
         }
 
-        return InfoSectionCard(
+        return PersonalHubPanel(
           icon: Icons.groups_outlined,
           title: l10n.personalCellGroupsTitle,
           subtitle: l10n.personalCellGroupsSubtitle,
@@ -136,30 +136,21 @@ class _PersonalCellGroupsPreviewCardState
         ),
       );
       children.add(const SizedBox(height: 12));
-      children.add(_buildGroupReminderCard(context, data.memberGroups, users));
+      children.add(_buildGroupReminderRows(context, data.memberGroups, users));
     } else {
       children.add(
-        Card(
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: BorderSide(
-              color: Theme.of(context).colorScheme.outlineVariant,
-            ),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var i = 0; i < data.upcomingMeetings.length; i++)
-                _buildMeetingTile(
-                  context,
-                  l10n,
-                  data.upcomingMeetings[i],
-                  users,
-                  showDivider: i > 0,
-                ),
-            ],
-          ),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < data.upcomingMeetings.length; i++)
+              _buildMeetingTile(
+                context,
+                l10n,
+                data.upcomingMeetings[i],
+                users,
+                showDivider: i > 0,
+              ),
+          ],
         ),
       );
       final overflow = data.totalUpcomingCount - data.upcomingMeetings.length;
@@ -182,31 +173,22 @@ class _PersonalCellGroupsPreviewCardState
     );
   }
 
-  Widget _buildGroupReminderCard(
+  Widget _buildGroupReminderRows(
     BuildContext context,
     List<CellGroup> groups,
     List<User> users,
   ) {
-    return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: Theme.of(context).colorScheme.outlineVariant,
-        ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < groups.length; i++)
-            _buildGroupReminderTile(
-              context,
-              groups[i],
-              users,
-              showDivider: i > 0,
-            ),
-        ],
-      ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < groups.length; i++)
+          _buildGroupReminderTile(
+            context,
+            groups[i],
+            users,
+            showDivider: i > 0,
+          ),
+      ],
     );
   }
 
@@ -304,13 +286,13 @@ class _PreviewRow extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (showDivider) const Divider(height: 1, indent: 16, endIndent: 16),
+        if (showDivider) const Divider(height: 1),
         Material(
           color: Colors.transparent,
           child: InkWell(
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+              padding: const EdgeInsets.fromLTRB(4, 10, 4, 10),
               child: Row(
                 children: [
                   leading,

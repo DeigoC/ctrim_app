@@ -10,7 +10,7 @@ import '../../utility/app_context.dart';
 import '../../utility/catalog/user_tag_helpers.dart';
 import '../../utility/ministry_schedule_preview.dart';
 import '../../utility/team_rota.dart';
-import '../information/info_section_card.dart';
+import 'personal_hub_panel.dart';
 
 /// Personal home card: one square per ministry, across the dashboard width.
 ///
@@ -111,7 +111,7 @@ class _PersonalMinistrySchedulePreviewCardState
     final l10n = AppLocalizations.of(context)!;
     context.select((AppContext c) => (c.usersEpoch, c.catalogsEpoch));
 
-    return InfoSectionCard(
+    return PersonalHubPanel(
       icon: Icons.groups_rounded,
       title: l10n.teamRota,
       subtitle: l10n.teamRotaSubtitle,
@@ -322,7 +322,7 @@ class _MinistrySquare extends StatelessWidget {
             : colorScheme.outlineVariant;
 
     return Material(
-      color: colorScheme.surface,
+      color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.28),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),

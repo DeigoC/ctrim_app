@@ -19,19 +19,28 @@ class PersonalAction {
   final Widget? trailing;
 }
 
+/// Personal hub action layouts locked in `docs/visual-language.md` §5.
+enum PersonalActionLayout {
+  /// Phone (all sections) and wide Admin / Settings.
+  groupedList,
+
+  /// Wide For You / People & Teams — flat icon tiles, not elevated cards.
+  iconGrid,
+}
+
 class PersonalActionSection extends StatelessWidget {
   const PersonalActionSection({
     super.key,
     required this.title,
     required this.actions,
-    required this.wide,
+    required this.layout,
     this.gridColumns = 2,
     this.titleIcon,
   });
 
   final String title;
   final List<PersonalAction> actions;
-  final bool wide;
+  final PersonalActionLayout layout;
   final int gridColumns;
   final IconData? titleIcon;
 
@@ -64,26 +73,23 @@ class PersonalActionSection extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        if (wide)
+        if (layout == PersonalActionLayout.iconGrid)
           _buildActionGrid(actions, theme, colorScheme, columns: gridColumns)
         else
-          _buildActionListCard(actions, colorScheme),
+          _buildActionList(actions, colorScheme),
       ],
     );
   }
 
-  Widget _buildActionListCard(
+  Widget _buildActionList(
     List<PersonalAction> actions,
     ColorScheme colorScheme,
   ) {
-    return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerLow.withValues(alpha: 0.55),
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: colorScheme.outlineVariant,
-          width: 1,
-        ),
+        border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: Column(
         children: [
@@ -125,7 +131,7 @@ class PersonalActionSection extends StatelessWidget {
             for (final action in actions)
               SizedBox(
                 width: itemWidth,
-                child: _buildActionGridCard(action, theme, colorScheme),
+                child: _buildActionGridTile(action, theme, colorScheme),
               ),
           ],
         );
@@ -133,20 +139,17 @@ class PersonalActionSection extends StatelessWidget {
     );
   }
 
-  Widget _buildActionGridCard(
+  Widget _buildActionGridTile(
     PersonalAction action,
     ThemeData theme,
     ColorScheme colorScheme,
   ) {
-    return Card(
-      elevation: 0,
+    return Material(
+      color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: colorScheme.outlineVariant,
-          width: 1,
-        ),
+        side: BorderSide(color: colorScheme.outlineVariant),
       ),
       child: InkWell(
         onTap: () {
@@ -154,7 +157,7 @@ class PersonalActionSection extends StatelessWidget {
           action.onTap();
         },
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -184,7 +187,7 @@ class PersonalActionSection extends StatelessWidget {
                     ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               Text(
                 action.title,
                 style: theme.textTheme.titleMedium?.copyWith(
@@ -246,10 +249,9 @@ class PersonalActionListTile extends StatelessWidget {
           bottom: isLast ? const Radius.circular(16) : Radius.zero,
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: [
-              // Icon
               Container(
                 width: 40,
                 height: 40,
@@ -263,10 +265,7 @@ class PersonalActionListTile extends StatelessWidget {
                   size: 20,
                 ),
               ),
-
-              const SizedBox(width: 16),
-
-              // Content
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -288,8 +287,6 @@ class PersonalActionListTile extends StatelessWidget {
                   ],
                 ),
               ),
-
-              // Trailing
               if (trailing != null) ...[
                 const SizedBox(width: 8),
                 trailing!,

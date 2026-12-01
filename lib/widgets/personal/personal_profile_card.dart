@@ -24,27 +24,35 @@ class PersonalProfileCard extends StatelessWidget {
     return _buildUserProfileCard(theme, colorScheme);
   }
 
+  BoxDecoration _panelDecoration(ColorScheme colorScheme) {
+    return BoxDecoration(
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: colorScheme.outlineVariant),
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          colorScheme.primary.withValues(alpha: 0.07),
+          colorScheme.surfaceContainerLow,
+        ],
+      ),
+    );
+  }
+
   Widget _buildGuestWelcomeCard(ThemeData theme, ColorScheme colorScheme) {
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            colorScheme.primaryContainer,
-            colorScheme.secondaryContainer.withValues(alpha: 0.7),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(20),
-      ),
+      decoration: _panelDecoration(colorScheme),
       padding: wide
           ? const EdgeInsets.symmetric(horizontal: 28, vertical: 28)
           : const EdgeInsets.all(24),
       child: Column(
         children: [
-          Icon(Icons.person_outline_rounded,
-              size: wide ? 48 : 40, color: colorScheme.primary),
+          Icon(
+            Icons.person_outline_rounded,
+            size: wide ? 48 : 40,
+            color: colorScheme.primary,
+          ),
           const SizedBox(height: 16),
           Text(
             'Welcome to CTRIM',
@@ -53,8 +61,9 @@ class PersonalProfileCard extends StatelessWidget {
                     ? theme.textTheme.headlineSmall
                     : theme.textTheme.titleLarge)
                 ?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: colorScheme.onPrimaryContainer,
+              fontFamily: theme.textTheme.displaySmall?.fontFamily,
+              fontWeight: FontWeight.w600,
+              color: colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 8),
@@ -62,7 +71,7 @@ class PersonalProfileCard extends StatelessWidget {
             'Create an account to follow post updates, choose your notifications, and set up your profile. Your schedule appears here once you\'re added to a team or a meeting.',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: colorScheme.onPrimaryContainer.withValues(alpha: 0.85),
+              color: colorScheme.onSurfaceVariant,
               height: 1.4,
             ),
           ),
@@ -79,37 +88,15 @@ class PersonalProfileCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            colorScheme.primaryContainer,
-            colorScheme.secondaryContainer.withValues(alpha: 0.7),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(20),
-      ),
+      decoration: _panelDecoration(colorScheme),
       padding: padding,
       child: Row(
         children: [
           Hero(
             tag: 'user_avatar_${appContext.currentUser.id}',
-            child: Container(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: colorScheme.shadow.withValues(alpha: 0.12),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: MyUserAvatar(
-                appContext.currentUser,
-                radius: avatarRadius,
-              ),
+            child: MyUserAvatar(
+              appContext.currentUser,
+              radius: avatarRadius,
             ),
           ),
           SizedBox(width: wide ? 24 : 16),
@@ -123,16 +110,16 @@ class PersonalProfileCard extends StatelessWidget {
                           ? theme.textTheme.headlineSmall
                           : theme.textTheme.titleLarge)
                       ?.copyWith(
+                    fontFamily: theme.textTheme.displaySmall?.fontFamily,
                     fontWeight: FontWeight.w600,
-                    color: colorScheme.onPrimaryContainer,
+                    color: colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   appContext.currentUser.location,
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color:
-                        colorScheme.onPrimaryContainer.withValues(alpha: 0.8),
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
                 if (appContext.currentUser.isAreaAdmin) ...[
@@ -141,14 +128,14 @@ class PersonalProfileCard extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
-                      color: colorScheme.surface.withValues(alpha: 0.55),
+                      color: colorScheme.primary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       'Admin',
                       style: theme.textTheme.labelSmall?.copyWith(
-                        color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w500,
+                        color: colorScheme.primary,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),

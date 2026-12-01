@@ -173,19 +173,18 @@ class _PersonalHomeState extends State<PersonalHome> {
         PersonalActionSection(
           title: 'For You',
           actions: _forYouActions(appContext, colorScheme),
-          wide: false,
+          layout: PersonalActionLayout.groupedList,
         ),
         const SizedBox(height: 24),
         PersonalActionSection(
           title: AppLocalizations.of(context)!.peopleAndTeamsSectionTitle,
           actions: _peopleAndTeamsActions(appContext, colorScheme),
-          wide: false,
+          layout: PersonalActionLayout.groupedList,
         ),
         if (showAdmin) ...[
           const SizedBox(height: 24),
           PersonalAdminSection(
             appContext: appContext,
-            wide: false,
             onViewTemplates: _openViewTemplatesClick,
             onManageUserLocations: _openManageUserLocationsClick,
             onNotificationSchedules: _openNotificationSchedulesClick,
@@ -195,7 +194,6 @@ class _PersonalHomeState extends State<PersonalHome> {
         const SizedBox(height: 24),
         PersonalSettingsSection(
           appContext: appContext,
-          wide: false,
           onPushNotifications: appContext.isCurrentUserGuest
               ? null
               : _onNotificationManagerClick,
@@ -225,14 +223,14 @@ class _PersonalHomeState extends State<PersonalHome> {
         PersonalActionSection(
           title: 'For You',
           actions: _forYouActions(appContext, colorScheme),
-          wide: true,
+          layout: PersonalActionLayout.iconGrid,
           gridColumns: actionColumns,
         ),
         const SizedBox(height: 28),
         PersonalActionSection(
           title: AppLocalizations.of(context)!.peopleAndTeamsSectionTitle,
           actions: _peopleAndTeamsActions(appContext, colorScheme),
-          wide: true,
+          layout: PersonalActionLayout.iconGrid,
           gridColumns: actionColumns,
         ),
         const SizedBox(height: 28),
@@ -243,8 +241,6 @@ class _PersonalHomeState extends State<PersonalHome> {
               Expanded(
                 child: PersonalAdminSection(
                   appContext: appContext,
-                  wide: true,
-                  gridColumns: 1,
                   onViewTemplates: _openViewTemplatesClick,
                   onManageUserLocations: _openManageUserLocationsClick,
                   onNotificationSchedules: _openNotificationSchedulesClick,
@@ -255,8 +251,6 @@ class _PersonalHomeState extends State<PersonalHome> {
               Expanded(
                 child: PersonalSettingsSection(
                   appContext: appContext,
-                  wide: true,
-                  gridColumns: 1,
                   onPushNotifications: appContext.isCurrentUserGuest
                       ? null
                       : _onNotificationManagerClick,
@@ -268,21 +262,13 @@ class _PersonalHomeState extends State<PersonalHome> {
         else
           PersonalSettingsSection(
             appContext: appContext,
-            wide: true,
-            gridColumns: actionColumns,
             onPushNotifications: appContext.isCurrentUserGuest
                 ? null
                 : _onNotificationManagerClick,
             onEnableNotifications: _enableNotificationsAction(appContext),
           ),
         const SizedBox(height: 28),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: PersonalLogoutSection(onLogout: _onLogoutClick),
-          ),
-        ),
+        PersonalLogoutSection(onLogout: _onLogoutClick),
       ],
     );
   }

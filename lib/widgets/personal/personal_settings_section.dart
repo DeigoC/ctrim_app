@@ -16,8 +16,6 @@ class PersonalSettingsSection extends StatefulWidget {
   const PersonalSettingsSection({
     super.key,
     required this.appContext,
-    required this.wide,
-    this.gridColumns = 1,
     this.onPushNotifications,
     this.onEnableNotifications,
   });
@@ -33,8 +31,6 @@ class PersonalSettingsSection extends StatefulWidget {
   }
 
   final AppContext appContext;
-  final bool wide;
-  final int gridColumns;
   final VoidCallback? onPushNotifications;
   final VoidCallback? onEnableNotifications;
 
@@ -53,8 +49,7 @@ class _PersonalSettingsSectionState extends State<PersonalSettingsSection> {
       title: 'Settings',
       titleIcon: Icons.settings_outlined,
       actions: _settingsActions(context),
-      wide: widget.wide,
-      gridColumns: widget.gridColumns,
+      layout: PersonalActionLayout.groupedList,
     );
   }
 

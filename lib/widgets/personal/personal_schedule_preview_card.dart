@@ -8,10 +8,10 @@ import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
 import '../../utility/schedule_heads.dart';
 import '../../utility/user_schedule_service.dart';
-import '../information/info_section_card.dart';
+import 'personal_hub_panel.dart';
 import 'personal_schedule_post_tile.dart';
 
-/// Personal home dashboard card showing up to three upcoming schedule posts.
+/// Personal home dashboard panel showing up to three upcoming schedule posts.
 class PersonalSchedulePreviewCard extends StatelessWidget {
   const PersonalSchedulePreviewCard({
     super.key,
@@ -63,31 +63,22 @@ class PersonalSchedulePreviewCard extends StatelessWidget {
             ),
       );
     } else {
-      content = Card(
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(
-            color: Theme.of(context).colorScheme.outlineVariant,
-          ),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var i = 0; i < postIDs.length; i++)
-              PersonalSchedulePostTile(
-                postID: postIDs[i],
-                user: user,
-                eventHeads: eventHeads,
-                showDivider: i > 0,
-                onTap: () => _openPost(context, postIDs[i], eventHeads),
-              ),
-          ],
-        ),
+      content = Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < postIDs.length; i++)
+            PersonalSchedulePostTile(
+              postID: postIDs[i],
+              user: user,
+              eventHeads: eventHeads,
+              showDivider: i > 0,
+              onTap: () => _openPost(context, postIDs[i], eventHeads),
+            ),
+        ],
       );
     }
 
-    return InfoSectionCard(
+    return PersonalHubPanel(
       icon: Icons.checklist_rounded,
       title: l10n.mySchedule,
       subtitle: l10n.myScheduleSubtitle,

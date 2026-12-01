@@ -8,8 +8,6 @@ class PersonalAdminSection extends StatelessWidget {
   const PersonalAdminSection({
     super.key,
     required this.appContext,
-    required this.wide,
-    this.gridColumns = 1,
     required this.onViewTemplates,
     required this.onManageUserLocations,
     required this.onNotificationSchedules,
@@ -17,8 +15,6 @@ class PersonalAdminSection extends StatelessWidget {
   });
 
   final AppContext appContext;
-  final bool wide;
-  final int gridColumns;
   final VoidCallback onViewTemplates;
   final VoidCallback onManageUserLocations;
   final VoidCallback onNotificationSchedules;
@@ -34,8 +30,7 @@ class PersonalAdminSection extends StatelessWidget {
       title: sectionTitle,
       titleIcon: Icons.admin_panel_settings_rounded,
       actions: _adminActions(context, colorScheme),
-      wide: wide,
-      gridColumns: gridColumns,
+      layout: PersonalActionLayout.groupedList,
     );
   }
 

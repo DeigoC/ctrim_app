@@ -9,6 +9,7 @@ import '../widgets/startup_screen.dart';
 import 'app_router.dart';
 import 'localization/app_localizations.dart';
 import 'settings/settings_controller.dart';
+import 'theme/app_theme.dart';
 
 class MyApp extends StatefulWidget {
   const MyApp({
@@ -21,29 +22,6 @@ class MyApp extends StatefulWidget {
   final SettingsController settingsController;
   final Future<void> Function(StartupProgressReporter onProgress) loadStartup;
   final int Function() preferredHomeTab;
-
-  static ThemeData _themeFor({Brightness? brightness}) {
-    final base = brightness == null
-        ? ThemeData(useMaterial3: true, colorSchemeSeed: Colors.blue)
-        : ThemeData(
-            brightness: brightness,
-            useMaterial3: true,
-            colorSchemeSeed: Colors.blue);
-    // Override Flutter's default 640px sheet cap; width is refined per-frame in [builder].
-    return base.copyWith(
-      bottomSheetTheme: base.bottomSheetTheme.copyWith(
-        constraints: const BoxConstraints(
-            maxWidth: ResponsiveLayout.desktopContentMaxWidth),
-      ),
-      dialogTheme: DialogThemeData(
-        constraints: const BoxConstraints(
-            maxWidth: ResponsiveLayout.reviewDialogMaxWidth),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        clipBehavior: Clip.antiAlias,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-      ),
-    );
-  }
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -73,8 +51,8 @@ class _MyAppState extends State<MyApp> {
           supportedLocales: const [
             Locale('en', ''),
           ],
-          theme: MyApp._themeFor(),
-          darkTheme: MyApp._themeFor(brightness: Brightness.dark),
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
           themeMode: widget.settingsController.themeMode,
           builder: (context, child) {
             final theme = Theme.of(context);
