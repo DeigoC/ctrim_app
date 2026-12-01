@@ -469,8 +469,8 @@ class _BulkAddMediaPageState extends State<BulkAddMediaPage>
   }
 
   int _mediaGridColumns(double width) {
-    if (width >= 900) return 4;
-    if (width >= 600) return 3;
+    if (width >= ResponsiveLayout.tablet) return 4;
+    if (width >= ResponsiveLayout.compact) return 3;
     return 2;
   }
 

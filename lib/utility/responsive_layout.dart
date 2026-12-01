@@ -15,7 +15,12 @@ enum GutterStyle {
 abstract final class ResponsiveLayout {
   static const double compact = 600;
   static const double wideGutter = 768;
-  static const double tablet = 900;
+
+  /// Wide / 2-column layouts (nav rail, paired lists, content caps).
+  ///
+  /// Kept under common tablet portrait widths (iPad Mini ≈744, iPad ≈768) and
+  /// small laptop windows so those sizes are not stuck in the phone column.
+  static const double tablet = 700;
   static const double desktop = 1200;
 
   static const double loginMaxWidth = 500;
