@@ -4744,6 +4744,78 @@ abstract class AppLocalizations {
   /// **'Drag items to reorder the running time'**
   String get scheduleArrangeSubtitle;
 
+  /// Title of the first page of the post edit sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Edit post'**
+  String get postEditMenuTitle;
+
+  /// Subtitle of the first page of the post edit sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Update the write-up, photos, and who was there'**
+  String get postEditMenuSubtitle;
+
+  /// Section label for About, title, and media on the post edit sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get postEditContentSection;
+
+  /// Section label for attendance and interest on the post edit sheet
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get postEditPeopleSection;
+
+  /// Opens the post body editor from the edit sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Edit About'**
+  String get postEditAboutTitle;
+
+  /// Subtitle for Edit About on the post edit sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Update the post write-up'**
+  String get postEditAboutSubtitle;
+
+  /// Opens title, date, and location editing from the edit sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Edit title & details'**
+  String get postEditTitleDetailsTitle;
+
+  /// Subtitle for title and details on the post edit sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Title, date, and location'**
+  String get postEditTitleDetailsSubtitle;
+
+  /// Opens the media gallery editor from the edit sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Media'**
+  String get postEditMediaTitle;
+
+  /// Subtitle for Edit Media on the post edit sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Photos, videos, and the cover'**
+  String get postEditMediaSubtitle;
+
+  /// Opens the post People tab for interest and attendance
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get postEditPeopleTitle;
+
+  /// Subtitle for People on the post edit sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Interest and attendance'**
+  String get postEditPeopleSubtitle;
+
   /// Edit-post sheet row and page title for schedule actions
   ///
   /// In en, this message translates to:
@@ -4755,6 +4827,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a slot, reorder, or apply a preset'**
   String get postEditScheduleSubtitle;
+
+  /// Nested page for speakers and contributors on the post edit sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Team'**
+  String get postEditTeamTitle;
+
+  /// Subtitle for the Team page on the post edit sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Speakers and who can edit'**
+  String get postEditTeamSubtitle;
+
+  /// Nested page for advanced and leader tools on the post edit sheet
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get postEditMoreTitle;
+
+  /// More-page subtitle for editors who are not leaders
+  ///
+  /// In en, this message translates to:
+  /// **'Expected attendance and other tools'**
+  String get postEditMoreSubtitle;
+
+  /// More-page subtitle when the viewer is a leader
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance, related posts, and notify'**
+  String get postEditMoreSubtitleLeader;
+
+  /// Adds a programme role or time slot from the schedule page
+  ///
+  /// In en, this message translates to:
+  /// **'Add Schedule'**
+  String get postEditAddScheduleTitle;
+
+  /// Subtitle for Add Schedule on the post edit sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Add a program role or time slot'**
+  String get postEditAddScheduleSubtitle;
+
+  /// Replaces the running order from a template preset
+  ///
+  /// In en, this message translates to:
+  /// **'Apply schedule preset'**
+  String get postEditApplySchedulePresetTitle;
+
+  /// Subtitle for Apply schedule preset on the post edit sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the running order from a template'**
+  String get postEditApplySchedulePresetSubtitle;
+
+  /// Manages up to three speakers on the Team page
+  ///
+  /// In en, this message translates to:
+  /// **'Speakers'**
+  String get postEditSpeakersTitle;
+
+  /// Subtitle for Speakers on the Team page
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 3. The first is the cover photo'**
+  String get postEditSpeakersSubtitle;
+
+  /// Opens who can edit this post from the Team page
+  ///
+  /// In en, this message translates to:
+  /// **'Manage contributors'**
+  String get postEditContributorsTitle;
+
+  /// Subtitle for Manage contributors on the Team page
+  ///
+  /// In en, this message translates to:
+  /// **'Who can edit this post'**
+  String get postEditContributorsSubtitle;
+
+  /// Applies an expected-attendance preset from More
+  ///
+  /// In en, this message translates to:
+  /// **'Apply expected attendance'**
+  String get postEditApplyExpectedAttendanceTitle;
+
+  /// Subtitle for Apply expected attendance on More
+  ///
+  /// In en, this message translates to:
+  /// **'Replace expected people from a template'**
+  String get postEditApplyExpectedAttendanceSubtitle;
+
+  /// Section label for broadcast and scheduled-member notify on More
+  ///
+  /// In en, this message translates to:
+  /// **'Notify'**
+  String get postEditNotifySection;
+
+  /// Sends a broadcast to this post's notification topics
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcast'**
+  String get postEditBroadcastTitle;
+
+  /// Short subtitle for Broadcast on More
+  ///
+  /// In en, this message translates to:
+  /// **'Notify this post\'s topics'**
+  String get postEditBroadcastSubtitle;
+
+  /// Notifies people assigned on the schedule
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled members'**
+  String get postEditScheduledMembersTitle;
+
+  /// Subtitle for Scheduled members on More
+  ///
+  /// In en, this message translates to:
+  /// **'Notify people assigned on the schedule'**
+  String get postEditScheduledMembersSubtitle;
 
   /// Leader row on the edit-post sheet that opens related-post actions
   ///
@@ -4779,6 +4971,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A sibling, a child, or several at once'**
   String get postEditRelatedWithSiblingSubtitle;
+
+  /// Creates a sibling under the same parent from Related
+  ///
+  /// In en, this message translates to:
+  /// **'Create Sibling Post'**
+  String get postEditCreateSiblingTitle;
+
+  /// Subtitle for Create Sibling Post
+  ///
+  /// In en, this message translates to:
+  /// **'New post under the same parent'**
+  String get postEditCreateSiblingSubtitle;
+
+  /// Creates a child post under this one from Related
+  ///
+  /// In en, this message translates to:
+  /// **'Create Child Post'**
+  String get postEditCreateChildTitle;
+
+  /// Subtitle for Create Child Post
+  ///
+  /// In en, this message translates to:
+  /// **'New related post under this one'**
+  String get postEditCreateChildSubtitle;
+
+  /// Creates several related posts at once from Related
+  ///
+  /// In en, this message translates to:
+  /// **'Bulk Create Related Posts'**
+  String get postEditBulkCreateTitle;
+
+  /// Subtitle for Bulk Create Related Posts
+  ///
+  /// In en, this message translates to:
+  /// **'Create several related posts at once'**
+  String get postEditBulkCreateSubtitle;
+
+  /// Secondary sheet title for folder and single-link media add
+  ///
+  /// In en, this message translates to:
+  /// **'More ways to add'**
+  String get editGalleryMoreWaysToAddTitle;
+
+  /// Subtitle for the More ways to add media sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Folder link, or one image or video'**
+  String get editGalleryMoreWaysToAddSubtitle;
+
+  /// Primary button to pick photos from the shared month folder
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from this month'**
+  String get editGalleryChooseFromThisMonth;
+
+  /// Opens secondary add methods on the edit gallery page
+  ///
+  /// In en, this message translates to:
+  /// **'More ways to add'**
+  String get editGalleryMoreWaysToAddButton;
+
+  /// Adds media from a pasted Drive event folder link
+  ///
+  /// In en, this message translates to:
+  /// **'Bulk add from a folder'**
+  String get editGalleryBulkAddFromFolder;
+
+  /// Subtitle for bulk add from a folder
+  ///
+  /// In en, this message translates to:
+  /// **'Paste an event folder link'**
+  String get editGalleryBulkAddFromFolderSubtitle;
+
+  /// Adds one image from a URL
+  ///
+  /// In en, this message translates to:
+  /// **'Add image'**
+  String get editGalleryAddImage;
+
+  /// Subtitle for Add image
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a single image link'**
+  String get editGalleryAddImageSubtitle;
+
+  /// Adds one video from a URL
+  ///
+  /// In en, this message translates to:
+  /// **'Add video'**
+  String get editGalleryAddVideo;
+
+  /// Subtitle for Add video
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a single video link'**
+  String get editGalleryAddVideoSubtitle;
+
+  /// Section title for key media shown on the bulletin card
+  ///
+  /// In en, this message translates to:
+  /// **'On the post card'**
+  String get editGalleryKeyMediaTitle;
+
+  /// Key media count and cover hint
+  ///
+  /// In en, this message translates to:
+  /// **'{count}/{max} items · first image is the cover'**
+  String editGalleryKeyMediaSubtitle(int count, int max);
+
+  /// Section title for the full Media-tab gallery
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get editGalleryPostMediaTitle;
+
+  /// Gallery item count hint
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items · shown on the Media tab'**
+  String editGalleryPostMediaSubtitle(int count);
+
+  /// Empty state title when the gallery has no media
+  ///
+  /// In en, this message translates to:
+  /// **'No photos yet'**
+  String get editGalleryEmptyTitle;
+
+  /// Empty state body pointing at the media happy path
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photos from this month’s shared folder. Other add options are under More ways to add.'**
+  String get editGalleryEmptyBody;
 
   /// Keeps the new arrangement and closes the arrange schedule page
   ///

@@ -3517,6 +3517,54 @@
   "@scheduleArrangeSubtitle": {
     "description": "Edit sheet subtitle for the arrange schedule action"
   },
+  "postEditMenuTitle": "Edit post",
+  "@postEditMenuTitle": {
+    "description": "Title of the first page of the post edit sheet"
+  },
+  "postEditMenuSubtitle": "Update the write-up, photos, and who was there",
+  "@postEditMenuSubtitle": {
+    "description": "Subtitle of the first page of the post edit sheet"
+  },
+  "postEditContentSection": "Content",
+  "@postEditContentSection": {
+    "description": "Section label for About, title, and media on the post edit sheet"
+  },
+  "postEditPeopleSection": "People",
+  "@postEditPeopleSection": {
+    "description": "Section label for attendance and interest on the post edit sheet"
+  },
+  "postEditAboutTitle": "Edit About",
+  "@postEditAboutTitle": {
+    "description": "Opens the post body editor from the edit sheet"
+  },
+  "postEditAboutSubtitle": "Update the post write-up",
+  "@postEditAboutSubtitle": {
+    "description": "Subtitle for Edit About on the post edit sheet"
+  },
+  "postEditTitleDetailsTitle": "Edit title & details",
+  "@postEditTitleDetailsTitle": {
+    "description": "Opens title, date, and location editing from the edit sheet"
+  },
+  "postEditTitleDetailsSubtitle": "Title, date, and location",
+  "@postEditTitleDetailsSubtitle": {
+    "description": "Subtitle for title and details on the post edit sheet"
+  },
+  "postEditMediaTitle": "Edit Media",
+  "@postEditMediaTitle": {
+    "description": "Opens the media gallery editor from the edit sheet"
+  },
+  "postEditMediaSubtitle": "Photos, videos, and the cover",
+  "@postEditMediaSubtitle": {
+    "description": "Subtitle for Edit Media on the post edit sheet"
+  },
+  "postEditPeopleTitle": "People",
+  "@postEditPeopleTitle": {
+    "description": "Opens the post People tab for interest and attendance"
+  },
+  "postEditPeopleSubtitle": "Interest and attendance",
+  "@postEditPeopleSubtitle": {
+    "description": "Subtitle for People on the post edit sheet"
+  },
   "postEditScheduleTitle": "Schedule",
   "@postEditScheduleTitle": {
     "description": "Edit-post sheet row and page title for schedule actions"
@@ -3524,6 +3572,86 @@
   "postEditScheduleSubtitle": "Add a slot, reorder, or apply a preset",
   "@postEditScheduleSubtitle": {
     "description": "What the schedule group on the edit-post sheet contains"
+  },
+  "postEditTeamTitle": "Team",
+  "@postEditTeamTitle": {
+    "description": "Nested page for speakers and contributors on the post edit sheet"
+  },
+  "postEditTeamSubtitle": "Speakers and who can edit",
+  "@postEditTeamSubtitle": {
+    "description": "Subtitle for the Team page on the post edit sheet"
+  },
+  "postEditMoreTitle": "More",
+  "@postEditMoreTitle": {
+    "description": "Nested page for advanced and leader tools on the post edit sheet"
+  },
+  "postEditMoreSubtitle": "Expected attendance and other tools",
+  "@postEditMoreSubtitle": {
+    "description": "More-page subtitle for editors who are not leaders"
+  },
+  "postEditMoreSubtitleLeader": "Attendance, related posts, and notify",
+  "@postEditMoreSubtitleLeader": {
+    "description": "More-page subtitle when the viewer is a leader"
+  },
+  "postEditAddScheduleTitle": "Add Schedule",
+  "@postEditAddScheduleTitle": {
+    "description": "Adds a programme role or time slot from the schedule page"
+  },
+  "postEditAddScheduleSubtitle": "Add a program role or time slot",
+  "@postEditAddScheduleSubtitle": {
+    "description": "Subtitle for Add Schedule on the post edit sheet"
+  },
+  "postEditApplySchedulePresetTitle": "Apply schedule preset",
+  "@postEditApplySchedulePresetTitle": {
+    "description": "Replaces the running order from a template preset"
+  },
+  "postEditApplySchedulePresetSubtitle": "Replace the running order from a template",
+  "@postEditApplySchedulePresetSubtitle": {
+    "description": "Subtitle for Apply schedule preset on the post edit sheet"
+  },
+  "postEditSpeakersTitle": "Speakers",
+  "@postEditSpeakersTitle": {
+    "description": "Manages up to three speakers on the Team page"
+  },
+  "postEditSpeakersSubtitle": "Up to 3. The first is the cover photo",
+  "@postEditSpeakersSubtitle": {
+    "description": "Subtitle for Speakers on the Team page"
+  },
+  "postEditContributorsTitle": "Manage contributors",
+  "@postEditContributorsTitle": {
+    "description": "Opens who can edit this post from the Team page"
+  },
+  "postEditContributorsSubtitle": "Who can edit this post",
+  "@postEditContributorsSubtitle": {
+    "description": "Subtitle for Manage contributors on the Team page"
+  },
+  "postEditApplyExpectedAttendanceTitle": "Apply expected attendance",
+  "@postEditApplyExpectedAttendanceTitle": {
+    "description": "Applies an expected-attendance preset from More"
+  },
+  "postEditApplyExpectedAttendanceSubtitle": "Replace expected people from a template",
+  "@postEditApplyExpectedAttendanceSubtitle": {
+    "description": "Subtitle for Apply expected attendance on More"
+  },
+  "postEditNotifySection": "Notify",
+  "@postEditNotifySection": {
+    "description": "Section label for broadcast and scheduled-member notify on More"
+  },
+  "postEditBroadcastTitle": "Broadcast",
+  "@postEditBroadcastTitle": {
+    "description": "Sends a broadcast to this post's notification topics"
+  },
+  "postEditBroadcastSubtitle": "Notify this post's topics",
+  "@postEditBroadcastSubtitle": {
+    "description": "Short subtitle for Broadcast on More"
+  },
+  "postEditScheduledMembersTitle": "Scheduled members",
+  "@postEditScheduledMembersTitle": {
+    "description": "Notifies people assigned on the schedule"
+  },
+  "postEditScheduledMembersSubtitle": "Notify people assigned on the schedule",
+  "@postEditScheduledMembersSubtitle": {
+    "description": "Subtitle for Scheduled members on More"
   },
   "postEditRelatedTitle": "Create related posts",
   "@postEditRelatedTitle": {
@@ -3540,6 +3668,101 @@
   "postEditRelatedWithSiblingSubtitle": "A sibling, a child, or several at once",
   "@postEditRelatedWithSiblingSubtitle": {
     "description": "Related-posts group subtitle when this post already has a parent"
+  },
+  "postEditCreateSiblingTitle": "Create Sibling Post",
+  "@postEditCreateSiblingTitle": {
+    "description": "Creates a sibling under the same parent from Related"
+  },
+  "postEditCreateSiblingSubtitle": "New post under the same parent",
+  "@postEditCreateSiblingSubtitle": {
+    "description": "Subtitle for Create Sibling Post"
+  },
+  "postEditCreateChildTitle": "Create Child Post",
+  "@postEditCreateChildTitle": {
+    "description": "Creates a child post under this one from Related"
+  },
+  "postEditCreateChildSubtitle": "New related post under this one",
+  "@postEditCreateChildSubtitle": {
+    "description": "Subtitle for Create Child Post"
+  },
+  "postEditBulkCreateTitle": "Bulk Create Related Posts",
+  "@postEditBulkCreateTitle": {
+    "description": "Creates several related posts at once from Related"
+  },
+  "postEditBulkCreateSubtitle": "Create several related posts at once",
+  "@postEditBulkCreateSubtitle": {
+    "description": "Subtitle for Bulk Create Related Posts"
+  },
+  "editGalleryMoreWaysToAddTitle": "More ways to add",
+  "@editGalleryMoreWaysToAddTitle": {
+    "description": "Secondary sheet title for folder and single-link media add"
+  },
+  "editGalleryMoreWaysToAddSubtitle": "Folder link, or one image or video",
+  "@editGalleryMoreWaysToAddSubtitle": {
+    "description": "Subtitle for the More ways to add media sheet"
+  },
+  "editGalleryChooseFromThisMonth": "Choose from this month",
+  "@editGalleryChooseFromThisMonth": {
+    "description": "Primary button to pick photos from the shared month folder"
+  },
+  "editGalleryMoreWaysToAddButton": "More ways to add",
+  "@editGalleryMoreWaysToAddButton": {
+    "description": "Opens secondary add methods on the edit gallery page"
+  },
+  "editGalleryBulkAddFromFolder": "Bulk add from a folder",
+  "@editGalleryBulkAddFromFolder": {
+    "description": "Adds media from a pasted Drive event folder link"
+  },
+  "editGalleryBulkAddFromFolderSubtitle": "Paste an event folder link",
+  "@editGalleryBulkAddFromFolderSubtitle": {
+    "description": "Subtitle for bulk add from a folder"
+  },
+  "editGalleryAddImage": "Add image",
+  "@editGalleryAddImage": {
+    "description": "Adds one image from a URL"
+  },
+  "editGalleryAddImageSubtitle": "Paste a single image link",
+  "@editGalleryAddImageSubtitle": {
+    "description": "Subtitle for Add image"
+  },
+  "editGalleryAddVideo": "Add video",
+  "@editGalleryAddVideo": {
+    "description": "Adds one video from a URL"
+  },
+  "editGalleryAddVideoSubtitle": "Paste a single video link",
+  "@editGalleryAddVideoSubtitle": {
+    "description": "Subtitle for Add video"
+  },
+  "editGalleryKeyMediaTitle": "On the post card",
+  "@editGalleryKeyMediaTitle": {
+    "description": "Section title for key media shown on the bulletin card"
+  },
+  "editGalleryKeyMediaSubtitle": "{count}/{max} items · first image is the cover",
+  "@editGalleryKeyMediaSubtitle": {
+    "description": "Key media count and cover hint",
+    "placeholders": {
+      "count": {"type": "int"},
+      "max": {"type": "int"}
+    }
+  },
+  "editGalleryPostMediaTitle": "Gallery",
+  "@editGalleryPostMediaTitle": {
+    "description": "Section title for the full Media-tab gallery"
+  },
+  "editGalleryPostMediaSubtitle": "{count} items · shown on the Media tab",
+  "@editGalleryPostMediaSubtitle": {
+    "description": "Gallery item count hint",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "editGalleryEmptyTitle": "No photos yet",
+  "@editGalleryEmptyTitle": {
+    "description": "Empty state title when the gallery has no media"
+  },
+  "editGalleryEmptyBody": "Choose photos from this month’s shared folder. Other add options are under More ways to add.",
+  "@editGalleryEmptyBody": {
+    "description": "Empty state body pointing at the media happy path"
   },
   "scheduleArrangeDone": "Done",
   "@scheduleArrangeDone": {

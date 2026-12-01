@@ -31,7 +31,7 @@ Work through whichever sections apply. Add a screenshot under each heading as yo
 
 ### Schedule & roles
 
-In the edit menu, **Schedule** holds add, reorder, and apply a preset.
+In the edit menu, open **Schedule** for add, reorder, and apply a preset (not on the first page with About / Media).
 
 1. Open the **Schedule** tab on the post (day timeline with overlapping items side by side).  
 2. Add or change roles / assignments, or open **Arrange schedule** to drag items to new times (cascade or parallel mode). On the Schedule tab, tap an empty time to add an item that starts then. Press and hold an item to open its editor. Adding into a **free slot** keeps other times; overlapping a timed item asks whether to **keep times** (run together) or push later items. After a new item is saved, you can start the next one at that finish time. Changing the event **start time** (date & location) asks whether the whole schedule should **move with the start** or **keep current times**.  
@@ -41,13 +41,15 @@ See [Reading the schedule](../../events-and-bulletin.md#reading-the-schedule) an
 
 ### Media
 
-1. Open **media**.  
-2. Add, reorder, or replace images and video. In **Key media**, use **Earlier**, **Later**, and **Make cover** (on a phone you can also drag the handle). The first image is the cover on the post card. **Post media** uses the same arrows, and a drag handle on a phone; that order is the gallery on the Media tab. A new image or video is marked as key media while fewer than four are set. **Choose from this month** lists the loose photos in a shared folder, newest first (the date Google Drive shows as last modified). The photos open as large tiles. **Show file names** switches to a list with each name and date. It opens on **Cell Groups** when the post already belongs to a cell group, and on **Services** otherwise. You can still switch group, then this month or last month. Nothing is selected until you pick the photos. Photos kept inside an event folder are not in that list — use **Bulk add from a folder**, paste that event folder’s link, and pick the files (also newest first). **Add image** or **Add video** is for a single link, and pasting a link checks it straight away. An area admin sets those folders from Personal → **Admin Tools** → **Shared media folders**. Starting a new month on a group keeps only that group’s two folders; anything older stays in Google Drive but is no longer offered in the app.  
-3. Save.  
+1. Open **Edit Media** from the edit menu.  
+2. Add photos with **Choose from this month** (the usual path). It lists loose photos in the shared folder, newest first, as large tiles — **Show file names** switches to a list. It opens on **Cell Groups** when the post already belongs to a cell group, and on **Services** otherwise. You can still switch group, then this month or last month.  
+3. Other add options sit under **More ways to add**: paste an event folder link (**Bulk add from a folder**), or a single image/video URL.  
+4. Photos **on the post card** (up to four) use **Earlier**, **Later**, and **Make cover**; the first image is the cover. The **Gallery** list is what people see on the Media tab (same reorder controls). New items are marked for the card while there is room. An area admin sets shared folders from Personal → **Admin Tools** → **Shared media folders**.  
+5. Save.  
 
 ### People on the post
 
-1. Open **people** / contributors.  
+1. Open **Team** in the edit menu for **Speakers** and **Manage contributors**.  
 2. Add contributors who should be able to edit.  
 3. Save.  
 
@@ -63,12 +65,12 @@ Interest (“Mark interest”) saves immediately for the signed-in person; staff
 
 ### Related posts
 
-1. Leaders open **Related posts** in the edit menu, then create a **child** under this post, a **sibling** when this post already has a parent, or several at once. A **period parent** is set on **Title & details**, or while creating the post.  
+1. Leaders open **More** in the edit menu, then **Create related posts**, and create a **child** under this post, a **sibling** when this post already has a parent, or several at once. A **period parent** is set on **Title & details**, or while creating the post.  
 2. Readers see links on the post’s **Related** tab.  
 
 ### Notify / broadcast
 
-1. When the post is ready, use **broadcast** (or notify) if you want a push to people who opted into **All {location} updates** for that post’s location.  
+1. When the post is ready, leaders open **More** → **Broadcast** if they want a push to people who opted into **All {location} updates** for that post’s location. **Scheduled members** is there too.  
 2. Confirm the audience before sending (for example **All Belfast updates**).  
 3. You can also notify people already on **programme roles** when creating the post, if that option is turned on.
 

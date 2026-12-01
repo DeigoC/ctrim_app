@@ -2711,11 +2711,114 @@ class AppLocalizationsEn extends AppLocalizations {
       'Drag items to reorder the running time';
 
   @override
+  String get postEditMenuTitle => 'Edit post';
+
+  @override
+  String get postEditMenuSubtitle =>
+      'Update the write-up, photos, and who was there';
+
+  @override
+  String get postEditContentSection => 'Content';
+
+  @override
+  String get postEditPeopleSection => 'People';
+
+  @override
+  String get postEditAboutTitle => 'Edit About';
+
+  @override
+  String get postEditAboutSubtitle => 'Update the post write-up';
+
+  @override
+  String get postEditTitleDetailsTitle => 'Edit title & details';
+
+  @override
+  String get postEditTitleDetailsSubtitle => 'Title, date, and location';
+
+  @override
+  String get postEditMediaTitle => 'Edit Media';
+
+  @override
+  String get postEditMediaSubtitle => 'Photos, videos, and the cover';
+
+  @override
+  String get postEditPeopleTitle => 'People';
+
+  @override
+  String get postEditPeopleSubtitle => 'Interest and attendance';
+
+  @override
   String get postEditScheduleTitle => 'Schedule';
 
   @override
   String get postEditScheduleSubtitle =>
       'Add a slot, reorder, or apply a preset';
+
+  @override
+  String get postEditTeamTitle => 'Team';
+
+  @override
+  String get postEditTeamSubtitle => 'Speakers and who can edit';
+
+  @override
+  String get postEditMoreTitle => 'More';
+
+  @override
+  String get postEditMoreSubtitle => 'Expected attendance and other tools';
+
+  @override
+  String get postEditMoreSubtitleLeader =>
+      'Attendance, related posts, and notify';
+
+  @override
+  String get postEditAddScheduleTitle => 'Add Schedule';
+
+  @override
+  String get postEditAddScheduleSubtitle => 'Add a program role or time slot';
+
+  @override
+  String get postEditApplySchedulePresetTitle => 'Apply schedule preset';
+
+  @override
+  String get postEditApplySchedulePresetSubtitle =>
+      'Replace the running order from a template';
+
+  @override
+  String get postEditSpeakersTitle => 'Speakers';
+
+  @override
+  String get postEditSpeakersSubtitle =>
+      'Up to 3. The first is the cover photo';
+
+  @override
+  String get postEditContributorsTitle => 'Manage contributors';
+
+  @override
+  String get postEditContributorsSubtitle => 'Who can edit this post';
+
+  @override
+  String get postEditApplyExpectedAttendanceTitle =>
+      'Apply expected attendance';
+
+  @override
+  String get postEditApplyExpectedAttendanceSubtitle =>
+      'Replace expected people from a template';
+
+  @override
+  String get postEditNotifySection => 'Notify';
+
+  @override
+  String get postEditBroadcastTitle => 'Broadcast';
+
+  @override
+  String get postEditBroadcastSubtitle => 'Notify this post\'s topics';
+
+  @override
+  String get postEditScheduledMembersTitle => 'Scheduled members';
+
+  @override
+  String get postEditScheduledMembersSubtitle =>
+      'Notify people assigned on the schedule';
 
   @override
   String get postEditRelatedTitle => 'Create related posts';
@@ -2729,6 +2832,80 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get postEditRelatedWithSiblingSubtitle =>
       'A sibling, a child, or several at once';
+
+  @override
+  String get postEditCreateSiblingTitle => 'Create Sibling Post';
+
+  @override
+  String get postEditCreateSiblingSubtitle => 'New post under the same parent';
+
+  @override
+  String get postEditCreateChildTitle => 'Create Child Post';
+
+  @override
+  String get postEditCreateChildSubtitle => 'New related post under this one';
+
+  @override
+  String get postEditBulkCreateTitle => 'Bulk Create Related Posts';
+
+  @override
+  String get postEditBulkCreateSubtitle =>
+      'Create several related posts at once';
+
+  @override
+  String get editGalleryMoreWaysToAddTitle => 'More ways to add';
+
+  @override
+  String get editGalleryMoreWaysToAddSubtitle =>
+      'Folder link, or one image or video';
+
+  @override
+  String get editGalleryChooseFromThisMonth => 'Choose from this month';
+
+  @override
+  String get editGalleryMoreWaysToAddButton => 'More ways to add';
+
+  @override
+  String get editGalleryBulkAddFromFolder => 'Bulk add from a folder';
+
+  @override
+  String get editGalleryBulkAddFromFolderSubtitle =>
+      'Paste an event folder link';
+
+  @override
+  String get editGalleryAddImage => 'Add image';
+
+  @override
+  String get editGalleryAddImageSubtitle => 'Paste a single image link';
+
+  @override
+  String get editGalleryAddVideo => 'Add video';
+
+  @override
+  String get editGalleryAddVideoSubtitle => 'Paste a single video link';
+
+  @override
+  String get editGalleryKeyMediaTitle => 'On the post card';
+
+  @override
+  String editGalleryKeyMediaSubtitle(int count, int max) {
+    return '$count/$max items · first image is the cover';
+  }
+
+  @override
+  String get editGalleryPostMediaTitle => 'Gallery';
+
+  @override
+  String editGalleryPostMediaSubtitle(int count) {
+    return '$count items · shown on the Media tab';
+  }
+
+  @override
+  String get editGalleryEmptyTitle => 'No photos yet';
+
+  @override
+  String get editGalleryEmptyBody =>
+      'Choose photos from this month’s shared folder. Other add options are under More ways to add.';
 
   @override
   String get scheduleArrangeDone => 'Done';

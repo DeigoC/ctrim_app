@@ -3,12 +3,13 @@ import 'package:flutter/material.dart';
 import '../../src/localization/app_localizations.dart';
 import '../common/action_sheet.dart';
 
-enum _PostEditSheetPage { menu, schedule, related }
+enum _PostEditSheetPage { menu, schedule, team, more, related }
 
 /// Admin/editor actions for a post, styled like BulletinSettingSheet.
 ///
-/// Schedule, and related posts for leaders, open inside this sheet. Each page
-/// is stateless; only which page is open is remembered here.
+/// Primary jobs stay on the first page. Schedule, Team, and More open nested
+/// pages; Related opens from More. Each page is stateless; only which page is
+/// open is remembered here.
 class PostEditSheet extends StatefulWidget {
   const PostEditSheet({
     super.key,
@@ -60,6 +61,14 @@ class _PostEditSheetState extends State<PostEditSheet> {
 
   void _backToMenu() => setState(() => _page = _PostEditSheetPage.menu);
 
+  void _back() {
+    if (_page == _PostEditSheetPage.related) {
+      _open(_PostEditSheetPage.more);
+      return;
+    }
+    _backToMenu();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -69,13 +78,13 @@ class _PostEditSheetState extends State<PostEditSheet> {
       canPop: onMenu,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop || onMenu) return;
-        _backToMenu();
+        _back();
       },
       child: ActionSheetShell(
         icon: _icon,
         title: _title(l10n),
         subtitle: _subtitle(l10n),
-        onBack: onMenu ? null : _backToMenu,
+        onBack: onMenu ? null : _back,
         contentKey: ValueKey(_page),
         children: [
           AnimatedSize(
@@ -102,6 +111,10 @@ class _PostEditSheetState extends State<PostEditSheet> {
         return Icons.edit_note;
       case _PostEditSheetPage.schedule:
         return Icons.event;
+      case _PostEditSheetPage.team:
+        return Icons.groups_outlined;
+      case _PostEditSheetPage.more:
+        return Icons.more_horiz;
       case _PostEditSheetPage.related:
         return Icons.account_tree_outlined;
     }
@@ -110,9 +123,13 @@ class _PostEditSheetState extends State<PostEditSheet> {
   String _title(AppLocalizations l10n) {
     switch (_page) {
       case _PostEditSheetPage.menu:
-        return 'Edit post';
+        return l10n.postEditMenuTitle;
       case _PostEditSheetPage.schedule:
         return l10n.postEditScheduleTitle;
+      case _PostEditSheetPage.team:
+        return l10n.postEditTeamTitle;
+      case _PostEditSheetPage.more:
+        return l10n.postEditMoreTitle;
       case _PostEditSheetPage.related:
         return l10n.postEditRelatedPageTitle;
     }
@@ -121,9 +138,15 @@ class _PostEditSheetState extends State<PostEditSheet> {
   String _subtitle(AppLocalizations l10n) {
     switch (_page) {
       case _PostEditSheetPage.menu:
-        return 'Update content, team, and related posts';
+        return l10n.postEditMenuSubtitle;
       case _PostEditSheetPage.schedule:
         return l10n.postEditScheduleSubtitle;
+      case _PostEditSheetPage.team:
+        return l10n.postEditTeamSubtitle;
+      case _PostEditSheetPage.more:
+        return widget.isLeader
+            ? l10n.postEditMoreSubtitleLeader
+            : l10n.postEditMoreSubtitle;
       case _PostEditSheetPage.related:
         return _relatedSubtitle(l10n);
     }
@@ -141,22 +164,13 @@ class _PostEditSheetState extends State<PostEditSheet> {
         return _PostEditMenu(
           key: const ValueKey(_PostEditSheetPage.menu),
           isLeader: widget.isLeader,
-          scheduleSubtitle: l10n.postEditScheduleSubtitle,
-          relatedTitle: l10n.postEditRelatedTitle,
-          relatedSubtitle: _relatedSubtitle(l10n),
-          relatedSection: l10n.postEditRelatedPageTitle,
           onEditAbout: widget.onEditAbout,
           onEditTitle: widget.onEditTitle,
           onEditMedia: widget.onEditMedia,
-          onOpenSchedule: () => _open(_PostEditSheetPage.schedule),
-          onManageLeadSpeaker: widget.onManageLeadSpeaker,
-          onManageContributors: widget.onManageContributors,
           onOpenPeopleTab: widget.onOpenPeopleTab,
-          onApplyExpectedAttendancePreset:
-              widget.onApplyExpectedAttendancePreset,
-          onOpenRelated: () => _open(_PostEditSheetPage.related),
-          onNotifyBroadcast: widget.onNotifyBroadcast,
-          onNotifyScheduled: widget.onNotifyScheduled,
+          onOpenSchedule: () => _open(_PostEditSheetPage.schedule),
+          onOpenTeam: () => _open(_PostEditSheetPage.team),
+          onOpenMore: () => _open(_PostEditSheetPage.more),
         );
       case _PostEditSheetPage.schedule:
         return _PostEditSchedulePage(
@@ -164,6 +178,24 @@ class _PostEditSheetState extends State<PostEditSheet> {
           onAddSchedule: widget.onAddSchedule,
           onArrangeSchedule: widget.onArrangeSchedule,
           onApplySchedulePreset: widget.onApplySchedulePreset,
+        );
+      case _PostEditSheetPage.team:
+        return _PostEditTeamPage(
+          key: const ValueKey(_PostEditSheetPage.team),
+          onManageLeadSpeaker: widget.onManageLeadSpeaker,
+          onManageContributors: widget.onManageContributors,
+        );
+      case _PostEditSheetPage.more:
+        return _PostEditMorePage(
+          key: const ValueKey(_PostEditSheetPage.more),
+          isLeader: widget.isLeader,
+          relatedTitle: l10n.postEditRelatedTitle,
+          relatedSubtitle: _relatedSubtitle(l10n),
+          onApplyExpectedAttendancePreset:
+              widget.onApplyExpectedAttendancePreset,
+          onOpenRelated: () => _open(_PostEditSheetPage.related),
+          onNotifyBroadcast: widget.onNotifyBroadcast,
+          onNotifyScheduled: widget.onNotifyScheduled,
         );
       case _PostEditSheetPage.related:
         return _PostEditRelatedPage(
@@ -181,39 +213,23 @@ class _PostEditMenu extends StatelessWidget {
   const _PostEditMenu({
     super.key,
     required this.isLeader,
-    required this.scheduleSubtitle,
-    required this.relatedTitle,
-    required this.relatedSubtitle,
-    required this.relatedSection,
     required this.onEditAbout,
     required this.onEditTitle,
     required this.onEditMedia,
-    required this.onOpenSchedule,
-    required this.onManageLeadSpeaker,
-    required this.onManageContributors,
     required this.onOpenPeopleTab,
-    required this.onApplyExpectedAttendancePreset,
-    required this.onOpenRelated,
-    required this.onNotifyBroadcast,
-    required this.onNotifyScheduled,
+    required this.onOpenSchedule,
+    required this.onOpenTeam,
+    required this.onOpenMore,
   });
 
   final bool isLeader;
-  final String scheduleSubtitle;
-  final String relatedTitle;
-  final String relatedSubtitle;
-  final String relatedSection;
   final VoidCallback onEditAbout;
   final VoidCallback onEditTitle;
   final VoidCallback onEditMedia;
-  final VoidCallback onOpenSchedule;
-  final VoidCallback onManageLeadSpeaker;
-  final VoidCallback onManageContributors;
   final VoidCallback onOpenPeopleTab;
-  final VoidCallback onApplyExpectedAttendancePreset;
-  final VoidCallback onOpenRelated;
-  final VoidCallback onNotifyBroadcast;
-  final VoidCallback onNotifyScheduled;
+  final VoidCallback onOpenSchedule;
+  final VoidCallback onOpenTeam;
+  final VoidCallback onOpenMore;
 
   @override
   Widget build(BuildContext context) {
@@ -221,105 +237,72 @@ class _PostEditMenu extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const ActionSheetSectionLabel('Content'),
+        ActionSheetSectionLabel(l10n.postEditContentSection),
         ActionSheetOptionGrid(
           children: [
             ActionSheetOption(
               icon: Icons.article_outlined,
               color: Colors.blue,
-              title: 'Edit About',
-              subtitle: 'Update the post body and details',
+              title: l10n.postEditAboutTitle,
+              subtitle: l10n.postEditAboutSubtitle,
               onTap: onEditAbout,
             ),
             ActionSheetOption(
               icon: Icons.title,
               color: Colors.indigo,
-              title: 'Edit title & details',
-              subtitle: 'Title, subtitle, and speakers',
+              title: l10n.postEditTitleDetailsTitle,
+              subtitle: l10n.postEditTitleDetailsSubtitle,
               onTap: onEditTitle,
             ),
             ActionSheetOption(
               icon: Icons.photo_library_outlined,
               color: Colors.purple,
-              title: 'Edit Media',
-              subtitle: 'Photos, videos, and the cover',
+              title: l10n.postEditMediaTitle,
+              subtitle: l10n.postEditMediaSubtitle,
               onTap: onEditMedia,
             ),
+          ],
+        ),
+        ActionSheetSectionLabel(l10n.postEditPeopleSection),
+        ActionSheetOptionGrid(
+          children: [
+            ActionSheetOption(
+              icon: Icons.groups_outlined,
+              color: Colors.pink,
+              title: l10n.postEditPeopleTitle,
+              subtitle: l10n.postEditPeopleSubtitle,
+              onTap: onOpenPeopleTab,
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        ActionSheetOptionGrid(
+          children: [
             ActionSheetOption(
               icon: Icons.event,
               color: Colors.teal,
               title: l10n.postEditScheduleTitle,
-              subtitle: scheduleSubtitle,
+              subtitle: l10n.postEditScheduleSubtitle,
               onTap: onOpenSchedule,
             ),
-          ],
-        ),
-        const ActionSheetSectionLabel('People & team'),
-        ActionSheetOptionGrid(
-          children: [
             ActionSheetOption(
               icon: Icons.record_voice_over_outlined,
               color: Colors.deepPurple,
-              title: 'Speakers',
-              subtitle: 'Up to 3. The first is the cover photo',
-              onTap: onManageLeadSpeaker,
+              title: l10n.postEditTeamTitle,
+              subtitle: l10n.postEditTeamSubtitle,
+              onTap: onOpenTeam,
             ),
             ActionSheetOption(
-              icon: Icons.group_outlined,
-              color: Colors.orange,
-              title: 'Manage contributors',
-              subtitle: 'Who can edit this post',
-              onTap: onManageContributors,
-            ),
-            ActionSheetOption(
-              icon: Icons.groups_outlined,
-              color: Colors.pink,
-              title: 'People tab',
-              subtitle: 'Interest and attendance',
-              onTap: onOpenPeopleTab,
-            ),
-            ActionSheetOption(
-              icon: Icons.person_add_alt_1_outlined,
-              color: Colors.pink,
-              title: 'Apply expected attendance',
-              subtitle: 'Replace expected people from a template',
-              onTap: onApplyExpectedAttendancePreset,
+              icon: Icons.more_horiz,
+              color: Colors.blueGrey,
+              title: l10n.postEditMoreTitle,
+              subtitle: isLeader
+                  ? l10n.postEditMoreSubtitleLeader
+                  : l10n.postEditMoreSubtitle,
+              onTap: onOpenMore,
             ),
           ],
         ),
-        if (isLeader) ...[
-          ActionSheetSectionLabel(relatedSection),
-          ActionSheetOptionGrid(
-            children: [
-              ActionSheetOption(
-                icon: Icons.account_tree_outlined,
-                color: Colors.deepOrange,
-                title: relatedTitle,
-                subtitle: relatedSubtitle,
-                onTap: onOpenRelated,
-              ),
-            ],
-          ),
-          const ActionSheetSectionLabel('Notify'),
-          ActionSheetOptionGrid(
-            children: [
-              ActionSheetOption(
-                icon: Icons.campaign_outlined,
-                color: Colors.red,
-                title: 'Broadcast',
-                subtitle: 'Notify this post\'s topics (optional: all Belfast)',
-                onTap: onNotifyBroadcast,
-              ),
-              ActionSheetOption(
-                icon: Icons.notifications_active_outlined,
-                color: Colors.amber.shade800,
-                title: 'Scheduled members',
-                subtitle: 'Notify people assigned on the schedule',
-                onTap: onNotifyScheduled,
-              ),
-            ],
-          ),
-        ],
       ],
     );
   }
@@ -345,8 +328,8 @@ class _PostEditSchedulePage extends StatelessWidget {
         ActionSheetOption(
           icon: Icons.event,
           color: Colors.teal,
-          title: 'Add Schedule',
-          subtitle: 'Add a program role or time slot',
+          title: l10n.postEditAddScheduleTitle,
+          subtitle: l10n.postEditAddScheduleSubtitle,
           onTap: onAddSchedule,
         ),
         ActionSheetOption(
@@ -359,10 +342,115 @@ class _PostEditSchedulePage extends StatelessWidget {
         ActionSheetOption(
           icon: Icons.view_timeline_outlined,
           color: Colors.teal,
-          title: 'Apply schedule preset',
-          subtitle: 'Replace the running order from a template',
+          title: l10n.postEditApplySchedulePresetTitle,
+          subtitle: l10n.postEditApplySchedulePresetSubtitle,
           onTap: onApplySchedulePreset,
         ),
+      ],
+    );
+  }
+}
+
+class _PostEditTeamPage extends StatelessWidget {
+  const _PostEditTeamPage({
+    super.key,
+    required this.onManageLeadSpeaker,
+    required this.onManageContributors,
+  });
+
+  final VoidCallback onManageLeadSpeaker;
+  final VoidCallback onManageContributors;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return ActionSheetOptionGrid(
+      children: [
+        ActionSheetOption(
+          icon: Icons.record_voice_over_outlined,
+          color: Colors.deepPurple,
+          title: l10n.postEditSpeakersTitle,
+          subtitle: l10n.postEditSpeakersSubtitle,
+          onTap: onManageLeadSpeaker,
+        ),
+        ActionSheetOption(
+          icon: Icons.group_outlined,
+          color: Colors.orange,
+          title: l10n.postEditContributorsTitle,
+          subtitle: l10n.postEditContributorsSubtitle,
+          onTap: onManageContributors,
+        ),
+      ],
+    );
+  }
+}
+
+class _PostEditMorePage extends StatelessWidget {
+  const _PostEditMorePage({
+    super.key,
+    required this.isLeader,
+    required this.relatedTitle,
+    required this.relatedSubtitle,
+    required this.onApplyExpectedAttendancePreset,
+    required this.onOpenRelated,
+    required this.onNotifyBroadcast,
+    required this.onNotifyScheduled,
+  });
+
+  final bool isLeader;
+  final String relatedTitle;
+  final String relatedSubtitle;
+  final VoidCallback onApplyExpectedAttendancePreset;
+  final VoidCallback onOpenRelated;
+  final VoidCallback onNotifyBroadcast;
+  final VoidCallback onNotifyScheduled;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ActionSheetOptionGrid(
+          children: [
+            ActionSheetOption(
+              icon: Icons.person_add_alt_1_outlined,
+              color: Colors.pink,
+              title: l10n.postEditApplyExpectedAttendanceTitle,
+              subtitle: l10n.postEditApplyExpectedAttendanceSubtitle,
+              onTap: onApplyExpectedAttendancePreset,
+            ),
+            if (isLeader)
+              ActionSheetOption(
+                icon: Icons.account_tree_outlined,
+                color: Colors.deepOrange,
+                title: relatedTitle,
+                subtitle: relatedSubtitle,
+                onTap: onOpenRelated,
+              ),
+          ],
+        ),
+        if (isLeader) ...[
+          ActionSheetSectionLabel(l10n.postEditNotifySection),
+          ActionSheetOptionGrid(
+            children: [
+              ActionSheetOption(
+                icon: Icons.campaign_outlined,
+                color: Colors.red,
+                title: l10n.postEditBroadcastTitle,
+                subtitle: l10n.postEditBroadcastSubtitle,
+                onTap: onNotifyBroadcast,
+              ),
+              ActionSheetOption(
+                icon: Icons.notifications_active_outlined,
+                color: Colors.amber.shade800,
+                title: l10n.postEditScheduledMembersTitle,
+                subtitle: l10n.postEditScheduledMembersSubtitle,
+                onTap: onNotifyScheduled,
+              ),
+            ],
+          ),
+        ],
       ],
     );
   }
@@ -384,28 +472,29 @@ class _PostEditRelatedPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return ActionSheetOptionGrid(
       children: [
         if (hasParent)
           ActionSheetOption(
             icon: Icons.account_tree_outlined,
             color: Colors.brown,
-            title: 'Create Sibling Post',
-            subtitle: 'New post under the same parent',
+            title: l10n.postEditCreateSiblingTitle,
+            subtitle: l10n.postEditCreateSiblingSubtitle,
             onTap: onCreateSibling,
           ),
         ActionSheetOption(
           icon: Icons.subdirectory_arrow_right,
           color: Colors.deepOrange,
-          title: 'Create Child Post',
-          subtitle: 'New related post under this one',
+          title: l10n.postEditCreateChildTitle,
+          subtitle: l10n.postEditCreateChildSubtitle,
           onTap: onCreateChild,
         ),
         ActionSheetOption(
           icon: Icons.calendar_month,
           color: Colors.cyan,
-          title: 'Bulk Create Related Posts',
-          subtitle: 'Create several related posts at once',
+          title: l10n.postEditBulkCreateTitle,
+          subtitle: l10n.postEditBulkCreateSubtitle,
           onTap: onBulkCreate,
         ),
       ],

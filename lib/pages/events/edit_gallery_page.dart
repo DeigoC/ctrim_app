@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../models/event/event_head.dart';
+import '../../src/localization/app_localizations.dart';
 import '../../utility/dialog_manager.dart';
 import '../../utility/event_context.dart';
 import '../../utility/cache/local_data_manager.dart';
 import '../../widgets/media/image_media_slot.dart';
 import '../../widgets/media/video_media_slot.dart';
+import '../../widgets/common/action_sheet.dart';
 import '../../widgets/common/app_dialog.dart';
 import '../../widgets/paired_row_list.dart';
 import 'add_media_file_page.dart';
@@ -63,6 +65,7 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
   Widget _buildBody() {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     final double webHorizontalPadding = ResponsiveLayout.horizontalGutter(
         MediaQuery.sizeOf(context).width,
         narrowPadding: 16);
@@ -117,14 +120,17 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Key Media',
+                                    l10n.editGalleryKeyMediaTitle,
                                     style:
                                         theme.textTheme.titleMedium?.copyWith(
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
                                   Text(
-                                    '${widget.eventContext.head.media.length}/${EventHead.maxKeyMediaItems} items · shown on the post card',
+                                    l10n.editGalleryKeyMediaSubtitle(
+                                      widget.eventContext.head.media.length,
+                                      EventHead.maxKeyMediaItems,
+                                    ),
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       color: colorScheme.onSurface
                                           .withValues(alpha: 0.6),
@@ -139,7 +145,7 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
                                 Icons.help_outline,
                                 color: colorScheme.primary,
                               ),
-                              tooltip: 'Learn about Key Media',
+                              tooltip: 'Learn about cover photos',
                             ),
                           ],
                         ),
@@ -186,7 +192,7 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                  'No Key Media Yet',
+                                  'Nothing on the post card yet',
                                   style: theme.textTheme.titleMedium?.copyWith(
                                     color: colorScheme.onSurface
                                         .withValues(alpha: 0.6),
@@ -194,7 +200,7 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  'Nothing is shown on the post card yet',
+                                  'Add photos below, then mark one for the card',
                                   textAlign: TextAlign.center,
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: colorScheme.onSurface
@@ -216,7 +222,7 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Key graphic from a template cover pool. To use your own photo, add it below and mark it as key.',
+                          'Pick a template cover, or add your own photo below and mark it for the card.',
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colorScheme.onSurface.withValues(alpha: 0.6),
                           ),
@@ -227,7 +233,7 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
                 ),
                 const SizedBox(height: 8),
 
-                // Post Media Section header + add actions
+                // Gallery section header + happy-path add
                 Card(
                   elevation: 0,
                   margin: const EdgeInsets.symmetric(vertical: 8),
@@ -261,14 +267,16 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Post Media',
+                                    l10n.editGalleryPostMediaTitle,
                                     style:
                                         theme.textTheme.titleMedium?.copyWith(
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
                                   Text(
-                                    '${widget.eventContext.media.allMedia.length} items · gallery on the Media tab',
+                                    l10n.editGalleryPostMediaSubtitle(
+                                      widget.eventContext.media.allMedia.length,
+                                    ),
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       color: colorScheme.onSurface
                                           .withValues(alpha: 0.6),
@@ -283,7 +291,7 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
                                 Icons.help_outline,
                                 color: colorScheme.primary,
                               ),
-                              tooltip: 'Learn about Post Media',
+                              tooltip: 'Learn about the gallery',
                             ),
                           ],
                         ),
@@ -296,47 +304,19 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
                             ),
                             icon: const Icon(Icons.photo_library_outlined,
                                 size: 18),
-                            label: const Text('Choose from this month'),
+                            label: Text(l10n.editGalleryChooseFromThisMonth),
                           ),
                         ),
                         const SizedBox(height: 8),
-                        SizedBox(
-                          width: double.infinity,
-                          child: OutlinedButton.icon(
-                            onPressed: () => _onBulkAddMediaTap(
-                              initialTab: BulkAddMediaTab.driveFolder,
-                            ),
-                            icon: const Icon(Icons.create_new_folder_outlined,
-                                size: 18),
-                            label: const Text('Bulk add from a folder'),
+                        Align(
+                          alignment: Alignment.center,
+                          child: TextButton(
+                            onPressed: _showMoreWaysToAdd,
+                            child: Text(l10n.editGalleryMoreWaysToAddButton),
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: () =>
-                                    _onAddMediaTap(initialIsVideo: false),
-                                icon:
-                                    const Icon(Icons.image_outlined, size: 18),
-                                label: const Text('Add image'),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: () =>
-                                    _onAddMediaTap(initialIsVideo: true),
-                                icon: const Icon(Icons.videocam_outlined,
-                                    size: 18),
-                                label: const Text('Add video'),
-                              ),
-                            ),
-                          ],
                         ),
                         if (widget.eventContext.media.allMedia.length >= 2) ...[
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 4),
                           Text(
                             _reorderHint(
                               canDrag:
@@ -357,7 +337,7 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
               ]),
             ),
           ),
-          // Post Media list
+          // Gallery list
           if (widget.eventContext.media.allMedia.isEmpty)
             SliverPadding(
               padding: EdgeInsets.symmetric(horizontal: webHorizontalPadding),
@@ -381,15 +361,14 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'No Media Files Yet',
+                        l10n.editGalleryEmptyTitle,
                         style: theme.textTheme.titleLarge?.copyWith(
                           color: colorScheme.onSurface.withValues(alpha: 0.6),
                         ),
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Choose photos from this month’s shared folder, bulk-add '
-                        'an event folder, or add one image or video from a URL.',
+                        l10n.editGalleryEmptyBody,
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onSurface.withValues(alpha: 0.5),
@@ -938,6 +917,66 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
 
   // * Logic
 
+  void _showMoreWaysToAdd() {
+    final l10n = AppLocalizations.of(context)!;
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(28),
+          topRight: Radius.circular(28),
+        ),
+      ),
+      builder: (sheetContext) {
+        return ActionSheetShell(
+          icon: Icons.add_photo_alternate_outlined,
+          title: l10n.editGalleryMoreWaysToAddTitle,
+          subtitle: l10n.editGalleryMoreWaysToAddSubtitle,
+          children: [
+            ActionSheetOptionGrid(
+              children: [
+                ActionSheetOption(
+                  icon: Icons.create_new_folder_outlined,
+                  color: Colors.teal,
+                  title: l10n.editGalleryBulkAddFromFolder,
+                  subtitle: l10n.editGalleryBulkAddFromFolderSubtitle,
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    _onBulkAddMediaTap(
+                      initialTab: BulkAddMediaTab.driveFolder,
+                    );
+                  },
+                ),
+                ActionSheetOption(
+                  icon: Icons.image_outlined,
+                  color: Colors.indigo,
+                  title: l10n.editGalleryAddImage,
+                  subtitle: l10n.editGalleryAddImageSubtitle,
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    _onAddMediaTap(initialIsVideo: false);
+                  },
+                ),
+                ActionSheetOption(
+                  icon: Icons.videocam_outlined,
+                  color: Colors.deepPurple,
+                  title: l10n.editGalleryAddVideo,
+                  subtitle: l10n.editGalleryAddVideoSubtitle,
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    _onAddMediaTap(initialIsVideo: true);
+                  },
+                ),
+              ],
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   void _onAddMediaTap({bool initialIsVideo = false}) {
     Navigator.push(
         context,
@@ -1126,15 +1165,14 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
     DialogManager.showAlertDialog(
       context: context,
       icon: Icons.star_outline,
-      title: 'Key Media',
+      title: 'On the post card',
       content:
-          'Key media are the most important images and videos for your event.\n\n'
-          '• The first image is the cover and the post-card thumbnail\n'
+          'These photos and videos appear on the post card.\n\n'
+          '• The first image is the cover\n'
           '• Drag the handle, or use Earlier and Later, to change the order\n'
-          '• Displayed prominently in event previews\n'
-          '• Maximum of ${EventHead.maxKeyMediaItems} key media items\n'
-          '• New gallery items are added here while there is room\n'
-          '• Can be images or videos',
+          '• Use Make cover to promote an image\n'
+          '• Up to ${EventHead.maxKeyMediaItems} items\n'
+          '• New gallery items are added here while there is room',
     );
   }
 
@@ -1142,15 +1180,13 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
     DialogManager.showAlertDialog(
       context: context,
       icon: Icons.photo_library_outlined,
-      title: 'Post Media',
-      content: 'All images and videos associated with your event.\n\n'
-          '• Add captions to describe your media\n'
-          '• New items are marked as key media while there is room\n'
-          '• Videos can have custom thumbnails\n'
+      title: 'Gallery',
+      content: 'Photos and videos on the Media tab.\n\n'
+          '• Choose from this month is the usual way to add photos\n'
+          '• More ways to add covers a folder link or a single image/video URL\n'
+          '• New items appear on the post card while there is room\n'
           '• Drag the handle, or use the arrows, to set the gallery order\n'
-          '• Choose from this month lists loose photos in the shared folder\n'
-          '• Bulk add from a folder is for an event folder link\n'
-          '• Add image or Add video is for a single link',
+          '• Add captions and custom video thumbnails as needed',
     );
   }
 
