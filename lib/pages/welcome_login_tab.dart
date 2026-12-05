@@ -37,8 +37,6 @@ class WelcomeLoginTab extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: 24),
-
-            // Email Field
             TextFormField(
               controller: emailController,
               keyboardType: TextInputType.emailAddress,
@@ -51,25 +49,6 @@ class WelcomeLoginTab extends StatelessWidget {
                   Icons.email_outlined,
                   color: colorScheme.onSurfaceVariant,
                 ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(color: colorScheme.outline),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(color: colorScheme.outline),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(color: colorScheme.primary, width: 2),
-                ),
-                errorBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(color: colorScheme.error),
-                ),
-                filled: true,
-                fillColor:
-                    colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
               ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
@@ -83,10 +62,7 @@ class WelcomeLoginTab extends StatelessWidget {
               },
               onFieldSubmitted: (_) => passwordFocusNode.requestFocus(),
             ),
-
-            const SizedBox(height: 20),
-
-            // Password Field
+            const SizedBox(height: 16),
             TextFormField(
               controller: passwordController,
               focusNode: passwordFocusNode,
@@ -107,25 +83,6 @@ class WelcomeLoginTab extends StatelessWidget {
                     color: colorScheme.onSurfaceVariant,
                   ),
                 ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(color: colorScheme.outline),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(color: colorScheme.outline),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(color: colorScheme.primary, width: 2),
-                ),
-                errorBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(color: colorScheme.error),
-                ),
-                filled: true,
-                fillColor:
-                    colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
               ),
               validator: (value) {
                 if (value == null || value.isEmpty) {
@@ -135,73 +92,33 @@ class WelcomeLoginTab extends StatelessWidget {
               },
               onFieldSubmitted: (_) => onLogin(),
             ),
-
-            const SizedBox(height: 16),
-
-            // Forgot Password Link
+            const SizedBox(height: 8),
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: isLoading ? null : onForgotEmail,
-                style: TextButton.styleFrom(
-                  foregroundColor: colorScheme.primary,
-                ),
-                child: Text(
-                  'Forgot Password?',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.primary,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
+                child: const Text('Forgot Password?'),
               ),
             ),
-
-            const SizedBox(height: 24),
-
-            // Login Button
+            const SizedBox(height: 20),
             SizedBox(
               height: 56,
               child: FilledButton(
                 onPressed: isLoading ? null : onLogin,
-                style: FilledButton.styleFrom(
-                  backgroundColor: colorScheme.primary,
-                  foregroundColor: colorScheme.onPrimary,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  elevation: 2,
-                ),
                 child: isLoading
                     ? SizedBox(
-                        height: 24,
-                        width: 24,
+                        height: 22,
+                        width: 22,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           valueColor: AlwaysStoppedAnimation<Color>(
-                              colorScheme.onPrimary),
+                            colorScheme.onPrimary,
+                          ),
                         ),
                       )
-                    : Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.login,
-                            size: 20,
-                            color: colorScheme.onPrimary,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Sign In',
-                            style: theme.textTheme.labelLarge?.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: colorScheme.onPrimary,
-                            ),
-                          ),
-                        ],
-                      ),
+                    : const Text('Sign In'),
               ),
             ),
-
             const SizedBox(height: 32),
           ],
         ),

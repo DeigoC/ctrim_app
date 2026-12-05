@@ -185,10 +185,25 @@ service cloud.firestore {
 
     // Services and Cell Groups each have this month and last month's public
     // Drive folder for post media. Signed-in editors read the links; area
-    // admins set them.
+    // admins set them. Document id `folders` is the month-pair catalogue.
     match /shared_media/{docId} {
       allow read: if request.auth != null;
       allow create, update: if isAreaAdmin() || isAdmin();
+    }
+
+    // Per cell-group leader Drive folder ids (user folder + yyyy-mm children).
+    // Path: shared_media/leader_folders/items/{userId}. The leader whose
+    // users/{userId}.AuthID matches, or an area admin, may write the row.
+    function isOwnLeaderMediaFolder(userId) {
+      return request.auth != null &&
+        get(/databases/$(database)/documents/users/$(userId)).data.AuthID
+          == request.auth.uid;
+    }
+
+    match /shared_media/leader_folders/items/{userId} {
+      allow read: if request.auth != null;
+      allow create, update: if isAreaAdmin() || isAdmin() ||
+        isOwnLeaderMediaFolder(userId);
     }
 
     // Cell groups: guest-safe head readable by all; roster is signed-in only.

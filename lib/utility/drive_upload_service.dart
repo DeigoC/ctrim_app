@@ -49,6 +49,19 @@ class DriveUploadedImage {
   final String name;
 }
 
+/// A Drive folder the web app created under the upload root.
+class DriveEnsuredFolder {
+  const DriveEnsuredFolder({
+    required this.folderId,
+    required this.url,
+    required this.name,
+  });
+
+  final String folderId;
+  final String url;
+  final String name;
+}
+
 /// One image already in the upload folder.
 class DriveExistingImage {
   const DriveExistingImage({
@@ -169,14 +182,89 @@ class DriveUploadService {
     );
   }
 
+  /// Creates a child folder under [parentFolderId], or under the upload root
+  /// when [parentFolderId] is null.
+  Future<DriveEnsuredFolder> ensureFolder({
+    required String name,
+    String? parentFolderId,
+  }) async {
+    final trimmedName = name.trim();
+    if (trimmedName.isEmpty) {
+      throw DriveUploadException('Folder name is required.');
+    }
+    final uri = _webAppUri();
+    final payload = <String, String>{
+      'secret': DriveUploadConfig.secret.trim(),
+      'action': 'ensureFolder',
+      'name': trimmedName,
+    };
+    final parent = parentFolderId?.trim() ?? '';
+    if (parent.isNotEmpty) {
+      payload['parentFolderId'] = parent;
+    }
+    final http.Response response;
+    try {
+      response = await http
+          .post(
+            uri,
+            headers: const {'Content-Type': 'text/plain'},
+            body: jsonEncode(payload),
+          )
+          .timeout(const Duration(seconds: 30));
+    } on TimeoutException {
+      throw DriveUploadException(
+        'Creating the folder timed out. Check your connection and try again.',
+      );
+    } catch (error, stack) {
+      debugPrint('Drive ensureFolder failed: $error\n$stack');
+      throw DriveUploadException(
+        'Could not create the photo folder. Check your connection and try again.',
+      );
+    }
+    final body = _decodeObject(
+      response,
+      fallback: 'The upload service did not return a folder id.',
+    );
+    if (body['success'] != true) {
+      throw DriveUploadException(_errorText(body, 'Could not create folder.'));
+    }
+    final folderId = body['folderId'];
+    if (folderId is! String || folderId.isEmpty) {
+      throw DriveUploadException(
+          'The upload service did not return a folder id.');
+    }
+    final url = body['url'];
+    final folderName = body['name'];
+    return DriveEnsuredFolder(
+      folderId: folderId,
+      url: url is String && url.isNotEmpty
+          ? url
+          : 'https://drive.google.com/drive/folders/$folderId',
+      name: folderName is String && folderName.isNotEmpty
+          ? folderName
+          : trimmedName,
+    );
+  }
+
   /// POSTs [image] as text/plain JSON so the browser skips the CORS preflight.
-  Future<DriveUploadedImage> upload(PreparedDriveImage image) async {
+  ///
+  /// [folderId] must be under the script `FOLDER_ID` root (usually the
+  /// leader's current month folder).
+  Future<DriveUploadedImage> upload(
+    PreparedDriveImage image, {
+    required String folderId,
+  }) async {
+    final targetFolderId = folderId.trim();
+    if (targetFolderId.isEmpty) {
+      throw DriveUploadException('Upload folder is missing.');
+    }
     final uri = _webAppUri();
     final payload = jsonEncode(<String, String>{
       'secret': DriveUploadConfig.secret.trim(),
       'fileName': image.fileName,
       'mimeType': image.mimeType,
       'base64': base64Encode(image.bytes),
+      'folderId': targetFolderId,
     });
     final http.Response response;
     try {
@@ -218,13 +306,20 @@ class DriveUploadService {
     );
   }
 
-  /// Photos already in the upload folder, newest first.
-  Future<List<DriveExistingImage>> listImages() async {
+  /// Photos already in [folderId], newest first.
+  Future<List<DriveExistingImage>> listImages({
+    required String folderId,
+  }) async {
+    final targetFolderId = folderId.trim();
+    if (targetFolderId.isEmpty) {
+      throw DriveUploadException('Photo folder is missing.');
+    }
     final base = _webAppUri();
     final uri = base.replace(
       queryParameters: <String, String>{
         ...base.queryParameters,
         'secret': DriveUploadConfig.secret.trim(),
+        'folderId': targetFolderId,
       },
     );
     final http.Response response;

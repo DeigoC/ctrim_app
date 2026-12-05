@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../models/event/event_head.dart';
 import '../../src/localization/app_localizations.dart';
+import '../../utility/app_context.dart';
 import '../../utility/dialog_manager.dart';
+import '../../utility/drive_upload_service.dart';
 import '../../utility/event_context.dart';
 import '../../utility/cache/local_data_manager.dart';
+import '../../utility/leader_drive_media_access.dart';
 import '../../widgets/media/image_media_slot.dart';
 import '../../widgets/media/video_media_slot.dart';
 import '../../widgets/common/action_sheet.dart';
@@ -12,6 +16,7 @@ import '../../widgets/common/app_dialog.dart';
 import '../../widgets/paired_row_list.dart';
 import 'add_media_file_page.dart';
 import 'bulk_add_media_page.dart';
+import 'drive_existing_photo_sheet.dart';
 import 'select_template_cover_page.dart';
 import '../../utility/responsive_layout.dart';
 
@@ -299,9 +304,7 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
                         SizedBox(
                           width: double.infinity,
                           child: FilledButton.icon(
-                            onPressed: () => _onBulkAddMediaTap(
-                              initialTab: BulkAddMediaTab.thisMonth,
-                            ),
+                            onPressed: _onChooseFromThisMonth,
                             icon: const Icon(Icons.photo_library_outlined,
                                 size: 18),
                             label: Text(l10n.editGalleryChooseFromThisMonth),
@@ -987,6 +990,104 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
                 ))).then((_) {
       setState(() {});
     });
+  }
+
+  void _onChooseFromThisMonth() {
+    final appContext = Provider.of<AppContext>(context, listen: false);
+    final isCellGroupPost =
+        widget.eventContext.head.cellGroupIDs.isNotEmpty;
+    if (isCellGroupPost &&
+        LeaderDriveMediaAccess.canUseLeaderMonthPicker(appContext)) {
+      _onChooseLeaderMonthPhotos(appContext);
+      return;
+    }
+    _onBulkAddMediaTap(initialTab: BulkAddMediaTab.thisMonth);
+  }
+
+  Future<void> _onChooseLeaderMonthPhotos(AppContext appContext) async {
+    final String? monthFolderId;
+    try {
+      monthFolderId = await ensureLeaderMonthFolderId(
+        context: context,
+        user: appContext.currentUser,
+      );
+    } on DriveUploadException catch (error) {
+      if (!mounted) return;
+      await DialogManager.showAlertDialog(
+        context: context,
+        title: 'Could not open your photo folder',
+        content: error.message,
+        isError: true,
+      );
+      return;
+    }
+    if (monthFolderId == null || !mounted) return;
+    final folderId = monthFolderId;
+
+    List<DriveExistingImage>? images;
+    final ok = await DialogManager.runWithProgressDialog(
+      context: context,
+      title: 'Choose from this month',
+      subtitle: 'Loading your photos…',
+      errorTitle: 'Could not load photos',
+      action: () async {
+        images = await DriveUploadService().listImages(folderId: folderId);
+      },
+    );
+    if (!ok || !mounted) return;
+    final list = images ?? const <DriveExistingImage>[];
+    if (list.isEmpty) {
+      await DialogManager.showAlertDialog(
+        context: context,
+        title: 'No photos yet',
+        content:
+            'Upload a photo first, or add one with More ways to add → Add image.',
+      );
+      return;
+    }
+
+    final existing = <String>{
+      for (final item in widget.eventContext.media.allMedia)
+        if (item['src'] is String) item['src'] as String,
+      for (final item in widget.eventContext.head.media)
+        if (item['src'] is String) item['src'] as String,
+    };
+    final selected = await showDriveExistingPhotoMultiSheet(
+      context: context,
+      images: list,
+      alreadyAddedUrls: existing,
+    );
+    if (selected == null || selected.isEmpty || !mounted) return;
+
+    var added = 0;
+    for (final src in selected) {
+      if (existing.contains(src)) continue;
+      widget.eventContext.media.addMediaFile({
+        'title': '',
+        'src': src,
+        'type': 'img',
+      });
+      widget.eventContext.head.addKeyMediaIfRoom(
+        type: 'img',
+        src: src,
+        title: '',
+        thumbnail: '',
+      );
+      existing.add(src);
+      added++;
+    }
+    if (added > 0) {
+      widget.eventContext.allowSavingOfTheEdit();
+      setState(() {});
+      _shouldBeAbleToSave();
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(added > 0 ? 'Added $added' : 'Nothing added.'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   void _onBulkAddMediaTap({

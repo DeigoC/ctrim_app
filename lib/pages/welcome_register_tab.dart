@@ -46,8 +46,6 @@ class WelcomeRegisterTab extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: 24),
-
-            // Email Field
             TextFormField(
               controller: emailController,
               keyboardType: TextInputType.emailAddress,
@@ -60,25 +58,6 @@ class WelcomeRegisterTab extends StatelessWidget {
                   Icons.email_outlined,
                   color: colorScheme.onSurfaceVariant,
                 ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(color: colorScheme.outline),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(color: colorScheme.outline),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(color: colorScheme.primary, width: 2),
-                ),
-                errorBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(color: colorScheme.error),
-                ),
-                filled: true,
-                fillColor:
-                    colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
               ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
@@ -92,10 +71,7 @@ class WelcomeRegisterTab extends StatelessWidget {
               },
               onFieldSubmitted: (_) => passwordFocusNode.requestFocus(),
             ),
-
-            const SizedBox(height: 20),
-
-            // Password Field
+            const SizedBox(height: 16),
             TextFormField(
               controller: passwordController,
               focusNode: passwordFocusNode,
@@ -116,25 +92,6 @@ class WelcomeRegisterTab extends StatelessWidget {
                     color: colorScheme.onSurfaceVariant,
                   ),
                 ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(color: colorScheme.outline),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(color: colorScheme.outline),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(color: colorScheme.primary, width: 2),
-                ),
-                errorBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(color: colorScheme.error),
-                ),
-                filled: true,
-                fillColor:
-                    colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
               ),
               validator: (value) {
                 if (value == null || value.isEmpty) {
@@ -147,10 +104,7 @@ class WelcomeRegisterTab extends StatelessWidget {
               },
               onFieldSubmitted: (_) => confirmPasswordFocusNode.requestFocus(),
             ),
-
-            const SizedBox(height: 20),
-
-            // Confirm Password Field
+            const SizedBox(height: 16),
             TextFormField(
               controller: confirmPasswordController,
               focusNode: confirmPasswordFocusNode,
@@ -173,25 +127,6 @@ class WelcomeRegisterTab extends StatelessWidget {
                     color: colorScheme.onSurfaceVariant,
                   ),
                 ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(color: colorScheme.outline),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(color: colorScheme.outline),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(color: colorScheme.primary, width: 2),
-                ),
-                errorBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(color: colorScheme.error),
-                ),
-                filled: true,
-                fillColor:
-                    colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
               ),
               validator: (value) {
                 if (value == null || value.isEmpty) {
@@ -204,58 +139,27 @@ class WelcomeRegisterTab extends StatelessWidget {
               },
               onFieldSubmitted: (_) => onRegister(),
             ),
-
-            const SizedBox(height: 32),
-
-            // Register Button
+            const SizedBox(height: 28),
             SizedBox(
               height: 56,
               child: FilledButton(
                 onPressed: isLoading ? null : onRegister,
-                style: FilledButton.styleFrom(
-                  backgroundColor: colorScheme.primary,
-                  foregroundColor: colorScheme.onPrimary,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  elevation: 2,
-                ),
                 child: isLoading
                     ? SizedBox(
-                        height: 24,
-                        width: 24,
+                        height: 22,
+                        width: 22,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           valueColor: AlwaysStoppedAnimation<Color>(
-                              colorScheme.onPrimary),
+                            colorScheme.onPrimary,
+                          ),
                         ),
                       )
-                    : Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.person_add,
-                            size: 20,
-                            color: colorScheme.onPrimary,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Create Account',
-                            style: theme.textTheme.labelLarge?.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: colorScheme.onPrimary,
-                            ),
-                          ),
-                        ],
-                      ),
+                    : const Text('Create Account'),
               ),
             ),
-
-            const SizedBox(height: 24),
-
-            // Legal Section (only for web)
+            const SizedBox(height: 20),
             if (kIsWeb) _buildLegalStuffSection(theme, colorScheme),
-
             const SizedBox(height: 32),
           ],
         ),
@@ -264,53 +168,55 @@ class WelcomeRegisterTab extends StatelessWidget {
   }
 
   Widget _buildLegalStuffSection(ThemeData theme, ColorScheme colorScheme) {
-    return Container(
-      padding: const EdgeInsets.all(16),
+    return DecoratedBox(
       decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+        color: colorScheme.surfaceContainerLow.withValues(alpha: 0.65),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: colorScheme.outlineVariant,
-          width: 1,
-        ),
+        border: Border.all(color: colorScheme.outlineVariant),
       ),
-      child: RichText(
-        textAlign: TextAlign.center,
-        text: TextSpan(
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: colorScheme.onSurfaceVariant,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: RichText(
+          textAlign: TextAlign.center,
+          text: TextSpan(
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+            children: <TextSpan>[
+              const TextSpan(
+                text: 'By creating an account, you agree to our ',
+              ),
+              TextSpan(
+                text: 'Terms and Conditions',
+                style: TextStyle(
+                  color: colorScheme.primary,
+                  decoration: TextDecoration.underline,
+                  fontWeight: FontWeight.w500,
+                ),
+                recognizer: TapGestureRecognizer()
+                  ..onTap = () {
+                    launchUrlString(
+                      'https://ctrim-terms-and-conditions.web.app',
+                    );
+                  },
+              ),
+              const TextSpan(text: ' and '),
+              TextSpan(
+                text: 'Privacy Policy',
+                style: TextStyle(
+                  color: colorScheme.primary,
+                  decoration: TextDecoration.underline,
+                  fontWeight: FontWeight.w500,
+                ),
+                recognizer: TapGestureRecognizer()
+                  ..onTap = () {
+                    launchUrlString(
+                      'https://www.freeprivacypolicy.com/live/fca9721d-4812-408f-b30b-56811f3f651b',
+                    );
+                  },
+              ),
+            ],
           ),
-          children: <TextSpan>[
-            const TextSpan(
-              text: 'By creating an account, you agree to our ',
-            ),
-            TextSpan(
-              text: 'Terms and Conditions',
-              style: TextStyle(
-                color: colorScheme.primary,
-                decoration: TextDecoration.underline,
-                fontWeight: FontWeight.w500,
-              ),
-              recognizer: TapGestureRecognizer()
-                ..onTap = () {
-                  launchUrlString('https://ctrim-terms-and-conditions.web.app');
-                },
-            ),
-            const TextSpan(text: ' and '),
-            TextSpan(
-              text: 'Privacy Policy',
-              style: TextStyle(
-                color: colorScheme.primary,
-                decoration: TextDecoration.underline,
-                fontWeight: FontWeight.w500,
-              ),
-              recognizer: TapGestureRecognizer()
-                ..onTap = () {
-                  launchUrlString(
-                      'https://www.freeprivacypolicy.com/live/fca9721d-4812-408f-b30b-56811f3f651b');
-                },
-            ),
-          ],
         ),
       ),
     );

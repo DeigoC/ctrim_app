@@ -2,16 +2,28 @@
  * Public image upload for the CTRIM web app.
  *
  * Script properties (Project settings → Script properties):
- *   FOLDER_ID      Drive folder that receives the files
+ *   FOLDER_ID      Drive root for every user-uploaded file
  *   UPLOAD_SECRET  shared secret the web app sends in the JSON body
+ *
+ * Tree: FOLDER_ID / {user folder} / {yyyy-mm} / files
  *
  * Flutter web posts a JSON string with Content-Type: text/plain.
  * Apps Script web apps do not answer OPTIONS, so application/json
  * would be blocked by the browser before this function runs.
+ *
+ * doPost actions:
+ *   ensureFolder — create a child under a parent (defaults to FOLDER_ID)
+ *   upload (default) — create a shared file in folderId
+ *
+ * doGet — list images in folderId (newest first, capped)
+ *
+ * Any folderId must sit under FOLDER_ID (root or a descendant). The script
+ * does not decide which user may use which folder; the app does.
  */
 
 var MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
 var LIST_LIMIT = 50;
+var MAX_PARENT_WALK = 20;
 var ALLOWED_MIME = {
   'image/jpeg': true,
   'image/png': true,
@@ -29,38 +41,14 @@ function doPost(e) {
       return jsonResponse_({ success: false, error: 'Unauthorized.' });
     }
 
-    var fileName = String(body.fileName || '').trim();
-    var mimeType = String(body.mimeType || '').trim().toLowerCase();
-    var base64 = stripDataUrl_(body.base64);
-    if (!fileName || !mimeType || !base64) {
-      return jsonResponse_({
-        success: false,
-        error: 'Missing fileName, mimeType, or base64.'
-      });
+    var action = String(body.action || 'upload').trim();
+    if (action === 'ensureFolder') {
+      return ensureFolderResponse_(body);
     }
-    if (!ALLOWED_MIME[mimeType]) {
-      return jsonResponse_({ success: false, error: 'Unsupported image type.' });
+    if (action !== 'upload') {
+      return jsonResponse_({ success: false, error: 'Unknown action.' });
     }
-
-    var bytes = Utilities.base64Decode(base64);
-    if (!bytes || bytes.length === 0) {
-      return jsonResponse_({ success: false, error: 'Empty image.' });
-    }
-    if (bytes.length > MAX_UPLOAD_BYTES) {
-      return jsonResponse_({ success: false, error: 'File is over 15 MB.' });
-    }
-
-    var folder = uploadFolder_();
-    var blob = Utilities.newBlob(bytes, mimeType, safeFileName_(fileName));
-    var file = folder.createFile(blob);
-    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    var id = file.getId();
-    return jsonResponse_({
-      success: true,
-      fileId: id,
-      url: publicImageUrl_(id),
-      name: file.getName()
-    });
+    return uploadResponse_(body);
   } catch (err) {
     return jsonResponse_({ success: false, error: errorMessage_(err) });
   }
@@ -68,12 +56,17 @@ function doPost(e) {
 
 function doGet(e) {
   try {
-    var secret = e && e.parameter ? e.parameter.secret : '';
-    if (!secretMatches_(secret)) {
+    var params = e && e.parameter ? e.parameter : {};
+    if (!secretMatches_(params.secret)) {
       return jsonResponse_({ success: false, error: 'Unauthorized.' });
     }
 
-    var folder = uploadFolder_();
+    var folderId = String(params.folderId || '').trim();
+    if (!folderId) {
+      return jsonResponse_({ success: false, error: 'Missing folderId.' });
+    }
+    var folder = folderUnderRoot_(folderId);
+
     var iterator = folder.getFiles();
     var images = [];
     while (iterator.hasNext()) {
@@ -108,12 +101,114 @@ function doGet(e) {
   }
 }
 
-function uploadFolder_() {
+function ensureFolderResponse_(body) {
+  var name = String(body.name || '').trim();
+  if (!name) {
+    return jsonResponse_({ success: false, error: 'Missing folder name.' });
+  }
+  var parentId = String(body.parentFolderId || '').trim();
+  var parent = parentId ? folderUnderRoot_(parentId) : rootFolder_();
+  var folder = parent.createFolder(safeFolderName_(name));
+  var id = folder.getId();
+  return jsonResponse_({
+    success: true,
+    folderId: id,
+    url: folderUrl_(id),
+    name: folder.getName()
+  });
+}
+
+function uploadResponse_(body) {
+  var fileName = String(body.fileName || '').trim();
+  var mimeType = String(body.mimeType || '').trim().toLowerCase();
+  var base64 = stripDataUrl_(body.base64);
+  var folderId = String(body.folderId || '').trim();
+  if (!fileName || !mimeType || !base64) {
+    return jsonResponse_({
+      success: false,
+      error: 'Missing fileName, mimeType, or base64.'
+    });
+  }
+  if (!folderId) {
+    return jsonResponse_({ success: false, error: 'Missing folderId.' });
+  }
+  if (!ALLOWED_MIME[mimeType]) {
+    return jsonResponse_({ success: false, error: 'Unsupported image type.' });
+  }
+
+  var bytes = Utilities.base64Decode(base64);
+  if (!bytes || bytes.length === 0) {
+    return jsonResponse_({ success: false, error: 'Empty image.' });
+  }
+  if (bytes.length > MAX_UPLOAD_BYTES) {
+    return jsonResponse_({ success: false, error: 'File is over 15 MB.' });
+  }
+
+  var folder = folderUnderRoot_(folderId);
+  var blob = Utilities.newBlob(bytes, mimeType, safeFileName_(fileName));
+  var file = folder.createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  var id = file.getId();
+  return jsonResponse_({
+    success: true,
+    fileId: id,
+    url: publicImageUrl_(id),
+    name: file.getName()
+  });
+}
+
+function rootFolderId_() {
   var folderId = PropertiesService.getScriptProperties().getProperty('FOLDER_ID');
   if (!folderId) {
     throw new Error('Upload folder is not configured.');
   }
-  return DriveApp.getFolderById(folderId);
+  return folderId;
+}
+
+function rootFolder_() {
+  return DriveApp.getFolderById(rootFolderId_());
+}
+
+/**
+ * Returns the folder when it is FOLDER_ID or a descendant.
+ * Walks parents with a depth cap so month folders (and deeper nests) work.
+ */
+function folderUnderRoot_(folderId) {
+  var id = String(folderId || '').trim();
+  if (!id) {
+    throw new Error('Missing folderId.');
+  }
+  var rootId = rootFolderId_();
+  if (id === rootId) {
+    return DriveApp.getFolderById(id);
+  }
+  if (!isUnderRoot_(id, rootId)) {
+    throw new Error('Folder is outside the upload root.');
+  }
+  return DriveApp.getFolderById(id);
+}
+
+function isUnderRoot_(folderId, rootId) {
+  var current;
+  try {
+    current = DriveApp.getFolderById(folderId);
+  } catch (err) {
+    throw new Error('Folder was not found.');
+  }
+  var depth = 0;
+  while (depth < MAX_PARENT_WALK) {
+    var parents = current.getParents();
+    if (!parents.hasNext()) {
+      return false;
+    }
+    var parent = parents.next();
+    if (parent.getId() === rootId) {
+      return true;
+    }
+    current = parent;
+    depth++;
+  }
+  return false;
 }
 
 function secretMatches_(provided) {
@@ -148,8 +243,22 @@ function safeFileName_(name) {
   return cleaned;
 }
 
+function safeFolderName_(name) {
+  var cleaned = String(name || '')
+    .replace(/[\\/:*?"<>|]/g, '_')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!cleaned || cleaned === '.' || cleaned === '..') cleaned = 'folder';
+  if (cleaned.length > 100) cleaned = cleaned.substring(0, 100);
+  return cleaned;
+}
+
 function publicImageUrl_(fileId) {
   return 'https://lh3.googleusercontent.com/d/' + fileId;
+}
+
+function folderUrl_(folderId) {
+  return 'https://drive.google.com/drive/folders/' + folderId;
 }
 
 function jsonResponse_(payload) {

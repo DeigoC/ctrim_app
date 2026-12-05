@@ -5,13 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../utility/app_context.dart';
 import '../../utility/dialog_manager.dart';
-import '../../utility/drive_upload_config.dart';
 import '../../utility/drive_upload_policy.dart';
 import '../../utility/drive_upload_service.dart';
 import '../../utility/event_context.dart';
+import '../../utility/leader_drive_media_access.dart';
 import '../../utility/network_image_helper.dart';
 import '../../utility/responsive_layout.dart';
 import '../../widgets/common/app_dialog.dart';
@@ -64,8 +66,12 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
   Timer? _autoTestTimer;
   final DriveUploadService _driveUpload = DriveUploadService();
 
-  bool get _canUploadPhoto =>
-      kIsWeb && !_isVideo && DriveUploadConfig.isConfigured;
+  bool get _canUploadPhoto {
+    if (!kIsWeb || _isVideo) return false;
+    return LeaderDriveMediaAccess.canUseLeaderUpload(
+      Provider.of<AppContext>(context, listen: false),
+    );
+  }
 
   void _popRouteAfterAllowing({Object? result}) {
     setState(() => _allowPop = true);
@@ -746,6 +752,26 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
       return;
     }
 
+    final appContext = Provider.of<AppContext>(context, listen: false);
+    final String? monthFolderId;
+    try {
+      monthFolderId = await ensureLeaderMonthFolderId(
+        context: context,
+        user: appContext.currentUser,
+      );
+    } on DriveUploadException catch (error) {
+      if (!mounted) return;
+      await DialogManager.showAlertDialog(
+        context: context,
+        title: 'Could not open your photo folder',
+        content: error.message,
+        isError: true,
+      );
+      return;
+    }
+    if (monthFolderId == null || !mounted) return;
+    final folderId = monthFolderId;
+
     final bool compress = action == DriveUploadAction.compress;
     final int total = compress ? 2 : 1;
     String? uploadedUrl;
@@ -764,7 +790,10 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
         if (compress) {
           onProgress(completed: 1, total: total, message: 'Uploading…');
         }
-        final uploaded = await _driveUpload.upload(prepared);
+        final uploaded = await _driveUpload.upload(
+          prepared,
+          folderId: folderId,
+        );
         uploadedUrl = uploaded.url;
         onProgress(completed: total, total: total, message: 'Done');
       },
@@ -775,6 +804,26 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
 
   Future<void> _onChooseExisting() async {
     if (!_canUploadPhoto) return;
+    final appContext = Provider.of<AppContext>(context, listen: false);
+    final String? monthFolderId;
+    try {
+      monthFolderId = await ensureLeaderMonthFolderId(
+        context: context,
+        user: appContext.currentUser,
+      );
+    } on DriveUploadException catch (error) {
+      if (!mounted) return;
+      await DialogManager.showAlertDialog(
+        context: context,
+        title: 'Could not open your photo folder',
+        content: error.message,
+        isError: true,
+      );
+      return;
+    }
+    if (monthFolderId == null || !mounted) return;
+    final folderId = monthFolderId;
+
     List<DriveExistingImage>? images;
     final bool ok = await DialogManager.runWithProgressDialog(
       context: context,
@@ -782,7 +831,7 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
       subtitle: 'Loading photos…',
       errorTitle: 'Could not load photos',
       action: () async {
-        images = await _driveUpload.listImages();
+        images = await _driveUpload.listImages(folderId: folderId);
       },
     );
     if (!ok || !mounted) return;
@@ -791,7 +840,7 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
       await DialogManager.showAlertDialog(
         context: context,
         title: 'No photos yet',
-        content: 'The shared folder does not have any photos to reuse.',
+        content: 'Your folder does not have any photos this month yet.',
       );
       return;
     }

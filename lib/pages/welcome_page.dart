@@ -80,63 +80,60 @@ class _WelcomePageState extends State<WelcomePage>
     _tabController = TabController(length: 2, vsync: this);
     _appContext = Provider.of<AppContext>(context, listen: false);
 
-    // Initialize animation controllers
+    // Snappy functional motion — easeOutCubic family (no elastic bounce).
     _heroAnimationController = AnimationController(
-      duration: const Duration(milliseconds: 1200),
+      duration: const Duration(milliseconds: 560),
       vsync: this,
     );
 
     _contentAnimationController = AnimationController(
-      duration: const Duration(milliseconds: 800),
+      duration: const Duration(milliseconds: 420),
       vsync: this,
     );
 
-    // Hero animations
     _heroFadeAnimation = Tween<double>(
       begin: 0.0,
       end: 1.0,
     ).animate(CurvedAnimation(
       parent: _heroAnimationController,
-      curve: const Interval(0.0, 0.6, curve: Curves.easeOut),
+      curve: Curves.easeOutCubic,
     ));
 
     _heroScaleAnimation = Tween<double>(
-      begin: 0.8,
+      begin: 0.96,
       end: 1.0,
     ).animate(CurvedAnimation(
       parent: _heroAnimationController,
-      curve: const Interval(0.0, 0.6, curve: Curves.elasticOut),
+      curve: Curves.easeOutCubic,
     ));
 
-    // Content animations
     _contentFadeAnimation = Tween<double>(
       begin: 0.0,
       end: 1.0,
     ).animate(CurvedAnimation(
       parent: _contentAnimationController,
-      curve: Curves.easeInOut,
+      curve: Curves.easeOutCubic,
     ));
 
     _contentSlideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.3),
+      begin: const Offset(0, 0.04),
       end: Offset.zero,
     ).animate(CurvedAnimation(
       parent: _contentAnimationController,
       curve: Curves.easeOutCubic,
     ));
 
-    // Start animations
     _startAnimations();
   }
 
   void _startAnimations() {
-    Future.delayed(const Duration(milliseconds: 300), () {
+    Future.delayed(const Duration(milliseconds: 80), () {
       if (mounted) {
         _heroAnimationController.forward();
       }
     });
 
-    Future.delayed(const Duration(milliseconds: 600), () {
+    Future.delayed(const Duration(milliseconds: 180), () {
       if (mounted) {
         _contentAnimationController.forward();
       }
@@ -163,36 +160,74 @@ class _WelcomePageState extends State<WelcomePage>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final size = MediaQuery.of(context).size;
-
-    // Responsive padding
-    final double horizontalPadding = ResponsiveLayout.horizontalGutter(
-        size.width,
-        style: GutterStyle.medium,
-        narrowPadding: 24.0);
+    final isWide = ResponsiveLayout.isWideScreenOf(context);
 
     return Scaffold(
       backgroundColor: colorScheme.surface,
-      body: SafeArea(
-        child: _isWaitingForVerification
-            ? WelcomeWaitingVerification(
+      body: _isWaitingForVerification
+          ? SafeArea(
+              child: WelcomeWaitingVerification(
                 theme: theme,
                 colorScheme: colorScheme,
                 email: _tecRegistrationEmail.text.trim(),
                 isLoading: _isLoading,
                 onRefresh: _onRefreshVerificationClick,
-              )
-            : _buildMainContent(theme, colorScheme, horizontalPadding),
-      ),
+              ),
+            )
+          : isWide
+              ? _buildWideContent(theme, colorScheme)
+              : SafeArea(
+                  child: _buildCompactContent(theme, colorScheme),
+                ),
     );
   }
 
-  Widget _buildMainContent(
-      ThemeData theme, ColorScheme colorScheme, double horizontalPadding) {
+  Widget _buildWideContent(ThemeData theme, ColorScheme colorScheme) {
+    return Row(
+      children: [
+        Expanded(
+          flex: 5,
+          child: WelcomeHeroHeader(
+            theme: theme,
+            colorScheme: colorScheme,
+            fadeAnimation: _heroFadeAnimation,
+            scaleAnimation: _heroScaleAnimation,
+            atmosphere: true,
+          ),
+        ),
+        Expanded(
+          flex: 4,
+          child: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: ResponsiveLayout.loginMaxWidth,
+                ),
+                child: _buildAuthColumn(
+                  theme: theme,
+                  colorScheme: colorScheme,
+                  horizontalPadding: 32,
+                  includeCompactHero: false,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCompactContent(ThemeData theme, ColorScheme colorScheme) {
+    final size = MediaQuery.of(context).size;
+    final horizontalPadding = ResponsiveLayout.horizontalGutter(
+      size.width,
+      style: GutterStyle.medium,
+      narrowPadding: 24.0,
+    );
+
     return NestedScrollView(
       headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
         return [
-          // Hero Header Section - Collapsible
           SliverToBoxAdapter(
             child: WelcomeHeroHeader(
               theme: theme,
@@ -201,8 +236,6 @@ class _WelcomePageState extends State<WelcomePage>
               scaleAnimation: _heroScaleAnimation,
             ),
           ),
-
-          // Tab Bar - Sticky
           SliverPersistentHeader(
             pinned: true,
             delegate: StickyTabBarDelegate(
@@ -211,48 +244,14 @@ class _WelcomePageState extends State<WelcomePage>
                 builder: (context, child) {
                   return Opacity(
                     opacity: _contentFadeAnimation.value,
-                    child: Container(
+                    child: ColoredBox(
                       color: colorScheme.surface,
-                      padding: EdgeInsets.symmetric(
-                          horizontal: horizontalPadding, vertical: 8),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: colorScheme.surfaceContainerHighest
-                              .withValues(alpha: 0.5),
-                          borderRadius: BorderRadius.circular(16),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: horizontalPadding,
+                          vertical: 8,
                         ),
-                        child: TabBar(
-                          controller: _tabController,
-                          indicator: BoxDecoration(
-                            color: colorScheme.primary,
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          labelColor: colorScheme.onPrimary,
-                          unselectedLabelColor: colorScheme.onSurfaceVariant,
-                          labelStyle: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                          unselectedLabelStyle: theme.textTheme.titleMedium,
-                          indicatorSize: TabBarIndicatorSize.tab,
-                          labelPadding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 8),
-                          tabs: const [
-                            Tab(
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 8),
-                                child: Text('Sign Up'),
-                              ),
-                            ),
-                            Tab(
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 8),
-                                child: Text('Sign In'),
-                              ),
-                            ),
-                          ],
-                        ),
+                        child: _buildTabBar(theme, colorScheme),
                       ),
                     ),
                   );
@@ -262,66 +261,162 @@ class _WelcomePageState extends State<WelcomePage>
           ),
         ];
       },
-      body: AnimatedBuilder(
-        animation: _contentSlideAnimation,
-        builder: (context, child) {
-          return SlideTransition(
-            position: _contentSlideAnimation,
-            child: FadeTransition(
-              opacity: _contentFadeAnimation,
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-                child: TabBarView(
-                  controller: _tabController,
-                  children: [
-                    WelcomeRegisterTab(
-                      theme: theme,
-                      colorScheme: colorScheme,
-                      formKey: _registrationFormKey,
-                      emailController: _tecRegistrationEmail,
-                      passwordController: _tecRegistrationPassword,
-                      confirmPasswordController:
-                          _tecRegistrationPasswordConfirmation,
-                      passwordFocusNode: _fnRegisterPassword,
-                      confirmPasswordFocusNode: _fnConfirmPassword,
-                      showPassword: _showRegisterPassword,
-                      showConfirmPassword: _showConfirmPassword,
-                      isLoading: _isLoading,
-                      onTogglePassword: () {
-                        setState(() {
-                          _showRegisterPassword = !_showRegisterPassword;
-                        });
-                      },
-                      onToggleConfirmPassword: () {
-                        setState(() {
-                          _showConfirmPassword = !_showConfirmPassword;
-                        });
-                      },
-                      onRegister: _registerClick,
-                    ),
-                    WelcomeLoginTab(
-                      theme: theme,
-                      colorScheme: colorScheme,
-                      formKey: _loginFormKey,
-                      emailController: _tecLoginEmail,
-                      passwordController: _tecLoginPassword,
-                      passwordFocusNode: _fnLoginPassword,
-                      showPassword: _showLoginPassword,
-                      isLoading: _isLoading,
-                      onTogglePassword: () {
-                        setState(() {
-                          _showLoginPassword = !_showLoginPassword;
-                        });
-                      },
-                      onLogin: _loginClick,
-                      onForgotEmail: _onForgotEmailClick,
-                    ),
-                  ],
-                ),
-              ),
+      body: _buildAnimatedTabViews(
+        theme: theme,
+        colorScheme: colorScheme,
+        horizontalPadding: horizontalPadding,
+      ),
+    );
+  }
+
+  Widget _buildAuthColumn({
+    required ThemeData theme,
+    required ColorScheme colorScheme,
+    required double horizontalPadding,
+    required bool includeCompactHero,
+  }) {
+    return Column(
+      children: [
+        if (includeCompactHero)
+          WelcomeHeroHeader(
+            theme: theme,
+            colorScheme: colorScheme,
+            fadeAnimation: _heroFadeAnimation,
+            scaleAnimation: _heroScaleAnimation,
+          ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            horizontalPadding,
+            includeCompactHero ? 0 : 28,
+            horizontalPadding,
+            8,
+          ),
+          child: AnimatedBuilder(
+            animation: _contentFadeAnimation,
+            builder: (context, child) {
+              return Opacity(
+                opacity: _contentFadeAnimation.value,
+                child: child,
+              );
+            },
+            child: _buildTabBar(theme, colorScheme),
+          ),
+        ),
+        Expanded(
+          child: _buildAnimatedTabViews(
+            theme: theme,
+            colorScheme: colorScheme,
+            horizontalPadding: horizontalPadding,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTabBar(ThemeData theme, ColorScheme colorScheme) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerLow.withValues(alpha: 0.85),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colorScheme.outlineVariant),
+      ),
+      child: TabBar(
+        controller: _tabController,
+        indicator: BoxDecoration(
+          color: colorScheme.primary,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        indicatorSize: TabBarIndicatorSize.tab,
+        dividerColor: Colors.transparent,
+        labelColor: colorScheme.onPrimary,
+        unselectedLabelColor: colorScheme.onSurfaceVariant,
+        labelStyle: theme.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
+        unselectedLabelStyle: theme.textTheme.titleMedium,
+        labelPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        tabs: const [
+          Tab(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Text('Sign Up'),
             ),
-          );
-        },
+          ),
+          Tab(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Text('Sign In'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAnimatedTabViews({
+    required ThemeData theme,
+    required ColorScheme colorScheme,
+    required double horizontalPadding,
+  }) {
+    return AnimatedBuilder(
+      animation: _contentSlideAnimation,
+      builder: (context, child) {
+        return SlideTransition(
+          position: _contentSlideAnimation,
+          child: FadeTransition(
+            opacity: _contentFadeAnimation,
+            child: child,
+          ),
+        );
+      },
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+        child: TabBarView(
+          controller: _tabController,
+          children: [
+            WelcomeRegisterTab(
+              theme: theme,
+              colorScheme: colorScheme,
+              formKey: _registrationFormKey,
+              emailController: _tecRegistrationEmail,
+              passwordController: _tecRegistrationPassword,
+              confirmPasswordController: _tecRegistrationPasswordConfirmation,
+              passwordFocusNode: _fnRegisterPassword,
+              confirmPasswordFocusNode: _fnConfirmPassword,
+              showPassword: _showRegisterPassword,
+              showConfirmPassword: _showConfirmPassword,
+              isLoading: _isLoading,
+              onTogglePassword: () {
+                setState(() {
+                  _showRegisterPassword = !_showRegisterPassword;
+                });
+              },
+              onToggleConfirmPassword: () {
+                setState(() {
+                  _showConfirmPassword = !_showConfirmPassword;
+                });
+              },
+              onRegister: _registerClick,
+            ),
+            WelcomeLoginTab(
+              theme: theme,
+              colorScheme: colorScheme,
+              formKey: _loginFormKey,
+              emailController: _tecLoginEmail,
+              passwordController: _tecLoginPassword,
+              passwordFocusNode: _fnLoginPassword,
+              showPassword: _showLoginPassword,
+              isLoading: _isLoading,
+              onTogglePassword: () {
+                setState(() {
+                  _showLoginPassword = !_showLoginPassword;
+                });
+              },
+              onLogin: _loginClick,
+              onForgotEmail: _onForgotEmailClick,
+            ),
+          ],
+        ),
       ),
     );
   }
