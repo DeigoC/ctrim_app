@@ -3285,4 +3285,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loadErrorDetailsCopied => 'Error details copied';
+
+  @override
+  String get personalNotificationsPageTitle => 'Push Notifications';
+
+  @override
+  String get signedInPermalinkRequiredTitle => 'Sign in to continue';
+
+  @override
+  String get signedInPermalinkRequiredBody =>
+      'This page is for signed-in members. Sign in or create an account, then open the link again.';
+
+  @override
+  String get signedInPermalinkSignIn => 'Sign in or create account';
 }

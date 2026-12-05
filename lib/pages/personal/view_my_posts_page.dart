@@ -13,6 +13,7 @@ import '../../utility/responsive_layout.dart';
 import '../../utility/user_schedule_service.dart';
 import '../../widgets/bulletin/bulletin_setting_sheet.dart';
 import '../../widgets/common/load_progress_body.dart';
+import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../widgets/posts/post_head.dart';
 import '../../widgets/two_column_masonry.dart';
 
@@ -126,6 +127,7 @@ class _ViewMyPostsPageState extends State<ViewMyPostsPage> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: PermalinkAppBarLeading.homeOrNull(context),
         title: Text(l10n.myPostsTitle),
         backgroundColor: colorScheme.surface,
         surfaceTintColor: colorScheme.surfaceTint,

@@ -34,6 +34,17 @@ void main() {
         AppLinks.ministryPath('worship', locationId: 'belfast'),
         '/ministries/worship?location=belfast',
       );
+      expect(AppLinks.personalSchedulePath, '/personal/schedule');
+      expect(
+        AppLinks.personalMinistrySchedulePath,
+        '/personal/ministry-schedule',
+      );
+      expect(AppLinks.personalPostsPath, '/personal/posts');
+      expect(AppLinks.personalPeoplePath, '/personal/people');
+      expect(AppLinks.personalNotificationsPath, '/personal/notifications');
+      expect(AppLinks.personalPostTagsPath, '/personal/post-tags');
+      expect(AppLinks.personalPostTagPath('youth'), '/personal/post-tags/youth');
+      expect(AppLinks.personalSharePath, '/personal/share');
     });
 
     test('uses the public web origin', () {
@@ -183,6 +194,13 @@ void main() {
       expect(AppLinks.upPath('/people/u-1'), '/personal');
       expect(AppLinks.upPath('/ministries'), '/personal');
       expect(AppLinks.upPath('/donations'), '/ctrim');
+      expect(AppLinks.upPath('/personal/schedule'), '/personal');
+      expect(AppLinks.upPath('/personal/ministry-schedule'), '/personal');
+      expect(AppLinks.upPath('/personal/posts'), '/personal');
+      expect(AppLinks.upPath('/personal/people'), '/personal');
+      expect(AppLinks.upPath('/personal/notifications'), '/personal');
+      expect(AppLinks.upPath('/personal/post-tags'), '/personal');
+      expect(AppLinks.upPath('/personal/share'), '/personal');
     });
 
     test('steps a nested ministry page up to View Ministries', () {
@@ -190,6 +208,13 @@ void main() {
       expect(
         AppLinks.upPath('/ministries/worship?location=belfast'),
         '/ministries',
+      );
+    });
+
+    test('steps a nested post-tag page up to Post Tags', () {
+      expect(
+        AppLinks.upPath('/personal/post-tags/youth'),
+        '/personal/post-tags',
       );
     });
 

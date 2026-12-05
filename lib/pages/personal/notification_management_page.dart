@@ -10,6 +10,8 @@ import '../../utility/dialog_manager.dart';
 import '../../utility/notifications/notification_device_status.dart';
 import '../../utility/notifications/notification_topics.dart';
 import '../../utility/responsive_layout.dart';
+import '../../src/localization/app_localizations.dart';
+import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../widgets/responsive_content.dart';
 
 class NotificationManagementPage extends StatefulWidget {
@@ -70,9 +72,11 @@ class _NotificationManagementPageState
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Push Notifications'),
+        leading: PermalinkAppBarLeading.homeOrNull(context),
+        title: Text(l10n.personalNotificationsPageTitle),
         actions: [
           IconButton(
             onPressed: _statusLoading ? null : _refreshStatus,

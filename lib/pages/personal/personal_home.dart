@@ -31,13 +31,7 @@ import '../events/post_templates/view_templates_page.dart';
 import 'guest_registration_page.dart';
 import 'edit_profile_picture_page.dart';
 import 'login_page.dart';
-import 'notification_management_page.dart';
-import 'share_web_app_page.dart';
-import 'view_all_users_page.dart';
-import 'view_my_posts_page.dart';
-import 'view_team_rota_page.dart';
 import 'manage_user_locations_page.dart';
-import 'manage_post_tags_page.dart';
 import 'notification_schedules_page.dart';
 import '../../utility/responsive_layout.dart';
 import '../../utility/schedule_heads.dart';
@@ -398,8 +392,7 @@ class _PersonalHomeState extends State<PersonalHome> {
           icon: Icons.people_rounded,
           title: l10n.volunteersMenuTitle,
           subtitle: l10n.volunteersMenuSubtitle,
-          onTap: () => Navigator.push(context,
-              MaterialPageRoute(builder: (_) => const ViewAllUsersPage())),
+          onTap: () => AppLinks.openPersonalPeople(context),
           iconColor: colorScheme.secondary,
         ),
       );
@@ -546,8 +539,7 @@ class _PersonalHomeState extends State<PersonalHome> {
   }
 
   void _onNotificationManagerClick() {
-    Navigator.push(context,
-        MaterialPageRoute(builder: (_) => const NotificationManagementPage()));
+    AppLinks.openPersonalNotifications(context);
   }
 
   void _onUserProfileClick() {
@@ -559,18 +551,15 @@ class _PersonalHomeState extends State<PersonalHome> {
   }
 
   void _onOpenPostsClick() {
-    Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => const ViewMyPostsPage()));
+    AppLinks.openPersonalPosts(context);
   }
 
   void _onOpenTeamRotaClick() {
-    Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => const ViewTeamRotaPage()));
+    AppLinks.openPersonalMinistrySchedule(context);
   }
 
   void _openShareWebAppClick() {
-    Navigator.push(
-        context, MaterialPageRoute(builder: (_) => const ShareWebAppPage()));
+    AppLinks.openPersonalShare(context);
   }
 
   void _openViewTemplatesClick() {
@@ -604,8 +593,7 @@ class _PersonalHomeState extends State<PersonalHome> {
   }
 
   void _openManagePostTagsClick() {
-    Navigator.push(
-        context, MaterialPageRoute(builder: (_) => const ManagePostTagsPage()));
+    AppLinks.openPersonalPostTags(context);
   }
 
   void _onRegisterAccountClick() {

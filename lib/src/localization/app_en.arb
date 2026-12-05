@@ -4253,5 +4253,21 @@
   "loadErrorDetailsCopied": "Error details copied",
   "@loadErrorDetailsCopied": {
     "description": "Snack bar after copying load-error details"
+  },
+  "personalNotificationsPageTitle": "Push Notifications",
+  "@personalNotificationsPageTitle": {
+    "description": "App bar title for the Personal push-notifications settings page"
+  },
+  "signedInPermalinkRequiredTitle": "Sign in to continue",
+  "@signedInPermalinkRequiredTitle": {
+    "description": "Title when a guest opens a member-only Personal permalink"
+  },
+  "signedInPermalinkRequiredBody": "This page is for signed-in members. Sign in or create an account, then open the link again.",
+  "@signedInPermalinkRequiredBody": {
+    "description": "Explains that a Personal deep link needs a signed-in account"
+  },
+  "signedInPermalinkSignIn": "Sign in or create account",
+  "@signedInPermalinkSignIn": {
+    "description": "Button on a member-only permalink that opens registration / sign-in"
   }
 }

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/event/event_head.dart';
-import '../../pages/personal/view_user_roles_page.dart';
 import '../../utility/app_links.dart';
 import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
@@ -107,12 +106,7 @@ class PersonalSchedulePreviewCard extends StatelessWidget {
   }
 
   void _openFullSchedule(BuildContext context) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ViewUserRolesPage(selectedUser: appContext.currentUser),
-      ),
-    );
+    AppLinks.openPersonalSchedule(context);
   }
 
   void _openPost(

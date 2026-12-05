@@ -13,6 +13,7 @@ import '../../utility/app_links.dart';
 import '../../utility/schedule_heads.dart';
 import '../../utility/user_schedule_service.dart';
 import '../../widgets/common/load_progress_body.dart';
+import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../widgets/paired_row_list.dart';
 import '../../widgets/posts/post_head.dart';
 import '../../widgets/two_column_masonry.dart';
@@ -172,6 +173,7 @@ class _ViewUserRolesPageState extends State<ViewUserRolesPage> {
         initialIndex: widget.initialTab.clamp(0, 1),
         child: Scaffold(
           appBar: AppBar(
+            leading: PermalinkAppBarLeading.homeOrNull(context),
             title: Text(widget.selectedUser.fullname),
             bottom: const TabBar(
               tabs: [
@@ -191,7 +193,10 @@ class _ViewUserRolesPageState extends State<ViewUserRolesPage> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text("${widget.selectedUser.forname}'s Schedule")),
+      appBar: AppBar(
+        leading: PermalinkAppBarLeading.homeOrNull(context),
+        title: Text("${widget.selectedUser.forname}'s Schedule"),
+      ),
       body: _buildScheduleBody(),
     );
   }

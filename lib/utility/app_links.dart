@@ -25,11 +25,18 @@ class OpenMinistryArgs {
   final String? locationId;
 }
 
+/// In-app extras when opening a post-tag permalink from View Post Tags.
+class OpenPostTagArgs {
+  const OpenPostTagArgs({this.onEdit});
+
+  final VoidCallback? onEdit;
+}
+
 /// Public permalinks and in-app navigation for shareable records.
 ///
 /// Path URLs are the shareable form. Legacy `?postId=` / `?infoPage=` query
-/// params still redirect here. Editors and most Personal screens stay on
-/// [Navigator.push]; View Ministries uses `/ministries` paths like people.
+/// params still redirect here. Editors, pickers, and admin catalogues stay on
+/// [Navigator.push]. Member Personal screens use `/personal/...` paths.
 class AppLinks {
   AppLinks._();
 
@@ -92,6 +99,27 @@ class AppLinks {
 
   static const String donationsPath = '/donations';
 
+  /// My Schedule for the signed-in member.
+  static const String personalSchedulePath = '/personal/schedule';
+
+  /// Ministry Schedule (team rota) list.
+  static const String personalMinistrySchedulePath =
+      '/personal/ministry-schedule';
+
+  static const String personalPostsPath = '/personal/posts';
+
+  static const String personalPeoplePath = '/personal/people';
+
+  static const String personalNotificationsPath = '/personal/notifications';
+
+  static const String personalPostTagsPath = '/personal/post-tags';
+
+  static String personalPostTagPath(String id) =>
+      '$personalPostTagsPath/${_seg(id)}';
+
+  /// Share / add-to-home-screen — guests and members.
+  static const String personalSharePath = '/personal/share';
+
   /// Keeps a stored startup-tab index inside the four shell tabs.
   static int clampHomeTab(int index) {
     if (index < 0 || index >= homeTabSegments.length) return ctrimTab;
@@ -105,9 +133,10 @@ class AppLinks {
   ///
   /// A post opens the bulletin, a cell group opens Cell Groups, a church,
   /// topic, or testimonial opens CTRIM, and a person or View Ministries list
-  /// opens Personal. A ministry detail steps up to `/ministries`. A nested
-  /// church page (pastors, statistics, or an extra page) steps up to that
-  /// church. The shell itself is already home.
+  /// opens Personal. A ministry detail steps up to `/ministries`. Nested
+  /// Personal pages step up to `/personal` (a post-tag detail steps to the
+  /// post-tags list). A nested church page (pastors, statistics, or an extra
+  /// page) steps up to that church. The shell itself is already home.
   static String upPath(String path) {
     final uri = Uri.parse(path);
     final segments = uri.pathSegments.where((segment) => segment.isNotEmpty);
@@ -121,6 +150,12 @@ class AppLinks {
             ? homeTabPath(cellGroupsTab)
             : homeTabPath(ctrimTab);
       case 'people':
+        return homeTabPath(personalTab);
+      case 'personal':
+        if (parts.length >= 3 && parts[1] == 'post-tags') {
+          return personalPostTagsPath;
+        }
+        if (parts.length >= 2) return homeTabPath(personalTab);
         return homeTabPath(personalTab);
       case 'ministries':
         return parts.length >= 2
@@ -171,6 +206,25 @@ class AppLinks {
       '$webOrigin${ministryPath(id, locationId: locationId)}';
 
   static String donationsUrl() => '$webOrigin$donationsPath';
+
+  static String personalScheduleUrl() => '$webOrigin$personalSchedulePath';
+
+  static String personalMinistryScheduleUrl() =>
+      '$webOrigin$personalMinistrySchedulePath';
+
+  static String personalPostsUrl() => '$webOrigin$personalPostsPath';
+
+  static String personalPeopleUrl() => '$webOrigin$personalPeoplePath';
+
+  static String personalNotificationsUrl() =>
+      '$webOrigin$personalNotificationsPath';
+
+  static String personalPostTagsUrl() => '$webOrigin$personalPostTagsPath';
+
+  static String personalPostTagUrl(String id) =>
+      '$webOrigin${personalPostTagPath(id)}';
+
+  static String personalShareUrl() => '$webOrigin$personalSharePath';
 
   /// Maps legacy JSON asset paths (and current document ids) to `/info/:id`.
   static String infoDocumentIdFromPayload(String rawValue) {
@@ -316,5 +370,50 @@ class AppLinks {
       ministryPath(id, locationId: locationId),
       extra: extra,
     );
+  }
+
+  static Future<T?> openPersonalSchedule<T extends Object?>(
+    BuildContext context,
+  ) {
+    return context.push<T>(personalSchedulePath);
+  }
+
+  static Future<T?> openPersonalMinistrySchedule<T extends Object?>(
+    BuildContext context,
+  ) {
+    return context.push<T>(personalMinistrySchedulePath);
+  }
+
+  static Future<T?> openPersonalPosts<T extends Object?>(BuildContext context) {
+    return context.push<T>(personalPostsPath);
+  }
+
+  static Future<T?> openPersonalPeople<T extends Object?>(BuildContext context) {
+    return context.push<T>(personalPeoplePath);
+  }
+
+  static Future<T?> openPersonalNotifications<T extends Object?>(
+    BuildContext context,
+  ) {
+    return context.push<T>(personalNotificationsPath);
+  }
+
+  static Future<T?> openPersonalPostTags<T extends Object?>(
+    BuildContext context,
+  ) {
+    return context.push<T>(personalPostTagsPath);
+  }
+
+  static Future<T?> openPersonalPostTag<T extends Object?>(
+    BuildContext context, {
+    required String id,
+    VoidCallback? onEdit,
+  }) {
+    final extra = onEdit != null ? OpenPostTagArgs(onEdit: onEdit) : null;
+    return context.push<T>(personalPostTagPath(id), extra: extra);
+  }
+
+  static Future<T?> openPersonalShare<T extends Object?>(BuildContext context) {
+    return context.push<T>(personalSharePath);
   }
 }

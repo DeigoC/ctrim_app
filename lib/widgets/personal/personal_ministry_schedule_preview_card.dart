@@ -3,10 +3,10 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/event/event_program.dart';
-import '../../pages/personal/view_team_rota_page.dart';
 import '../../pages/personal/view_team_rota_schedule_page.dart';
 import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
+import '../../utility/app_links.dart';
 import '../../utility/catalog/user_tag_helpers.dart';
 import '../../utility/ministry_schedule_preview.dart';
 import '../../utility/team_rota.dart';
@@ -204,10 +204,7 @@ class _PersonalMinistrySchedulePreviewCardState
   }
 
   Future<void> _openFullSchedule() async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const ViewTeamRotaPage()),
-    );
+    await AppLinks.openPersonalMinistrySchedule(context);
     if (mounted) _load(silent: true);
   }
 

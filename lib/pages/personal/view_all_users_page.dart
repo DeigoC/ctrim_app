@@ -21,6 +21,7 @@ import '../../utility/catalog/volunteer_locations.dart';
 import '../../utility/volunteer_role_helpers.dart';
 import '../../utility/app_links.dart';
 import '../../widgets/common/action_sheet.dart';
+import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../widgets/personal/people_directory_band.dart';
 import '../../widgets/app_search_bar.dart';
 import '../../widgets/user_avatar.dart';
@@ -266,6 +267,7 @@ class _ViewAllUsersPageState extends State<ViewAllUsersPage> {
 
       return Scaffold(
           appBar: AppBar(
+            leading: PermalinkAppBarLeading.homeOrNull(context),
             title: _isSearching
                 ? AppSearchBar(
                     controller: _searchController,

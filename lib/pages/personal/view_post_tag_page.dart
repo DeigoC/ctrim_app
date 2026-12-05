@@ -18,6 +18,7 @@ import '../../widgets/catalog/post_tag_chip.dart';
 import '../../widgets/catalog/user_tag_graphic.dart';
 import '../../widgets/common/activity_trend_section.dart';
 import '../../widgets/common/load_progress_body.dart';
+import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../widgets/information/info_section_card.dart';
 import '../../widgets/posts/post_head.dart';
 import '../../widgets/role_access_gate.dart';
@@ -117,6 +118,7 @@ class _ViewPostTagPageState extends State<ViewPostTagPage> {
       deniedMessage: l10n.postTagsSignedInOnly,
       child: Scaffold(
         appBar: AppBar(
+          leading: PermalinkAppBarLeading.homeOrNull(context),
           title: Text(tag?.name ?? l10n.managePostTagsTitle),
           backgroundColor: colorScheme.surface,
           surfaceTintColor: colorScheme.surfaceTint,

@@ -33,6 +33,9 @@ The page is organised into clear sections so everyday options stay separate from
 | Donations | Yes (For You, and About on the CTRIM tab) | Yes |
 | Full surname on public pages | Sees a first name and surname initial, unless that person has chosen otherwise | Chooses this for their own name under Settings |
 | Create account / Sign in | Offered under **For You** | Profile header and account options |
+| Shared Personal links | Opening a My Schedule, Ministry Schedule, My Posts, Who's Who, notifications, or Post Tags link asks guests to sign in; members open the page. **Share Web App** works for everyone | Same links work while signed in |
+
+Signed-in Personal shortcuts also update the address bar (for example My Schedule under `/personal/schedule`), so a member can bookmark or share that page.
 
 For Leaders, area admins, placeholders, and a fuller access grid, see [People & roles](people-and-roles.md).
 

@@ -20,6 +20,7 @@ import '../../widgets/catalog/colored_chip.dart';
 import '../../widgets/catalog/user_tag_chip.dart';
 import '../../widgets/common/action_sheet.dart';
 import '../../widgets/common/load_progress_body.dart';
+import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../widgets/paired_row_list.dart';
 import '../../widgets/personal/team_rota_gaps_card.dart';
 import '../../widgets/personal/team_rota_post_card.dart';
@@ -167,6 +168,7 @@ class _ViewTeamRotaPageState extends State<ViewTeamRotaPage> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: PermalinkAppBarLeading.homeOrNull(context),
         title: Text(l10n.teamRota),
         backgroundColor: colorScheme.surface,
         surfaceTintColor: colorScheme.surfaceTint,

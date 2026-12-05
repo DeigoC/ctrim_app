@@ -5,6 +5,7 @@ import '../../firebase/db_managers/post_tag_db_manager.dart';
 import '../../models/post_tag.dart';
 import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
+import '../../utility/app_links.dart';
 import '../../utility/cache/directory_cache.dart';
 import '../../utility/catalog/post_tag_helpers.dart';
 import '../../utility/dialog_manager.dart';
@@ -16,10 +17,10 @@ import '../../widgets/catalog/manage_catalog_page.dart';
 import '../../widgets/catalog/post_tag_chip.dart';
 import '../../widgets/catalog/user_tag_graphic.dart';
 import '../../widgets/common/load_progress_body.dart';
+import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../widgets/responsive_content.dart';
 import '../../widgets/role_access_gate.dart';
 import '../../widgets/two_column_masonry.dart';
-import 'view_post_tag_page.dart';
 
 /// Signed-in catalogue of post tags. Area admins add and edit; everyone else
 /// browses active tags and opens each tag's location totals.
@@ -76,6 +77,7 @@ class _ManagePostTagsPageState extends State<ManagePostTagsPage> {
       deniedMessage: l10n.postTagsSignedInOnly,
       child: Scaffold(
         appBar: AppBar(
+          leading: PermalinkAppBarLeading.homeOrNull(context),
           title: Text(l10n.managePostTagsTitle),
           actions: [
             if (canManage)
@@ -195,22 +197,17 @@ class _ManagePostTagsPageState extends State<ManagePostTagsPage> {
   }
 
   void _openTag(PostTag tag, bool canManage) {
-    Navigator.push(
+    AppLinks.openPersonalPostTag(
       context,
-      MaterialPageRoute(
-        builder: (_) => ViewPostTagPage(
-          tagId: tag.id,
-          onEdit: canManage
-              ? () {
-                  final current =
-                      Provider.of<AppContext>(context, listen: false)
-                          .postTagById(tag.id);
-                  if (current == null) return;
-                  _showTagDialog(existing: current);
-                }
-              : null,
-        ),
-      ),
+      id: tag.id,
+      onEdit: canManage
+          ? () {
+              final current = Provider.of<AppContext>(context, listen: false)
+                  .postTagById(tag.id);
+              if (current == null) return;
+              _showTagDialog(existing: current);
+            }
+          : null,
     );
   }
 

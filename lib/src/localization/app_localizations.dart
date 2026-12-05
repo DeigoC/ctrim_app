@@ -5751,6 +5751,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Error details copied'**
   String get loadErrorDetailsCopied;
+
+  /// App bar title for the Personal push-notifications settings page
+  ///
+  /// In en, this message translates to:
+  /// **'Push Notifications'**
+  String get personalNotificationsPageTitle;
+
+  /// Title when a guest opens a member-only Personal permalink
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to continue'**
+  String get signedInPermalinkRequiredTitle;
+
+  /// Explains that a Personal deep link needs a signed-in account
+  ///
+  /// In en, this message translates to:
+  /// **'This page is for signed-in members. Sign in or create an account, then open the link again.'**
+  String get signedInPermalinkRequiredBody;
+
+  /// Button on a member-only permalink that opens registration / sign-in
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in or create account'**
+  String get signedInPermalinkSignIn;
 }
 
 class _AppLocalizationsDelegate

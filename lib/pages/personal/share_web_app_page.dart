@@ -9,6 +9,7 @@ import '../../utility/app_context.dart';
 import '../../utility/app_links.dart';
 import '../../utility/dialog_manager.dart';
 import '../../utility/pwa_install_service.dart';
+import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../widgets/responsive_content.dart';
 
 class ShareWebAppPage extends StatefulWidget {
@@ -40,7 +41,10 @@ class _ShareWebAppPageState extends State<ShareWebAppPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Share Web App')),
+      appBar: AppBar(
+        leading: PermalinkAppBarLeading.homeOrNull(context),
+        title: const Text('Share Web App'),
+      ),
       body: _buildBody(context),
     );
   }

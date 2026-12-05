@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/user_activity_record.dart';
-import '../../pages/personal/view_post_tag_page.dart';
 import '../../utility/app_context.dart';
 import '../../utility/app_links.dart';
 import '../../utility/user_activity_lookups.dart';
@@ -86,10 +85,7 @@ class UserActivityTile extends StatelessWidget {
           tag: appContext.tagById(id),
         );
       case UserActivityKind.postTag:
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => ViewPostTagPage(tagId: id)),
-        );
+        AppLinks.openPersonalPostTag(context, id: id);
       case UserActivityKind.location:
       case UserActivityKind.postTemplate:
       case UserActivityKind.other:
