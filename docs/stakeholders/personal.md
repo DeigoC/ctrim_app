@@ -6,6 +6,8 @@ Definitions for **guest**, **community profile**, **My Schedule**, and related t
 
 The page is organised into clear sections so everyday options stay separate from admin tools and app settings.
 
+Personal uses a warmer, calmer look than a typical form screen: soft bordered panels, a quiet greeting at the top, and lists or flat tiles for shortcuts instead of a stack of heavy cards.
+
 ## Layout
 
 | Section | What it holds |

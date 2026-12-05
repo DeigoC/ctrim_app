@@ -64,10 +64,10 @@ class _PostHeadState extends State<PostHead>
     );
     _scaleAnimation = Tween<double>(
       begin: 1.0,
-      end: 0.95,
+      end: 0.985,
     ).animate(CurvedAnimation(
       parent: _animationController,
-      curve: Curves.easeInOut,
+      curve: Curves.easeOutCubic,
     ));
   }
 
@@ -118,9 +118,13 @@ class _PostHeadState extends State<PostHead>
         return Transform.scale(
           scale: _scaleAnimation.value,
           child: Material(
-            elevation: 4,
-            shadowColor: colorScheme.shadow.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(16),
+            color: colorScheme.surfaceContainerLow.withValues(alpha: 0.55),
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(color: colorScheme.outlineVariant),
+            ),
+            clipBehavior: Clip.antiAlias,
             // InkWell yields to the parent scroll view; the old onTapDown/
             // onTapUp GestureDetector could stall upward flings on mobile web.
             child: InkWell(
@@ -139,27 +143,16 @@ class _PostHeadState extends State<PostHead>
               splashColor: Colors.transparent,
               highlightColor: Colors.transparent,
               borderRadius: BorderRadius.circular(16),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: colorScheme.surface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: colorScheme.outline.withValues(alpha: 0.1),
-                    width: 1,
-                  ),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    return _buildCardBody(
-                      context,
-                      theme,
-                      colorScheme,
-                      constraints.maxWidth,
-                      postTags,
-                    );
-                  },
-                ),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return _buildCardBody(
+                    context,
+                    theme,
+                    colorScheme,
+                    constraints.maxWidth,
+                    postTags,
+                  );
+                },
               ),
             ),
           ),
@@ -509,7 +502,7 @@ class _PostHeadState extends State<PostHead>
       widget.thisHead.title,
       style: theme.textTheme.titleLarge?.copyWith(
         fontSize: _titleFontSize,
-        fontWeight: FontWeight.bold,
+        fontWeight: FontWeight.w600,
         color: colorScheme.onSurface,
         height: 1.2,
       ),
@@ -545,8 +538,8 @@ class _PostHeadState extends State<PostHead>
     return Text(
       parts.join(' · '),
       style: theme.textTheme.labelMedium?.copyWith(
-        color: colorScheme.primary,
-        fontWeight: FontWeight.w600,
+        color: colorScheme.onSurfaceVariant,
+        fontWeight: FontWeight.w500,
       ),
     );
   }

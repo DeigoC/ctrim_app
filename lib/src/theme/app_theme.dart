@@ -173,6 +173,27 @@ abstract final class AppTheme {
       textTheme: textTheme,
       primaryTextTheme: textTheme,
       splashFactory: kIsWeb ? NoSplash.splashFactory : base.splashFactory,
+      // Quiet desktop / web hover — soft primary wash, not loud Material ink.
+      hoverColor: colorScheme.primary.withValues(alpha: 0.04),
+      highlightColor: colorScheme.primary.withValues(alpha: 0.06),
+      focusColor: colorScheme.primary.withValues(alpha: 0.08),
+      scrollbarTheme: ScrollbarThemeData(
+        thickness: const WidgetStatePropertyAll(6),
+        radius: const Radius.circular(8),
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.dragged) ||
+              states.contains(WidgetState.hovered)) {
+            return colorScheme.onSurfaceVariant.withValues(alpha: 0.55);
+          }
+          return colorScheme.onSurfaceVariant.withValues(alpha: 0.35);
+        }),
+        trackColor: WidgetStatePropertyAll(
+          colorScheme.outlineVariant.withValues(alpha: 0.35),
+        ),
+        trackBorderColor: const WidgetStatePropertyAll(Colors.transparent),
+        crossAxisMargin: 2,
+        mainAxisMargin: 4,
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: colorScheme.surface,
         foregroundColor: colorScheme.onSurface,

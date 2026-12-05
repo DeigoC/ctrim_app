@@ -16,6 +16,7 @@ import '../../utility/personal_cell_group_meetings.dart';
 import '../../utility/responsive_layout.dart';
 import '../../utility/volunteer_role_helpers.dart';
 import '../../widgets/common/activity_trend_section.dart';
+import '../../widgets/information/hub_intro_panel.dart';
 import '../../widgets/information/info_section_card.dart';
 import '../../widgets/media/cached_image_widget.dart';
 import '../../widgets/user_avatar.dart';
@@ -254,21 +255,7 @@ class _CellGroupsOverviewTabState extends State<CellGroupsOverviewTab> {
                 constraints: BoxConstraints(maxWidth: maxWidth),
                 child: Column(
                   children: [
-                    Container(
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            colorScheme.primaryContainer,
-                            colorScheme.secondaryContainer
-                                .withValues(alpha: 0.7),
-                          ],
-                        ),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      padding: const EdgeInsets.all(24),
+                    HubIntroPanel(
                       child: Column(
                         children: [
                           Icon(Icons.groups,
@@ -278,8 +265,10 @@ class _CellGroupsOverviewTabState extends State<CellGroupsOverviewTab> {
                             l10n.cellGroupsOverviewHeadline,
                             textAlign: TextAlign.center,
                             style: theme.textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: colorScheme.onPrimaryContainer,
+                              fontFamily:
+                                  theme.textTheme.displaySmall?.fontFamily,
+                              fontWeight: FontWeight.w600,
+                              color: colorScheme.onSurface,
                             ),
                           ),
                           const SizedBox(height: 12),
@@ -287,8 +276,7 @@ class _CellGroupsOverviewTabState extends State<CellGroupsOverviewTab> {
                             l10n.cellGroupsOverviewIntro,
                             textAlign: TextAlign.center,
                             style: theme.textTheme.bodyLarge?.copyWith(
-                              color: colorScheme.onPrimaryContainer
-                                  .withValues(alpha: 0.8),
+                              color: colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -394,11 +382,11 @@ class _CellGroupsOverviewTabState extends State<CellGroupsOverviewTab> {
             ),
           ),
           const SizedBox(height: 12),
-          Card(
-            elevation: 0,
-            shape: RoundedRectangleBorder(
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: colorScheme.surface.withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(12),
-              side: BorderSide(color: colorScheme.outlineVariant),
+              border: Border.all(color: colorScheme.outlineVariant),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,

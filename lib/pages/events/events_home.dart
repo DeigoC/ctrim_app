@@ -185,7 +185,8 @@ class _ViewEventsHomeState extends State<ViewEventsHome> {
                         'Bulletin',
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
+                          fontFamily: theme.textTheme.displaySmall?.fontFamily,
+                          fontWeight: FontWeight.w600,
                           color: colorScheme.onSurface,
                         ),
                       ),
@@ -216,31 +217,18 @@ class _ViewEventsHomeState extends State<ViewEventsHome> {
                   margin: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: colorScheme.shadow.withValues(alpha: 0.1),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+                    border: Border.all(color: colorScheme.outlineVariant),
+                    color: colorScheme.surfaceContainerLow,
                   ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.asset(
-                      ViewEventsHome._ctrimLogo,
-                      fit: BoxFit.contain,
-                      height: kToolbarHeight,
-                      errorBuilder: (context, error, stackTrace) => Container(
-                        decoration: BoxDecoration(
-                          color: colorScheme.primaryContainer,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Icon(
-                          Icons.church,
-                          color: colorScheme.primary,
-                          size: 24,
-                        ),
-                      ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Image.asset(
+                    ViewEventsHome._ctrimLogo,
+                    fit: BoxFit.contain,
+                    height: kToolbarHeight,
+                    errorBuilder: (context, error, stackTrace) => Icon(
+                      Icons.church,
+                      color: colorScheme.primary,
+                      size: 24,
                     ),
                   ),
                 ),
@@ -304,45 +292,41 @@ class _ViewEventsHomeState extends State<ViewEventsHome> {
     if (!isWideScreen) {
       return SliverList.separated(
         itemCount: itemCount,
-        itemBuilder: (_, index) => _buildPostCard(
-          colorScheme,
-          heads[index],
-        ),
+        itemBuilder: (_, index) => _buildPostCard(heads[index]),
         separatorBuilder: (context, index) => const SizedBox(height: 8),
       );
     }
     if (ViewEventsHome.lazyWideFeed) {
-      return _buildLazyWideFeed(colorScheme, heads);
+      return _buildLazyWideFeed(heads);
     }
     return SliverToBoxAdapter(
-      child: _buildWidePostRows(colorScheme, heads),
+      child: _buildWidePostRows(heads),
     );
   }
 
   /// Previous wide layout. Every [PostHead] is a child, so every cover starts
   /// loading on the first frame. Kept so [ViewEventsHome.lazyWideFeed] can
   /// turn it back on.
-  Widget _buildWidePostRows(ColorScheme colorScheme, List<EventHead> heads) {
+  Widget _buildWidePostRows(List<EventHead> heads) {
     return TwoColumnMasonry(
       spacing: 16,
       runSpacing: 16,
       children: [
         for (final head in heads)
-          _buildPostCard(colorScheme, head, verticalMargin: 0),
+          _buildPostCard(head, verticalMargin: 0),
       ],
     );
   }
 
   /// Same shorter-column placement as [_buildWidePostRows], built as a sliver
   /// so cards outside the viewport are not created.
-  Widget _buildLazyWideFeed(ColorScheme colorScheme, List<EventHead> heads) {
+  Widget _buildLazyWideFeed(List<EventHead> heads) {
     return SliverMasonryGrid.count(
       crossAxisCount: 2,
       mainAxisSpacing: 16,
       crossAxisSpacing: 16,
       childCount: heads.length,
       itemBuilder: (_, index) => _buildPostCard(
-        colorScheme,
         heads[index],
         verticalMargin: 0,
       ),
@@ -350,22 +334,11 @@ class _ViewEventsHomeState extends State<ViewEventsHome> {
   }
 
   Widget _buildPostCard(
-    ColorScheme colorScheme,
     EventHead head, {
     double verticalMargin = 4,
   }) {
-    return Container(
-      margin: EdgeInsets.symmetric(vertical: verticalMargin),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: colorScheme.shadow.withValues(alpha: 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: verticalMargin),
       child: PostHead(
         thisHead: head,
         updatePost: () => widget.rebuildFunction(),
@@ -413,10 +386,10 @@ class _ViewEventsHomeState extends State<ViewEventsHome> {
     }
 
     final Color accent = switch (query.timeFilter) {
-      BulletinTimeFilter.upcoming => Colors.green,
-      BulletinTimeFilter.past => Colors.orange,
-      BulletinTimeFilter.undated => Colors.blueGrey,
-      BulletinTimeFilter.all when query.bookmarksOnly => Colors.purple,
+      BulletinTimeFilter.upcoming => colorScheme.tertiary,
+      BulletinTimeFilter.past => colorScheme.secondary,
+      BulletinTimeFilter.undated => colorScheme.onSurfaceVariant,
+      BulletinTimeFilter.all when query.bookmarksOnly => colorScheme.tertiary,
       BulletinTimeFilter.all => colorScheme.primary,
     };
 
@@ -501,21 +474,21 @@ class _ViewEventsHomeState extends State<ViewEventsHome> {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: colorScheme.primaryContainer.withValues(alpha: 0.3),
+                color: colorScheme.primary.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.event_note,
                 size: 64,
-                color: colorScheme.primary.withValues(alpha: 0.7),
+                color: colorScheme.primary,
               ),
             ),
             const SizedBox(height: 24),
             Text(
               l10n.bulletinEmptyTitle,
               style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 8),
@@ -523,7 +496,7 @@ class _ViewEventsHomeState extends State<ViewEventsHome> {
               l10n.bulletinEmptyBody,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                color: colorScheme.onSurfaceVariant,
                 height: 1.4,
               ),
             ),

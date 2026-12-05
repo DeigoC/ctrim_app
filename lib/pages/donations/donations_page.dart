@@ -5,13 +5,14 @@ import '../../models/donation_details.dart';
 import '../../src/localization/app_localizations.dart';
 import '../../utility/responsive_layout.dart';
 import '../../widgets/common/permalink_app_bar_leading.dart';
+import '../../widgets/information/hub_intro_panel.dart';
 import '../../widgets/information/info_section_card.dart';
 import '../../widgets/paired_row_list.dart';
 import '../../widgets/responsive_content.dart';
 
 /// How to give by bank transfer. Opened from Personal and from About.
 ///
-/// Reference: the CTRIM About tab (gradient intro, then [InfoSectionCard]s).
+/// Reference: the CTRIM About tab ([HubIntroPanel], then [InfoSectionCard]s).
 /// Content sits in [ResponsiveContent]. On a wide window the bank rows pair
 /// (account name beside sort code, account number beside the reference). The
 /// intro and the notes card stay full width.
@@ -148,26 +149,14 @@ class _IntroBanner extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Container(
-      width: double.infinity,
+    return HubIntroPanel(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            colorScheme.primaryContainer,
-            colorScheme.secondaryContainer.withValues(alpha: 0.7),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(20),
-      ),
       child: Column(
         children: [
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: colorScheme.surface.withValues(alpha: 0.92),
+              color: colorScheme.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
@@ -181,8 +170,9 @@ class _IntroBanner extends StatelessWidget {
             title,
             textAlign: TextAlign.center,
             style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: colorScheme.onPrimaryContainer,
+              fontFamily: theme.textTheme.displaySmall?.fontFamily,
+              fontWeight: FontWeight.w600,
+              color: colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 8),
@@ -191,7 +181,7 @@ class _IntroBanner extends StatelessWidget {
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               height: 1.4,
-              color: colorScheme.onPrimaryContainer.withValues(alpha: 0.8),
+              color: colorScheme.onSurfaceVariant,
             ),
           ),
         ],

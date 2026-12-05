@@ -140,7 +140,7 @@ class _LoadErrorBodyState extends State<_LoadErrorBody> {
                 FilledButton.icon(
                   onPressed: () => _openInBrowser(pageUrl),
                   icon: const Icon(Icons.open_in_browser_rounded, size: 18),
-                  child: Text(
+                  label: Text(
                     l10n?.loadErrorOpenInBrowserButton ?? 'Open in browser',
                   ),
                 ),

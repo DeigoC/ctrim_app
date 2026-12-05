@@ -8,8 +8,8 @@ The **CTRIM** tab holds longer-lived information for visitors — not the day-to
 
 | Section | Purpose |
 |---------|---------|
-| **About** | Orientation to CTRIM / the community — typically mission, vision, and core values, often with imagery |
-| **Churches** | A **hub per church** (for example Belfast): cover photo, then cards for finding the church, pastors, **outreaches**, extra pages, activity at that location, gallery, recent posts, and cell groups |
+| **About** | Orientation to CTRIM / the community — typically mission, vision, and core values, often with imagery. The intro uses a soft wash panel and the ministry name in a distinctive heading style |
+| **Churches** | A **hub per church** (for example Belfast): cover photo, then soft bordered sections for finding the church, pastors, **outreaches**, extra pages, activity at that location, gallery, recent posts, and cell groups |
 | **Testimonials** | Stories and testimonies (same kind of rich layout) |
 | **Information** | Longer CTRIM info pages, grouped into **Principles** (“Our core ideologies”) and **Teachings** (“Simple lessons to get started!”) |
 

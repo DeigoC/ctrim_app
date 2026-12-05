@@ -4,6 +4,7 @@ import '../../src/localization/app_localizations.dart';
 import '../../utility/app_links.dart';
 import '../../utility/responsive_layout.dart';
 import '../../widgets/media/cached_image_widget.dart';
+import '../../widgets/information/hub_intro_panel.dart';
 import '../../widgets/information/info_section_card.dart';
 
 class InformationAboutTab extends StatelessWidget {
@@ -71,19 +72,7 @@ class InformationAboutTab extends StatelessWidget {
               constraints: BoxConstraints(maxWidth: maxWidth),
               child: Column(
                 children: [
-                  Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          colorScheme.primaryContainer,
-                          colorScheme.secondaryContainer.withValues(alpha: 0.7),
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
+                  HubIntroPanel(
                     padding: EdgeInsets.symmetric(
                       horizontal: 24,
                       vertical: isWideScreen ? 32 : 28,
@@ -99,8 +88,10 @@ class InformationAboutTab extends StatelessWidget {
                           'Christ the Redeemer International Ministries',
                           textAlign: TextAlign.center,
                           style: theme.textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: colorScheme.onPrimaryContainer,
+                            fontFamily:
+                                theme.textTheme.displaySmall?.fontFamily,
+                            fontWeight: FontWeight.w600,
+                            color: colorScheme.onSurface,
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -110,8 +101,7 @@ class InformationAboutTab extends StatelessWidget {
                           style: theme.textTheme.bodyMedium?.copyWith(
                             fontStyle: FontStyle.italic,
                             height: 1.4,
-                            color: colorScheme.onPrimaryContainer
-                                .withValues(alpha: 0.75),
+                            color: colorScheme.onSurfaceVariant,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -120,8 +110,7 @@ class InformationAboutTab extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: theme.textTheme.labelMedium?.copyWith(
                             fontWeight: FontWeight.w600,
-                            color: colorScheme.onPrimaryContainer
-                                .withValues(alpha: 0.65),
+                            color: colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -298,29 +287,21 @@ class InformationAboutTab extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: colorScheme.surface.withValues(alpha: 0.92),
+        color: colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(radius),
-        boxShadow: [
-          BoxShadow(
-            color: colorScheme.primary.withValues(alpha: 0.22),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        border: Border.all(color: colorScheme.outlineVariant),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
-        child: Image.asset(
-          _ctrimLogo,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) {
-            return Icon(
-              Icons.church_rounded,
-              size: size * 0.45,
-              color: colorScheme.primary,
-            );
-          },
-        ),
+      clipBehavior: Clip.antiAlias,
+      child: Image.asset(
+        _ctrimLogo,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) {
+          return Icon(
+            Icons.church_rounded,
+            size: size * 0.45,
+            color: colorScheme.primary,
+          );
+        },
       ),
     );
   }

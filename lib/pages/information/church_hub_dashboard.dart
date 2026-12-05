@@ -143,8 +143,11 @@ class ChurchHubDashboard extends StatelessWidget {
       children: [
         Text(
           church.title,
-          style: theme.textTheme.headlineSmall
-              ?.copyWith(fontWeight: FontWeight.bold),
+          style: theme.textTheme.headlineSmall?.copyWith(
+            fontFamily: theme.textTheme.displaySmall?.fontFamily,
+            fontWeight: FontWeight.w600,
+            color: colorScheme.onSurface,
+          ),
         ),
         if (church.isOutreach) ...[
           const SizedBox(height: 4),
