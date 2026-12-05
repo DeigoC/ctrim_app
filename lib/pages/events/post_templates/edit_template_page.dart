@@ -677,7 +677,6 @@ class _EditTemplatePageState extends State<EditTemplatePage>
     final theme = Theme.of(context);
 
     return Card(
-      elevation: 2,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -739,7 +738,6 @@ class _EditTemplatePageState extends State<EditTemplatePage>
     final umbrellaLabel = NotificationTopics.locationUmbrellaLabel(location);
 
     return Card(
-      elevation: 2,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -788,7 +786,6 @@ class _EditTemplatePageState extends State<EditTemplatePage>
   Widget _buildDayOfWeekPicker() {
     const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     return Card(
-      elevation: 2,
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -842,7 +839,6 @@ class _EditTemplatePageState extends State<EditTemplatePage>
 
   Widget _buildSubtitleListEditor() {
     return Card(
-      elevation: 2,
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -1019,7 +1015,6 @@ class _EditTemplatePageState extends State<EditTemplatePage>
   Widget _buildCoverMediaPoolEditor() {
     return Card(
       margin: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-      elevation: 2,
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(

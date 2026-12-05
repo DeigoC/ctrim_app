@@ -20,6 +20,9 @@ class EventHeadsRepository {
   final EventHeadDBManager _eventHeadDBManager;
   final IDTrackerDBManager _idTracker;
 
+  /// Hive snapshot for paint-first startup. Empty when there is nothing to paint.
+  Future<List<EventHead>> readCachedEventHeadsIfPresent() => _readCachedHeads();
+
   Future<List<EventHead>> fetchEventHeads({bool forceRefresh = false}) async {
     final cached = await _readCachedHeads();
 

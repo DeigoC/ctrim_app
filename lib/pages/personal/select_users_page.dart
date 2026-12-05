@@ -641,9 +641,9 @@ class _SelectUsersPageState extends State<SelectUsersPage> {
           EdgeInsets.fromLTRB(horizontalPadding + 4, 12, horizontalPadding, 4),
       child: Text(
         letter,
-        style: theme.textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.bold,
-          color: colorScheme.primary,
+        style: theme.textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: colorScheme.onSurfaceVariant,
         ),
       ),
     );
@@ -659,12 +659,22 @@ class _SelectUsersPageState extends State<SelectUsersPage> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Card(
-      margin: EdgeInsets.zero,
+    return Material(
+      color: isSelected
+          ? colorScheme.secondaryContainer.withValues(alpha: 0.85)
+          : colorScheme.surfaceContainerLow.withValues(alpha: 0.65),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+          color: isSelected
+              ? colorScheme.primary.withValues(alpha: 0.35)
+              : colorScheme.outlineVariant,
+        ),
+      ),
       clipBehavior: Clip.antiAlias,
-      color: isSelected ? colorScheme.secondaryContainer : null,
       child: InkWell(
         onTap: () => _toggleUser(user.id),
+        borderRadius: BorderRadius.circular(16),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
           child: Row(

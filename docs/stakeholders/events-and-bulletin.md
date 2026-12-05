@@ -7,7 +7,7 @@ Definitions for **post**, **interest**, **bookmark**, **template**, and related 
 ## What members and guests see
 
 - Scroll and open posts (title, details, media, schedule, related posts)
-- Bulletin cards use a light bordered panel (not a heavy raised card). The **Bulletin** heading at the top of the list is set in the same warm style as other main section titles; the post titles themselves stay in the clear everyday typeface
+- Bulletin cards use a light bordered panel (not a heavy raised card). The **Bulletin** heading and each post’s title use the same warmer heading style as other main section titles
 - On bulletin cards, a **tall photo** sits along the side next to the title; a **wide photo** fills the bottom of the card. When there are several photos, portraits stay on the side and the rest share a strip along the bottom
 - When a post has no photos, the card shows the **speakers** (up to three) with their photos and names. The first speaker’s photo is also the picture at the top of the post
 - A post’s tag sits in the same label as Upcoming or Recent, for example **Upcoming • Sunday Worship**, in that label’s colour. The date and time stay on their own line under the description

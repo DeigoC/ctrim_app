@@ -82,13 +82,15 @@ void main() {
       );
     });
 
-    test('sign-in is the last step when stored credentials exist', () async {
+    test('sign-in overlaps Phase A and finishes last on the progress bar',
+        () async {
       final catalogs = Completer<void>();
       final posts = Completer<void>();
       final people = Completer<void>();
       final signIn = Completer<void>();
       final reports = <_Report>[];
       var signInStarted = false;
+      var phaseACompleteCalls = 0;
 
       final done = EssentialStartupLoader(
         loadCatalogs: () => catalogs.future,
@@ -98,24 +100,28 @@ void main() {
           signInStarted = true;
           return signIn.future;
         },
-      ).run(onProgress: ({
-        required int completed,
-        required int total,
-        required StartupLoadStep step,
-      }) {
-        reports.add((completed: completed, total: total, step: step));
-      });
+      ).run(
+        onProgress: ({
+          required int completed,
+          required int total,
+          required StartupLoadStep step,
+        }) {
+          reports.add((completed: completed, total: total, step: step));
+        },
+        onPhaseAComplete: () => phaseACompleteCalls++,
+      );
 
       await pumpEventQueue();
       expect(reports.single.total, 4);
-      expect(signInStarted, isFalse);
+      expect(signInStarted, isTrue);
+      expect(phaseACompleteCalls, 0);
 
       catalogs.complete();
       posts.complete();
       people.complete();
       await pumpEventQueue();
 
-      expect(signInStarted, isTrue);
+      expect(phaseACompleteCalls, 1);
       expect(reports.last, (
         completed: 3,
         total: 4,
@@ -129,6 +135,148 @@ void main() {
         total: 4,
         step: StartupLoadStep.signingIn,
       ));
+    });
+  });
+
+  group('loadPaintFirstSlice', () {
+    test('paints local then finishes before remote returns', () async {
+      final remote = Completer<List<String>>();
+      final applied = <List<String>>[];
+      final background = <Future<void> Function()>[];
+      var remoteCalls = 0;
+
+      await loadPaintFirstSlice<String>(
+        local: const ['local'],
+        fetchRemote: () async {
+          remoteCalls++;
+          return remote.future;
+        },
+        apply: applied.add,
+        scheduleBackground: background.add,
+      );
+
+      expect(applied, [
+        ['local'],
+      ]);
+      expect(remoteCalls, 0);
+      expect(background, hasLength(1));
+
+      final pending = background.single();
+      remote.complete(const ['remote']);
+      await pending;
+
+      expect(remoteCalls, 1);
+      expect(applied, [
+        ['local'],
+        ['remote'],
+      ]);
+    });
+
+    test('empty local awaits remote before returning', () async {
+      final remote = Completer<List<String>>();
+      final applied = <List<String>>[];
+      final background = <Future<void> Function()>[];
+      var finished = false;
+
+      final done = loadPaintFirstSlice<String>(
+        local: const [],
+        fetchRemote: () => remote.future,
+        apply: applied.add,
+        scheduleBackground: background.add,
+      ).then((_) => finished = true);
+
+      await pumpEventQueue();
+      expect(finished, isFalse);
+      expect(applied, isEmpty);
+      expect(background, isEmpty);
+
+      remote.complete(const ['remote']);
+      await done;
+
+      expect(finished, isTrue);
+      expect(applied, [
+        ['remote'],
+      ]);
+    });
+
+    test('background failure keeps the local paint', () async {
+      final applied = <List<String>>[];
+      final background = <Future<void> Function()>[];
+
+      await loadPaintFirstSlice<String>(
+        local: const ['local'],
+        fetchRemote: () async => throw StateError('offline'),
+        apply: applied.add,
+        scheduleBackground: background.add,
+      );
+      await background.single();
+
+      expect(applied, [
+        ['local'],
+      ]);
+    });
+  });
+
+  group('loadCatalogsPaintFirst', () {
+    test('hydrated catalogs finish before revalidate returns', () async {
+      final revalidate = Completer<void>();
+      final background = <Future<void> Function()>[];
+      var hydrateCalls = 0;
+      var revalidateCalls = 0;
+
+      await loadCatalogsPaintFirst(
+        hydrate: () async {
+          hydrateCalls++;
+          return true;
+        },
+        revalidate: () async {
+          revalidateCalls++;
+          return revalidate.future;
+        },
+        scheduleBackground: background.add,
+      );
+
+      expect(hydrateCalls, 1);
+      expect(revalidateCalls, 0);
+      expect(background, hasLength(1));
+
+      final pending = background.single();
+      revalidate.complete();
+      await pending;
+
+      expect(revalidateCalls, 1);
+    });
+
+    test('cold catalogs await revalidate', () async {
+      final revalidate = Completer<void>();
+      final background = <Future<void> Function()>[];
+      var finished = false;
+
+      final done = loadCatalogsPaintFirst(
+        hydrate: () async => false,
+        revalidate: () => revalidate.future,
+        scheduleBackground: background.add,
+      ).then((_) => finished = true);
+
+      await pumpEventQueue();
+      expect(finished, isFalse);
+      expect(background, isEmpty);
+
+      revalidate.complete();
+      await done;
+
+      expect(finished, isTrue);
+    });
+
+    test('background revalidate failure does not throw', () async {
+      final background = <Future<void> Function()>[];
+
+      await loadCatalogsPaintFirst(
+        hydrate: () async => true,
+        revalidate: () async => throw StateError('offline'),
+        scheduleBackground: background.add,
+      );
+      await background.single();
     });
   });
 }

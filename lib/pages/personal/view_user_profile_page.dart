@@ -271,9 +271,13 @@ class _ViewUserProfilePageState extends State<ViewUserProfilePage> {
       tag: 'user_avatar_${_user.id}',
       child: MyUserAvatar(_user, radius: isWide ? 56 : 48),
     );
-    final profileCard = Card(
+    final profileCard = DecoratedBox(
+      decoration: _heroPanelDecoration(colorScheme),
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.symmetric(
+          horizontal: isWide ? 28 : 20,
+          vertical: isWide ? 28 : 20,
+        ),
         child: Column(
           children: [
             if (_user.imgSrc.isNotEmpty)
@@ -286,8 +290,11 @@ class _ViewUserProfilePageState extends State<ViewUserProfilePage> {
             const SizedBox(height: 16),
             Text(
               _displayName(),
-              style: theme.textTheme.headlineSmall
-                  ?.copyWith(fontWeight: FontWeight.w600),
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontFamily: theme.textTheme.displaySmall?.fontFamily,
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onSurface,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
@@ -355,7 +362,8 @@ class _ViewUserProfilePageState extends State<ViewUserProfilePage> {
                       ?.copyWith(fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               if (upcomingRoles.isEmpty)
-                Card(
+                _sectionPanel(
+                  colorScheme: colorScheme,
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Text(
@@ -366,7 +374,8 @@ class _ViewUserProfilePageState extends State<ViewUserProfilePage> {
                   ),
                 )
               else
-                Card(
+                _sectionPanel(
+                  colorScheme: colorScheme,
                   child: Column(
                     children: [
                       for (var i = 0; i < upcomingRoles.length; i++) ...[
@@ -505,10 +514,14 @@ class _ViewUserProfilePageState extends State<ViewUserProfilePage> {
       title = l10n.userProfileCellGroupNoAttendanceRecent;
     }
 
-    return Card(
-      color: participated
-          ? colorScheme.primaryContainer.withValues(alpha: 0.35)
-          : colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: participated
+            ? colorScheme.primary.withValues(alpha: 0.08)
+            : colorScheme.surfaceContainerLow.withValues(alpha: 0.65),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colorScheme.outlineVariant),
+      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Column(
@@ -667,7 +680,8 @@ class _ViewUserProfilePageState extends State<ViewUserProfilePage> {
     ColorScheme colorScheme,
   ) {
     if (_cellGroups.isEmpty) {
-      return Card(
+      return _sectionPanel(
+        colorScheme: colorScheme,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Text(
@@ -679,7 +693,8 @@ class _ViewUserProfilePageState extends State<ViewUserProfilePage> {
       );
     }
 
-    return Card(
+    return _sectionPanel(
+      colorScheme: colorScheme,
       child: Column(
         children: [
           for (var i = 0; i < _cellGroups.length; i++) ...[
@@ -727,7 +742,8 @@ class _ViewUserProfilePageState extends State<ViewUserProfilePage> {
   ) {
     final preview = _user.activity?.preview ?? const <UserActivityRecord>[];
     if (preview.isEmpty) {
-      return Card(
+      return _sectionPanel(
+        colorScheme: colorScheme,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Text(
@@ -739,8 +755,9 @@ class _ViewUserProfilePageState extends State<ViewUserProfilePage> {
       );
     }
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
+    return _sectionPanel(
+      colorScheme: colorScheme,
+      clip: true,
       child: Column(
         children: [
           for (var i = 0; i < preview.length; i++) ...[
@@ -757,6 +774,41 @@ class _ViewUserProfilePageState extends State<ViewUserProfilePage> {
           ],
         ],
       ),
+    );
+  }
+
+  BoxDecoration _heroPanelDecoration(ColorScheme colorScheme) {
+    return BoxDecoration(
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: colorScheme.outlineVariant),
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          colorScheme.primary.withValues(alpha: 0.07),
+          colorScheme.surfaceContainerLow,
+        ],
+      ),
+    );
+  }
+
+  Widget _sectionPanel({
+    required ColorScheme colorScheme,
+    required Widget child,
+    bool clip = false,
+  }) {
+    final panel = DecoratedBox(
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerLow.withValues(alpha: 0.65),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colorScheme.outlineVariant),
+      ),
+      child: child,
+    );
+    if (!clip) return panel;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: panel,
     );
   }
 

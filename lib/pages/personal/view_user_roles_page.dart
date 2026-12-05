@@ -514,17 +514,9 @@ class _ViewUserRolesPageState extends State<ViewUserRolesPage> {
         borderRadius: BorderRadius.circular(16),
         child: Ink(
           decoration: BoxDecoration(
-            color: colorScheme.surface,
+            color: colorScheme.surfaceContainerLow.withValues(alpha: 0.65),
             borderRadius: BorderRadius.circular(16),
-            border:
-                Border.all(color: colorScheme.outline.withValues(alpha: 0.12)),
-            boxShadow: [
-              BoxShadow(
-                color: colorScheme.shadow.withValues(alpha: 0.05),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            border: Border.all(color: colorScheme.outlineVariant),
           ),
           child: Opacity(
             opacity: isPast ? 0.72 : 1,

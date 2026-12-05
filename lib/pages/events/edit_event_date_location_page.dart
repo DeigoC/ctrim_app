@@ -120,8 +120,7 @@ class _EditEventDateLocationPageState extends State<EditEventDateLocationPage> {
   List<Widget> _buildJustDateSelector() {
     return [
       Card(
-        elevation: 2,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -183,8 +182,7 @@ class _EditEventDateLocationPageState extends State<EditEventDateLocationPage> {
     final List<Widget> children = [
       // Date & Time Section
       Card(
-        elevation: 2,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -400,8 +398,7 @@ class _EditEventDateLocationPageState extends State<EditEventDateLocationPage> {
       const SizedBox(height: 16),
       // Location Section
       Card(
-        elevation: 2,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -585,9 +582,8 @@ class _EditEventDateLocationPageState extends State<EditEventDateLocationPage> {
       );
       children.add(
         Card(
-          elevation: 2,
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(

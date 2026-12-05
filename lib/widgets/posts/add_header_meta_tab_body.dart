@@ -77,7 +77,6 @@ class _AddEventHeadMetaState extends State<AddEventHeadMeta> {
         children: [
           // Title Section
           Card(
-            elevation: 1,
             margin: const EdgeInsets.all(12.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -127,7 +126,6 @@ class _AddEventHeadMetaState extends State<AddEventHeadMeta> {
           // Subtitle Selector Section (if available)
           if (hasSubtitles)
             Card(
-              elevation: 1,
               margin:
                   const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
               child: Column(
@@ -170,7 +168,6 @@ class _AddEventHeadMetaState extends State<AddEventHeadMeta> {
           // Head Media Pool Section (if available)
           if (hasHeadMediaPool)
             Card(
-              elevation: 1,
               margin:
                   const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
               child: Column(
@@ -212,7 +209,6 @@ class _AddEventHeadMetaState extends State<AddEventHeadMeta> {
 
           // Subtitle Section
           Card(
-            elevation: 1,
             margin: const EdgeInsets.all(12.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -276,7 +272,6 @@ class _AddEventHeadMetaState extends State<AddEventHeadMeta> {
     final bool isPeriodParent = widget.eventContext.metadata.isPeriodParent;
 
     return Card(
-      elevation: 1,
       margin: const EdgeInsets.all(12.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -346,7 +341,6 @@ class _AddEventHeadMetaState extends State<AddEventHeadMeta> {
     final colorScheme = theme.colorScheme;
 
     return Card(
-      elevation: 1,
       margin: const EdgeInsets.all(12.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -702,7 +696,6 @@ class _AddEventHeadMetaState extends State<AddEventHeadMeta> {
     final appContext = Provider.of<AppContext>(context, listen: false);
 
     return Card(
-      elevation: 1,
       margin: const EdgeInsets.all(12.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

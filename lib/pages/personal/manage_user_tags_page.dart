@@ -428,8 +428,8 @@ class _TagCard extends StatelessWidget {
           if (tag.imageUrl != null)
             UserTagGraphic(
               imageUrl: tag.imageUrl,
-              height: UserTagGraphic.cardHeight,
               borderRadius: 0,
+              showFullImage: true,
               heroTag: UserTagGraphic.coverHeroTag(tag.id),
               onTap: () => UserTagGraphic.openCoverViewer(
                 context,

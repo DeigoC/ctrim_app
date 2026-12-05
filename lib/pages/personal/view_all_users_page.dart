@@ -505,24 +505,23 @@ class _ViewAllUsersPageState extends State<ViewAllUsersPage> {
     final parts = _filterSummaryParts(l10n, appContext);
     if (parts.isEmpty) return const SizedBox.shrink();
 
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final accent = colorScheme.primary;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(horizontalPadding, 0, horizontalPadding, 8),
       child: Material(
-        color: accent.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(20),
+        color: accent.withValues(alpha: 0.08),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: accent.withValues(alpha: 0.25)),
+        ),
         child: InkWell(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(16),
           onTap: _clearFilters,
-          child: Container(
-            width: double.infinity,
+          child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: accent.withValues(alpha: 0.3)),
-            ),
             child: Row(
               children: [
                 Icon(Icons.tune, size: 16, color: accent),
@@ -530,8 +529,7 @@ class _ViewAllUsersPageState extends State<ViewAllUsersPage> {
                 Expanded(
                   child: Text(
                     l10n.volunteersShowing(parts.join(' · ')),
-                    style: TextStyle(
-                      fontSize: 12,
+                    style: theme.textTheme.labelMedium?.copyWith(
                       fontWeight: FontWeight.w500,
                       color: accent,
                     ),
@@ -787,9 +785,9 @@ class _ViewAllUsersPageState extends State<ViewAllUsersPage> {
           EdgeInsets.fromLTRB(horizontalPadding + 4, 12, horizontalPadding, 4),
       child: Text(
         letter,
-        style: theme.textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.bold,
-          color: colorScheme.primary,
+        style: theme.textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: colorScheme.onSurfaceVariant,
         ),
       ),
     );
@@ -866,12 +864,18 @@ class _ViewAllUsersPageState extends State<ViewAllUsersPage> {
     final theme = Theme.of(context);
     final meta = _compactPersonMeta(roles: roles, tags: userTags);
 
-    return Card(
-      margin: EdgeInsets.zero,
+    final colorScheme = theme.colorScheme;
+    return Material(
+      color: colorScheme.surfaceContainerLow.withValues(alpha: 0.65),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colorScheme.outlineVariant),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => _onUserTap(user),
         onLongPress: canEditUser ? () => _navigateToEditUser(user) : null,
+        borderRadius: BorderRadius.circular(16),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: Row(
@@ -899,7 +903,7 @@ class _ViewAllUsersPageState extends State<ViewAllUsersPage> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                     if (meta != null) meta,

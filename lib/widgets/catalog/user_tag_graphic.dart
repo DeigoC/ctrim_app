@@ -7,7 +7,7 @@ import '../../utility/network_image_helper.dart';
 import '../media/cached_image_widget.dart';
 
 /// Main graphic for a team tag. Draws nothing when [imageUrl] is empty.
-class UserTagGraphic extends StatelessWidget {
+class UserTagGraphic extends StatefulWidget {
   const UserTagGraphic({
     super.key,
     required this.imageUrl,
@@ -15,15 +15,22 @@ class UserTagGraphic extends StatelessWidget {
     this.borderRadius = 16,
     this.heroTag,
     this.onTap,
+    this.fit = BoxFit.cover,
+    this.showFullImage = false,
+    this.maxHeight = 420,
+    this.minHeight = 160,
   });
 
-  /// Card banner height on View Ministries.
+  /// Fallback / fixed banner height when [showFullImage] is false.
   static const double cardHeight = 220;
 
   /// Cover height on the ministry detail page.
   static const double detailHeight = 280;
 
   final String? imageUrl;
+
+  /// Used when [showFullImage] is false, and as the loading fallback height
+  /// when the decoded size is not known yet.
   final double height;
   final double borderRadius;
 
@@ -32,6 +39,20 @@ class UserTagGraphic extends StatelessWidget {
 
   /// When set, the graphic opens like a tappable post-head photo.
   final VoidCallback? onTap;
+
+  /// How the photo fills its box. Ignored when [showFullImage] is true
+  /// (that mode always uses [BoxFit.contain]).
+  final BoxFit fit;
+
+  /// Size the frame from the photo's aspect ratio (clamped) and use
+  /// [BoxFit.contain] so the full image stays visible — for View Ministries.
+  final bool showFullImage;
+
+  /// Cap for [showFullImage] so very tall portraits do not dominate the list.
+  final double maxHeight;
+
+  /// Floor for [showFullImage] so wide/short sources still get presence.
+  final double minHeight;
 
   /// Hero tag shared by the list card, detail cover, and photo viewer.
   static String coverHeroTag(String tagId) => 'user_tag_cover_$tagId';
@@ -67,30 +88,97 @@ class UserTagGraphic extends StatelessWidget {
   }
 
   @override
+  State<UserTagGraphic> createState() => _UserTagGraphicState();
+}
+
+class _UserTagGraphicState extends State<UserTagGraphic> {
+  bool _watchingSize = false;
+
+  @override
+  void didUpdateWidget(covariant UserTagGraphic oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.imageUrl != widget.imageUrl) {
+      _watchingSize = false;
+    }
+  }
+
+  void _watchSizeIfNeeded(String sanitizedUrl) {
+    if (!widget.showFullImage || _watchingSize) return;
+    if (CachedImageLoader.peekSize(sanitizedUrl) != null) return;
+    _watchingSize = true;
+    Future<void>(() async {
+      for (var i = 0; i < 40; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        if (!mounted) return;
+        if (CachedImageLoader.peekSize(sanitizedUrl) != null) {
+          setState(() {});
+          return;
+        }
+      }
+    });
+  }
+
+  double _heightForWidth(double width, String sanitizedUrl) {
+    final known = CachedImageLoader.sizeFor(sanitizedUrl);
+    if (known != null && known.width > 0 && known.height > 0) {
+      final natural = width * known.height / known.width;
+      return natural.clamp(widget.minHeight, widget.maxHeight);
+    }
+    // Portrait-friendly placeholder until decode — avoids the old wide crop.
+    return (width * 3 / 4).clamp(widget.minHeight, widget.maxHeight);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final raw = imageUrl?.trim() ?? '';
+    final raw = widget.imageUrl?.trim() ?? '';
     if (raw.isEmpty) return const SizedBox.shrink();
 
-    final image = ClipRRect(
-      borderRadius: BorderRadius.circular(borderRadius),
-      child: CachedImageWidget(
-        imageUrl: NetworkImageHelper.sanitizeMediaUrl(raw),
-        height: height,
+    final sanitized = NetworkImageHelper.sanitizeMediaUrl(raw);
+    final colorScheme = Theme.of(context).colorScheme;
+
+    late final Widget image;
+    if (widget.showFullImage) {
+      _watchSizeIfNeeded(sanitized);
+      image = LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
+          final height = _heightForWidth(width, sanitized);
+          return ColoredBox(
+            color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+            child: CachedImageWidget(
+              imageUrl: sanitized,
+              height: height,
+              width: double.infinity,
+              fit: BoxFit.contain,
+              heroTag: widget.heroTag,
+            ),
+          );
+        },
+      );
+    } else {
+      image = CachedImageWidget(
+        imageUrl: sanitized,
+        height: widget.height,
         width: double.infinity,
-        fit: BoxFit.cover,
-        heroTag: heroTag,
-      ),
+        fit: widget.fit,
+        heroTag: widget.heroTag,
+      );
+    }
+
+    final clipped = ClipRRect(
+      borderRadius: BorderRadius.circular(widget.borderRadius),
+      child: image,
     );
 
-    if (onTap == null) return image;
+    if (widget.onTap == null) return clipped;
 
     return GestureDetector(
       onTap: () {
         HapticFeedback.lightImpact();
-        onTap!();
+        widget.onTap!();
       },
       behavior: HitTestBehavior.opaque,
-      child: image,
+      child: clipped,
     );
   }
 }

@@ -189,7 +189,6 @@ class _EventProgramPageState extends State<EventProgramPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Card(
-            elevation: 2,
             child: Padding(
               padding: const EdgeInsets.all(16.0),
               child: Column(
@@ -256,7 +255,6 @@ class _EventProgramPageState extends State<EventProgramPage> {
           ),
           const SizedBox(height: 16),
           Card(
-            elevation: 2,
             child: Padding(
               padding: const EdgeInsets.all(16.0),
               child: Column(
@@ -331,7 +329,6 @@ class _EventProgramPageState extends State<EventProgramPage> {
           ),
           const SizedBox(height: 16),
           Card(
-            elevation: 2,
             child: Padding(
               padding: const EdgeInsets.all(16.0),
               child: Column(
@@ -436,7 +433,6 @@ class _EventProgramPageState extends State<EventProgramPage> {
           ),
           const SizedBox(height: 16),
           Card(
-            elevation: 2,
             child: Padding(
               padding: const EdgeInsets.all(16.0),
               child: Column(

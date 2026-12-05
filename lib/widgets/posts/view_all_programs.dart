@@ -411,7 +411,6 @@ class _ViewAllProgramsPageState extends State<ViewAllPrograms>
 
     final List<Widget> children = [
       Card(
-        elevation: 2,
         margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         child: Column(
           children: [

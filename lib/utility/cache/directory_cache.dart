@@ -99,16 +99,38 @@ class DirectoryCacheCoordinator extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> hydrateCatalogs(final AppContext app) async {
+  /// Reads Hive catalogues into [app]. Returns true when any collection
+  /// painted so startup can finish the gate step and revalidate in the
+  /// background; false means cold / empty Hive (await network).
+  Future<bool> hydrateCatalogs(final AppContext app) async {
     _app = app;
-    final postTags = await _store.readPostTags();
-    if (postTags.isNotEmpty) app.setAllPostTags(postTags);
-    final locations = await _store.readUserLocations();
-    if (locations.isNotEmpty) app.setAllLocations(locations);
-    final userTags = await _store.readUserTags();
-    if (userTags.isNotEmpty) app.setAllTags(userTags);
-    final groups = await _store.readCellGroups();
-    if (groups.isNotEmpty) app.setAllCellGroups(groups);
+    final postTagsFuture = _store.readPostTags();
+    final locationsFuture = _store.readUserLocations();
+    final userTagsFuture = _store.readUserTags();
+    final groupsFuture = _store.readCellGroups();
+    final postTags = await postTagsFuture;
+    final locations = await locationsFuture;
+    final userTags = await userTagsFuture;
+    final groups = await groupsFuture;
+
+    var painted = false;
+    if (postTags.isNotEmpty) {
+      app.setAllPostTags(postTags);
+      painted = true;
+    }
+    if (locations.isNotEmpty) {
+      app.setAllLocations(locations);
+      painted = true;
+    }
+    if (userTags.isNotEmpty) {
+      app.setAllTags(userTags);
+      painted = true;
+    }
+    if (groups.isNotEmpty) {
+      app.setAllCellGroups(groups);
+      painted = true;
+    }
+    return painted;
   }
 
   /// Compares the shared watermark and refreshes stale collections.
@@ -193,80 +215,83 @@ class DirectoryCacheCoordinator extends ChangeNotifier {
   }
 
   Future<void> _refreshWithoutTracker(final AppContext app) async {
-    await _guard('post tags', () => _downloadPostTags(app));
-    await _guard('user locations', () => _downloadLocations(app));
-    await _guard('user tags', () => _downloadUserTags(app));
-    await _guard('cell groups', () => _downloadCellGroups(app));
-    var infoChanged = false;
-    for (final field in _infoFields) {
-      final changed = await _guardInfo(field, () => _refreshInfoLegacy(field));
-      infoChanged = infoChanged || changed;
+    await Future.wait([
+      _guard('post tags', () => _downloadPostTags(app)),
+      _guard('user locations', () => _downloadLocations(app)),
+      _guard('user tags', () => _downloadUserTags(app)),
+      _guard('cell groups', () => _downloadCellGroups(app)),
+    ]);
+    final infoResults = await Future.wait([
+      for (final field in _infoFields)
+        _guardInfo(field, () => _refreshInfoLegacy(field)),
+    ]);
+    if (infoResults.any((changed) => changed)) {
+      notifyInfoChanged();
     }
-    if (infoChanged) notifyInfoChanged();
   }
 
   Future<void> _refreshAgainst(
     final AppContext app,
     final DirectoryWatermarks watermarks,
   ) async {
-    await _guard(
-      'post tags',
-      () => _refreshCatalog(
-        field: IDTrackerDBManager.postTagsField,
-        remote: watermarks.valueOf(IDTrackerDBManager.postTagsField),
-        hasSnapshot: () async {
-          final rows = await _store.readPostTags();
-          return rows.isNotEmpty;
-        },
-        download: () => _downloadPostTags(app),
+    await Future.wait([
+      _guard(
+        'post tags',
+        () => _refreshCatalog(
+          field: IDTrackerDBManager.postTagsField,
+          remote: watermarks.valueOf(IDTrackerDBManager.postTagsField),
+          hasSnapshot: () async {
+            final rows = await _store.readPostTags();
+            return rows.isNotEmpty;
+          },
+          download: () => _downloadPostTags(app),
+        ),
       ),
-    );
-    await _guard(
-      'user locations',
-      () => _refreshCatalog(
-        field: IDTrackerDBManager.userLocationsField,
-        remote: watermarks.valueOf(IDTrackerDBManager.userLocationsField),
-        hasSnapshot: () async {
-          final rows = await _store.readUserLocations();
-          return rows.isNotEmpty;
-        },
-        download: () => _downloadLocations(app),
+      _guard(
+        'user locations',
+        () => _refreshCatalog(
+          field: IDTrackerDBManager.userLocationsField,
+          remote: watermarks.valueOf(IDTrackerDBManager.userLocationsField),
+          hasSnapshot: () async {
+            final rows = await _store.readUserLocations();
+            return rows.isNotEmpty;
+          },
+          download: () => _downloadLocations(app),
+        ),
       ),
-    );
-    await _guard(
-      'user tags',
-      () => _refreshCatalog(
-        field: IDTrackerDBManager.userTagsField,
-        remote: watermarks.valueOf(IDTrackerDBManager.userTagsField),
-        hasSnapshot: () async {
-          final rows = await _store.readUserTags();
-          return rows.isNotEmpty;
-        },
-        download: () => _downloadUserTags(app),
+      _guard(
+        'user tags',
+        () => _refreshCatalog(
+          field: IDTrackerDBManager.userTagsField,
+          remote: watermarks.valueOf(IDTrackerDBManager.userTagsField),
+          hasSnapshot: () async {
+            final rows = await _store.readUserTags();
+            return rows.isNotEmpty;
+          },
+          download: () => _downloadUserTags(app),
+        ),
       ),
-    );
-    await _guard(
-      'cell groups',
-      () => _refreshCatalog(
-        field: IDTrackerDBManager.cellGroupsField,
-        remote: watermarks.valueOf(IDTrackerDBManager.cellGroupsField),
-        hasSnapshot: () async {
-          final rows = await _store.readCellGroups();
-          return rows.isNotEmpty;
-        },
-        download: () => _downloadCellGroups(app),
+      _guard(
+        'cell groups',
+        () => _refreshCatalog(
+          field: IDTrackerDBManager.cellGroupsField,
+          remote: watermarks.valueOf(IDTrackerDBManager.cellGroupsField),
+          hasSnapshot: () async {
+            final rows = await _store.readCellGroups();
+            return rows.isNotEmpty;
+          },
+          download: () => _downloadCellGroups(app),
+        ),
       ),
-    );
+    ]);
 
-    var infoChanged = false;
-    for (final field in _infoFields) {
-      final changed = await _guardInfo(
-        field,
-        () => _refreshInfoField(field, watermarks),
-      );
-      infoChanged = infoChanged || changed;
+    final infoResults = await Future.wait([
+      for (final field in _infoFields)
+        _guardInfo(field, () => _refreshInfoField(field, watermarks)),
+    ]);
+    if (infoResults.any((changed) => changed)) {
+      notifyInfoChanged();
     }
-    if (infoChanged) notifyInfoChanged();
   }
 
   Future<void> _refreshCatalog({

@@ -35,6 +35,12 @@ class UsersRepository {
     return result.users;
   }
 
+  /// Hive snapshot for paint-first startup. Empty when there is nothing to paint.
+  Future<List<User>> readCachedUsersIfPresent() async {
+    final cached = await _readCachedUsers();
+    return cached.users;
+  }
+
   Future<UsersLoadResult> fetchUsersWithMeta(
       {bool forceRefresh = false}) async {
     final packageInfo = await PackageInfo.fromPlatform();

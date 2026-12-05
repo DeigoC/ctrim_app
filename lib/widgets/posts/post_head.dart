@@ -501,6 +501,7 @@ class _PostHeadState extends State<PostHead>
     return Text(
       widget.thisHead.title,
       style: theme.textTheme.titleLarge?.copyWith(
+        fontFamily: theme.textTheme.displaySmall?.fontFamily,
         fontSize: _titleFontSize,
         fontWeight: FontWeight.w600,
         color: colorScheme.onSurface,
