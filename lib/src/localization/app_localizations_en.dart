@@ -3263,4 +3263,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attendanceVisitReturning => 'Back again';
+
+  @override
+  String get loadProgressRetry => 'Retry';
+
+  @override
+  String get loadErrorOpenInBrowserBody =>
+      'This page could not load in a browser built into another app (for example Messenger). Open it in Chrome, Safari, or another dedicated browser.';
+
+  @override
+  String get loadErrorOpenInBrowserButton => 'Open in browser';
+
+  @override
+  String get loadErrorSeeDetails => 'See technical details';
+
+  @override
+  String get loadErrorHideDetails => 'Hide technical details';
+
+  @override
+  String get loadErrorCopyDetails => 'Copy error details';
+
+  @override
+  String get loadErrorDetailsCopied => 'Error details copied';
 }

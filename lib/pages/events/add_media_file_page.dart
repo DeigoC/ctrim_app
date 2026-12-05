@@ -8,12 +8,16 @@ import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../utility/dialog_manager.dart';
+import '../../utility/drive_upload_config.dart';
+import '../../utility/drive_upload_policy.dart';
+import '../../utility/drive_upload_service.dart';
 import '../../utility/event_context.dart';
 import '../../utility/network_image_helper.dart';
 import '../../utility/responsive_layout.dart';
 import '../../widgets/common/app_dialog.dart';
 import 'add_media_drive_helpers.dart';
 import 'add_media_drive_help.dart';
+import 'drive_existing_photo_sheet.dart';
 import 'add_media_image_test.dart';
 import 'add_media_source_form.dart';
 import 'add_media_video_test.dart';
@@ -58,6 +62,10 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
   int? _mediaFileSizeBytes;
   int _mediaTestGeneration = 0;
   Timer? _autoTestTimer;
+  final DriveUploadService _driveUpload = DriveUploadService();
+
+  bool get _canUploadPhoto =>
+      kIsWeb && !_isVideo && DriveUploadConfig.isConfigured;
 
   void _popRouteAfterAllowing({Object? result}) {
     setState(() => _allowPop = true);
@@ -166,7 +174,9 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      '1. Paste a public URL  ·  2. Choose type  ·  3. The link is checked  ·  4. Add',
+                      _canUploadPhoto
+                          ? '1. Upload a photo or paste a URL  ·  2. The link is checked  ·  3. Add'
+                          : '1. Paste a public URL  ·  2. Choose type  ·  3. The link is checked  ·  4. Add',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onPrimaryContainer,
                         fontWeight: FontWeight.w500,
@@ -206,6 +216,8 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
             onPasteSrc: _pasteMediaUrlFromClipboardIfEmpty,
             onIsVideoChange: _onIsVideoChange,
             onClearThumbnail: _onClearThumbnailSrc,
+            onUploadPhoto: _canUploadPhoto ? _onUploadPhoto : null,
+            onChooseExisting: _canUploadPhoto ? _onChooseExisting : null,
           ),
           const SizedBox(height: 24),
 
@@ -695,6 +707,101 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
   }
 
   String _sanitiseSrc() => sanitiseMediaUrl(_tecSrc.text);
+
+  void _applyMediaUrl(String url) {
+    _tecSrc.value = TextEditingValue(
+      text: url,
+      selection: TextSelection.collapsed(offset: url.length),
+    );
+    _onSrcTextChange(url);
+  }
+
+  Future<void> _onUploadPhoto() async {
+    if (!_canUploadPhoto) return;
+    final PickedDriveImage? picked;
+    try {
+      picked = await _driveUpload.pickImage();
+    } on DriveUploadException catch (error) {
+      if (!mounted) return;
+      await DialogManager.showAlertDialog(
+        context: context,
+        title: 'Could not open that photo',
+        content: error.message,
+        isError: true,
+      );
+      return;
+    }
+    if (picked == null || !mounted) return;
+    final PickedDriveImage image = picked;
+    final DriveUploadAction action =
+        DriveUploadPolicy.actionForSize(image.bytes.length);
+
+    if (action == DriveUploadAction.reject) {
+      await DialogManager.showAlertDialog(
+        context: context,
+        title: 'Photo is too large',
+        content: 'This photo is over 15 MB. Choose a smaller one.',
+        isError: true,
+      );
+      return;
+    }
+
+    final bool compress = action == DriveUploadAction.compress;
+    final int total = compress ? 2 : 1;
+    String? uploadedUrl;
+    final bool ok = await DialogManager.runWithSteppedProgressDialog(
+      context: context,
+      title: 'Upload photo',
+      initialMessage: compress ? 'Compressing…' : 'Uploading…',
+      errorTitle: 'Upload failed',
+      action: (onProgress) async {
+        onProgress(
+          completed: 0,
+          total: total,
+          message: compress ? 'Compressing…' : 'Uploading…',
+        );
+        final prepared = await _driveUpload.prepareImage(image);
+        if (compress) {
+          onProgress(completed: 1, total: total, message: 'Uploading…');
+        }
+        final uploaded = await _driveUpload.upload(prepared);
+        uploadedUrl = uploaded.url;
+        onProgress(completed: total, total: total, message: 'Done');
+      },
+    );
+    if (!ok || !mounted || uploadedUrl == null) return;
+    _applyMediaUrl(uploadedUrl!);
+  }
+
+  Future<void> _onChooseExisting() async {
+    if (!_canUploadPhoto) return;
+    List<DriveExistingImage>? images;
+    final bool ok = await DialogManager.runWithProgressDialog(
+      context: context,
+      title: 'Choose existing',
+      subtitle: 'Loading photos…',
+      errorTitle: 'Could not load photos',
+      action: () async {
+        images = await _driveUpload.listImages();
+      },
+    );
+    if (!ok || !mounted) return;
+    final list = images ?? const <DriveExistingImage>[];
+    if (list.isEmpty) {
+      await DialogManager.showAlertDialog(
+        context: context,
+        title: 'No photos yet',
+        content: 'The shared folder does not have any photos to reuse.',
+      );
+      return;
+    }
+    final url = await showDriveExistingPhotoSheet(
+      context: context,
+      images: list,
+    );
+    if (url == null || !mounted) return;
+    _applyMediaUrl(url);
+  }
 
   void _showHelp() {
     DialogManager.showAlertDialog(

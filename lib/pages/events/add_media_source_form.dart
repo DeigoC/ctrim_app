@@ -19,6 +19,8 @@ class AddMediaSourceForm extends StatelessWidget {
     required this.onPasteSrc,
     required this.onIsVideoChange,
     required this.onClearThumbnail,
+    this.onUploadPhoto,
+    this.onChooseExisting,
   });
 
   final TextEditingController srcController;
@@ -34,10 +36,15 @@ class AddMediaSourceForm extends StatelessWidget {
   final ValueChanged<bool> onIsVideoChange;
   final VoidCallback onClearThumbnail;
 
+  /// Web-only. Null hides the button (video mode, or upload is not configured).
+  final VoidCallback? onUploadPhoto;
+  final VoidCallback? onChooseExisting;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final bool canUpload = onUploadPhoto != null || onChooseExisting != null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -68,7 +75,9 @@ class AddMediaSourceForm extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Tap the field to paste a link from your clipboard. The link is checked automatically. Google Drive share links are converted automatically.',
+                  canUpload
+                      ? 'Upload a photo, or tap the field to paste a link. The link is checked automatically. Google Drive share links are converted automatically.'
+                      : 'Tap the field to paste a link from your clipboard. The link is checked automatically. Google Drive share links are converted automatically.',
                   style: theme.textTheme.bodySmall
                       ?.copyWith(color: colorScheme.onSurfaceVariant),
                 ),
@@ -95,6 +104,29 @@ class AddMediaSourceForm extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (canUpload) ...[
+                  const SizedBox(height: 16),
+                  if (onUploadPhoto != null)
+                    FilledButton.icon(
+                      onPressed: onUploadPhoto,
+                      icon: const Icon(Icons.upload_outlined),
+                      label: const Text('Upload photo'),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(double.infinity, 48),
+                      ),
+                    ),
+                  if (onUploadPhoto != null && onChooseExisting != null)
+                    const SizedBox(height: 8),
+                  if (onChooseExisting != null)
+                    OutlinedButton.icon(
+                      onPressed: onChooseExisting,
+                      icon: const Icon(Icons.photo_library_outlined),
+                      label: const Text('Choose existing'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(double.infinity, 48),
+                      ),
+                    ),
+                ],
                 const SizedBox(height: 16),
                 TextField(
                   controller: srcController,

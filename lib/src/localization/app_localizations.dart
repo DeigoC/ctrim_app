@@ -5709,6 +5709,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back again'**
   String get attendanceVisitReturning;
+
+  /// Retry button on a full-page load error
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get loadProgressRetry;
+
+  /// Explains IndexedDB / in-app browser load failures and asks the user to open the page outside that app
+  ///
+  /// In en, this message translates to:
+  /// **'This page could not load in a browser built into another app (for example Messenger). Open it in Chrome, Safari, or another dedicated browser.'**
+  String get loadErrorOpenInBrowserBody;
+
+  /// Primary button that opens the current page URL in a dedicated browser
+  ///
+  /// In en, this message translates to:
+  /// **'Open in browser'**
+  String get loadErrorOpenInBrowserButton;
+
+  /// Expands the raw error text on a load failure so the user can share it with support
+  ///
+  /// In en, this message translates to:
+  /// **'See technical details'**
+  String get loadErrorSeeDetails;
+
+  /// Collapses the raw error text on a load failure
+  ///
+  /// In en, this message translates to:
+  /// **'Hide technical details'**
+  String get loadErrorHideDetails;
+
+  /// Copies the page URL and raw error for sharing with developers
+  ///
+  /// In en, this message translates to:
+  /// **'Copy error details'**
+  String get loadErrorCopyDetails;
+
+  /// Snack bar after copying load-error details
+  ///
+  /// In en, this message translates to:
+  /// **'Error details copied'**
+  String get loadErrorDetailsCopied;
 }
 
 class _AppLocalizationsDelegate

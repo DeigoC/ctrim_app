@@ -11,7 +11,9 @@
         "--web-hostname",
         "localhost",
         "--web-port",
-        "7357"
+        "7357",
+        "--dart-define=DRIVE_UPLOAD_URL=",
+        "--dart-define=DRIVE_UPLOAD_SECRET="
       ],
       "cwd": "${workspaceFolder}"
     },
@@ -25,7 +27,9 @@
         "--web-hostname",
         "localhost",
         "--web-port",
-        "7357"
+        "7357",
+        "--dart-define=DRIVE_UPLOAD_URL=",
+        "--dart-define=DRIVE_UPLOAD_SECRET="
       ],
       "cwd": "${workspaceFolder}"
     }

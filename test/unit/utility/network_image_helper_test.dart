@@ -75,6 +75,15 @@ void main() {
       );
     });
 
+    test('leaves lh3 googleusercontent urls unchanged', () {
+      expect(
+        NetworkImageHelper.sanitizeMediaUrl(
+          'https://lh3.googleusercontent.com/d/1abc',
+        ),
+        'https://lh3.googleusercontent.com/d/1abc',
+      );
+    });
+
     test('leaves direct and non-Drive urls trimmed only', () {
       expect(
         NetworkImageHelper.sanitizeMediaUrl(

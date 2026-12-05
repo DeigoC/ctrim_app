@@ -4225,5 +4225,33 @@
   "attendanceVisitReturning": "Back again",
   "@attendanceVisitReturning": {
     "description": "Chip beside a person on their second or third attendance in this cell group or post tag"
+  },
+  "loadProgressRetry": "Retry",
+  "@loadProgressRetry": {
+    "description": "Retry button on a full-page load error"
+  },
+  "loadErrorOpenInBrowserBody": "This page could not load in a browser built into another app (for example Messenger). Open it in Chrome, Safari, or another dedicated browser.",
+  "@loadErrorOpenInBrowserBody": {
+    "description": "Explains IndexedDB / in-app browser load failures and asks the user to open the page outside that app"
+  },
+  "loadErrorOpenInBrowserButton": "Open in browser",
+  "@loadErrorOpenInBrowserButton": {
+    "description": "Primary button that opens the current page URL in a dedicated browser"
+  },
+  "loadErrorSeeDetails": "See technical details",
+  "@loadErrorSeeDetails": {
+    "description": "Expands the raw error text on a load failure so the user can share it with support"
+  },
+  "loadErrorHideDetails": "Hide technical details",
+  "@loadErrorHideDetails": {
+    "description": "Collapses the raw error text on a load failure"
+  },
+  "loadErrorCopyDetails": "Copy error details",
+  "@loadErrorCopyDetails": {
+    "description": "Copies the page URL and raw error for sharing with developers"
+  },
+  "loadErrorDetailsCopied": "Error details copied",
+  "@loadErrorDetailsCopied": {
+    "description": "Snack bar after copying load-error details"
   }
 }

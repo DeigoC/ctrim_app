@@ -24,7 +24,14 @@ jobs:
           cache: true
 
       - name: Build web
-        run: flutter pub get && flutter build web --release
+        env:
+          DRIVE_UPLOAD_URL: ${{ secrets.DRIVE_UPLOAD_URL }}
+          DRIVE_UPLOAD_SECRET: ${{ secrets.DRIVE_UPLOAD_SECRET }}
+        run: |
+          flutter pub get
+          flutter build web --release \
+            --dart-define=DRIVE_UPLOAD_URL="$DRIVE_UPLOAD_URL" \
+            --dart-define=DRIVE_UPLOAD_SECRET="$DRIVE_UPLOAD_SECRET"
 
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
