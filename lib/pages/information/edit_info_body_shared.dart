@@ -51,6 +51,9 @@ mixin EditInfoBodyEditorMixin<T extends StatefulWidget> on State<T> {
   /// When false, [buildCustomImageFields] replaces the default multi-line URL field.
   bool get usesDefaultImageUrlField => true;
 
+  /// When false, the app bar omits Save (use a footer primary instead).
+  bool get showAppBarSave => true;
+
   List<Widget> buildCustomImageFields() => const [];
 
   bool customImagesReadyForSave() => true;
@@ -235,17 +238,18 @@ mixin EditInfoBodyEditorMixin<T extends StatefulWidget> on State<T> {
                     : const Icon(Icons.delete_outline),
                 tooltip: 'Delete',
               ),
-            TextButton.icon(
-              onPressed: busy || !imagesReadyForSave() ? null : _save,
-              icon: _isSaving
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.save),
-              label: const Text('Save'),
-            ),
+            if (showAppBarSave)
+              TextButton.icon(
+                onPressed: busy || !imagesReadyForSave() ? null : _save,
+                icon: _isSaving
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.save),
+                label: const Text('Save'),
+              ),
           ],
         ),
         body: Form(

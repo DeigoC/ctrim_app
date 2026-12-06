@@ -3,7 +3,6 @@ part of 'edit_cell_group_page.dart';
 class _MeetingSetupField extends StatelessWidget {
   const _MeetingSetupField({
     required this.label,
-    required this.helper,
     required this.prefixIcon,
     required this.value,
     required this.valueIsError,
@@ -12,7 +11,6 @@ class _MeetingSetupField extends StatelessWidget {
   });
 
   final String label;
-  final String helper;
   final IconData prefixIcon;
   final String value;
   final bool valueIsError;
@@ -30,8 +28,6 @@ class _MeetingSetupField extends StatelessWidget {
         decoration: _cellGroupFieldDecoration(
           colorScheme,
           label: label,
-          helperText: helper,
-          helperMaxLines: 4,
           prefixIcon: prefixIcon,
         ),
         child: Row(

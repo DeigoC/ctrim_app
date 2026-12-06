@@ -211,17 +211,6 @@ class _EditCellGroupPageState extends State<EditCellGroupPage> {
             surfaceTintColor: colorScheme.surfaceTint,
             title:
                 Text(_isEditing ? l10n.cellGroupsEdit : l10n.cellGroupsCreate),
-            actions: [
-              Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: Center(
-                  child: FilledButton.tonal(
-                    onPressed: _saving ? null : _save,
-                    child: Text(l10n.save),
-                  ),
-                ),
-              ),
-            ],
           ),
           body: ResponsiveContent(
             narrowPadding: 16,
@@ -292,7 +281,6 @@ class _EditCellGroupPageState extends State<EditCellGroupPage> {
         colorScheme,
         label: l10n.cellGroupsNameLabel,
         hintText: l10n.cellGroupsNameHint,
-        helperText: l10n.cellGroupsNameHelper,
         prefixIcon: Icons.badge_outlined,
       ),
       validator: (v) =>
@@ -307,7 +295,6 @@ class _EditCellGroupPageState extends State<EditCellGroupPage> {
         colorScheme,
         label: l10n.cellGroupsSummaryLabel,
         hintText: l10n.cellGroupsSummaryHint,
-        helperText: l10n.cellGroupsSummaryHelper,
         alignLabelWithHint: true,
         prefixIcon: Icons.notes_outlined,
       ),
@@ -349,6 +336,7 @@ class _EditCellGroupPageState extends State<EditCellGroupPage> {
     return _editorCard(
       icon: Icons.place_outlined,
       title: l10n.cellGroupsEditorWhenWhereTitle,
+      subtitle: l10n.cellGroupsEditorWhenWhereHelper,
       children: [
         _pairWhenWide(
           _locationField(l10n, colorScheme),
@@ -368,7 +356,6 @@ class _EditCellGroupPageState extends State<EditCellGroupPage> {
       decoration: _cellGroupFieldDecoration(
         colorScheme,
         label: l10n.cellGroupsLocationLabel,
-        helperText: l10n.cellGroupsLocationHelper,
         prefixIcon: Icons.location_on_outlined,
       ),
       child: DropdownButtonHideUnderline(
@@ -399,8 +386,6 @@ class _EditCellGroupPageState extends State<EditCellGroupPage> {
         colorScheme,
         label: l10n.cellGroupsPostcodeLabel,
         hintText: l10n.cellGroupsPostcodeHint,
-        helperText: l10n.cellGroupsPostcodeHelper,
-        helperMaxLines: 3,
         errorText: _postcodeLookupError,
         prefixIcon: Icons.markunread_mailbox_outlined,
       ),
@@ -425,7 +410,6 @@ class _EditCellGroupPageState extends State<EditCellGroupPage> {
       decoration: _cellGroupFieldDecoration(
         colorScheme,
         label: l10n.cellGroupsWeekdayLabel,
-        helperText: l10n.cellGroupsWeekdayHelper,
         prefixIcon: Icons.calendar_today_outlined,
       ),
       child: DropdownButtonHideUnderline(
@@ -464,53 +448,83 @@ class _EditCellGroupPageState extends State<EditCellGroupPage> {
         colorScheme,
         label: l10n.cellGroupsTimeLabel,
         hintText: l10n.cellGroupsTimeHint,
-        helperText: l10n.cellGroupsTimeHelper,
         prefixIcon: Icons.schedule_outlined,
       ),
     );
   }
 
   Widget _meetingCard(AppLocalizations l10n) {
-    return _editorCard(
-      icon: Icons.post_add_outlined,
-      title: l10n.cellGroupsMeetingPostsTitle,
-      subtitle: l10n.cellGroupsMeetingPostsHelper,
-      children: [
-        _MeetingSetupField(
-          label: l10n.cellGroupsMeetingParentLabel,
-          helper: l10n.cellGroupsMeetingParentHelper,
-          prefixIcon: Icons.account_tree_outlined,
-          value: _parentFieldValue(l10n),
-          valueIsError:
-              _meetingParentIssue != null || _meetingParentLookupFailed,
-          onPick: _pickParent,
-          onClear: _meetingParentPostId == null
-              ? null
-              : () => setState(() {
-                    _meetingParentPostId = null;
-                    _meetingParentTitle = null;
-                    _meetingParentIssue = null;
-                    _meetingParentLookupFailed = false;
-                  }),
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final expandMeeting = _meetingParentPostId != null ||
+        _meetingTemplateId != null ||
+        _meetingParentIssue != null ||
+        _meetingTemplateMissing ||
+        _meetingParentLookupFailed ||
+        _meetingTemplateLookupFailed;
+    return Card(
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colorScheme.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ExpansionTile(
+        initiallyExpanded: expandMeeting,
+        leading: Icon(
+          Icons.post_add_outlined,
+          color: colorScheme.onSurfaceVariant,
         ),
-        const SizedBox(height: 12),
-        _MeetingSetupField(
-          label: l10n.cellGroupsMeetingTemplateLabel,
-          helper: l10n.cellGroupsMeetingTemplateHelper,
-          prefixIcon: Icons.article_outlined,
-          value: _templateFieldValue(l10n),
-          valueIsError: _meetingTemplateMissing || _meetingTemplateLookupFailed,
-          onPick: _pickTemplate,
-          onClear: _meetingTemplateId == null
-              ? null
-              : () => setState(() {
-                    _meetingTemplateId = null;
-                    _meetingTemplateTitle = null;
-                    _meetingTemplateMissing = false;
-                    _meetingTemplateLookupFailed = false;
-                  }),
+        title: Text(
+          l10n.cellGroupsMeetingPostsTitle,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
         ),
-      ],
+        subtitle: Text(
+          l10n.cellGroupsMeetingPostsHelper,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+          ),
+        ),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        children: [
+          _MeetingSetupField(
+            label: l10n.cellGroupsMeetingParentLabel,
+            prefixIcon: Icons.account_tree_outlined,
+            value: _parentFieldValue(l10n),
+            valueIsError:
+                _meetingParentIssue != null || _meetingParentLookupFailed,
+            onPick: _pickParent,
+            onClear: _meetingParentPostId == null
+                ? null
+                : () => setState(() {
+                      _meetingParentPostId = null;
+                      _meetingParentTitle = null;
+                      _meetingParentIssue = null;
+                      _meetingParentLookupFailed = false;
+                    }),
+          ),
+          const SizedBox(height: 12),
+          _MeetingSetupField(
+            label: l10n.cellGroupsMeetingTemplateLabel,
+            prefixIcon: Icons.article_outlined,
+            value: _templateFieldValue(l10n),
+            valueIsError:
+                _meetingTemplateMissing || _meetingTemplateLookupFailed,
+            onPick: _pickTemplate,
+            onClear: _meetingTemplateId == null
+                ? null
+                : () => setState(() {
+                      _meetingTemplateId = null;
+                      _meetingTemplateTitle = null;
+                      _meetingTemplateMissing = false;
+                      _meetingTemplateLookupFailed = false;
+                    }),
+          ),
+        ],
+      ),
     );
   }
 

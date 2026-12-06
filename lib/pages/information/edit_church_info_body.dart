@@ -94,6 +94,9 @@ class _EditChurchInfoBodyState extends State<EditChurchInfoBody>
   bool get usesDefaultImageUrlField => false;
 
   @override
+  bool get showAppBarSave => false;
+
+  @override
   double get formMaxWidth => ResponsiveLayout.tabletContentMaxWidth;
 
   @override
@@ -307,6 +310,9 @@ class _EditChurchInfoBodyState extends State<EditChurchInfoBody>
       title: _isOutreach
           ? l10n.churchEditorOutreachCardTitle
           : l10n.churchEditorChurchCardTitle,
+      subtitle: _isOutreach
+          ? l10n.churchEditorSummaryHelperOutreach
+          : l10n.churchEditorSummaryHelperChurch,
       children: _buildIdentityFields(),
     );
     final statusCard = _editorCard(
@@ -317,43 +323,88 @@ class _EditChurchInfoBodyState extends State<EditChurchInfoBody>
     final visitCard = _editorCard(
       icon: Icons.place_outlined,
       title: l10n.churchEditorVisitCardTitle,
+      subtitle: _isOutreach ? '' : l10n.churchEditorLocationHelper,
       children: _buildChurchHubFields(),
-    );
-    final socialsCard = _editorCard(
-      icon: Icons.share_outlined,
-      title: l10n.churchEditorSocialsCardTitle,
-      children: _buildSocialsFields(),
     );
     final pastorsCard = _editorCard(
       icon: Icons.groups_outlined,
       title: _isOutreach
           ? l10n.churchEditorPlantersCardTitle
           : l10n.churchEditorPastorsCardTitle,
-      children: _buildPastorFields(),
+      children: _buildPastorPeopleFields(),
     );
-    final mediaCard = _editorCard(
-      icon: Icons.photo_library_outlined,
-      title: l10n.churchEditorMediaCardTitle,
-      children: _buildMediaFields(),
+    final coverCard = _editorCard(
+      icon: Icons.image_outlined,
+      title: l10n.churchEditorCoverCardTitle,
+      children: [
+        _buildSingleImageField(
+          controller: _heroImageController,
+          label: 'Hero image URL',
+          prefixIcon: Icons.image_outlined,
+          testState: _heroImageTest,
+          onTest: _testHeroImage,
+        ),
+      ],
     );
 
-    final cards = <Widget>[
+    final primaryCards = <Widget>[
       churchCard,
       statusCard,
       visitCard,
-      socialsCard,
       pastorsCard,
-      mediaCard,
+      coverCard,
+    ];
+    final advanced = <Widget>[
+      _advancedExpansion(
+        icon: Icons.share_outlined,
+        title: l10n.churchEditorSocialsCardTitle,
+        subtitle: l10n.churchEditorSocialsMoreSubtitle,
+        initiallyExpanded: _socials.isNotEmpty,
+        children: _buildSocialsFields(),
+      ),
+      _advancedExpansion(
+        icon: Icons.collections_outlined,
+        title: l10n.churchEditorGalleryMoreTitle,
+        initiallyExpanded: _galleryImagesController.text.trim().isNotEmpty,
+        children: _buildGalleryFields(),
+      ),
+      _advancedExpansion(
+        icon: Icons.menu_book_outlined,
+        title: _isOutreach
+            ? l10n.churchEditorWriteUpMoreTitleOutreach
+            : l10n.churchEditorWriteUpMoreTitle,
+        initiallyExpanded: _shouldExpandWriteUp,
+        children: _buildPastorWriteUpFields(),
+      ),
+      _advancedExpansion(
+        icon: Icons.tune,
+        title: l10n.churchEditorMoreOptions,
+        children: [
+          TextFormField(
+            controller: displayOrderController,
+            decoration: _filledDecoration(
+              label: 'Display order',
+              prefixIcon: Icons.format_list_numbered,
+            ),
+            keyboardType: TextInputType.number,
+          ),
+        ],
+      ),
     ];
     final bool wide = ResponsiveLayout.isWideScreenOf(context);
     return [
       if (wide)
-        TwoColumnMasonry(children: cards)
+        TwoColumnMasonry(children: primaryCards)
       else ...[
-        for (var i = 0; i < cards.length; i++) ...[
+        for (var i = 0; i < primaryCards.length; i++) ...[
           if (i > 0) const SizedBox(height: 16),
-          cards[i],
+          primaryCards[i],
         ],
+      ],
+      const SizedBox(height: 16),
+      for (var i = 0; i < advanced.length; i++) ...[
+        if (i > 0) const SizedBox(height: 12),
+        advanced[i],
       ],
       const SizedBox(height: 24),
       SizedBox(
@@ -377,16 +428,65 @@ class _EditChurchInfoBodyState extends State<EditChurchInfoBody>
     ];
   }
 
+  bool get _shouldExpandWriteUp {
+    if (_pastorsImageController.text.trim().isNotEmpty) return true;
+    final info = widget.info;
+    if (info == null) return false;
+    return info.hasPastorsBody;
+  }
+
   Widget _editorCard({
     required IconData icon,
     required String title,
+    String subtitle = '',
     required List<Widget> children,
   }) {
     return InfoSectionCard(
       icon: icon,
       title: title,
+      subtitle: subtitle,
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
+    );
+  }
+
+  Widget _advancedExpansion({
+    required IconData icon,
+    required String title,
+    String subtitle = '',
+    bool initiallyExpanded = false,
+    required List<Widget> children,
+  }) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    return Card(
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colorScheme.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ExpansionTile(
+        initiallyExpanded: initiallyExpanded,
+        leading: Icon(icon, color: colorScheme.onSurfaceVariant),
+        title: Text(
+          title,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        subtitle: subtitle.isEmpty
+            ? null
+            : Text(
+                subtitle,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         children: children,
       ),
     );
@@ -428,9 +528,6 @@ class _EditChurchInfoBodyState extends State<EditChurchInfoBody>
   }
 
   @override
-  List<Widget> buildCustomImageFields() => _buildMediaFields();
-
-  @override
   List<Widget> buildSectionMetadataFields() => const [];
 
   List<Widget> _buildIdentityFields() {
@@ -450,37 +547,21 @@ class _EditChurchInfoBodyState extends State<EditChurchInfoBody>
         controller: _summaryController,
         decoration: _filledDecoration(
           label: l10n.churchEditorSummaryLabel,
-          helperText: _isOutreach
-              ? l10n.churchEditorSummaryHelperOutreach
-              : l10n.churchEditorSummaryHelperChurch,
           prefixIcon: Icons.short_text,
         ),
         minLines: 1,
         maxLines: 2,
       ),
-      const SizedBox(height: 12),
-      TextFormField(
-        controller: displayOrderController,
-        decoration: _filledDecoration(
-          label: 'Display order',
-          prefixIcon: Icons.format_list_numbered,
-        ),
-        keyboardType: TextInputType.number,
-      ),
     ];
   }
 
-  List<Widget> _buildMediaFields() {
+  @override
+  List<Widget> buildCustomImageFields() => [
+        ..._buildGalleryFields(),
+      ];
+
+  List<Widget> _buildGalleryFields() {
     return [
-      _buildSingleImageField(
-        controller: _heroImageController,
-        label: 'Hero image URL',
-        helperText: 'List card and page cover.',
-        prefixIcon: Icons.image_outlined,
-        testState: _heroImageTest,
-        onTest: _testHeroImage,
-      ),
-      const SizedBox(height: 12),
       TextFormField(
         controller: _galleryImagesController,
         decoration: _filledDecoration(
@@ -1068,9 +1149,8 @@ class _EditChurchInfoBodyState extends State<EditChurchInfoBody>
     });
   }
 
-  List<Widget> _buildPastorFields() {
+  List<Widget> _buildPastorPeopleFields() {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
     return [
       OutlinedButton.icon(
         onPressed: _pickPastors,
@@ -1090,7 +1170,13 @@ class _EditChurchInfoBodyState extends State<EditChurchInfoBody>
             ],
           ),
         ),
-      const SizedBox(height: 12),
+    ];
+  }
+
+  List<Widget> _buildPastorWriteUpFields() {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    return [
       _buildSingleImageField(
         controller: _pastorsImageController,
         label: _isOutreach
@@ -1349,7 +1435,6 @@ class _EditChurchInfoBodyState extends State<EditChurchInfoBody>
               names.contains(_selectedLocation) ? _selectedLocation : null,
           decoration: _filledDecoration(
             label: l10n.churchEditorLocationLabel,
-            helperText: l10n.churchEditorLocationHelper,
             prefixIcon: Icons.place_outlined,
           ),
           items: names.map(
