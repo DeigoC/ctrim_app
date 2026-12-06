@@ -193,7 +193,7 @@ void main() {
       expect(AppLinks.upPath('/testimonials/t-1'), '/ctrim');
       expect(AppLinks.upPath('/people/u-1'), '/personal');
       expect(AppLinks.upPath('/ministries'), '/personal');
-      expect(AppLinks.upPath('/donations'), '/ctrim');
+      expect(AppLinks.upPath('/donations'), '/donations');
       expect(AppLinks.upPath('/personal/schedule'), '/personal');
       expect(AppLinks.upPath('/personal/ministry-schedule'), '/personal');
       expect(AppLinks.upPath('/personal/posts'), '/personal');

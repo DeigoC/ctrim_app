@@ -42,20 +42,25 @@ class AppLinks {
 
   static const String webOrigin = 'https://ctrim.org';
 
-  /// Main shell tabs, in home-page order (Bulletin, CTRIM, Cell Groups, Personal).
+  /// Main shell tabs, in home-page order (Bulletin, CTRIM, Cell Groups,
+  /// Personal, Donations).
   ///
-  /// One route (`/:homeTab`) owns all four so the page key stays stable and
+  /// One route (`/:homeTab`) owns all five so the page key stays stable and
   /// the shell keeps its scroll position when the address changes.
+  /// Donations stays last so stored `preferredStartupTab` indices 0–3 keep
+  /// their meaning.
   static const int bulletinTab = 0;
   static const int ctrimTab = 1;
   static const int cellGroupsTab = 2;
   static const int personalTab = 3;
+  static const int donationsTab = 4;
 
   static const List<String> homeTabSegments = <String>[
     'bulletin',
     'ctrim',
     'cell-groups',
     'personal',
+    'donations',
   ];
 
   static const Map<String, String> _legacyInfoIds = {
@@ -120,7 +125,7 @@ class AppLinks {
   /// Share / add-to-home-screen — guests and members.
   static const String personalSharePath = '/personal/share';
 
-  /// Keeps a stored startup-tab index inside the four shell tabs.
+  /// Keeps a stored startup-tab index inside the shell tabs.
   static int clampHomeTab(int index) {
     if (index < 0 || index >= homeTabSegments.length) return ctrimTab;
     return index;
@@ -166,8 +171,9 @@ class AppLinks {
         return homeTabPath(ctrimTab);
       case 'info':
       case 'testimonials':
-      case 'donations':
         return homeTabPath(ctrimTab);
+      case 'donations':
+        return homeTabPath(donationsTab);
       default:
         return homeTabPath(ctrimTab);
     }
@@ -340,8 +346,9 @@ class AppLinks {
     return context.push<T>(testimonialPath(id), extra: extra);
   }
 
-  static Future<T?> openDonations<T extends Object?>(BuildContext context) {
-    return context.push<T>(donationsPath);
+  /// Opens the Donations shell tab (`/donations`).
+  static void openDonations(BuildContext context) {
+    context.go(donationsPath);
   }
 
   static Future<T?> openPerson<T extends Object?>(

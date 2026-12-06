@@ -222,9 +222,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teamRotaChangeFilter => 'Change filter';
 
   @override
-  String get teamRotaViewSchedule => 'View schedule';
-
-  @override
   String get teamRotaOpenPost => 'Open post';
 
   @override
@@ -509,11 +506,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get userTagsScheduleHint =>
-      'Which ministries this slot belongs to — separate from who is assigned.';
+      'Ministries for this slot — separate from who is assigned.';
 
   @override
   String get userTagsNoneAvailable =>
       'No ministries yet. Area admins can add them from View Ministries.';
+
+  @override
+  String get userTagsNoneSelected => 'No ministries selected';
+
+  @override
+  String get userTagsManage => 'Manage ministries';
+
+  @override
+  String get userTagsSelectTitle => 'Select ministries';
+
+  @override
+  String get userTagsSearchHint => 'Search ministries';
+
+  @override
+  String get manageSpeakers => 'Manage speakers';
+
+  @override
+  String get selectSpeakers => 'Select speakers';
+
+  @override
+  String get speakersFieldHint =>
+      'Up to 3. First person is the cover when the post has no photo.';
+
+  @override
+  String get titleDetailsMoreOptions => 'More options';
+
+  @override
+  String get editDateMoreOptions => 'More options';
+
+  @override
+  String get editDateClearStart => 'Clear date';
+
+  @override
+  String get editDateMapLinkOptional => 'Map link (optional)';
+
+  @override
+  String get editDateLocationHelp =>
+      'Paste a street address or meeting link. A map link helps people find the place.';
 
   @override
   String get manageUserTagsTitle => 'Ministry';
@@ -1851,6 +1886,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cellGroupsEditorWhenWhereTitle => 'When and where';
 
   @override
+  String get cellGroupsEditorWhenWhereHelper =>
+      'Church area and usual meeting time. An optional postcode (or BT37) places the group on the map.';
+
+  @override
   String get cellGroupsUnknownLeader => 'Unknown leader';
 
   @override
@@ -1888,7 +1927,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'People who lead this group. Catalogue tiles use the first leader’s portrait.';
 
   @override
-  String get cellGroupsChooseLeaders => 'Choose leaders';
+  String get cellGroupsChooseLeaders => 'Manage leaders';
 
   @override
   String get bulletinSortFilterTitle => 'Sort & Filter';
@@ -2277,6 +2316,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get churchesTabMainSectionTitle => 'Churches';
+
+  @override
+  String get churchesTabOutreachSectionTitle => 'Outreaches';
+
+  @override
   String get churchHubParentChurchTitle => 'Parent church';
 
   @override
@@ -2519,16 +2564,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get churchSocialOther => 'Link';
 
   @override
-  String get churchEditorPastorsCardTitle => 'Pastors & History';
+  String get churchEditorPastorsCardTitle => 'Pastors';
 
   @override
-  String get churchEditorPlantersCardTitle => 'Planters & History';
+  String get churchEditorPlantersCardTitle => 'Planters';
 
   @override
-  String get churchEditorChoosePastors => 'Choose pastors';
+  String get churchEditorChoosePastors => 'Manage pastors';
 
   @override
-  String get churchEditorChoosePlanters => 'Choose church planters';
+  String get churchEditorChoosePlanters => 'Manage church planters';
 
   @override
   String get churchEditorPastorsImageLabel => 'Pastors image URL';
@@ -2538,6 +2583,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get churchEditorMediaCardTitle => 'Media';
+
+  @override
+  String get churchEditorCoverCardTitle => 'Cover photo';
+
+  @override
+  String get churchEditorGalleryMoreTitle => 'Gallery';
+
+  @override
+  String get churchEditorWriteUpMoreTitle => 'Pastors & History write-up';
+
+  @override
+  String get churchEditorWriteUpMoreTitleOutreach =>
+      'Planters & History write-up';
+
+  @override
+  String get churchEditorSocialsMoreSubtitle =>
+      'Optional links shown on the hub';
+
+  @override
+  String get churchEditorMoreOptions => 'More options';
 
   @override
   String get churchEditorPastorsBodyLabel =>
@@ -2647,7 +2712,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scheduleWholeEventHint =>
-      'On for this post, not one turn in the running order. Leave both times empty, or set a start and leave the finish empty.';
+      'Covers the whole post, not one turn in the running order.';
 
   @override
   String get scheduleCallTimeLabel => 'Call time';
@@ -2926,11 +2991,66 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get editGalleryPostMediaTitle => 'Gallery';
+  String get editGalleryShownOnBulletinCard => 'Shown on the bulletin card';
+
+  @override
+  String get editGalleryChangeCover => 'Change cover';
+
+  @override
+  String get editGalleryNothingOnCard => 'Nothing on the card yet';
+
+  @override
+  String get editGalleryNothingOnCardHint =>
+      'Add photos below, then mark one for the card';
+
+  @override
+  String get editGalleryCoverBadge => 'Cover';
+
+  @override
+  String get editGalleryOnTheCardBadge => 'On the card';
+
+  @override
+  String get editGalleryMakeCover => 'Make cover';
+
+  @override
+  String get editGalleryAddToCard => 'Add to card';
+
+  @override
+  String get editGalleryRemoveFromCard => 'Remove from card';
+
+  @override
+  String get editGalleryMoveEarlier => 'Move earlier';
+
+  @override
+  String get editGalleryMoveLater => 'Move later';
+
+  @override
+  String get editGalleryEditCaption => 'Edit caption';
+
+  @override
+  String get editGalleryEditVideoThumbnail => 'Edit video thumbnail';
+
+  @override
+  String get editGalleryDeleteMedia => 'Delete';
+
+  @override
+  String get editGalleryItemActionsTitle => 'Photo options';
+
+  @override
+  String get editGalleryItemActionsSubtitle =>
+      'Cover, card, order, caption, or delete';
+
+  @override
+  String editGalleryCardFullSnack(int max) {
+    return 'The card is full ($max). Remove one first.';
+  }
+
+  @override
+  String get editGalleryPostMediaTitle => 'Photos';
 
   @override
   String editGalleryPostMediaSubtitle(int count) {
-    return '$count items · shown on the Media tab';
+    return '$count · shown on the Media tab';
   }
 
   @override
@@ -2939,6 +3059,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get editGalleryEmptyBody =>
       'Choose photos from this month’s shared folder. Other add options are under More ways to add.';
+
+  @override
+  String get addMediaPasteALink => 'Paste a link';
+
+  @override
+  String get addMediaUploadPhoto => 'Upload photo';
+
+  @override
+  String get addMediaChooseExisting => 'Choose existing';
+
+  @override
+  String get addMediaUrlLabel => 'Media URL';
+
+  @override
+  String get addMediaUrlHint => 'Tap to paste URL from clipboard';
+
+  @override
+  String get addMediaOpenGoogleDrive => 'Open Google Drive';
+
+  @override
+  String get addMediaLeaderSteps =>
+      '1. Upload a photo or choose existing  ·  2. The link is checked  ·  3. Add';
+
+  @override
+  String get addMediaPasteSteps =>
+      '1. Paste a public URL  ·  2. The link is checked  ·  3. Add';
 
   @override
   String get scheduleArrangeDone => 'Done';

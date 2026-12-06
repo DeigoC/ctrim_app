@@ -460,12 +460,6 @@ abstract class AppLocalizations {
   /// **'Change filter'**
   String get teamRotaChangeFilter;
 
-  /// Opens every programme line for one ministry-schedule event
-  ///
-  /// In en, this message translates to:
-  /// **'View schedule'**
-  String get teamRotaViewSchedule;
-
   /// App bar action on the event schedule page that opens the post
   ///
   /// In en, this message translates to:
@@ -877,7 +871,7 @@ abstract class AppLocalizations {
   /// Hint on the programme-role editor that ministries mark slot ownership, not named people
   ///
   /// In en, this message translates to:
-  /// **'Which ministries this slot belongs to — separate from who is assigned.'**
+  /// **'Ministries for this slot — separate from who is assigned.'**
   String get userTagsScheduleHint;
 
   /// Message when no user tags exist for assignment
@@ -885,6 +879,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No ministries yet. Area admins can add them from View Ministries.'**
   String get userTagsNoneAvailable;
+
+  /// Empty selected state on Manage ministries pickers
+  ///
+  /// In en, this message translates to:
+  /// **'No ministries selected'**
+  String get userTagsNoneSelected;
+
+  /// Opens the multi-select ministry catalogue picker
+  ///
+  /// In en, this message translates to:
+  /// **'Manage ministries'**
+  String get userTagsManage;
+
+  /// Title of the full-screen ministry multi-select page
+  ///
+  /// In en, this message translates to:
+  /// **'Select ministries'**
+  String get userTagsSelectTitle;
+
+  /// Search field hint on the ministry multi-select page
+  ///
+  /// In en, this message translates to:
+  /// **'Search ministries'**
+  String get userTagsSearchHint;
+
+  /// Opens the speaker people picker on Title & details
+  ///
+  /// In en, this message translates to:
+  /// **'Manage speakers'**
+  String get manageSpeakers;
+
+  /// Speaker picker button when none are selected yet
+  ///
+  /// In en, this message translates to:
+  /// **'Select speakers'**
+  String get selectSpeakers;
+
+  /// One-line helper under Speakers on Title & details
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 3. First person is the cover when the post has no photo.'**
+  String get speakersFieldHint;
+
+  /// Collapsed Related / period parent block on Title & details
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get titleDetailsMoreOptions;
+
+  /// Collapsed All day / Online block on Date & location
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get editDateMoreOptions;
+
+  /// Removes the event start from the start edit sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Clear date'**
+  String get editDateClearStart;
+
+  /// Optional maps URL under Location on Date & location
+  ///
+  /// In en, this message translates to:
+  /// **'Map link (optional)'**
+  String get editDateMapLinkOptional;
+
+  /// Single help dialog for address and map link on Date & location
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a street address or meeting link. A map link helps people find the place.'**
+  String get editDateLocationHelp;
 
   /// Title for the admin page that manages volunteer tag definitions
   ///
@@ -3154,6 +3220,12 @@ abstract class AppLocalizations {
   /// **'When and where'**
   String get cellGroupsEditorWhenWhereTitle;
 
+  /// One helper under the When and where section on edit cell group
+  ///
+  /// In en, this message translates to:
+  /// **'Church area and usual meeting time. An optional postcode (or BT37) places the group on the map.'**
+  String get cellGroupsEditorWhenWhereHelper;
+
   /// Shown when a cell group leader profile cannot be found
   ///
   /// In en, this message translates to:
@@ -3220,10 +3292,10 @@ abstract class AppLocalizations {
   /// **'People who lead this group. Catalogue tiles use the first leader’s portrait.'**
   String get cellGroupsLeadersHint;
 
-  /// Button to pick cell group leaders
+  /// Button to pick cell group leaders on the edit form
   ///
   /// In en, this message translates to:
-  /// **'Choose leaders'**
+  /// **'Manage leaders'**
   String get cellGroupsChooseLeaders;
 
   /// Title of the bulletin sort and filter sheet
@@ -3946,6 +4018,18 @@ abstract class AppLocalizations {
   /// **'Outreach of {parentTitle}'**
   String churchesTabOutreachOf(String parentTitle);
 
+  /// Section header above full churches on the Churches tab
+  ///
+  /// In en, this message translates to:
+  /// **'Churches'**
+  String get churchesTabMainSectionTitle;
+
+  /// Section header above outreach churches on the Churches tab
+  ///
+  /// In en, this message translates to:
+  /// **'Outreaches'**
+  String get churchesTabOutreachSectionTitle;
+
   /// Card title linking an outreach back to its parent church
   ///
   /// In en, this message translates to:
@@ -4396,28 +4480,28 @@ abstract class AppLocalizations {
   /// **'Link'**
   String get churchSocialOther;
 
-  /// Editor card title for pastors, photo, and history write-up
+  /// First-paint card for pastor chips on the church editor
   ///
   /// In en, this message translates to:
-  /// **'Pastors & History'**
+  /// **'Pastors'**
   String get churchEditorPastorsCardTitle;
 
-  /// Editor card title for planters and history on an outreach
+  /// First-paint card for planter chips on the outreach editor
   ///
   /// In en, this message translates to:
-  /// **'Planters & History'**
+  /// **'Planters'**
   String get churchEditorPlantersCardTitle;
 
   /// Button to pick pastor users
   ///
   /// In en, this message translates to:
-  /// **'Choose pastors'**
+  /// **'Manage pastors'**
   String get churchEditorChoosePastors;
 
   /// Button to pick church planter users
   ///
   /// In en, this message translates to:
-  /// **'Choose church planters'**
+  /// **'Manage church planters'**
   String get churchEditorChoosePlanters;
 
   /// Label for pastors team photo URL
@@ -4432,11 +4516,47 @@ abstract class AppLocalizations {
   /// **'Planters image URL'**
   String get churchEditorPlantersImageLabel;
 
-  /// Editor card title for hero and gallery images
+  /// Legacy media card title; cover and gallery are separate
   ///
   /// In en, this message translates to:
   /// **'Media'**
   String get churchEditorMediaCardTitle;
+
+  /// First-paint card for the church hub hero image URL
+  ///
+  /// In en, this message translates to:
+  /// **'Cover photo'**
+  String get churchEditorCoverCardTitle;
+
+  /// Collapsed gallery URL editor on the church form
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get churchEditorGalleryMoreTitle;
+
+  /// Collapsed Quill + pastors image section on the church form
+  ///
+  /// In en, this message translates to:
+  /// **'Pastors & History write-up'**
+  String get churchEditorWriteUpMoreTitle;
+
+  /// Collapsed Quill + planters image section on the outreach form
+  ///
+  /// In en, this message translates to:
+  /// **'Planters & History write-up'**
+  String get churchEditorWriteUpMoreTitleOutreach;
+
+  /// Subtitle under Socials when collapsed on the church editor
+  ///
+  /// In en, this message translates to:
+  /// **'Optional links shown on the hub'**
+  String get churchEditorSocialsMoreSubtitle;
+
+  /// Expansion for display order on the church editor
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get churchEditorMoreOptions;
 
   /// Label above the pastors and history Quill editor on the church form
   ///
@@ -4639,7 +4759,7 @@ abstract class AppLocalizations {
   /// Explains the Whole event switch on the schedule role editor
   ///
   /// In en, this message translates to:
-  /// **'On for this post, not one turn in the running order. Leave both times empty, or set a start and leave the finish empty.'**
+  /// **'Covers the whole post, not one turn in the running order.'**
   String get scheduleWholeEventHint;
 
   /// Optional expected start for a whole-event schedule role
@@ -5140,22 +5260,124 @@ abstract class AppLocalizations {
   /// **'On the post card'**
   String get editGalleryKeyMediaTitle;
 
-  /// Key media count and cover hint
+  /// Key media count and cover hint (legacy; prefer shown-on-card line)
   ///
   /// In en, this message translates to:
   /// **'{count}/{max} items · first image is the cover'**
   String editGalleryKeyMediaSubtitle(int count, int max);
 
-  /// Section title for the full Media-tab gallery
+  /// One-line helper under the cover strip on Edit Gallery
   ///
   /// In en, this message translates to:
-  /// **'Gallery'**
+  /// **'Shown on the bulletin card'**
+  String get editGalleryShownOnBulletinCard;
+
+  /// Opens template cover picker from the Edit Gallery cover strip
+  ///
+  /// In en, this message translates to:
+  /// **'Change cover'**
+  String get editGalleryChangeCover;
+
+  /// Empty cover strip when no key media is set
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing on the card yet'**
+  String get editGalleryNothingOnCard;
+
+  /// Hint under empty cover strip
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos below, then mark one for the card'**
+  String get editGalleryNothingOnCardHint;
+
+  /// Badge on the cover image in Edit Gallery
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get editGalleryCoverBadge;
+
+  /// Badge when a gallery item is also shown on the post card
+  ///
+  /// In en, this message translates to:
+  /// **'On the card'**
+  String get editGalleryOnTheCardBadge;
+
+  /// Overflow action to use this image as the post cover
+  ///
+  /// In en, this message translates to:
+  /// **'Make cover'**
+  String get editGalleryMakeCover;
+
+  /// Overflow action to show this item on the post card
+  ///
+  /// In en, this message translates to:
+  /// **'Add to card'**
+  String get editGalleryAddToCard;
+
+  /// Overflow action to stop showing this item on the post card
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from card'**
+  String get editGalleryRemoveFromCard;
+
+  /// Overflow action to move a gallery item earlier
+  ///
+  /// In en, this message translates to:
+  /// **'Move earlier'**
+  String get editGalleryMoveEarlier;
+
+  /// Overflow action to move a gallery item later
+  ///
+  /// In en, this message translates to:
+  /// **'Move later'**
+  String get editGalleryMoveLater;
+
+  /// Overflow action to edit a media caption
+  ///
+  /// In en, this message translates to:
+  /// **'Edit caption'**
+  String get editGalleryEditCaption;
+
+  /// Overflow action for video thumbnail URL
+  ///
+  /// In en, this message translates to:
+  /// **'Edit video thumbnail'**
+  String get editGalleryEditVideoThumbnail;
+
+  /// Overflow action to delete a gallery item
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get editGalleryDeleteMedia;
+
+  /// Sheet title for quiet gallery tile overflow
+  ///
+  /// In en, this message translates to:
+  /// **'Photo options'**
+  String get editGalleryItemActionsTitle;
+
+  /// Sheet subtitle for quiet gallery tile overflow
+  ///
+  /// In en, this message translates to:
+  /// **'Cover, card, order, caption, or delete'**
+  String get editGalleryItemActionsSubtitle;
+
+  /// Shown when Make cover / Add to card cannot fit another item
+  ///
+  /// In en, this message translates to:
+  /// **'The card is full ({max}). Remove one first.'**
+  String editGalleryCardFullSnack(int max);
+
+  /// Section title for the single gallery list on Edit Gallery
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
   String get editGalleryPostMediaTitle;
 
   /// Gallery item count hint
   ///
   /// In en, this message translates to:
-  /// **'{count} items · shown on the Media tab'**
+  /// **'{count} · shown on the Media tab'**
   String editGalleryPostMediaSubtitle(int count);
 
   /// Empty state title when the gallery has no media
@@ -5169,6 +5391,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose photos from this month’s shared folder. Other add options are under More ways to add.'**
   String get editGalleryEmptyBody;
+
+  /// Secondary control to reveal or focus the media URL field
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a link'**
+  String get addMediaPasteALink;
+
+  /// Primary add-image action for cell-group leaders on web
+  ///
+  /// In en, this message translates to:
+  /// **'Upload photo'**
+  String get addMediaUploadPhoto;
+
+  /// Secondary add-image action to pick from the leader month folder
+  ///
+  /// In en, this message translates to:
+  /// **'Choose existing'**
+  String get addMediaChooseExisting;
+
+  /// Label for the paste-URL field on Add image / Add video
+  ///
+  /// In en, this message translates to:
+  /// **'Media URL'**
+  String get addMediaUrlLabel;
+
+  /// Hint for the media URL field
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to paste URL from clipboard'**
+  String get addMediaUrlHint;
+
+  /// Link under the paste-URL path on Add media
+  ///
+  /// In en, this message translates to:
+  /// **'Open Google Drive'**
+  String get addMediaOpenGoogleDrive;
+
+  /// Short steps banner for leader upload path on Add image
+  ///
+  /// In en, this message translates to:
+  /// **'1. Upload a photo or choose existing  ·  2. The link is checked  ·  3. Add'**
+  String get addMediaLeaderSteps;
+
+  /// Short steps banner for paste-URL path on Add image / video
+  ///
+  /// In en, this message translates to:
+  /// **'1. Paste a public URL  ·  2. The link is checked  ·  3. Add'**
+  String get addMediaPasteSteps;
 
   /// Keeps the new arrangement and closes the arrange schedule page
   ///

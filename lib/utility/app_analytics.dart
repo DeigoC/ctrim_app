@@ -102,6 +102,7 @@ class AppAnalytics {
 
   static const String shellBulletin = 'bulletin';
   static const String shellPersonal = 'personal';
+  static const String shellDonations = 'donations';
   static const String shellCtrimAbout = 'ctrim_about';
   static const String shellCtrimChurches = 'ctrim_churches';
   static const String shellCtrimTestimonials = 'ctrim_testimonials';
@@ -113,7 +114,7 @@ class AppAnalytics {
   static const String _role = 'role';
   static const String _homeLocation = 'home_location';
 
-  /// Home destination 0–3 plus the nested CTRIM or Cell Groups section.
+  /// Home destination 0–4 plus the nested CTRIM or Cell Groups section.
   static String homeScreenName({
     required int destinationIndex,
     required int ctrimSection,
@@ -128,6 +129,8 @@ class AppAnalytics {
         return cellGroupsSection == 0
             ? shellCellGroupsOverview
             : shellCellGroupsList;
+      case 4:
+        return shellDonations;
       default:
         return shellPersonal;
     }

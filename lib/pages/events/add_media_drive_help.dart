@@ -56,11 +56,10 @@ class AddMediaDriveHelpSection extends StatelessWidget {
             text:
                 'Under General access, choose Anyone with the link (Viewer). Copy the link.',
           ),
-          _AddMediaHelpStep(
+          const _AddMediaHelpStep(
             number: 4,
-            text: isVideo
-                ? 'Paste the link in the Media URL field above, choose Video, then tap Test & Preview.'
-                : 'Paste the link in the Media URL field above, then tap Test & Preview.',
+            text:
+                'Paste the link in the Media URL field above. It is checked automatically.',
           ),
           const _AddMediaHelpStep(
             number: 5,
@@ -77,8 +76,8 @@ class AddMediaDriveHelpSection extends StatelessWidget {
             '• Images: max $maxImageSizeKB KB · Videos: max $maxVideoSizeMB MB\n'
             '• Google Drive share links are converted to direct links automatically\n'
             '• Direct HTTPS URLs (ending in .jpg, .png, .mp4, etc.) also work\n'
-            '• If Test & Preview fails, the file is usually still private — check “Anyone with the link”\n'
-            '• For videos, you can add an optional thumbnail URL for a better preview\n'
+            '• If the check fails, the file is usually still private — use “Anyone with the link”\n'
+            '${isVideo ? '• Add an optional thumbnail URL for a better preview\n' : ''}'
             '• To add many files at once from a public Drive folder, use Bulk add from Drive folder on Edit Gallery',
             style: theme.textTheme.bodyMedium
                 ?.copyWith(color: colorScheme.onSurfaceVariant, height: 1.4),

@@ -214,13 +214,6 @@ class _ViewAttendanceTabState extends State<ViewAttendanceTab>
             colorScheme,
             icon: Icons.checklist,
             title: 'Expected (${attendance.expectedCount})',
-            trailing: canManage
-                ? IconButton(
-                    tooltip: 'Manage expected',
-                    onPressed: _busy ? null : _manageExpected,
-                    icon: const Icon(Icons.edit_outlined),
-                  )
-                : null,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -228,7 +221,7 @@ class _ViewAttendanceTabState extends State<ViewAttendanceTab>
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Text(
-                      'No expected attendees yet. Add the usual people, or fill from a linked cell group.',
+                      'No expected people yet. Add the usual list, then tick who attended.',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -273,24 +266,24 @@ class _ViewAttendanceTabState extends State<ViewAttendanceTab>
                   ),
                 if (canManage) ...[
                   const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      OutlinedButton.icon(
-                        onPressed: _busy ? null : _manageExpected,
-                        icon: const Icon(Icons.person_add_alt_1, size: 18),
-                        label: Text(
-                            hasExpected ? 'Edit expected' : 'Add expected'),
-                      ),
-                      if (hasLinkedCellGroups)
-                        OutlinedButton.icon(
-                          onPressed: _busy ? null : _seedExpectedFromCellGroups,
-                          icon: const Icon(Icons.groups_outlined, size: 18),
-                          label: const Text('Fill from cell group'),
-                        ),
-                    ],
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: FilledButton.tonalIcon(
+                      onPressed: _busy ? null : _manageExpected,
+                      icon: const Icon(Icons.edit_outlined, size: 18),
+                      label: Text(
+                          hasExpected ? 'Edit expected' : 'Add expected'),
+                    ),
                   ),
+                  if (hasLinkedCellGroups)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: _busy ? null : _seedExpectedFromCellGroups,
+                        icon: const Icon(Icons.groups_outlined, size: 18),
+                        label: const Text('Fill from cell group'),
+                      ),
+                    ),
                 ],
               ],
             ),
@@ -298,51 +291,73 @@ class _ViewAttendanceTabState extends State<ViewAttendanceTab>
         : null;
 
     final visitMarks = _visitMarks();
-    final attendeesCard = hasAttendees
+    final attendeesCard = (canManage || hasAttendees)
         ? _buildSectionCard(
             theme,
             colorScheme,
             icon: Icons.groups_outlined,
             title: '$attendeeLabel (${attendance.attendeeCount})',
-            trailing: canManage
-                ? IconButton(
-                    tooltip: 'Manage attendees',
-                    onPressed: _busy ? null : _manageAttendees,
-                    icon: const Icon(Icons.person_add_alt_1),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (!hasAttendees)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Text(
+                      'Tick Expected above, or add people who came.',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                   )
-                : null,
-            child: AttendancePeoplePreview(
-              names: [
-                for (final entry in attendees)
-                  _displayNameForAttendee(appContext, entry),
-              ],
-              nameBadges: [
-                for (final entry in attendees)
-                  _visitBadge(visitMarks, entry.userId),
-              ],
-              overviewUsers: _usersForAttendees(
-                appContext,
-                attendees
-                    .take(
-                        AttendanceListPreview.namePreviewCount(isWide: isWide))
-                    .toList(),
-              ),
-              tiles: [
-                for (final entry in attendees)
-                  _buildAttendeeTile(
-                    theme,
-                    colorScheme,
-                    appContext,
-                    entry,
-                    canManage: canManage,
-                    visitMark:
-                        entry.userId == null ? null : visitMarks[entry.userId!],
+                else
+                  AttendancePeoplePreview(
+                    names: [
+                      for (final entry in attendees)
+                        _displayNameForAttendee(appContext, entry),
+                    ],
+                    nameBadges: [
+                      for (final entry in attendees)
+                        _visitBadge(visitMarks, entry.userId),
+                    ],
+                    overviewUsers: _usersForAttendees(
+                      appContext,
+                      attendees
+                          .take(AttendanceListPreview.namePreviewCount(
+                              isWide: isWide))
+                          .toList(),
+                    ),
+                    tiles: [
+                      for (final entry in attendees)
+                        _buildAttendeeTile(
+                          theme,
+                          colorScheme,
+                          appContext,
+                          entry,
+                          canManage: canManage,
+                          visitMark: entry.userId == null
+                              ? null
+                              : visitMarks[entry.userId!],
+                        ),
+                    ],
+                    isWide: isWide,
+                    expanded: _attendeesExpanded,
+                    onToggle: () => setState(
+                        () => _attendeesExpanded = !_attendeesExpanded),
                   ),
+                if (canManage) ...[
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: FilledButton.tonalIcon(
+                      onPressed: _busy ? null : _manageAttendees,
+                      icon: const Icon(Icons.person_add_alt_1, size: 18),
+                      label: Text(
+                          hasAttendees ? 'Edit $attendeeLabel' : 'Add attendees'),
+                    ),
+                  ),
+                ],
               ],
-              isWide: isWide,
-              expanded: _attendeesExpanded,
-              onToggle: () =>
-                  setState(() => _attendeesExpanded = !_attendeesExpanded),
             ),
           )
         : null;
@@ -370,14 +385,6 @@ class _ViewAttendanceTabState extends State<ViewAttendanceTab>
               peopleCards[i],
             ],
           ],
-        ],
-        if (!hasAttendees && canManage) ...[
-          const SizedBox(height: 16),
-          OutlinedButton.icon(
-            onPressed: _busy ? null : _manageAttendees,
-            icon: const Icon(Icons.person_add_alt_1, size: 18),
-            label: const Text('Add attendees'),
-          ),
         ],
       ],
     );
@@ -466,23 +473,31 @@ class _ViewAttendanceTabState extends State<ViewAttendanceTab>
       ThemeData theme, ColorScheme colorScheme, bool isInterested) {
     return Card(
       elevation: 0,
-      color: colorScheme.primaryContainer.withValues(alpha: 0.35),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colorScheme.outline.withValues(alpha: 0.12)),
+      ),
       child: SwitchListTile(
         value: isInterested,
         onChanged: _busy ? null : (value) => _toggleInterest(value),
         title: Text(
           isInterested ? 'You are interested' : 'Mark interest',
-          style: theme.textTheme.titleMedium
-              ?.copyWith(fontWeight: FontWeight.w600),
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
         ),
         subtitle: Text(
           isInterested
-              ? 'You will get updates when this post changes.'
-              : 'Show up publicly and follow updates for this post.',
+              ? 'You’ll get updates when this post changes.'
+              : 'Follow updates for this post.',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+          ),
         ),
-        secondary: Icon(isInterested ? Icons.favorite : Icons.favorite_border,
-            color: colorScheme.primary),
+        secondary: Icon(
+          isInterested ? Icons.favorite : Icons.favorite_border,
+          color: colorScheme.onSurfaceVariant,
+        ),
       ),
     );
   }
@@ -547,9 +562,9 @@ class _ViewAttendanceTabState extends State<ViewAttendanceTab>
       subtitle: Text(
         checked
             ? (widget.eventContext.head.isRecent
-                ? 'Marked attended'
-                : 'Marked attending')
-            : 'Expected',
+                ? 'Attended'
+                : 'Attending')
+            : 'Not yet',
       ),
       controlAffinity: ListTileControlAffinity.leading,
     );

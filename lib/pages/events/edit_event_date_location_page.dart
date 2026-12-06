@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/event/event_program.dart';
+import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
 import '../../utility/notifications/broadcast_audience.dart';
 import '../../utility/event_context.dart';
@@ -179,10 +180,18 @@ class _EditEventDateLocationPageState extends State<EditEventDateLocationPage> {
   }
 
   List<Widget> _buildEverything() {
-    final List<Widget> children = [
-      // Date & Time Section
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    final bool moreExpanded = _isAllDay || _online;
+
+    return [
       Card(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: colorScheme.outline.withValues(alpha: 0.12)),
+        ),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -193,45 +202,43 @@ class _EditEventDateLocationPageState extends State<EditEventDateLocationPage> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(8),
+                      color: colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
                       Icons.schedule,
-                      color: Theme.of(context).colorScheme.onPrimaryContainer,
+                      color: colorScheme.onPrimaryContainer,
                       size: 20,
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Text(
-                    _timeOnly ? 'Typical time' : 'Date & Time',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _timeOnly ? 'Typical time' : 'Date & Time',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
+                        if (_timeOnly)
+                          Text(
+                            'Calendar date is chosen when creating a post.',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ],
               ),
-              if (_timeOnly) ...[
-                const SizedBox(height: 8),
-                Text(
-                  'Calendar date is chosen when creating a post from this template.',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withValues(alpha: 0.7),
-                      ),
-                ),
-              ],
               const SizedBox(height: 16),
-              // Start Date/Time
               Container(
                 decoration: BoxDecoration(
                   border: Border.all(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .outline
-                        .withValues(alpha: 0.2),
+                    color: colorScheme.outline.withValues(alpha: 0.2),
                   ),
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -242,75 +249,26 @@ class _EditEventDateLocationPageState extends State<EditEventDateLocationPage> {
                     _timeOnly
                         ? _timeFormat.format(_start!)
                         : _startFormat.format(_start!),
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.w500,
-                        ),
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                   subtitle: Text(
                     _timeOnly ? 'Typical start' : 'Event starts',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .onSurface
-                              .withValues(alpha: 0.7),
-                        ),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                  leading: Icon(
-                    Icons.play_arrow,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (_timeOnly)
-                        IconButton(
-                          onPressed: _onSelectStartTimeOnly,
-                          icon: Icon(
-                            Icons.edit,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                          tooltip: 'Edit start time',
-                        )
-                      else ...[
-                        IconButton(
-                          onPressed: _onSelectStartDateOnly,
-                          icon: Icon(
-                            Icons.calendar_today,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                          tooltip: 'Edit start date',
-                        ),
-                        IconButton(
-                          onPressed: _onSelectEventStartTimeOnly,
-                          icon: Icon(
-                            Icons.schedule,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                          tooltip: 'Edit start time',
-                        ),
-                      ],
-                      IconButton(
-                        onPressed: _onDeleteStartTimeClick,
-                        icon: Icon(
-                          Icons.delete_outline,
-                          color: Theme.of(context).colorScheme.error,
-                        ),
-                        tooltip: _timeOnly ? 'Remove time' : 'Remove date',
-                      ),
-                    ],
-                  ),
+                  leading: Icon(Icons.play_arrow, color: colorScheme.primary),
+                  trailing: Icon(Icons.edit_outlined, color: colorScheme.primary),
                   onTap: _onSelectStartClick,
                 ),
               ),
               const SizedBox(height: 8),
-              // End Time
               Container(
                 decoration: BoxDecoration(
                   border: Border.all(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .outline
-                        .withValues(alpha: 0.2),
+                    color: colorScheme.outline.withValues(alpha: 0.2),
                   ),
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -319,72 +277,46 @@ class _EditEventDateLocationPageState extends State<EditEventDateLocationPage> {
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   title: Text(
                     _end == null ? 'Not set' : _endFormat.format(_end!),
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.w500,
-                          color: _end == null
-                              ? Theme.of(context)
-                                  .colorScheme
-                                  .onSurface
-                                  .withValues(alpha: 0.5)
-                              : null,
-                        ),
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: _end == null
+                          ? colorScheme.onSurface.withValues(alpha: 0.5)
+                          : null,
+                    ),
                   ),
                   subtitle: Text(
                     _timeOnly ? 'Typical end' : 'Event ends',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .onSurface
-                              .withValues(alpha: 0.7),
-                        ),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                   leading: Icon(
                     Icons.stop,
                     color: _end == null
-                        ? Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withValues(alpha: 0.5)
-                        : Theme.of(context).colorScheme.secondary,
+                        ? colorScheme.onSurface.withValues(alpha: 0.5)
+                        : colorScheme.secondary,
                   ),
-                  trailing: Icon(
-                    Icons.edit,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
+                  trailing: Icon(Icons.edit_outlined, color: colorScheme.primary),
                   onTap: _onSelectEndTimeClick,
                 ),
               ),
-              const SizedBox(height: 16),
-              // All Day Switch
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .surfaceContainerHighest
-                      .withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
+              const SizedBox(height: 8),
+              Theme(
+                data: theme.copyWith(dividerColor: Colors.transparent),
+                child: ExpansionTile(
+                  initiallyExpanded: moreExpanded,
+                  tilePadding: EdgeInsets.zero,
+                  title: Text(
+                    l10n.editDateMoreOptions,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   children: [
-                    Icon(
-                      Icons.today,
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onSurface
-                          .withValues(alpha: 0.7),
-                      size: 20,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        'All Day Event',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w500,
-                            ),
-                      ),
-                    ),
-                    Switch(
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      secondary: const Icon(Icons.today),
+                      title: const Text('All day'),
                       value: _isAllDay,
                       onChanged: _onAllDaySwitchTap,
                     ),
@@ -396,9 +328,12 @@ class _EditEventDateLocationPageState extends State<EditEventDateLocationPage> {
         ),
       ),
       const SizedBox(height: 16),
-      // Location Section
       Card(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: colorScheme.outline.withValues(alpha: 0.12)),
+        ),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -409,33 +344,36 @@ class _EditEventDateLocationPageState extends State<EditEventDateLocationPage> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.secondaryContainer,
-                      borderRadius: BorderRadius.circular(8),
+                      color: colorScheme.secondaryContainer,
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
                       Icons.location_on,
-                      color: Theme.of(context).colorScheme.onSecondaryContainer,
+                      color: colorScheme.onSecondaryContainer,
                       size: 20,
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Text(
-                    'Location',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                  Expanded(
+                    child: Text(
+                      'Location',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: _onLocationHelpClick,
+                    icon: Icon(Icons.help_outline, color: colorScheme.primary),
+                    tooltip: 'Help',
                   ),
                 ],
               ),
               const SizedBox(height: 16),
-              // Location Selector
               Container(
                 decoration: BoxDecoration(
                   border: Border.all(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .outline
-                        .withValues(alpha: 0.2),
+                    color: colorScheme.outline.withValues(alpha: 0.2),
                   ),
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -444,234 +382,122 @@ class _EditEventDateLocationPageState extends State<EditEventDateLocationPage> {
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   title: Text(
                     _location,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.w500,
-                        ),
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                   subtitle: Text(
                     'Tap to choose a location',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .onSurface
-                              .withValues(alpha: 0.7),
-                        ),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                  leading: Icon(
-                    Icons.place,
-                    color: Theme.of(context).colorScheme.secondary,
-                  ),
+                  leading: Icon(Icons.place, color: colorScheme.secondary),
                   trailing: Icon(
                     Icons.chevron_right,
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurface
-                        .withValues(alpha: 0.5),
+                    color: colorScheme.onSurface.withValues(alpha: 0.5),
                   ),
                   onTap: _onSelectLocationClick,
                 ),
               ),
-              const SizedBox(height: 16),
-              // Online Switch
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .surfaceContainerHighest
-                      .withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
+              const SizedBox(height: 8),
+              Theme(
+                data: theme.copyWith(dividerColor: Colors.transparent),
+                child: ExpansionTile(
+                  initiallyExpanded: moreExpanded,
+                  tilePadding: EdgeInsets.zero,
+                  title: Text(
+                    l10n.editDateMoreOptions,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   children: [
-                    Icon(
-                      Icons.videocam,
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onSurface
-                          .withValues(alpha: 0.7),
-                      size: 20,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Online Event',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
-                                ?.copyWith(
-                                  fontWeight: FontWeight.w500,
-                                ),
-                          ),
-                          Text(
-                            'Event will be held online',
-                            style:
-                                Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurface
-                                          .withValues(alpha: 0.6),
-                                    ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Switch(
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      secondary: const Icon(Icons.videocam_outlined),
+                      title: const Text('Online'),
                       value: _online,
                       onChanged: _onOnlineSwitchTap,
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
-              // Address/Link Field
+              const SizedBox(height: 8),
               TextFormField(
                 controller: _tecAddress,
                 maxLines: null,
                 decoration: InputDecoration(
                   filled: true,
-                  fillColor: Theme.of(context)
-                      .colorScheme
-                      .surfaceContainerHighest
-                      .withValues(alpha: 0.3),
+                  fillColor:
+                      colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide.none,
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide(
-                      color: Theme.of(context).colorScheme.primary,
+                      color: colorScheme.primary,
                       width: 2,
                     ),
                   ),
                   hintText: _online
                       ? 'https://zoom.us/j/...'
-                      : '8A Princes Dr, Newtownabbey, BT37 0AZ, Northern Ireland',
+                      : '8A Princes Dr, Newtownabbey, BT37 0AZ',
                   labelText:
-                      _online ? 'Online Meeting Link' : 'Physical Address',
+                      _online ? 'Online meeting link' : 'Physical address',
                   prefixIcon: Icon(
                     _online ? Icons.link : Icons.location_on,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                  suffixIcon: IconButton(
-                    onPressed: _online ? _onOnlineMeetingLinkHelpClick : null,
-                    icon: Icon(
-                      Icons.help_outline,
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onSurface
-                          .withValues(alpha: 0.6),
-                    ),
-                    tooltip: 'Help',
+                    color: colorScheme.primary,
                   ),
                 ),
               ),
-            ],
-          ),
-        ),
-      ),
-    ];
-
-    if (!_online) {
-      children.add(
-        const SizedBox(height: 16),
-      );
-      children.add(
-        Card(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.tertiaryContainer,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Icon(
-                        Icons.map,
-                        color:
-                            Theme.of(context).colorScheme.onTertiaryContainer,
-                        size: 20,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Text(
-                      'Map Link',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                    ),
-                  ],
-                ),
+              if (!_online) ...[
                 const SizedBox(height: 12),
-                Text(
-                  'Provide a link to help attendees find the location',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withValues(alpha: 0.7),
-                      ),
-                ),
-                const SizedBox(height: 16),
                 TextFormField(
                   controller: _tecMapLink,
                   maxLines: null,
                   decoration: InputDecoration(
                     filled: true,
-                    fillColor: Theme.of(context)
-                        .colorScheme
-                        .surfaceContainerHighest
+                    fillColor: colorScheme.surfaceContainerHighest
                         .withValues(alpha: 0.3),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide.none,
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide(
-                        color: Theme.of(context).colorScheme.primary,
+                        color: colorScheme.primary,
                         width: 2,
                       ),
                     ),
                     hintText: 'https://maps.google.com/...',
-                    labelText: 'Google Maps Link (Optional)',
+                    labelText: l10n.editDateMapLinkOptional,
                     prefixIcon: Icon(
                       Icons.map_outlined,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                    suffixIcon: IconButton(
-                      onPressed: _mapLinkHelpClick,
-                      icon: Icon(
-                        Icons.help_outline,
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withValues(alpha: 0.6),
-                      ),
-                      tooltip: 'How to get map link',
+                      color: colorScheme.primary,
                     ),
                   ),
                 ),
               ],
-            ),
+            ],
           ),
         ),
-      );
-    }
+      ),
+      const SizedBox(height: 24),
+    ];
+  }
 
-    children.add(const SizedBox(height: 24));
-    return children;
+  void _onLocationHelpClick() {
+    final l10n = AppLocalizations.of(context)!;
+    DialogManager.showAlertDialog(
+      context: context,
+      icon: Icons.help_outline,
+      title: 'Location',
+      content: l10n.editDateLocationHelp,
+    );
   }
 
   // * Logic
@@ -689,6 +515,7 @@ class _EditEventDateLocationPageState extends State<EditEventDateLocationPage> {
   }
 
   void _showStartDateTimeEditSheet() {
+    final l10n = AppLocalizations.of(context)!;
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -723,6 +550,18 @@ class _EditEventDateLocationPageState extends State<EditEventDateLocationPage> {
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   _onSelectEventStartTimeOnly();
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.delete_outline,
+                    color: Theme.of(context).colorScheme.error),
+                title: Text(
+                  l10n.editDateClearStart,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  _onDeleteStartTimeClick();
                 },
               ),
             ],
@@ -1095,33 +934,4 @@ class _EditEventDateLocationPageState extends State<EditEventDateLocationPage> {
     }
   }
 
-  void _mapLinkHelpClick() {
-    DialogManager.showAlertDialog(
-      context: context,
-      icon: Icons.map_outlined,
-      title: 'Map Link Help',
-      content:
-          'Help attendees find your event location with a direct map link.\n\n'
-          'How to get a Google Maps link:\n'
-          '1. Go to Google Maps\n'
-          '2. Search for your event address\n'
-          '3. Click the Share button\n'
-          '4. Copy the link and paste it here',
-    );
-  }
-
-  void _onOnlineMeetingLinkHelpClick() {
-    DialogManager.showAlertDialog(
-      context: context,
-      icon: Icons.videocam_outlined,
-      title: 'Online Meeting Link',
-      content:
-          'Provide the link where attendees can join your online event.\n\n'
-          'Examples:\n'
-          '• Zoom meeting links\n'
-          '• Microsoft Teams links\n'
-          '• Google Meet links\n'
-          '• YouTube live streams',
-    );
-  }
 }

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../models/user_tag.dart';
+import '../../pages/events/select_catalog_items_page.dart';
 import '../../src/localization/app_localizations.dart';
+import '../../utility/catalog/catalog_picker_helpers.dart';
+import '../../utility/catalog/user_tag_helpers.dart';
 import 'catalog_picker_card.dart';
 import 'user_tag_chip.dart';
 
@@ -23,32 +26,40 @@ class UserTagPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final activeTags = allTags.where((tag) => tag.isActive).toList();
+    final selectedTags = UserTagHelpers.resolveTags(
+      tagIDs: selectedTagIDs.toList(),
+      allTags: allTags,
+      activeOnly: false,
+    );
 
     return CatalogPickerCard(
       title: l10n.userTagsAssignLabel,
       hint: hint,
       hasAvailableItems: activeTags.isNotEmpty,
       noneAvailableMessage: l10n.userTagsNoneAvailable,
-      inlinePicker: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: activeTags.map((tag) {
-          final selected = selectedTagIDs.contains(tag.id);
-          return UserTagChip(
-            tag: tag,
-            selected: selected,
-            onTap: () {
-              final next = Set<String>.from(selectedTagIDs);
-              if (selected) {
-                next.remove(tag.id);
-              } else {
-                next.add(tag.id);
-              }
-              onChanged(next);
-            },
-          );
-        }).toList(),
+      noneSelectedMessage: l10n.userTagsNoneSelected,
+      selectedPreview:
+          selectedTags.isEmpty ? null : UserTagChipRow(tags: selectedTags),
+      onManage: () => _openPicker(context, l10n),
+      manageLabel: l10n.userTagsManage,
+      manageIcon: Icons.workspace_premium_outlined,
+    );
+  }
+
+  Future<void> _openPicker(BuildContext context, AppLocalizations l10n) async {
+    final result = await SelectCatalogItemsPage.open(
+      context: context,
+      page: SelectCatalogItemsPage(
+        title: l10n.userTagsSelectTitle,
+        searchHint: l10n.userTagsSearchHint,
+        emptyMessage: l10n.userTagsNoneAvailable,
+        noResultsMessage: l10n.selectCatalogNoResults,
+        allEntries: CatalogPickerHelpers.fromUserTags(allTags),
+        selectedIds: selectedTagIDs,
       ),
     );
+    if (result != null) {
+      onChanged(result);
+    }
   }
 }

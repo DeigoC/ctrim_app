@@ -293,10 +293,6 @@
   "@teamRotaChangeFilter": {
     "description": "Empty-state button that opens the team rota filter sheet"
   },
-  "teamRotaViewSchedule": "View schedule",
-  "@teamRotaViewSchedule": {
-    "description": "Opens every programme line for one ministry-schedule event"
-  },
   "teamRotaOpenPost": "Open post",
   "@teamRotaOpenPost": {
     "description": "App bar action on the event schedule page that opens the post"
@@ -663,13 +659,61 @@
   "@userTagsAssignLabel": {
     "description": "Section label for assigning tags to a volunteer"
   },
-  "userTagsScheduleHint": "Which ministries this slot belongs to — separate from who is assigned.",
+  "userTagsScheduleHint": "Ministries for this slot — separate from who is assigned.",
   "@userTagsScheduleHint": {
     "description": "Hint on the programme-role editor that ministries mark slot ownership, not named people"
   },
   "userTagsNoneAvailable": "No ministries yet. Area admins can add them from View Ministries.",
   "@userTagsNoneAvailable": {
     "description": "Message when no user tags exist for assignment"
+  },
+  "userTagsNoneSelected": "No ministries selected",
+  "@userTagsNoneSelected": {
+    "description": "Empty selected state on Manage ministries pickers"
+  },
+  "userTagsManage": "Manage ministries",
+  "@userTagsManage": {
+    "description": "Opens the multi-select ministry catalogue picker"
+  },
+  "userTagsSelectTitle": "Select ministries",
+  "@userTagsSelectTitle": {
+    "description": "Title of the full-screen ministry multi-select page"
+  },
+  "userTagsSearchHint": "Search ministries",
+  "@userTagsSearchHint": {
+    "description": "Search field hint on the ministry multi-select page"
+  },
+  "manageSpeakers": "Manage speakers",
+  "@manageSpeakers": {
+    "description": "Opens the speaker people picker on Title & details"
+  },
+  "selectSpeakers": "Select speakers",
+  "@selectSpeakers": {
+    "description": "Speaker picker button when none are selected yet"
+  },
+  "speakersFieldHint": "Up to 3. First person is the cover when the post has no photo.",
+  "@speakersFieldHint": {
+    "description": "One-line helper under Speakers on Title & details"
+  },
+  "titleDetailsMoreOptions": "More options",
+  "@titleDetailsMoreOptions": {
+    "description": "Collapsed Related / period parent block on Title & details"
+  },
+  "editDateMoreOptions": "More options",
+  "@editDateMoreOptions": {
+    "description": "Collapsed All day / Online block on Date & location"
+  },
+  "editDateClearStart": "Clear date",
+  "@editDateClearStart": {
+    "description": "Removes the event start from the start edit sheet"
+  },
+  "editDateMapLinkOptional": "Map link (optional)",
+  "@editDateMapLinkOptional": {
+    "description": "Optional maps URL under Location on Date & location"
+  },
+  "editDateLocationHelp": "Paste a street address or meeting link. A map link helps people find the place.",
+  "@editDateLocationHelp": {
+    "description": "Single help dialog for address and map link on Date & location"
   },
   "manageUserTagsTitle": "Ministry",
   "@manageUserTagsTitle": {
@@ -2409,6 +2453,10 @@
   "@cellGroupsEditorWhenWhereTitle": {
     "description": "Card title for location, postcode, weekday, and time on edit cell group"
   },
+  "cellGroupsEditorWhenWhereHelper": "Church area and usual meeting time. An optional postcode (or BT37) places the group on the map.",
+  "@cellGroupsEditorWhenWhereHelper": {
+    "description": "One helper under the When and where section on edit cell group"
+  },
   "cellGroupsUnknownLeader": "Unknown leader",
   "@cellGroupsUnknownLeader": {
     "description": "Shown when a cell group leader profile cannot be found"
@@ -2453,9 +2501,9 @@
   "@cellGroupsLeadersHint": {
     "description": "Helper under leaders on create/edit cell group"
   },
-  "cellGroupsChooseLeaders": "Choose leaders",
+  "cellGroupsChooseLeaders": "Manage leaders",
   "@cellGroupsChooseLeaders": {
-    "description": "Button to pick cell group leaders"
+    "description": "Button to pick cell group leaders on the edit form"
   },
   "bulletinSortFilterTitle": "Sort & Filter",
   "@bulletinSortFilterTitle": {
@@ -2957,6 +3005,15 @@
       }
     }
   },
+  "churchesTabMainSectionTitle": "Churches",
+  "@churchesTabMainSectionTitle": {
+    "description": "Section header above full churches on the Churches tab"
+  },
+  "churchesTabOutreachSectionTitle": "Outreaches",
+  "@churchesTabOutreachSectionTitle": {
+    "description": "Section header above outreach churches on the Churches tab"
+  },
+
   "churchHubParentChurchTitle": "Parent church",
   "@churchHubParentChurchTitle": {
     "description": "Card title linking an outreach back to its parent church"
@@ -3265,19 +3322,19 @@
   "@churchSocialOther": {
     "description": "Label for a generic social / web link"
   },
-  "churchEditorPastorsCardTitle": "Pastors & History",
+  "churchEditorPastorsCardTitle": "Pastors",
   "@churchEditorPastorsCardTitle": {
-    "description": "Editor card title for pastors, photo, and history write-up"
+    "description": "First-paint card for pastor chips on the church editor"
   },
-  "churchEditorPlantersCardTitle": "Planters & History",
+  "churchEditorPlantersCardTitle": "Planters",
   "@churchEditorPlantersCardTitle": {
-    "description": "Editor card title for planters and history on an outreach"
+    "description": "First-paint card for planter chips on the outreach editor"
   },
-  "churchEditorChoosePastors": "Choose pastors",
+  "churchEditorChoosePastors": "Manage pastors",
   "@churchEditorChoosePastors": {
     "description": "Button to pick pastor users"
   },
-  "churchEditorChoosePlanters": "Choose church planters",
+  "churchEditorChoosePlanters": "Manage church planters",
   "@churchEditorChoosePlanters": {
     "description": "Button to pick church planter users"
   },
@@ -3291,7 +3348,31 @@
   },
   "churchEditorMediaCardTitle": "Media",
   "@churchEditorMediaCardTitle": {
-    "description": "Editor card title for hero and gallery images"
+    "description": "Legacy media card title; cover and gallery are separate"
+  },
+  "churchEditorCoverCardTitle": "Cover photo",
+  "@churchEditorCoverCardTitle": {
+    "description": "First-paint card for the church hub hero image URL"
+  },
+  "churchEditorGalleryMoreTitle": "Gallery",
+  "@churchEditorGalleryMoreTitle": {
+    "description": "Collapsed gallery URL editor on the church form"
+  },
+  "churchEditorWriteUpMoreTitle": "Pastors & History write-up",
+  "@churchEditorWriteUpMoreTitle": {
+    "description": "Collapsed Quill + pastors image section on the church form"
+  },
+  "churchEditorWriteUpMoreTitleOutreach": "Planters & History write-up",
+  "@churchEditorWriteUpMoreTitleOutreach": {
+    "description": "Collapsed Quill + planters image section on the outreach form"
+  },
+  "churchEditorSocialsMoreSubtitle": "Optional links shown on the hub",
+  "@churchEditorSocialsMoreSubtitle": {
+    "description": "Subtitle under Socials when collapsed on the church editor"
+  },
+  "churchEditorMoreOptions": "More options",
+  "@churchEditorMoreOptions": {
+    "description": "Expansion for display order on the church editor"
   },
   "churchEditorPastorsBodyLabel": "About the pastors and this church",
   "@churchEditorPastorsBodyLabel": {
@@ -3425,7 +3506,7 @@
   "@scheduleWholeEventLabel": {
     "description": "A schedule role that covers the post rather than one timed slot. Also the time line when that role has no call time."
   },
-  "scheduleWholeEventHint": "On for this post, not one turn in the running order. Leave both times empty, or set a start and leave the finish empty.",
+  "scheduleWholeEventHint": "Covers the whole post, not one turn in the running order.",
   "@scheduleWholeEventHint": {
     "description": "Explains the Whole event switch on the schedule role editor"
   },
@@ -3783,17 +3864,88 @@
   },
   "editGalleryKeyMediaSubtitle": "{count}/{max} items · first image is the cover",
   "@editGalleryKeyMediaSubtitle": {
-    "description": "Key media count and cover hint",
+    "description": "Key media count and cover hint (legacy; prefer shown-on-card line)",
     "placeholders": {
       "count": {"type": "int"},
       "max": {"type": "int"}
     }
   },
-  "editGalleryPostMediaTitle": "Gallery",
-  "@editGalleryPostMediaTitle": {
-    "description": "Section title for the full Media-tab gallery"
+  "editGalleryShownOnBulletinCard": "Shown on the bulletin card",
+  "@editGalleryShownOnBulletinCard": {
+    "description": "One-line helper under the cover strip on Edit Gallery"
   },
-  "editGalleryPostMediaSubtitle": "{count} items · shown on the Media tab",
+  "editGalleryChangeCover": "Change cover",
+  "@editGalleryChangeCover": {
+    "description": "Opens template cover picker from the Edit Gallery cover strip"
+  },
+  "editGalleryNothingOnCard": "Nothing on the card yet",
+  "@editGalleryNothingOnCard": {
+    "description": "Empty cover strip when no key media is set"
+  },
+  "editGalleryNothingOnCardHint": "Add photos below, then mark one for the card",
+  "@editGalleryNothingOnCardHint": {
+    "description": "Hint under empty cover strip"
+  },
+  "editGalleryCoverBadge": "Cover",
+  "@editGalleryCoverBadge": {
+    "description": "Badge on the cover image in Edit Gallery"
+  },
+  "editGalleryOnTheCardBadge": "On the card",
+  "@editGalleryOnTheCardBadge": {
+    "description": "Badge when a gallery item is also shown on the post card"
+  },
+  "editGalleryMakeCover": "Make cover",
+  "@editGalleryMakeCover": {
+    "description": "Overflow action to use this image as the post cover"
+  },
+  "editGalleryAddToCard": "Add to card",
+  "@editGalleryAddToCard": {
+    "description": "Overflow action to show this item on the post card"
+  },
+  "editGalleryRemoveFromCard": "Remove from card",
+  "@editGalleryRemoveFromCard": {
+    "description": "Overflow action to stop showing this item on the post card"
+  },
+  "editGalleryMoveEarlier": "Move earlier",
+  "@editGalleryMoveEarlier": {
+    "description": "Overflow action to move a gallery item earlier"
+  },
+  "editGalleryMoveLater": "Move later",
+  "@editGalleryMoveLater": {
+    "description": "Overflow action to move a gallery item later"
+  },
+  "editGalleryEditCaption": "Edit caption",
+  "@editGalleryEditCaption": {
+    "description": "Overflow action to edit a media caption"
+  },
+  "editGalleryEditVideoThumbnail": "Edit video thumbnail",
+  "@editGalleryEditVideoThumbnail": {
+    "description": "Overflow action for video thumbnail URL"
+  },
+  "editGalleryDeleteMedia": "Delete",
+  "@editGalleryDeleteMedia": {
+    "description": "Overflow action to delete a gallery item"
+  },
+  "editGalleryItemActionsTitle": "Photo options",
+  "@editGalleryItemActionsTitle": {
+    "description": "Sheet title for quiet gallery tile overflow"
+  },
+  "editGalleryItemActionsSubtitle": "Cover, card, order, caption, or delete",
+  "@editGalleryItemActionsSubtitle": {
+    "description": "Sheet subtitle for quiet gallery tile overflow"
+  },
+  "editGalleryCardFullSnack": "The card is full ({max}). Remove one first.",
+  "@editGalleryCardFullSnack": {
+    "description": "Shown when Make cover / Add to card cannot fit another item",
+    "placeholders": {
+      "max": {"type": "int"}
+    }
+  },
+  "editGalleryPostMediaTitle": "Photos",
+  "@editGalleryPostMediaTitle": {
+    "description": "Section title for the single gallery list on Edit Gallery"
+  },
+  "editGalleryPostMediaSubtitle": "{count} · shown on the Media tab",
   "@editGalleryPostMediaSubtitle": {
     "description": "Gallery item count hint",
     "placeholders": {
@@ -3807,6 +3959,38 @@
   "editGalleryEmptyBody": "Choose photos from this month’s shared folder. Other add options are under More ways to add.",
   "@editGalleryEmptyBody": {
     "description": "Empty state body pointing at the media happy path"
+  },
+  "addMediaPasteALink": "Paste a link",
+  "@addMediaPasteALink": {
+    "description": "Secondary control to reveal or focus the media URL field"
+  },
+  "addMediaUploadPhoto": "Upload photo",
+  "@addMediaUploadPhoto": {
+    "description": "Primary add-image action for cell-group leaders on web"
+  },
+  "addMediaChooseExisting": "Choose existing",
+  "@addMediaChooseExisting": {
+    "description": "Secondary add-image action to pick from the leader month folder"
+  },
+  "addMediaUrlLabel": "Media URL",
+  "@addMediaUrlLabel": {
+    "description": "Label for the paste-URL field on Add image / Add video"
+  },
+  "addMediaUrlHint": "Tap to paste URL from clipboard",
+  "@addMediaUrlHint": {
+    "description": "Hint for the media URL field"
+  },
+  "addMediaOpenGoogleDrive": "Open Google Drive",
+  "@addMediaOpenGoogleDrive": {
+    "description": "Link under the paste-URL path on Add media"
+  },
+  "addMediaLeaderSteps": "1. Upload a photo or choose existing  ·  2. The link is checked  ·  3. Add",
+  "@addMediaLeaderSteps": {
+    "description": "Short steps banner for leader upload path on Add image"
+  },
+  "addMediaPasteSteps": "1. Paste a public URL  ·  2. The link is checked  ·  3. Add",
+  "@addMediaPasteSteps": {
+    "description": "Short steps banner for paste-URL path on Add image / video"
   },
   "scheduleArrangeDone": "Done",
   "@scheduleArrangeDone": {

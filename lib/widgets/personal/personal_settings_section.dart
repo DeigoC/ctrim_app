@@ -92,13 +92,13 @@ class _PersonalSettingsSectionState extends State<PersonalSettingsSection> {
       );
 
       final currentTab = widget.appContext.sharedPref.preferredStartupTab;
-      final tabName = currentTab == 0
-          ? 'Events'
-          : currentTab == 2
-              ? 'Cell Groups'
-              : currentTab == 3
-                  ? 'Personal'
-                  : 'Information';
+      final tabName = switch (currentTab) {
+        0 => 'Events',
+        2 => 'Cell Groups',
+        3 => 'Personal',
+        4 => 'Donations',
+        _ => 'Information',
+      };
       actions.add(
         PersonalAction(
           icon: Icons.home_rounded,
@@ -217,6 +217,11 @@ class _PersonalSettingsSectionState extends State<PersonalSettingsSection> {
                   title: Text('Personal'),
                   subtitle: Text('Open to the Personal tab'),
                   value: 3,
+                ),
+                RadioListTile<int>(
+                  title: Text('Donations'),
+                  subtitle: Text('Open to bank-transfer giving details'),
+                  value: 4,
                 ),
               ],
             ),

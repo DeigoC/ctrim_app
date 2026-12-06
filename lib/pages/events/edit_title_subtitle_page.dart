@@ -208,6 +208,8 @@ class _EditHeadDetailsPageState extends State<EditHeadDetailsPage> {
     final double gutter = ResponsiveLayout.horizontalGutter(
         MediaQuery.sizeOf(context).width,
         narrowPadding: 12);
+    final bool relatedOpen = widget.eventContext.metadata.isPeriodParent ||
+        (widget.eventContext.metadata.parentID?.isNotEmpty ?? false);
 
     return ListView(
       padding: EdgeInsets.fromLTRB(gutter, 12, gutter, 24),
@@ -229,22 +231,14 @@ class _EditHeadDetailsPageState extends State<EditHeadDetailsPage> {
                   prefixIcon: Icon(Icons.short_text),
                 ),
               ),
-              if (_hasAttendees) ...[
+              if (_hasAttendees)
                 Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: TextButton.icon(
+                  child: TextButton(
                     onPressed: _appendAttendeesToTitle,
-                    icon: const Icon(Icons.group_outlined, size: 18),
-                    label: Text(l10n.postTitleAddAttendees),
+                    child: Text(l10n.postTitleAddAttendees),
                   ),
                 ),
-                Text(
-                  l10n.postTitleAddAttendeesHint,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                ),
-              ],
               const SizedBox(height: 12),
               TextField(
                 controller: _tecSubtitle,
@@ -283,7 +277,11 @@ class _EditHeadDetailsPageState extends State<EditHeadDetailsPage> {
         _buildLeadSpeakerCard(),
         if (_canEditParentStructure) ...[
           const SizedBox(height: 12),
-          _buildRelatedPostsCard(appContext),
+          _buildRelatedPostsCard(
+            appContext,
+            initiallyExpanded: relatedOpen,
+            moreLabel: l10n.titleDetailsMoreOptions,
+          ),
         ],
       ],
     );
@@ -306,25 +304,43 @@ class _EditHeadDetailsPageState extends State<EditHeadDetailsPage> {
     );
   }
 
-  Widget _buildRelatedPostsCard(AppContext appContext) {
+  Widget _buildRelatedPostsCard(
+    AppContext appContext, {
+    required bool initiallyExpanded,
+    required String moreLabel,
+  }) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final parentID = widget.eventContext.metadata.parentID;
     final EventHead? parentHead = _resolveParentHead(appContext, parentID);
     final bool isPeriodParent = widget.eventContext.metadata.isPeriodParent;
 
-    return _DetailsSectionCard(
-      icon: Icons.account_tree_outlined,
-      title: 'Related posts',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Group meeting posts under a period parent for a term or season.',
-            style: theme.textTheme.bodySmall
-                ?.copyWith(color: colorScheme.onSurfaceVariant),
+    return Card(
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colorScheme.outline.withValues(alpha: 0.12)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ExpansionTile(
+        initiallyExpanded: initiallyExpanded,
+        leading: Icon(Icons.account_tree_outlined,
+            color: colorScheme.onSurfaceVariant),
+        title: Text(
+          moreLabel,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w600,
           ),
-          const SizedBox(height: 4),
+        ),
+        subtitle: Text(
+          'Related posts · period parent',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+          ),
+        ),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        children: [
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             secondary: Icon(
@@ -466,8 +482,12 @@ class _DetailsSectionCard extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Card(
-      elevation: 1,
+      elevation: 0,
       margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colorScheme.outline.withValues(alpha: 0.12)),
+      ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

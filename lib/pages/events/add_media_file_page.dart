@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
 import '../../utility/dialog_manager.dart';
 import '../../utility/drive_upload_policy.dart';
@@ -52,15 +53,13 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
   final int _maxImageSizeKB = 1536; // 1.5mb
   final int _maxVideoSizeMB = 128;
   VideoPlayerController? _videoPlayerController;
-  bool _canSave = false,
-      _canTestSrc = false,
-      _isVideo = false,
-      _isTesting = false;
+  bool _canSave = false, _isVideo = false, _isTesting = false;
   bool _allowPop = false;
   bool _isSaved = false;
+  bool _showPasteLink = true;
+  bool _pastePathSeeded = false;
   String _src = '';
   String _lastSrcText = '';
-  File? _tmpFile;
   int? _mediaFileSizeBytes;
   int _mediaTestGeneration = 0;
   Timer? _autoTestTimer;
@@ -72,6 +71,9 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
       Provider.of<AppContext>(context, listen: false),
     );
   }
+
+  bool get _hasPreviewableMedia =>
+      _isTesting || _canSave || _src.isNotEmpty;
 
   void _popRouteAfterAllowing({Object? result}) {
     setState(() => _allowPop = true);
@@ -91,6 +93,15 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
   void initState() {
     super.initState();
     _isVideo = widget.initialIsVideo;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_pastePathSeeded) return;
+    _pastePathSeeded = true;
+    // Leaders start on Upload / Choose existing; paste is a secondary reveal.
+    _showPasteLink = !_canUploadPhoto;
   }
 
   @override
@@ -157,9 +168,11 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
   Widget _buildBody() {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     final double webHorizontalPadding = ResponsiveLayout.horizontalGutter(
         MediaQuery.sizeOf(context).width,
         narrowPadding: 16);
+    final bool leaderUpload = _canUploadPhoto;
 
     return SingleChildScrollView(
       padding:
@@ -180,9 +193,9 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      _canUploadPhoto
-                          ? '1. Upload a photo or paste a URL  ·  2. The link is checked  ·  3. Add'
-                          : '1. Paste a public URL  ·  2. Choose type  ·  3. The link is checked  ·  4. Add',
+                      leaderUpload
+                          ? l10n.addMediaLeaderSteps
+                          : l10n.addMediaPasteSteps,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onPrimaryContainer,
                         fontWeight: FontWeight.w500,
@@ -194,76 +207,68 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
             ),
           ),
           const SizedBox(height: 16),
-
-          // Media Preview Card
-          Card(
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: BorderSide(
-                  color: colorScheme.outline.withValues(alpha: 0.12)),
-            ),
-            child: SizedBox(
-              height: MediaQuery.of(context).size.height * 0.3,
-              child: _buildMediaTestSlot(),
-            ),
-          ),
-          const SizedBox(height: 16),
           AddMediaSourceForm(
             srcController: _tecSrc,
             thumbnailController: _tecThumbnailSrc,
             srcFocusNode: _srcFocusNode,
             isVideo: _isVideo,
-            maxImageSizeKB: _maxImageSizeKB,
-            maxVideoSizeMB: _maxVideoSizeMB,
             onSrcChanged: _onSrcTextChange,
             onSrcTap: _pasteMediaUrlFromClipboardIfEmpty,
             onClearSrc: _onClearMediaSrc,
             onPasteSrc: _pasteMediaUrlFromClipboardIfEmpty,
-            onIsVideoChange: _onIsVideoChange,
             onClearThumbnail: _onClearThumbnailSrc,
-            onUploadPhoto: _canUploadPhoto ? _onUploadPhoto : null,
-            onChooseExisting: _canUploadPhoto ? _onChooseExisting : null,
+            onUploadPhoto: leaderUpload ? _onUploadPhoto : null,
+            onChooseExisting: leaderUpload ? _onChooseExisting : null,
+            pasteLinkCollapsed: leaderUpload && !_showPasteLink,
+            onRevealPasteLink: leaderUpload && !_showPasteLink
+                ? () {
+                    setState(() => _showPasteLink = true);
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (mounted) _srcFocusNode.requestFocus();
+                    });
+                  }
+                : null,
+            showPasteField: _showPasteLink || !leaderUpload,
+            showDriveHelpLinks: _showPasteLink || !leaderUpload,
           ),
-          const SizedBox(height: 24),
-
-          // Action Buttons
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed:
-                      _canTestSrc && !_isTesting ? _onTestSrcClick : null,
-                  icon: _isTesting
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.preview),
-                  label: Text(_isTesting ? 'Testing...' : 'Test & Preview'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(double.infinity, 48),
-                  ),
-                ),
+          if (_hasPreviewableMedia) ...[
+            const SizedBox(height: 16),
+            Card(
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(
+                    color: colorScheme.outline.withValues(alpha: 0.12)),
               ),
-            ],
-          ),
-          const SizedBox(height: 12),
+              child: SizedBox(
+                height: MediaQuery.of(context).size.height * 0.3,
+                child: _buildMediaTestSlot(),
+              ),
+            ),
+          ],
+          const SizedBox(height: 24),
           FilledButton.icon(
             onPressed: _canSave ? _onSaveClick : null,
-            icon: const Icon(Icons.add),
-            label: Text(_addButtonLabel),
+            icon: _isTesting
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.add),
+            label: Text(_isTesting ? 'Checking…' : _addButtonLabel),
             style: FilledButton.styleFrom(
               minimumSize: const Size(double.infinity, 48),
             ),
           ),
-          const SizedBox(height: 24),
-          AddMediaDriveHelpSection(
-            maxImageSizeKB: _maxImageSizeKB,
-            maxVideoSizeMB: _maxVideoSizeMB,
-            isVideo: _isVideo,
-          ),
+          if (_showPasteLink || !leaderUpload) ...[
+            const SizedBox(height: 24),
+            AddMediaDriveHelpSection(
+              maxImageSizeKB: _maxImageSizeKB,
+              maxVideoSizeMB: _maxVideoSizeMB,
+              isVideo: _isVideo,
+            ),
+          ],
           const SizedBox(height: 24),
         ],
       ),
@@ -271,63 +276,9 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
   }
 
   Widget _buildMediaTestSlot() {
-    if (!_isTesting) {
-      return Container(
-        decoration: BoxDecoration(
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.5),
-            style: BorderStyle.solid,
-          ),
-          borderRadius: BorderRadius.circular(12),
-          color: Theme.of(context).colorScheme.surface,
-        ),
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                _isVideo ? Icons.videocam_outlined : Icons.image_outlined,
-                size: 64,
-                color: Theme.of(context)
-                    .colorScheme
-                    .onSurface
-                    .withValues(alpha: 0.4),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Media Preview',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onSurface
-                          .withValues(alpha: 0.6),
-                    ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Paste a URL to check the link',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onSurface
-                          .withValues(alpha: 0.5),
-                    ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: Theme.of(context).colorScheme.surface,
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: _isVideo ? _buildVideoPlayerTest() : _buildImageTest(),
-      ),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: _isVideo ? _buildVideoPlayerTest() : _buildImageTest(),
     );
   }
 
@@ -340,11 +291,7 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
       maxImageSizeKB: _maxImageSizeKB,
       fetchFile: () => _fetchFile(true),
       mediaFileSizeBytes: () => _mediaFileSizeBytes,
-      onFetched: (file) {
-        if (!_isCurrentMediaTest(generation)) return;
-        _canTestSrc = true;
-        _tmpFile = file;
-      },
+      onFetched: (_) {},
       onReadyToSave: () {
         if (!_isCurrentMediaTest(generation)) return;
         setState(() {
@@ -353,13 +300,9 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
       },
       onFileTooLarge: () {
         if (!_isCurrentMediaTest(generation)) return;
-        _canSave = false;
-        _canTestSrc = true;
+        setState(() => _canSave = false);
       },
-      onFetchFailed: () {
-        if (!_isCurrentMediaTest(generation)) return;
-        _canTestSrc = true;
-      },
+      onFetchFailed: () {},
     );
   }
 
@@ -374,11 +317,7 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
       mediaFileSizeBytes: () => _mediaFileSizeBytes,
       videoPlayerController: _videoPlayerController,
       isVideo: _isVideo,
-      onFetched: (file) {
-        if (!_isCurrentMediaTest(generation)) return;
-        _canTestSrc = true;
-        _tmpFile = file;
-      },
+      onFetched: (_) {},
       onControllerCreated: (controller) {
         if (!_isCurrentMediaTest(generation)) {
           controller.dispose();
@@ -393,21 +332,12 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
           _videoPlayerController!.play();
         });
       },
-      onVideoInitFailed: () {
-        if (!_isCurrentMediaTest(generation)) return;
-        setState(() {
-          _canTestSrc = true;
-        });
-      },
+      onVideoInitFailed: () {},
       onFileTooLarge: () {
         if (!_isCurrentMediaTest(generation)) return;
-        _canTestSrc = true;
-        _canSave = false;
+        setState(() => _canSave = false);
       },
-      onFetchFailed: () {
-        if (!_isCurrentMediaTest(generation)) return;
-        _canTestSrc = true;
-      },
+      onFetchFailed: () {},
     );
   }
 
@@ -488,11 +418,9 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
     _lastSrcText = '';
     setState(() {
       _mediaTestGeneration++;
-      _canTestSrc = false;
       _canSave = false;
       _isTesting = false;
       _src = '';
-      _tmpFile = null;
       _mediaFileSizeBytes = null;
       _tecSrc.clear();
       _disposeVideoPlayer();
@@ -640,10 +568,8 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
       _disposeVideoPlayer();
       _src = '';
       _canSave = false;
-      _tmpFile = null;
       _mediaFileSizeBytes = null;
       _isTesting = true;
-      _canTestSrc = false;
     });
   }
 
@@ -656,15 +582,12 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
     final previous = _lastSrcText;
     _lastSrcText = newText;
     setState(() {
-      _canTestSrc = isTestableMediaUrl(newText);
-
       // Drop a preview of the previous link. Bump the generation so a
       // check still in flight cannot mark this new URL as ready.
       if (_isTesting) {
         _mediaTestGeneration++;
         _isTesting = false;
         _canSave = false;
-        _tmpFile = null;
         _mediaFileSizeBytes = null;
         _disposeVideoPlayer();
       }
@@ -694,15 +617,6 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
       return;
     }
     _autoTestTimer = Timer(_typedMediaUrlTestDelay, run);
-  }
-
-  void _onIsVideoChange(bool newState) {
-    if (newState == _isVideo) return;
-    setState(() {
-      _isVideo = newState;
-    });
-    if (!isTestableMediaUrl(_tecSrc.text)) return;
-    _onTestSrcClick();
   }
 
   String get _addButtonLabel {
@@ -856,23 +770,18 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
     DialogManager.showAlertDialog(
       context: context,
       icon: Icons.help_outline,
-      title: 'Adding Media Files',
+      title: _isVideo ? 'Adding a video' : 'Adding an image',
       content: 'Supported sources\n'
-          '• Direct HTTPS URLs to images/videos\n'
+          '• Direct HTTPS URLs\n'
           '• Google Drive public links\n'
-          '• Any publicly accessible media URL\n\n'
+          '${_canUploadPhoto ? '• Upload or choose from your month folder\n' : ''}\n'
           'File size limits\n'
           '• Images: Maximum $_maxImageSizeKB KB\n'
           '• Videos: Maximum $_maxVideoSizeMB MB\n\n'
-          'Google Drive setup\n'
-          '1. Upload file to Google Drive\n'
-          '2. Right-click → Share\n'
-          '3. Change access to “Anyone with the link”\n'
-          '4. Copy and paste the share link\n\n'
           'Tips\n'
-          '• A pasted link is checked for you. Use Test & Preview to try again\n'
-          '• For videos, add a thumbnail for better preview\n'
-          '• Compress large files using the suggested tools',
+          '• A pasted link is checked automatically\n'
+          '${_isVideo ? '• Add an optional thumbnail for a better preview\n' : ''}'
+          '• Compress large files before uploading',
     );
   }
 }

@@ -311,13 +311,6 @@ class _PersonalHomeState extends State<PersonalHome> {
     final actions = <PersonalAction>[];
     final shareAndGuide = [
       PersonalAction(
-        icon: Icons.volunteer_activism_outlined,
-        title: l10n.donationsTitle,
-        subtitle: l10n.donationsMenuSubtitle,
-        onTap: () => AppLinks.openDonations(context),
-        iconColor: colorScheme.primary,
-      ),
-      PersonalAction(
         icon: Icons.share_rounded,
         title: 'Share Web App',
         subtitle: 'Share link or add to home screen',

@@ -10,7 +10,6 @@ import '../../models/user.dart';
 import '../../models/user_tag.dart';
 import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
-import '../../utility/app_links.dart';
 import '../../utility/catalog/user_tag_helpers.dart';
 import '../../utility/catalog/volunteer_locations.dart';
 import '../../utility/dialog_manager.dart';
@@ -692,8 +691,6 @@ class _ViewTeamRotaPageState extends State<ViewTeamRotaPage> {
       return TeamRotaPostCard(
         post: post,
         onViewSchedule: () => _openSchedule(post),
-        onOpenPost: () => _openPost(post.head),
-        onRoleTap: (role) => _onRoleTap(post, role),
       );
     }
 
@@ -806,7 +803,4 @@ class _ViewTeamRotaPageState extends State<ViewTeamRotaPage> {
     );
   }
 
-  void _openPost(EventHead head) {
-    AppLinks.openPost(context, id: head.id, extra: head);
-  }
 }

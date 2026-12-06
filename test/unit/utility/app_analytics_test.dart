@@ -172,6 +172,14 @@ void main() {
         ),
         'personal',
       );
+      expect(
+        AppAnalytics.homeScreenName(
+          destinationIndex: 4,
+          ctrimSection: 0,
+          cellGroupsSection: 0,
+        ),
+        'donations',
+      );
     });
   });
 }

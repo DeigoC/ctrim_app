@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../models/event/lead_speaker.dart';
 import '../../models/user.dart';
 import '../../pages/personal/select_users_page.dart';
+import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
 import '../../utility/event_context.dart';
 import '../../utility/placeholder_user_permissions.dart';
@@ -25,6 +26,7 @@ class LeadSpeakerField extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     final appContext = Provider.of<AppContext>(context, listen: false);
     final speakers = eventContext.head.leadSpeakers;
 
@@ -32,7 +34,7 @@ class LeadSpeakerField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Up to ${LeadSpeakerSnapshot.maxCount}. Shown on the bulletin card when the post has no pictures. The first person is the cover photo.',
+          l10n.speakersFieldHint,
           style: theme.textTheme.bodySmall
               ?.copyWith(color: colorScheme.onSurfaceVariant),
         ),
@@ -76,7 +78,9 @@ class LeadSpeakerField extends StatelessWidget {
         OutlinedButton.icon(
           onPressed: () => _pick(context),
           icon: const Icon(Icons.person_search, size: 18),
-          label: Text(speakers.isEmpty ? 'Select speakers' : 'Change speakers'),
+          label: Text(
+            speakers.isEmpty ? l10n.selectSpeakers : l10n.manageSpeakers,
+          ),
         ),
         if (speakers.isNotEmpty) ...[
           const SizedBox(height: 4),

@@ -4,13 +4,13 @@ import 'package:flutter/services.dart';
 import '../../models/donation_details.dart';
 import '../../src/localization/app_localizations.dart';
 import '../../utility/responsive_layout.dart';
-import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../widgets/information/hub_intro_panel.dart';
 import '../../widgets/information/info_section_card.dart';
 import '../../widgets/paired_row_list.dart';
 import '../../widgets/responsive_content.dart';
 
-/// How to give by bank transfer. Opened from Personal and from About.
+/// How to give by bank transfer — shell tab at `/donations` (also linked from
+/// About).
 ///
 /// Reference: the CTRIM About tab ([HubIntroPanel], then [InfoSectionCard]s).
 /// Content sits in [ResponsiveContent]. On a wide window the bank rows pair
@@ -29,98 +29,110 @@ class DonationsPage extends StatelessWidget {
     final lines = details.bankLines;
     final notes = details.notes;
 
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: colorScheme.surface,
-        surfaceTintColor: colorScheme.surfaceTint,
-        leading: PermalinkAppBarLeading.homeOrNull(context),
-        title: Text(l10n.donationsTitle),
-      ),
-      body: ResponsiveContent(
-        narrowPadding: 16,
-        child: ListView(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          children: [
-            _IntroBanner(
-              title: l10n.donationsIntroTitle,
-              body: l10n.donationsIntroBody,
+    return CustomScrollView(
+      slivers: [
+        SliverAppBar.large(
+          title: Text(
+            l10n.donationsTitle,
+            style: theme.textTheme.headlineMedium?.copyWith(
+              fontWeight: FontWeight.bold,
             ),
-            const SizedBox(height: 20),
-            InfoSectionCard(
-              icon: Icons.menu_book,
-              title: l10n.donationsVerseTitle,
-              subtitle: l10n.donationsVerseReference,
-              content: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainerHighest
-                      .withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: colorScheme.outline.withValues(alpha: 0.2),
+          ),
+          centerTitle: false,
+          backgroundColor: colorScheme.surface,
+          surfaceTintColor: colorScheme.surfaceTint,
+          automaticallyImplyLeading: false,
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(0, 0, 0, 24),
+          sliver: SliverToBoxAdapter(
+            child: ResponsiveContent(
+              narrowPadding: 16,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _IntroBanner(
+                    title: l10n.donationsIntroTitle,
+                    body: l10n.donationsIntroBody,
                   ),
-                ),
-                child: Text(
-                  l10n.donationsVerseBody,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontStyle: FontStyle.italic,
-                    height: 1.4,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            InfoSectionCard(
-              icon: Icons.account_balance_outlined,
-              title: l10n.donationsBankTitle,
-              subtitle: l10n.donationsBankSubtitle,
-              content: lines.isEmpty
-                  ? SizedBox(
+                  const SizedBox(height: 20),
+                  InfoSectionCard(
+                    icon: Icons.menu_book,
+                    title: l10n.donationsVerseTitle,
+                    subtitle: l10n.donationsVerseReference,
+                    content: Container(
                       width: double.infinity,
-                      child: Text(
-                        l10n.donationsBankPending,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          height: 1.4,
-                          color: colorScheme.onSurfaceVariant,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: colorScheme.surfaceContainerHighest
+                            .withValues(alpha: 0.3),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: colorScheme.outline.withValues(alpha: 0.2),
                         ),
                       ),
-                    )
-                  : _BankDetails(
-                      details: details,
-                      l10n: l10n,
-                      onCopy: (text) => _copy(context, text),
-                    ),
-            ),
-            if (notes.isNotEmpty) ...[
-              const SizedBox(height: 20),
-              InfoSectionCard(
-                icon: Icons.sticky_note_2_outlined,
-                title: l10n.donationsNotesTitle,
-                subtitle: l10n.donationsNotesSubtitle,
-                content: SizedBox(
-                  width: double.infinity,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      for (var i = 0; i < notes.length; i++) ...[
-                        if (i > 0) const SizedBox(height: 12),
-                        Text(
-                          notes[i],
-                          style:
-                              theme.textTheme.bodyMedium?.copyWith(height: 1.4),
+                      child: Text(
+                        l10n.donationsVerseBody,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontStyle: FontStyle.italic,
+                          height: 1.4,
                         ),
-                      ],
-                    ],
+                      ),
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 20),
+                  InfoSectionCard(
+                    icon: Icons.account_balance_outlined,
+                    title: l10n.donationsBankTitle,
+                    subtitle: l10n.donationsBankSubtitle,
+                    content: lines.isEmpty
+                        ? SizedBox(
+                            width: double.infinity,
+                            child: Text(
+                              l10n.donationsBankPending,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                height: 1.4,
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          )
+                        : _BankDetails(
+                            details: details,
+                            l10n: l10n,
+                            onCopy: (text) => _copy(context, text),
+                          ),
+                  ),
+                  if (notes.isNotEmpty) ...[
+                    const SizedBox(height: 20),
+                    InfoSectionCard(
+                      icon: Icons.sticky_note_2_outlined,
+                      title: l10n.donationsNotesTitle,
+                      subtitle: l10n.donationsNotesSubtitle,
+                      content: SizedBox(
+                        width: double.infinity,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (var i = 0; i < notes.length; i++) ...[
+                              if (i > 0) const SizedBox(height: 12),
+                              Text(
+                                notes[i],
+                                style: theme.textTheme.bodyMedium
+                                    ?.copyWith(height: 1.4),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
               ),
-            ],
-            const SizedBox(height: 8),
-          ],
+            ),
+          ),
         ),
-      ),
+      ],
     );
   }
 

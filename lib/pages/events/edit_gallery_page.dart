@@ -10,6 +10,7 @@ import '../../utility/drive_upload_service.dart';
 import '../../utility/event_context.dart';
 import '../../utility/cache/local_data_manager.dart';
 import '../../utility/leader_drive_media_access.dart';
+import '../../widgets/media/cached_image_widget.dart';
 import '../../widgets/media/image_media_slot.dart';
 import '../../widgets/media/video_media_slot.dart';
 import '../../widgets/common/action_sheet.dart';
@@ -75,6 +76,7 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
     final double webHorizontalPadding = ResponsiveLayout.horizontalGutter(
         MediaQuery.sizeOf(context).width,
         narrowPadding: 16);
+    final gallery = widget.eventContext.media.allMedia;
 
     return SafeArea(
       top: false,
@@ -92,277 +94,13 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
                 horizontal: webHorizontalPadding, vertical: 8),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
-                // Key Media Section
-                Card(
-                  elevation: 0,
-                  margin: const EdgeInsets.symmetric(vertical: 8),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    side: BorderSide(
-                        color: colorScheme.outline.withValues(alpha: 0.12)),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: colorScheme.primaryContainer,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Icon(
-                                Icons.star,
-                                color: colorScheme.onPrimaryContainer,
-                                size: 20,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    l10n.editGalleryKeyMediaTitle,
-                                    style:
-                                        theme.textTheme.titleMedium?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  Text(
-                                    l10n.editGalleryKeyMediaSubtitle(
-                                      widget.eventContext.head.media.length,
-                                      EventHead.maxKeyMediaItems,
-                                    ),
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: colorScheme.onSurface
-                                          .withValues(alpha: 0.6),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            IconButton(
-                              onPressed: _onKeyMediaHelpClick,
-                              icon: Icon(
-                                Icons.help_outline,
-                                color: colorScheme.primary,
-                              ),
-                              tooltip: 'Learn about cover photos',
-                            ),
-                          ],
-                        ),
-                        if (widget.eventContext.head.media.isNotEmpty) ...[
-                          const SizedBox(height: 16),
-                          if (widget.eventContext.head.media.length >= 2) ...[
-                            Text(
-                              _reorderHint(
-                                canDrag:
-                                    !ResponsiveLayout.isWideScreenOf(context),
-                                detail:
-                                    'The first image is the cover on the post card.',
-                              ),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colorScheme.onSurface
-                                    .withValues(alpha: 0.6),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                          ],
-                          _buildMediaCollection(
-                            items: widget.eventContext.head.media,
-                            isKey: true,
-                          ),
-                        ] else ...[
-                          const SizedBox(height: 16),
-                          Container(
-                            padding: const EdgeInsets.all(24),
-                            decoration: BoxDecoration(
-                              border: Border.all(
-                                color:
-                                    colorScheme.outline.withValues(alpha: 0.3),
-                              ),
-                              borderRadius: BorderRadius.circular(12),
-                              color: colorScheme.surface,
-                            ),
-                            child: Column(
-                              children: [
-                                Icon(
-                                  Icons.star_border,
-                                  size: 48,
-                                  color: colorScheme.onSurface
-                                      .withValues(alpha: 0.4),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  'Nothing on the post card yet',
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    color: colorScheme.onSurface
-                                        .withValues(alpha: 0.6),
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  'Add photos below, then mark one for the card',
-                                  textAlign: TextAlign.center,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: colorScheme.onSurface
-                                        .withValues(alpha: 0.5),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: 12),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: OutlinedButton.icon(
-                            onPressed: _onChooseTemplateCover,
-                            icon: const Icon(Icons.image_outlined, size: 18),
-                            label: const Text('Change cover'),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Pick a template cover, or add your own photo below and mark it for the card.',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurface.withValues(alpha: 0.6),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                _buildCoverStrip(theme, colorScheme, l10n),
                 const SizedBox(height: 8),
-
-                // Gallery section header + happy-path add
-                Card(
-                  elevation: 0,
-                  margin: const EdgeInsets.symmetric(vertical: 8),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    side: BorderSide(
-                        color: colorScheme.outline.withValues(alpha: 0.12)),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: colorScheme.secondaryContainer,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Icon(
-                                Icons.photo_library,
-                                color: colorScheme.onSecondaryContainer,
-                                size: 20,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    l10n.editGalleryPostMediaTitle,
-                                    style:
-                                        theme.textTheme.titleMedium?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  Text(
-                                    l10n.editGalleryPostMediaSubtitle(
-                                      widget.eventContext.media.allMedia.length,
-                                    ),
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: colorScheme.onSurface
-                                          .withValues(alpha: 0.6),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            IconButton(
-                              onPressed: _onPostMediaHelpClick,
-                              icon: Icon(
-                                Icons.help_outline,
-                                color: colorScheme.primary,
-                              ),
-                              tooltip: 'Learn about the gallery',
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        if (_showLeaderPhotoUpload) ...[
-                          SizedBox(
-                            width: double.infinity,
-                            child: FilledButton.icon(
-                              onPressed: _onUploadLeaderPhotos,
-                              icon: const Icon(Icons.upload_outlined, size: 18),
-                              label: Text(l10n.editGalleryUploadPhotos),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          SizedBox(
-                            width: double.infinity,
-                            child: FilledButton.tonalIcon(
-                              onPressed: _onChooseFromThisMonth,
-                              icon: const Icon(Icons.photo_library_outlined,
-                                  size: 18),
-                              label: Text(l10n.editGalleryChooseFromThisMonth),
-                            ),
-                          ),
-                        ] else
-                          SizedBox(
-                            width: double.infinity,
-                            child: FilledButton.icon(
-                              onPressed: _onChooseFromThisMonth,
-                              icon: const Icon(Icons.photo_library_outlined,
-                                  size: 18),
-                              label: Text(l10n.editGalleryChooseFromThisMonth),
-                            ),
-                          ),
-                        const SizedBox(height: 8),
-                        Align(
-                          alignment: Alignment.center,
-                          child: TextButton(
-                            onPressed: _showMoreWaysToAdd,
-                            child: Text(l10n.editGalleryMoreWaysToAddButton),
-                          ),
-                        ),
-                        if (widget.eventContext.media.allMedia.length >= 2) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            _reorderHint(
-                              canDrag:
-                                  !ResponsiveLayout.isWideScreenOf(context),
-                              detail:
-                                  'This is the order people see in the gallery.',
-                            ),
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color:
-                                  colorScheme.onSurface.withValues(alpha: 0.6),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
+                _buildPhotosHeader(theme, colorScheme, l10n, gallery.length),
               ]),
             ),
           ),
-          // Gallery list
-          if (widget.eventContext.media.allMedia.isEmpty)
+          if (gallery.isEmpty)
             SliverPadding(
               padding: EdgeInsets.symmetric(horizontal: webHorizontalPadding),
               sliver: SliverToBoxAdapter(
@@ -407,10 +145,7 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
             SliverPadding(
               padding: EdgeInsets.symmetric(horizontal: webHorizontalPadding),
               sliver: SliverToBoxAdapter(
-                child: _buildMediaCollection(
-                  items: widget.eventContext.media.allMedia,
-                  isKey: false,
-                ),
+                child: _buildGalleryList(gallery),
               ),
             ),
           const SliverToBoxAdapter(
@@ -421,17 +156,379 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
     );
   }
 
-  String _reorderHint({required bool canDrag, required String detail}) {
-    final String gesture = canDrag
-        ? 'Drag the handle or use the arrows to change the order.'
-        : 'Use the arrows to change the order.';
-    return '$gesture $detail';
+  Widget _buildCoverStrip(
+    ThemeData theme,
+    ColorScheme colorScheme,
+    AppLocalizations l10n,
+  ) {
+    final headMedia = widget.eventContext.head.media;
+    final coverSrc = widget.eventContext.head.getKeyGraphic();
+
+    return Card(
+      elevation: 0,
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colorScheme.outline.withValues(alpha: 0.12)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    Icons.photo_outlined,
+                    color: colorScheme.onPrimaryContainer,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.editGalleryKeyMediaTitle,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        l10n.editGalleryShownOnBulletinCard,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  onPressed: _onKeyMediaHelpClick,
+                  icon: Icon(Icons.help_outline, color: colorScheme.primary),
+                  tooltip: l10n.editGalleryKeyMediaTitle,
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            if (headMedia.isEmpty)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  border: Border.all(
+                    color: colorScheme.outline.withValues(alpha: 0.3),
+                  ),
+                  borderRadius: BorderRadius.circular(12),
+                  color: colorScheme.surfaceContainerLow,
+                ),
+                child: Column(
+                  children: [
+                    Icon(
+                      Icons.photo_outlined,
+                      size: 40,
+                      color: colorScheme.onSurface.withValues(alpha: 0.4),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.editGalleryNothingOnCard,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: colorScheme.onSurface.withValues(alpha: 0.7),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.editGalleryNothingOnCardHint,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildCoverThumb(
+                    coverSrc: coverSrc,
+                    colorScheme: colorScheme,
+                    l10n: l10n,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (headMedia.length > 1) ...[
+                          Text(
+                            '${headMedia.length}/${EventHead.maxKeyMediaItems}',
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              for (var i = 0; i < headMedia.length; i++)
+                                _buildOnCardThumb(
+                                  headMedia[i],
+                                  index: i,
+                                  isCover: headMedia[i]['type'] == 'img' &&
+                                      headMedia[i]['src'] == coverSrc,
+                                  l10n: l10n,
+                                  colorScheme: colorScheme,
+                                ),
+                            ],
+                          ),
+                        ] else
+                          Text(
+                            l10n.editGalleryShownOnBulletinCard,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: _onChooseTemplateCover,
+              icon: const Icon(Icons.image_outlined, size: 18),
+              label: Text(l10n.editGalleryChangeCover),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
-  Widget _buildMediaCollection({
-    required List<Map<String, dynamic>> items,
-    required bool isKey,
+  Widget _buildCoverThumb({
+    required String? coverSrc,
+    required ColorScheme colorScheme,
+    required AppLocalizations l10n,
   }) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: SizedBox(
+        width: 96,
+        height: 96,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ColoredBox(color: colorScheme.surfaceContainerHighest),
+            if (coverSrc != null && coverSrc.isNotEmpty)
+              CachedImageWidget(
+                imageUrl: coverSrc,
+                fit: BoxFit.cover,
+                width: 96,
+                height: 96,
+              )
+            else
+              Icon(
+                Icons.photo_outlined,
+                color: colorScheme.onSurface.withValues(alpha: 0.4),
+              ),
+            Positioned(
+              left: 6,
+              bottom: 6,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  l10n.editGalleryCoverBadge,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: colorScheme.onPrimaryContainer,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOnCardThumb(
+    Map<String, dynamic> entry, {
+    required int index,
+    required bool isCover,
+    required AppLocalizations l10n,
+    required ColorScheme colorScheme,
+  }) {
+    final bool isVideo = entry['type'] == 'vid';
+    final String src = entry['src'] as String? ?? '';
+    return InkWell(
+      onTap: () => _showOnCardItemActions(entry, index: index),
+      borderRadius: BorderRadius.circular(10),
+      child: Ink(
+        width: 56,
+        height: 56,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: isCover
+                ? colorScheme.primary
+                : colorScheme.outline.withValues(alpha: 0.3),
+            width: isCover ? 2 : 1,
+          ),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (!isVideo && src.isNotEmpty)
+                CachedImageWidget(
+                  imageUrl: src,
+                  fit: BoxFit.cover,
+                  width: 56,
+                  height: 56,
+                )
+              else
+                ColoredBox(
+                  color: colorScheme.surfaceContainerHighest,
+                  child: Icon(
+                    Icons.videocam,
+                    size: 20,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              if (isCover)
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Container(
+                    width: double.infinity,
+                    color: colorScheme.primary.withValues(alpha: 0.85),
+                    padding: const EdgeInsets.symmetric(vertical: 1),
+                    child: Text(
+                      l10n.editGalleryCoverBadge,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w600,
+                        color: colorScheme.onPrimary,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPhotosHeader(
+    ThemeData theme,
+    ColorScheme colorScheme,
+    AppLocalizations l10n,
+    int count,
+  ) {
+    return Card(
+      elevation: 0,
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colorScheme.outline.withValues(alpha: 0.12)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: colorScheme.secondaryContainer,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    Icons.photo_library_outlined,
+                    color: colorScheme.onSecondaryContainer,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.editGalleryPostMediaTitle,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        l10n.editGalleryPostMediaSubtitle(count),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  onPressed: _onPostMediaHelpClick,
+                  icon: Icon(Icons.help_outline, color: colorScheme.primary),
+                  tooltip: l10n.editGalleryPostMediaTitle,
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            if (_showLeaderPhotoUpload) ...[
+              FilledButton.icon(
+                onPressed: _onUploadLeaderPhotos,
+                icon: const Icon(Icons.upload_outlined, size: 18),
+                label: Text(l10n.editGalleryUploadPhotos),
+              ),
+              const SizedBox(height: 8),
+              FilledButton.tonalIcon(
+                onPressed: _onChooseFromThisMonth,
+                icon: const Icon(Icons.photo_library_outlined, size: 18),
+                label: Text(l10n.editGalleryChooseFromThisMonth),
+              ),
+            ] else
+              FilledButton.icon(
+                onPressed: _onChooseFromThisMonth,
+                icon: const Icon(Icons.photo_library_outlined, size: 18),
+                label: Text(l10n.editGalleryChooseFromThisMonth),
+              ),
+            const SizedBox(height: 4),
+            Align(
+              alignment: Alignment.center,
+              child: TextButton(
+                onPressed: _showMoreWaysToAdd,
+                child: Text(l10n.editGalleryMoreWaysToAddButton),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGalleryList(List<Map<String, dynamic>> items) {
     final bool wide = ResponsiveLayout.isWideScreenOf(context);
     if (items.length >= 2 && !wide) {
       return ReorderableListView.builder(
@@ -441,8 +538,7 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
         buildDefaultDragHandles: false,
         padding: EdgeInsets.zero,
         itemCount: items.length,
-        onReorder: (oldIndex, newIndex) =>
-            _onReorderList(isKey, oldIndex, newIndex),
+        onReorder: _onReorderGalleryList,
         proxyDecorator: (child, index, animation) {
           return Material(
             elevation: 6,
@@ -455,9 +551,8 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
           return Padding(
             key: ObjectKey(items[index]),
             padding: EdgeInsets.only(bottom: index < items.length - 1 ? 12 : 0),
-            child: _buildMediaBox(
+            child: _buildQuietMediaTile(
               items[index],
-              isKey,
               index: index,
               enableDrag: true,
             ),
@@ -470,9 +565,8 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
       return PairedRowList(
         itemCount: items.length,
         runSpacing: 12,
-        itemBuilder: (_, index) => _buildMediaBox(
+        itemBuilder: (_, index) => _buildQuietMediaTile(
           items[index],
-          isKey,
           index: index,
           enableDrag: false,
         ),
@@ -484,9 +578,8 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
         for (var index = 0; index < items.length; index++)
           Padding(
             padding: EdgeInsets.only(bottom: index < items.length - 1 ? 12 : 0),
-            child: _buildMediaBox(
+            child: _buildQuietMediaTile(
               items[index],
-              isKey,
               index: index,
               enableDrag: false,
             ),
@@ -495,315 +588,146 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
     );
   }
 
-  String _mediaKindLabel(
-    Map<String, dynamic> entry, {
-    required int index,
-    required int count,
-    required bool isCover,
-  }) {
-    if (isCover) return 'Cover';
-    final String kind = entry['type'] == 'vid' ? 'Video' : 'Image';
-    if (count < 2) return kind;
-    return '${index + 1} · $kind';
-  }
-
-  Widget _buildOrderIconButton({
-    required IconData icon,
-    required String tooltip,
-    required VoidCallback? onPressed,
-  }) {
-    return IconButton(
-      icon: Icon(icon, size: 20),
-      tooltip: tooltip,
-      onPressed: onPressed,
-      style: IconButton.styleFrom(
-        minimumSize: const Size(32, 32),
-        padding: const EdgeInsets.all(4),
-      ),
-    );
-  }
-
-  Widget _buildKeyReorderActions(
-    Map<String, dynamic> entry,
-    int index,
-    int count,
-  ) {
-    final bool isImage = entry['type'] == 'img';
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        if (index > 0)
-          OutlinedButton.icon(
-            onPressed: () =>
-                _reorderMedia(isKey: true, from: index, to: index - 1),
-            icon: const Icon(Icons.arrow_upward, size: 18),
-            label: const Text('Earlier'),
-          ),
-        if (index < count - 1)
-          OutlinedButton.icon(
-            onPressed: () =>
-                _reorderMedia(isKey: true, from: index, to: index + 1),
-            icon: const Icon(Icons.arrow_downward, size: 18),
-            label: const Text('Later'),
-          ),
-        if (isImage && index != 0)
-          FilledButton.tonalIcon(
-            onPressed: () => _reorderMedia(isKey: true, from: index, to: 0),
-            icon: const Icon(Icons.photo_outlined, size: 18),
-            label: const Text('Make cover'),
-          ),
-      ],
-    );
-  }
-
-  void _reorderMedia({
-    required bool isKey,
-    required int from,
-    required int to,
-  }) {
+  void _reorderGallery({required int from, required int to}) {
     setState(() {
-      if (isKey) {
-        widget.eventContext.head.moveMediaItem(from, to);
-      } else {
-        widget.eventContext.media.moveMediaFile(from, to);
-      }
+      widget.eventContext.media.moveMediaFile(from, to);
     });
     widget.eventContext.allowSavingOfTheEdit();
   }
 
-  void _onReorderList(bool isKey, int oldIndex, int newIndex) {
+  void _onReorderGalleryList(int oldIndex, int newIndex) {
     if (newIndex > oldIndex) newIndex -= 1;
     if (oldIndex == newIndex) return;
-    _reorderMedia(isKey: isKey, from: oldIndex, to: newIndex);
+    _reorderGallery(from: oldIndex, to: newIndex);
   }
 
-  Widget _buildMediaBox(
-    final Map<String, dynamic> thisEntry,
-    final bool isKey, {
+  Widget _buildQuietMediaTile(
+    Map<String, dynamic> thisEntry, {
     required int index,
     required bool enableDrag,
   }) {
-    final int count = isKey
-        ? widget.eventContext.head.media.length
-        : widget.eventContext.media.allMedia.length;
-    final bool isCover = isKey &&
-        thisEntry['type'] == 'img' &&
-        thisEntry['src'] == widget.eventContext.head.getKeyGraphic();
-    final bool isPartOfHead =
-        !isKey && widget.eventContext.head.containsMediaItem(thisEntry['src']!);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    final String src = thisEntry['src'] as String? ?? '';
+    final bool isVideo = thisEntry['type'] == 'vid';
+    final bool onCard = widget.eventContext.head.containsMediaItem(src);
+    final bool isCover =
+        thisEntry['type'] == 'img' && src == widget.eventContext.head.getKeyGraphic();
+    final String caption = (thisEntry['title'] as String?) ?? '';
 
     return Card(
       margin: EdgeInsets.zero,
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-            color:
-                Theme.of(context).colorScheme.outline.withValues(alpha: 0.12)),
+        side: BorderSide(color: colorScheme.outline.withValues(alpha: 0.12)),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Stack(
-            children: [
-              AspectRatio(
-                aspectRatio: 16 / 9,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .surfaceContainerHighest
-                        .withValues(alpha: 0.3),
-                  ),
-                  child: _buildMediaViewer(thisEntry, isKey),
-                ),
-              ),
-              // Gradient overlay for better button visibility
-              Positioned.fill(
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topRight,
-                      end: Alignment.center,
-                      colors: [
-                        Colors.black.withValues(alpha: 0.6),
-                        Colors.transparent,
-                      ],
-                      stops: const [0.0, 0.7],
-                    ),
-                  ),
-                ),
-              ),
-              // Quick action buttons overlay
-              Positioned(
-                top: 12,
-                right: 12,
-                child: _buildQuickActions(thisEntry, isKey),
-              ),
-              // Media type indicator
-              Positioned(
-                top: 12,
-                left: 12,
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.7),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        thisEntry['type'] == 'vid'
-                            ? Icons.videocam
-                            : Icons.image,
-                        size: 14,
-                        color: Colors.white,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        _mediaKindLabel(
-                          thisEntry,
-                          index: index,
-                          count: count,
-                          isCover: isCover,
-                        ),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-          Container(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          AspectRatio(
+            aspectRatio: 16 / 9,
+            child: Stack(
+              fit: StackFit.expand,
               children: [
-                Row(
-                  children: [
-                    if (enableDrag)
-                      ReorderableDragStartListener(
-                        index: index,
-                        child: Tooltip(
-                          message: 'Drag to reorder',
-                          child: SizedBox(
-                            width: 36,
-                            height: 36,
-                            child: Icon(
-                              Icons.drag_handle,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
-                            ),
-                          ),
+                ColoredBox(
+                  color: colorScheme.surfaceContainerHighest.withValues(
+                    alpha: 0.3,
+                  ),
+                  child: _buildMediaViewer(thisEntry),
+                ),
+                if (onCard || isCover)
+                  Positioned(
+                    top: 10,
+                    left: 10,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colorScheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        isCover
+                            ? l10n.editGalleryCoverBadge
+                            : l10n.editGalleryOnTheCardBadge,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: colorScheme.onPrimaryContainer,
                         ),
-                      ),
-                    if (isPartOfHead || isKey)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.primaryContainer,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.star,
-                              size: 14,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onPrimaryContainer,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              isCover ? 'Cover' : 'Key Media',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onPrimaryContainer,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    const Spacer(),
-                    if (!isKey && count >= 2) ...[
-                      _buildOrderIconButton(
-                        icon: Icons.arrow_upward,
-                        tooltip: 'Move earlier',
-                        onPressed: index == 0
-                            ? null
-                            : () => _reorderMedia(
-                                  isKey: false,
-                                  from: index,
-                                  to: index - 1,
-                                ),
-                      ),
-                      _buildOrderIconButton(
-                        icon: Icons.arrow_downward,
-                        tooltip: 'Move later',
-                        onPressed: index >= count - 1
-                            ? null
-                            : () => _reorderMedia(
-                                  isKey: false,
-                                  from: index,
-                                  to: index + 1,
-                                ),
-                      ),
-                    ],
-                    // Quick caption edit
-                    IconButton(
-                      icon: Icon(
-                        Icons.edit_outlined,
-                        size: 20,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                      onPressed: () => _onEditMediaEntry(thisEntry),
-                      tooltip: 'Edit Caption',
-                      style: IconButton.styleFrom(
-                        minimumSize: const Size(32, 32),
-                        padding: const EdgeInsets.all(4),
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  thisEntry['title']!.isEmpty
-                      ? 'No caption added'
-                      : thisEntry['title']!,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontStyle: thisEntry['title']!.isEmpty
-                            ? FontStyle.italic
-                            : FontStyle.normal,
-                        color: thisEntry['title']!.isEmpty
-                            ? Theme.of(context)
-                                .colorScheme
-                                .onSurface
-                                .withValues(alpha: 0.5)
-                            : Theme.of(context).colorScheme.onSurface,
-                        fontWeight: thisEntry['title']!.isEmpty
-                            ? FontWeight.normal
-                            : FontWeight.w500,
+                  ),
+                if (isVideo)
+                  Positioned(
+                    top: 10,
+                    right: 48,
+                    child: Icon(
+                      Icons.videocam,
+                      size: 18,
+                      color: colorScheme.onSurface.withValues(alpha: 0.85),
+                      shadows: const [
+                        Shadow(blurRadius: 4, color: Colors.black54),
+                      ],
+                    ),
+                  ),
+                Positioned(
+                  top: 4,
+                  right: 4,
+                  child: IconButton(
+                    icon: const Icon(Icons.more_vert),
+                    tooltip: l10n.editGalleryItemActionsTitle,
+                    style: IconButton.styleFrom(
+                      backgroundColor: colorScheme.surface.withValues(
+                        alpha: 0.85,
                       ),
+                    ),
+                    onPressed: () => _showGalleryItemActions(
+                      thisEntry,
+                      index: index,
+                    ),
+                  ),
                 ),
-                if (isKey && count >= 2) ...[
-                  const SizedBox(height: 12),
-                  _buildKeyReorderActions(thisEntry, index, count),
-                ],
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+            child: Row(
+              children: [
+                if (enableDrag)
+                  ReorderableDragStartListener(
+                    index: index,
+                    child: Tooltip(
+                      message: l10n.editGalleryMoveEarlier,
+                      child: SizedBox(
+                        width: 32,
+                        height: 32,
+                        child: Icon(
+                          Icons.drag_handle,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ),
+                Expanded(
+                  child: Text(
+                    caption.isEmpty ? '—' : caption,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontStyle:
+                          caption.isEmpty ? FontStyle.italic : FontStyle.normal,
+                      color: caption.isEmpty
+                          ? colorScheme.onSurfaceVariant
+                          : colorScheme.onSurface,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -812,110 +736,307 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
     );
   }
 
-  Widget _buildMediaViewer(
-      final Map<String, dynamic> thisEntry, final bool isKey) {
+  Widget _buildMediaViewer(Map<String, dynamic> thisEntry) {
     if (thisEntry['type']!.compareTo('img') == 0) {
       return ImageMediaSlot(
-        key: ValueKey('${isKey ? 'key' : 'media'}-${thisEntry['src']}'),
+        key: ValueKey('media-${thisEntry['src']}'),
         mediaEntry: thisEntry,
         onTap: null,
-        postID: isKey ? 'key' : 'media',
+        postID: 'media',
       );
     }
     return VideoMediaSlot(
-        postId: widget.eventContext.id, mediaEntry: thisEntry, onTap: null);
-  }
-
-  Widget _buildQuickActions(
-      final Map<String, dynamic> thisEntry, final bool isKey) {
-    final List<Widget> actions = [];
-
-    // Star/Unstar action for non-key media
-    if (!isKey && _canBeKeyMedia(thisEntry['src']!)) {
-      actions.add(
-        _buildActionButton(
-          icon: Icons.star_border,
-          color: Colors.amber,
-          onPressed: () => _addMediaAsKeyClick(thisEntry),
-          tooltip: 'Set as Key Media',
-        ),
-      );
-    }
-
-    // Remove from key media (for key media items)
-    if (isKey) {
-      actions.add(
-        _buildActionButton(
-          icon: Icons.star,
-          color: Colors.amber,
-          onPressed: () => _deleteMediaClick(thisEntry, isKey),
-          tooltip: 'Remove from Key Media',
-        ),
-      );
-    }
-
-    // Video thumbnail edit (for videos only)
-    if (thisEntry['type'] == 'vid') {
-      actions.add(
-        _buildActionButton(
-          icon: Icons.video_settings,
-          color: Colors.blue,
-          onPressed: () => _onEditVideoThumbnailClick(thisEntry),
-          tooltip: 'Edit Video Thumbnail',
-        ),
-      );
-    }
-
-    // Delete action
-    if (!isKey) {
-      actions.add(
-        _buildActionButton(
-          icon: Icons.delete_outline,
-          color: Colors.red,
-          onPressed: () => _deleteMediaClick(thisEntry, isKey),
-          tooltip: 'Delete Media',
-        ),
-      );
-    }
-
-    if (actions.isEmpty) return const SizedBox.shrink();
-
-    return Column(
-      children: actions
-          .map((action) => Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: action,
-              ))
-          .toList(),
+      postId: widget.eventContext.id,
+      mediaEntry: thisEntry,
+      onTap: null,
     );
   }
 
-  Widget _buildActionButton({
-    required IconData icon,
-    required Color color,
-    required VoidCallback onPressed,
-    required String tooltip,
+  void _showOnCardItemActions(
+    Map<String, dynamic> entry, {
+    required int index,
   }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: color.withValues(alpha: 0.3),
-          width: 1,
+    final l10n = AppLocalizations.of(context)!;
+    final bool isImage = entry['type'] == 'img';
+    final bool isCover = isImage &&
+        entry['src'] == widget.eventContext.head.getKeyGraphic();
+    final int count = widget.eventContext.head.media.length;
+
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(28),
+          topRight: Radius.circular(28),
         ),
       ),
-      child: IconButton(
-        icon: Icon(icon, color: color, size: 18),
-        onPressed: onPressed,
-        tooltip: tooltip,
-        constraints: const BoxConstraints(
-          minWidth: 36,
-          minHeight: 36,
-        ),
-        padding: const EdgeInsets.all(6),
-      ),
+      builder: (sheetContext) {
+        return ActionSheetShell(
+          icon: Icons.photo_outlined,
+          title: l10n.editGalleryKeyMediaTitle,
+          subtitle: l10n.editGalleryShownOnBulletinCard,
+          children: [
+            ActionSheetOptionGrid(
+              children: [
+                if (isImage && !isCover)
+                  ActionSheetOption(
+                    icon: Icons.photo_outlined,
+                    color: Colors.indigo,
+                    title: l10n.editGalleryMakeCover,
+                    subtitle: l10n.editGalleryShownOnBulletinCard,
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      _makeCover(entry);
+                    },
+                  ),
+                if (index > 0)
+                  ActionSheetOption(
+                    icon: Icons.arrow_upward,
+                    color: Colors.blueGrey,
+                    title: l10n.editGalleryMoveEarlier,
+                    subtitle: l10n.editGalleryKeyMediaTitle,
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      _reorderOnCard(from: index, to: index - 1);
+                    },
+                  ),
+                if (index < count - 1)
+                  ActionSheetOption(
+                    icon: Icons.arrow_downward,
+                    color: Colors.blueGrey,
+                    title: l10n.editGalleryMoveLater,
+                    subtitle: l10n.editGalleryKeyMediaTitle,
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      _reorderOnCard(from: index, to: index + 1);
+                    },
+                  ),
+                ActionSheetOption(
+                  icon: Icons.remove_circle_outline,
+                  color: Colors.orange,
+                  title: l10n.editGalleryRemoveFromCard,
+                  subtitle: l10n.editGalleryKeyMediaTitle,
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    _removeFromCard(entry['src'] as String);
+                  },
+                ),
+              ],
+            ),
+          ],
+        );
+      },
     );
+  }
+
+  void _showGalleryItemActions(
+    Map<String, dynamic> thisEntry, {
+    required int index,
+  }) {
+    final l10n = AppLocalizations.of(context)!;
+    final String src = thisEntry['src'] as String? ?? '';
+    final bool isImage = thisEntry['type'] == 'img';
+    final bool onCard = widget.eventContext.head.containsMediaItem(src);
+    final bool isCover =
+        isImage && src == widget.eventContext.head.getKeyGraphic();
+    final int count = widget.eventContext.media.allMedia.length;
+
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(28),
+          topRight: Radius.circular(28),
+        ),
+      ),
+      builder: (sheetContext) {
+        return ActionSheetShell(
+          icon: Icons.tune,
+          title: l10n.editGalleryItemActionsTitle,
+          subtitle: l10n.editGalleryItemActionsSubtitle,
+          children: [
+            ActionSheetOptionGrid(
+              children: [
+                if (isImage && !isCover)
+                  ActionSheetOption(
+                    icon: Icons.photo_outlined,
+                    color: Colors.indigo,
+                    title: l10n.editGalleryMakeCover,
+                    subtitle: l10n.editGalleryShownOnBulletinCard,
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      _makeCover(thisEntry);
+                    },
+                  ),
+                if (!onCard)
+                  ActionSheetOption(
+                    icon: Icons.add_to_photos_outlined,
+                    color: Colors.teal,
+                    title: l10n.editGalleryAddToCard,
+                    subtitle: l10n.editGalleryKeyMediaTitle,
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      _addToCard(thisEntry);
+                    },
+                  ),
+                if (onCard)
+                  ActionSheetOption(
+                    icon: Icons.remove_circle_outline,
+                    color: Colors.orange,
+                    title: l10n.editGalleryRemoveFromCard,
+                    subtitle: l10n.editGalleryKeyMediaTitle,
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      _removeFromCard(src);
+                    },
+                  ),
+                if (index > 0)
+                  ActionSheetOption(
+                    icon: Icons.arrow_upward,
+                    color: Colors.blueGrey,
+                    title: l10n.editGalleryMoveEarlier,
+                    subtitle: l10n.editGalleryPostMediaTitle,
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      _reorderGallery(from: index, to: index - 1);
+                    },
+                  ),
+                if (index < count - 1)
+                  ActionSheetOption(
+                    icon: Icons.arrow_downward,
+                    color: Colors.blueGrey,
+                    title: l10n.editGalleryMoveLater,
+                    subtitle: l10n.editGalleryPostMediaTitle,
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      _reorderGallery(from: index, to: index + 1);
+                    },
+                  ),
+                ActionSheetOption(
+                  icon: Icons.edit_outlined,
+                  color: Colors.blue,
+                  title: l10n.editGalleryEditCaption,
+                  subtitle: l10n.editGalleryPostMediaTitle,
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    _onEditMediaEntry(thisEntry);
+                  },
+                ),
+                if (thisEntry['type'] == 'vid')
+                  ActionSheetOption(
+                    icon: Icons.video_settings,
+                    color: Colors.deepPurple,
+                    title: l10n.editGalleryEditVideoThumbnail,
+                    subtitle: l10n.editGalleryPostMediaTitle,
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      _onEditVideoThumbnailClick(thisEntry);
+                    },
+                  ),
+                ActionSheetOption(
+                  icon: Icons.delete_outline,
+                  color: Colors.red,
+                  title: l10n.editGalleryDeleteMedia,
+                  subtitle: l10n.editGalleryPostMediaTitle,
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    _deleteMediaClick(thisEntry);
+                  },
+                ),
+              ],
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _reorderOnCard({required int from, required int to}) {
+    setState(() {
+      widget.eventContext.head.moveMediaItem(from, to);
+    });
+    widget.eventContext.allowSavingOfTheEdit();
+  }
+
+  void _makeCover(Map<String, dynamic> entry) {
+    if (entry['type'] != 'img') return;
+    final head = widget.eventContext.head;
+    final src = entry['src'] as String? ?? '';
+    if (src.isEmpty) return;
+
+    if (head.containsMediaItem(src)) {
+      final index =
+          head.media.indexWhere((item) => item['src'] == src);
+      if (index > 0) {
+        _reorderOnCard(from: index, to: 0);
+      }
+      return;
+    }
+
+    if (!head.hasRoomForKeyMedia) {
+      final l10n = AppLocalizations.of(context)!;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.editGalleryCardFullSnack(EventHead.maxKeyMediaItems),
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      head.prependMediaItem(
+        type: entry['type']!,
+        src: src,
+        title: entry['title'] ?? '',
+        thumbnail: entry['thumbnailSrc'] ?? '',
+      );
+    });
+    widget.eventContext.allowSavingOfTheEdit();
+  }
+
+  void _addToCard(Map<String, dynamic> entry) {
+    final head = widget.eventContext.head;
+    final src = entry['src'] as String? ?? '';
+    if (src.isEmpty || head.containsMediaItem(src)) return;
+
+    if (!head.hasRoomForKeyMedia) {
+      final l10n = AppLocalizations.of(context)!;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.editGalleryCardFullSnack(EventHead.maxKeyMediaItems),
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      head.addKeyMediaIfRoom(
+        type: entry['type']!,
+        src: src,
+        title: entry['title'] ?? '',
+        thumbnail: entry['thumbnailSrc'] ?? '',
+      );
+    });
+    widget.eventContext.allowSavingOfTheEdit();
+  }
+
+  void _removeFromCard(String src) {
+    final match = widget.eventContext.head.media.where((e) => e['src'] == src);
+    if (match.isEmpty) return;
+    setState(() {
+      widget.eventContext.head.removeMediaItem(match.first);
+    });
+    widget.eventContext.allowSavingOfTheEdit();
   }
 
   // * Logic
@@ -1278,11 +1399,6 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
     );
   }
 
-  bool _canBeKeyMedia(final String src) {
-    final head = widget.eventContext.head;
-    return head.hasRoomForKeyMedia && !head.containsMediaItem(src);
-  }
-
   bool _srcOrderMatches(
     List<String> original,
     List<Map<String, dynamic>> current,
@@ -1333,34 +1449,25 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
     }
   }
 
-  void _addMediaAsKeyClick(final Map<String, dynamic> thisEntry) {
-    setState(() {
-      // Prepend so getKeyGraphic / bulletin thumbnail use this item (first image wins).
-      widget.eventContext.head.prependMediaItem(
-        type: thisEntry['type']!,
-        src: thisEntry['src']!,
-        title: thisEntry['title'] ?? '',
-        thumbnail: thisEntry['thumbnailSrc'] ?? '',
-      );
-    });
-    widget.eventContext.allowSavingOfTheEdit();
-  }
-
-  void _deleteMediaClick(
-      final Map<String, dynamic> thisEntry, final bool isKey) {
+  void _deleteMediaClick(final Map<String, dynamic> thisEntry) {
     DialogManager.showConfirmationDialog(
             context: context,
             title: 'Delete Media Item',
             content: 'Are you sure you want to continue?')
         .then((confirmation) {
       if (confirmation) {
+        final src = thisEntry['src'] as String? ?? '';
         setState(() {
-          if (isKey) {
-            widget.eventContext.head.removeMediaItem(thisEntry);
-          } else {
-            widget.eventContext.media.removeMediaFile(thisEntry);
+          widget.eventContext.media.removeMediaFile(thisEntry);
+          if (src.isNotEmpty) {
+            final onCard = widget.eventContext.head.media
+                .where((e) => e['src'] == src);
+            if (onCard.isNotEmpty) {
+              widget.eventContext.head.removeMediaItem(onCard.first);
+            }
           }
         });
+        widget.eventContext.allowSavingOfTheEdit();
       }
     });
   }
@@ -1407,15 +1514,14 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
   void _onKeyMediaHelpClick() {
     DialogManager.showAlertDialog(
       context: context,
-      icon: Icons.star_outline,
+      icon: Icons.photo_outlined,
       title: 'On the post card',
       content:
-          'These photos and videos appear on the post card.\n\n'
+          'These photos appear on the bulletin card.\n\n'
           '• The first image is the cover\n'
-          '• Drag the handle, or use Earlier and Later, to change the order\n'
-          '• Use Make cover to promote an image\n'
+          '• Tap a small thumb to make cover, reorder, or remove from the card\n'
           '• Up to ${EventHead.maxKeyMediaItems} items\n'
-          '• New gallery items are added here while there is room',
+          '• Change cover picks a template image',
     );
   }
 
@@ -1423,13 +1529,12 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
     DialogManager.showAlertDialog(
       context: context,
       icon: Icons.photo_library_outlined,
-      title: 'Gallery',
+      title: 'Photos',
       content: 'Photos and videos on the Media tab.\n\n'
           '• Upload photos (cell group leaders) or Choose from this month to add several at once\n'
           '• More ways to add covers a folder link or a single image/video URL\n'
-          '• New items appear on the post card while there is room\n'
-          '• Drag the handle, or use the arrows, to set the gallery order\n'
-          '• Add captions and custom video thumbnails as needed',
+          '• Use ⋯ on a photo for cover, card, order, caption, or delete\n'
+          '• New items appear on the post card while there is room',
     );
   }
 

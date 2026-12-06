@@ -55,19 +55,6 @@ class TeamRotaQuery {
 
   static const int defaultHorizonMonths = 3;
 
-  /// Roles a card shows before **View schedule**.
-  static const int previewRoleCount = 4;
-
-  /// Cards with this many roles or fewer show every matching line.
-  static const int collapseAfterRoleCount = 5;
-
-  /// How many matching roles a card paints. Longer lists show
-  /// [previewRoleCount]; the rest open on the event schedule page.
-  static int visibleRoleCount(int total) {
-    if (total <= collapseAfterRoleCount) return total;
-    return previewRoleCount;
-  }
-
   /// Every programme line, earliest start first. Lines with no ministry stay in.
   static List<Map<String, dynamic>> rolesInStartOrder(EventProgram program) {
     final roles = List<Map<String, dynamic>>.from(program.roles);

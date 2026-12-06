@@ -105,7 +105,7 @@ Save under `assets/images/`. Skip a row if a **Home** shot already covers it.
 | [ ] | `events-schedule-timeline.png` | Schedule tab with overlapping items if you have one | Events & bulletin |
 | [ ] | `events-arrange-schedule.png` *(optional)* | Arrange schedule drag mode | Events & bulletin |
 | [ ] | `personal-my-schedule.png` | Full My Schedule list | Personal |
-| [ ] | `personal-team-rota.png` | Ministry Schedule: Needs people card, Mine/All, a slot that needs people, or I'll do this | Personal |
+| [ ] | `personal-team-rota.png` | Ministry Schedule: Needs people card, Mine/All, agenda event card, or I'll do this on day schedule | Personal |
 | [ ] | `personal-tag-color.png` | Add/edit team or post tag dialog with colour picker | Personal |
 | [ ] | `personal-post-tag.png` | A post tag: past totals, weekly chart, a location row, and recent posts | Personal |
 | [ ] | `notifications-settings.png` | Push Notifications: This device + a location switch | Notifications |

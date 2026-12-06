@@ -188,7 +188,18 @@ class _EventProgramPageState extends State<EventProgramPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Title + times first for newcomers.
           Card(
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(
+                color: Theme.of(context)
+                    .colorScheme
+                    .outline
+                    .withValues(alpha: 0.12),
+              ),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(16.0),
               child: Column(
@@ -196,17 +207,44 @@ class _EventProgramPageState extends State<EventProgramPage> {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.schedule,
-                          color: Theme.of(context).primaryColor),
+                      Icon(Icons.title,
+                          color: Theme.of(context).colorScheme.primary),
                       const SizedBox(width: 8),
                       Text(
-                        'Schedule Time',
+                        'Title & times',
                         style:
                             Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
+                                  fontWeight: FontWeight.w600,
                                 ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _tecTitle,
+                    focusNode: _titleFocus,
+                    maxLength: 48,
+                    decoration: const InputDecoration(
+                      label: Text('Title*'),
+                      hintText: 'What is this program about?',
+                      border: OutlineInputBorder(),
+                      prefixIcon: Icon(Icons.title),
+                    ),
+                    onChanged: (_) => _onFieldsChanged(),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _tecDetail,
+                    maxLines: 2,
+                    maxLength: 128,
+                    decoration: const InputDecoration(
+                      label: Text('Details (optional)'),
+                      hintText: 'Short note under the title',
+                      border: OutlineInputBorder(),
+                      prefixIcon: Icon(Icons.notes),
+                      alignLabelWithHint: true,
+                    ),
+                    onChanged: _isEditing ? (_) => _onFieldsChanged() : null,
                   ),
                   const SizedBox(height: 8),
                   SwitchListTile(
@@ -254,7 +292,18 @@ class _EventProgramPageState extends State<EventProgramPage> {
             ),
           ),
           const SizedBox(height: 16),
+          // Who (members)
           Card(
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(
+                color: Theme.of(context)
+                    .colorScheme
+                    .outline
+                    .withValues(alpha: 0.12),
+              ),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(16.0),
               child: Column(
@@ -262,52 +311,71 @@ class _EventProgramPageState extends State<EventProgramPage> {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.description,
-                          color: Theme.of(context).primaryColor),
+                      Icon(Icons.group,
+                          color: Theme.of(context).colorScheme.primary),
                       const SizedBox(width: 8),
                       Text(
-                        'Program Details',
+                        'Who',
                         style:
                             Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
+                                  fontWeight: FontWeight.w600,
                                 ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  TextField(
-                    controller: _tecTitle,
-                    focusNode: _titleFocus,
-                    maxLength: 48,
-                    decoration: InputDecoration(
-                      label: const Text('Title*'),
-                      hintText: 'What is this program about?',
-                      border: const OutlineInputBorder(),
-                      prefixIcon: const Icon(Icons.title),
-                      suffixIcon: _isEditing
-                          ? null
-                          : (_tecTitle.text.trim().isEmpty
-                              ? const Icon(Icons.warning_amber,
-                                  color: Colors.amber)
-                              : const Icon(Icons.check_circle,
-                                  color: Colors.green)),
+                  if (_selectedUsers.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Text(
+                        'No one assigned yet',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                            ),
+                      ),
+                    )
+                  else ...[
+                    MyAvatarStack(
+                      users: _appContext.allUsers
+                          .where((e) => _selectedUsers.contains(e.id))
+                          .toList(),
+                      appDir: _appContext.appDir,
                     ),
-                    onChanged: (_) => _onFieldsChanged(),
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: _tecDetail,
-                    maxLines: 3,
-                    maxLength: 128,
-                    decoration: const InputDecoration(
-                      label: Text('Additional Details'),
-                      hintText:
-                          'Provide more information about this program...',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.notes),
-                      alignLabelWithHint: true,
+                    const SizedBox(height: 8),
+                    Text(
+                      '${_selectedUsers.length} member${_selectedUsers.length == 1 ? '' : 's'} assigned',
+                      style: Theme.of(context).textTheme.bodyMedium,
                     ),
-                    onChanged: _isEditing ? (_) => _onFieldsChanged() : null,
+                    TextButton(
+                      onPressed: () {
+                        setState(() {
+                          _selectedUsers.clear();
+                        });
+                        _onFieldsChanged();
+                      },
+                      child: const Text('Clear'),
+                    ),
+                  ],
+                  if (_assigneeSuggestions.isNotEmpty) ...[
+                    for (final suggestion in _assigneeSuggestions) ...[
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: FilledButton.tonalIcon(
+                          onPressed: () => _useSuggestion(suggestion),
+                          icon: const Icon(Icons.group_add),
+                          label: Text(l10n
+                              .scheduleUseAssignees(suggestion.sourceTitle)),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                  ],
+                  OutlinedButton.icon(
+                    onPressed: _onManageMembersTap,
+                    icon: const Icon(Icons.group, size: 18),
+                    label: Text(l10n.selectUsersManageMembers),
                   ),
                 ],
               ),
@@ -317,7 +385,7 @@ class _EventProgramPageState extends State<EventProgramPage> {
           UserTagPicker(
             allTags: _appContext.allTags,
             selectedTagIDs: _selectedTagIDs,
-            hint: AppLocalizations.of(context)!.userTagsScheduleHint,
+            hint: l10n.userTagsScheduleHint,
             onChanged: (next) {
               setState(() {
                 _selectedTagIDs
@@ -329,153 +397,55 @@ class _EventProgramPageState extends State<EventProgramPage> {
           ),
           const SizedBox(height: 16),
           Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.group, color: Theme.of(context).primaryColor),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Team Assignment',
-                        style:
-                            Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      border: Border.all(
-                          color: Theme.of(context).colorScheme.outline),
-                      borderRadius: BorderRadius.circular(8),
-                      color: Theme.of(context).colorScheme.surface,
-                    ),
-                    child: Column(
-                      children: [
-                        if (_selectedUsers.isEmpty)
-                          Column(
-                            children: [
-                              Icon(Icons.person_add_alt_1,
-                                  size: 48,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurface
-                                      .withValues(alpha: 0.4)),
-                              const SizedBox(height: 8),
-                              Text(
-                                'No team members assigned',
-                                style: TextStyle(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurface
-                                        .withValues(alpha: 0.6)),
-                              ),
-                            ],
-                          )
-                        else ...[
-                          MyAvatarStack(
-                            users: _appContext.allUsers
-                                .where((e) => _selectedUsers.contains(e.id))
-                                .toList(),
-                            appDir: _appContext.appDir,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            '${_selectedUsers.length} member${_selectedUsers.length == 1 ? '' : 's'} assigned',
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ),
-                          const SizedBox(height: 8),
-                          TextButton(
-                            onPressed: () {
-                              setState(() {
-                                _selectedUsers.clear();
-                              });
-                              _onFieldsChanged();
-                            },
-                            child: const Text('Clear'),
-                          ),
-                        ],
-                        if (_assigneeSuggestions.isNotEmpty) ...[
-                          const SizedBox(height: 12),
-                          for (final suggestion in _assigneeSuggestions) ...[
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: FilledButton.tonalIcon(
-                                onPressed: () => _useSuggestion(suggestion),
-                                icon: const Icon(Icons.group_add),
-                                label: Text(l10n.scheduleUseAssignees(
-                                    suggestion.sourceTitle)),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                          ],
-                        ],
-                        const SizedBox(height: 12),
-                        FilledButton.icon(
-                          onPressed: _onManageMembersTap,
-                          icon: const Icon(Icons.group),
-                          label: Text(AppLocalizations.of(context)!
-                              .selectUsersManageMembers),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(
+                color: Theme.of(context)
+                    .colorScheme
+                    .outline
+                    .withValues(alpha: 0.12),
               ),
             ),
-          ),
-          const SizedBox(height: 16),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.settings,
-                          color: Theme.of(context).primaryColor),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Visibility Settings',
-                        style:
-                            Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  SwitchListTile(
-                    value: _forGuests,
-                    onChanged: _onForGuestsChange,
-                    title: const Text('Visible to Guests'),
-                    subtitle:
-                        const Text('Allow guests to see this program item'),
-                    secondary: Icon(
-                      _forGuests ? Icons.visibility : Icons.visibility_off,
-                      color: Theme.of(context).primaryColor,
+            clipBehavior: Clip.antiAlias,
+            child: ExpansionTile(
+              initiallyExpanded: !_forGuests || !_requiresPeople,
+              leading: Icon(Icons.more_horiz,
+                  color: Theme.of(context).colorScheme.primary),
+              title: Text(
+                'More',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
                     ),
-                  ),
-                  SwitchListTile(
-                    value: _requiresPeople,
-                    onChanged: _onRequiresPeopleChange,
-                    title: Text(l10n.scheduleNeedsNamedPerson),
-                    subtitle: Text(l10n.scheduleNeedsNamedPersonHint),
-                    secondary: Icon(
-                      _requiresPeople ? Icons.person : Icons.groups,
-                      color: Theme.of(context).primaryColor,
-                    ),
-                  ),
-                ],
               ),
+              subtitle: Text(
+                'Guests · named person',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              ),
+              childrenPadding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+              children: [
+                SwitchListTile(
+                  value: _forGuests,
+                  onChanged: _onForGuestsChange,
+                  title: const Text('Visible to guests'),
+                  secondary: Icon(
+                    _forGuests ? Icons.visibility : Icons.visibility_off,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+                SwitchListTile(
+                  value: _requiresPeople,
+                  onChanged: _onRequiresPeopleChange,
+                  title: Text(l10n.scheduleNeedsNamedPerson),
+                  subtitle: Text(l10n.scheduleNeedsNamedPersonHint),
+                  secondary: Icon(
+                    _requiresPeople ? Icons.person : Icons.groups,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 24),
@@ -489,14 +459,13 @@ class _EventProgramPageState extends State<EventProgramPage> {
           ),
           if (_isEditing) ...[
             const SizedBox(height: 12),
-            OutlinedButton.icon(
+            TextButton.icon(
               onPressed: _onDeleteTap,
-              icon: const Icon(Icons.delete, color: Colors.red),
-              label: const Text('Delete Program',
-                  style: TextStyle(color: Colors.red)),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(double.infinity, 48),
-                side: const BorderSide(color: Colors.red),
+              icon: Icon(Icons.delete_outline,
+                  color: Theme.of(context).colorScheme.error),
+              label: Text(
+                'Delete',
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ),
           ],

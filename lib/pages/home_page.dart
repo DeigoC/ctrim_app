@@ -28,13 +28,14 @@ import '../widgets/common/app_dialog.dart';
 import 'events/post_templates/select_post_template_page.dart';
 import 'events/events_home.dart';
 import 'cell_groups/cell_groups_home.dart';
+import 'donations/donations_page.dart';
 import 'information/information_home.dart';
 import 'personal/personal_home.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.tabIndex});
 
-  /// Shell tab from the address (`AppLinks.bulletinTab` … `personalTab`).
+  /// Shell tab from the address (`AppLinks.bulletinTab` … `donationsTab`).
   final int tabIndex;
 
   @override
@@ -55,6 +56,10 @@ class _HomePageState extends State<HomePage>
     _NavDestination(icon: Icons.church, label: 'CTRIM'),
     _NavDestination(icon: Icons.groups, label: 'Cell Groups'),
     _NavDestination(icon: Icons.person, label: 'Personal'),
+    _NavDestination(
+      icon: Icons.volunteer_activism_outlined,
+      label: 'Donations',
+    ),
   ];
 
   static const String _personalLabel = 'Personal';
@@ -351,7 +356,7 @@ class _HomePageState extends State<HomePage>
   }
 
   Widget _buildSelectedBody() {
-    if (_selectedIndex == 0) {
+    if (_selectedIndex == AppLinks.bulletinTab) {
       return ViewEventsHome(
           scrollController: _postsScrollController,
           rebuildFunction: () {
@@ -359,16 +364,18 @@ class _HomePageState extends State<HomePage>
               // there's a potential that new posts have been added
             });
           });
-    } else if (_selectedIndex == 1) {
+    } else if (_selectedIndex == AppLinks.ctrimTab) {
       return InformationHome(
         tabController: _informationTabController,
         scrollController: _informationScrollController,
       );
-    } else if (_selectedIndex == 2) {
+    } else if (_selectedIndex == AppLinks.cellGroupsTab) {
       return CellGroupsHome(
         tabController: _cellGroupsTabController,
         scrollController: _cellGroupsScrollController,
       );
+    } else if (_selectedIndex == AppLinks.donationsTab) {
+      return const DonationsPage();
     }
     return PersonalHome(
       appContext: _appContext,

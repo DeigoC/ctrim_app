@@ -301,14 +301,6 @@ void main() {
       expect(groups.first.posts.single.head.id, 'sep');
     });
 
-    test('visibleRoleCount keeps short lists open and previews long ones', () {
-      expect(TeamRotaQuery.visibleRoleCount(5), 5);
-      expect(
-        TeamRotaQuery.visibleRoleCount(6),
-        TeamRotaQuery.previewRoleCount,
-      );
-    });
-
     test('rolesInStartOrder keeps untagged lines and sorts by start', () {
       final untimed = <String, dynamic>{
         'uids': <String>[],

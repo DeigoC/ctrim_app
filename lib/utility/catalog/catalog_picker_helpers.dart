@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../../models/catalog_picker_entry.dart';
 import '../../models/cell_group.dart';
 import '../../models/post_tag.dart';
+import '../../models/user_tag.dart';
 import 'post_tag_helpers.dart';
+import 'user_tag_helpers.dart';
 import 'volunteer_locations.dart';
 
 /// Builds and filters catalog rows for [SelectCatalogItemsPage].
@@ -16,6 +18,21 @@ abstract final class CatalogPickerHelpers {
             label: tag.name,
             accentColor: PostTagHelpers.parseColor(tag.color),
             icon: Icons.label_outline,
+            isActive: tag.isActive,
+            displayOrder: tag.displayOrder,
+          ),
+        )
+        .toList();
+  }
+
+  static List<CatalogPickerEntry> fromUserTags(List<UserTag> tags) {
+    return tags
+        .map(
+          (tag) => CatalogPickerEntry(
+            id: tag.id,
+            label: tag.name,
+            accentColor: UserTagHelpers.parseColor(tag.color),
+            icon: Icons.workspace_premium_outlined,
             isActive: tag.isActive,
             displayOrder: tag.displayOrder,
           ),
