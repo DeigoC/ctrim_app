@@ -1453,7 +1453,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cellGroupsOverviewIntro =>
-      'Cell groups are small gatherings that meet regularly outside the main service — focused on Bible study, care, prayer, and discipleship, usually in homes and led by trained members.';
+      'Small gatherings outside the main service — Bible study, care, prayer, and discipleship, usually in homes.';
+
+  @override
+  String get cellGroupsActivityMore => 'More activity';
 
   @override
   String get cellGroupsOverviewVerseTitle => 'Scripture';
@@ -1495,7 +1498,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cellGroupsFindTitle => 'Find a group';
 
   @override
-  String get cellGroupsFindHint => 'Search by name or a postcode such as BT9.';
+  String get cellGroupsFindHint => 'See active groups in the catalogue.';
 
   @override
   String get cellGroupsFindBrowse => 'Browse groups';

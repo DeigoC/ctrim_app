@@ -62,7 +62,7 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
   }
 
-  testWidgets('guest overview teaches and offers browse, without activity',
+  testWidgets('guest overview leads with find, collapses teaching, no activity',
       (tester) async {
     final appContext = AppContext(
       prefInstance: prefs,
@@ -78,16 +78,31 @@ void main() {
     );
 
     expect(find.text('Life in small groups'), findsOneWidget);
-    expect(find.text('What a meeting is like'), findsOneWidget);
-    expect(find.text('Bible study'), findsOneWidget);
-    expect(find.text('Care and prayer'), findsOneWidget);
-    expect(find.text('Fellowship'), findsOneWidget);
     expect(find.text('Find a group'), findsOneWidget);
-    expect(
-        find.text('Search by name or a postcode such as BT9.'), findsOneWidget);
+    expect(find.text('See active groups in the catalogue.'), findsOneWidget);
+    expect(find.text('What a meeting is like'), findsOneWidget);
+    // Collapsed until opened — teaching points stay off first paint.
+    expect(find.text('Bible study'), findsNothing);
+    expect(find.text('Care and prayer'), findsNothing);
+    expect(find.text('Fellowship'), findsNothing);
     expect(find.text('Your group'), findsNothing);
     expect(find.text('Recent meetings'), findsNothing);
     expect(find.text('Meetings over time'), findsNothing);
+    expect(find.text('More activity'), findsNothing);
+
+    final findIndex =
+        tester.getTopLeft(find.text('Find a group')).dy;
+    final meetingLikeIndex =
+        tester.getTopLeft(find.text('What a meeting is like')).dy;
+    expect(findIndex < meetingLikeIndex, isTrue);
+
+    await tester.ensureVisible(find.text('What a meeting is like'));
+    await tester.pump();
+    await tester.tap(find.text('What a meeting is like'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bible study'), findsOneWidget);
+    expect(find.text('Care and prayer'), findsOneWidget);
+    expect(find.text('Fellowship'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Browse groups'));
     await tester.pump();
@@ -145,7 +160,8 @@ void main() {
     expect(find.text('Recent meetings'), findsNothing);
   });
 
-  testWidgets('people who serve see the activity card', (tester) async {
+  testWidgets('people who serve see activity with more collapsed',
+      (tester) async {
     final me = User(
       id: 'me',
       forname: 'Pat',
@@ -169,6 +185,16 @@ void main() {
 
     expect(find.text('Activity'), findsOneWidget);
     expect(find.text('Recent meetings'), findsOneWidget);
+    expect(find.text('More activity'), findsOneWidget);
+    // Chart and secondary labels stay under More activity.
+    expect(find.text('Meetings over time'), findsNothing);
+    expect(find.text('Active groups'), findsNothing);
+
+    await tester.ensureVisible(find.text('More activity'));
+    await tester.pump();
+    await tester.tap(find.text('More activity'));
+    await tester.pumpAndSettle();
     expect(find.text('Meetings over time'), findsOneWidget);
+    expect(find.text('Active groups'), findsOneWidget);
   });
 }

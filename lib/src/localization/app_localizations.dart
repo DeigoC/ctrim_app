@@ -2467,8 +2467,14 @@ abstract class AppLocalizations {
   /// Short intro blurb on the Cell Groups overview tab
   ///
   /// In en, this message translates to:
-  /// **'Cell groups are small gatherings that meet regularly outside the main service — focused on Bible study, care, prayer, and discipleship, usually in homes and led by trained members.'**
+  /// **'Small gatherings outside the main service — Bible study, care, prayer, and discipleship, usually in homes.'**
   String get cellGroupsOverviewIntro;
+
+  /// Expansion title under primary CG overview activity tiles for secondary metrics and the chart
+  ///
+  /// In en, this message translates to:
+  /// **'More activity'**
+  String get cellGroupsActivityMore;
 
   /// Title above the verse card on CG overview
   ///
@@ -2542,10 +2548,10 @@ abstract class AppLocalizations {
   /// **'Find a group'**
   String get cellGroupsFindTitle;
 
-  /// Hint under the browse action on the Cell Groups overview
+  /// Quiet hint under Browse on the Cell Groups overview (search lives on the Groups tab)
   ///
   /// In en, this message translates to:
-  /// **'Search by name or a postcode such as BT9.'**
+  /// **'See active groups in the catalogue.'**
   String get cellGroupsFindHint;
 
   /// Button that opens the Groups tab from the Cell Groups overview

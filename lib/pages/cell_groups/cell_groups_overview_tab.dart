@@ -21,7 +21,8 @@ import '../../widgets/information/info_section_card.dart';
 import '../../widgets/media/cached_image_widget.dart';
 import '../../widgets/user_avatar.dart';
 
-/// Intro for Cell Groups, plus an activity card for people who serve.
+/// Cell Groups Overview: short hero, Find a group first, optional Activity
+/// for people who serve, then quieter teaching / scripture.
 class CellGroupsOverviewTab extends StatefulWidget {
   const CellGroupsOverviewTab({
     super.key,
@@ -256,11 +257,26 @@ class _CellGroupsOverviewTabState extends State<CellGroupsOverviewTab> {
                 child: Column(
                   children: [
                     HubIntroPanel(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 20,
+                      ),
                       child: Column(
                         children: [
-                          Icon(Icons.groups,
-                              size: 48, color: colorScheme.primary),
-                          const SizedBox(height: 16),
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color:
+                                  colorScheme.primary.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              Icons.groups,
+                              size: 28,
+                              color: colorScheme.primary,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
                           Text(
                             l10n.cellGroupsOverviewHeadline,
                             textAlign: TextAlign.center,
@@ -271,22 +287,17 @@ class _CellGroupsOverviewTabState extends State<CellGroupsOverviewTab> {
                               color: colorScheme.onSurface,
                             ),
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 8),
                           Text(
                             l10n.cellGroupsOverviewIntro,
                             textAlign: TextAlign.center,
-                            style: theme.textTheme.bodyLarge?.copyWith(
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              height: 1.4,
                               color: colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 24),
-                    InfoSectionCard(
-                      icon: Icons.auto_stories_outlined,
-                      title: l10n.cellGroupsMeetingLikeTitle,
-                      content: _MeetingPoints(l10n: l10n),
                     ),
                     const SizedBox(height: 24),
                     InfoSectionCard(
@@ -308,6 +319,8 @@ class _CellGroupsOverviewTabState extends State<CellGroupsOverviewTab> {
                         content: _buildActivityContent(context, l10n),
                       ),
                     ],
+                    const SizedBox(height: 24),
+                    _MeetingLikeSection(l10n: l10n),
                     const SizedBox(height: 24),
                     InfoSectionCard(
                       icon: Icons.menu_book,
@@ -458,6 +471,8 @@ class _CellGroupsOverviewTabState extends State<CellGroupsOverviewTab> {
                 : 1,
           );
 
+    final theme = Theme.of(context);
+
     return Column(
       children: [
         _ActivityMetricRow(
@@ -482,35 +497,46 @@ class _CellGroupsOverviewTabState extends State<CellGroupsOverviewTab> {
             ),
           ],
         ),
-        const SizedBox(height: 16),
-        Divider(
-          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
-        ),
-        const SizedBox(height: 12),
-        _ActivitySecondaryMetrics(
-          metrics: [
-            (
-              '${stats.activeGroupsCount}',
-              l10n.cellGroupsActivityActiveGroupsLabel,
-            ),
-            (
-              '${stats.totalActiveMembers}',
-              l10n.cellGroupsActivityTotalMembersLabel,
-            ),
-            (
-              '${stats.distinctGroupsMetPast}',
-              l10n.cellGroupsActivityGroupsMetLabel,
-            ),
-            (avgLabel, l10n.cellGroupsActivityAvgAttendanceLabel),
-            if (stats.pausedGroupsCount > 0)
-              (
-                '${stats.pausedGroupsCount}',
-                l10n.cellGroupsActivityPausedGroupsLabel,
+        const SizedBox(height: 8),
+        Theme(
+          data: theme.copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            childrenPadding: const EdgeInsets.only(bottom: 4),
+            title: Text(
+              l10n.cellGroupsActivityMore,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w600,
               ),
-          ],
+            ),
+            children: [
+              _ActivitySecondaryMetrics(
+                metrics: [
+                  (
+                    '${stats.activeGroupsCount}',
+                    l10n.cellGroupsActivityActiveGroupsLabel,
+                  ),
+                  (
+                    '${stats.totalActiveMembers}',
+                    l10n.cellGroupsActivityTotalMembersLabel,
+                  ),
+                  (
+                    '${stats.distinctGroupsMetPast}',
+                    l10n.cellGroupsActivityGroupsMetLabel,
+                  ),
+                  (avgLabel, l10n.cellGroupsActivityAvgAttendanceLabel),
+                  if (stats.pausedGroupsCount > 0)
+                    (
+                      '${stats.pausedGroupsCount}',
+                      l10n.cellGroupsActivityPausedGroupsLabel,
+                    ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              _buildActivityTrendChart(context, l10n),
+            ],
+          ),
         ),
-        const SizedBox(height: 20),
-        _buildActivityTrendChart(context, l10n),
       ],
     );
   }
@@ -543,6 +569,58 @@ class _CellGroupsOverviewTabState extends State<CellGroupsOverviewTab> {
       attendancePoints: attendancePoints,
       emptyMessage: l10n.activityTrendEmpty,
       weeklyHint: l10n.activityTrendWeeklyHint,
+    );
+  }
+}
+
+/// Collapsed teaching block — below Find / Activity so the job leads.
+class _MeetingLikeSection extends StatelessWidget {
+  const _MeetingLikeSection({required this.l10n});
+
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerLow.withValues(alpha: 0.65),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colorScheme.outlineVariant),
+      ),
+      child: Theme(
+        data: theme.copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          initiallyExpanded: false,
+          tilePadding: const EdgeInsets.fromLTRB(16, 4, 12, 4),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+          leading: Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: colorScheme.primary.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(
+              Icons.auto_stories_outlined,
+              color: colorScheme.primary,
+              size: 22,
+            ),
+          ),
+          title: Text(
+            l10n.cellGroupsMeetingLikeTitle,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: colorScheme.onSurface,
+            ),
+          ),
+          children: [
+            _MeetingPoints(l10n: l10n),
+          ],
+        ),
+      ),
     );
   }
 }
