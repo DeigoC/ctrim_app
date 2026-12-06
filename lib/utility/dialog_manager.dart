@@ -445,6 +445,8 @@ class DialogManager {
   }
 
   /// Shows a modern alert dialog with better typography and styling
+  /// Simple alert. Bullet / numbered helper copy is left-aligned with a hanging
+  /// indent via [AppDialog] — keep `•` / `1.` lines in [content] as today.
   static Future<void> showAlertDialog({
     required BuildContext context,
     required String title,

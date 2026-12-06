@@ -116,6 +116,30 @@ class DriveUploadService {
       );
     }
     if (file == null) return null;
+    return _readPickedFile(file);
+  }
+
+  /// Multi-select from the device gallery. Returns null when the user cancels
+  /// with nothing selected.
+  Future<List<PickedDriveImage>?> pickImages() async {
+    final List<XFile> files;
+    try {
+      files = await _picker.pickMultiImage();
+    } catch (error, stack) {
+      debugPrint('Image multi-picker failed: $error\n$stack');
+      throw DriveUploadException(
+        'Choose photos from your computer and try again.',
+      );
+    }
+    if (files.isEmpty) return null;
+    final images = <PickedDriveImage>[];
+    for (final file in files) {
+      images.add(await _readPickedFile(file));
+    }
+    return images;
+  }
+
+  Future<PickedDriveImage> _readPickedFile(XFile file) async {
     final Uint8List bytes;
     try {
       bytes = await file.readAsBytes();

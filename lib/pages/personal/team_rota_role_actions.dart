@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../firebase/db_managers/event_db_manager.dart';
@@ -213,20 +215,20 @@ class TeamRotaRoleActions {
         debugPrint('Could not persist event heads after rota save: $e');
       }
     }
-    await Future.wait([
-      UserActivityRecorder().record(
-        actorUserId: editorUid,
-        log: UserActivityMessages.updatedMinistrySchedule,
-        documentId: head.id,
-        title: head.title,
-        note: log,
-      ),
-      if (head.eventDate != null)
-        CloudFunctionManager().syncUserRolesForPost(
-          postId: head.id,
-          removedUserIds: removedUids,
-        ),
-    ]);
+    // My Schedule denorm — fail-soft in the background; lineup is already written.
+    if (head.eventDate != null) {
+      unawaited(CloudFunctionManager().syncUserRolesForPost(
+        postId: head.id,
+        removedUserIds: removedUids,
+      ));
+    }
+    await UserActivityRecorder().record(
+      actorUserId: editorUid,
+      log: UserActivityMessages.updatedMinistrySchedule,
+      documentId: head.id,
+      title: head.title,
+      note: log,
+    );
   }
 
   List<User> _assignedUsers(Map<String, dynamic> role) {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -94,7 +96,7 @@ class _EventLogDialogState extends State<EventLogDialog> {
 
   Future<void> _performUpdate(final String uid, final String log,
       LoadProgressReporter onProgress) async {
-    const total = 3;
+    const total = 2;
     onProgress(completed: 0, total: total, message: 'Saving post…');
     final LocalDataManager localDataManager = LocalDataManager();
     final PackageInfo packageInfo = await PackageInfo.fromPlatform();
@@ -108,20 +110,16 @@ class _EventLogDialogState extends State<EventLogDialog> {
       debugPrint('Could not persist event heads after post save: $e');
     }
 
-    try {
-      if (widget.eventContext.head.eventDate != null) {
-        onProgress(
-            completed: 1, total: total, message: 'Syncing schedule roles…');
-        await _cloudFunctionManager.syncUserRolesForPost(
-          postId: widget.eventContext.id,
-          removedUserIds: widget.eventContext.collectRoleRemovalUserIds(),
-        );
-      } else {
-        onProgress(
-            completed: 1, total: total, message: 'Sending notifications…');
-      }
+    // My Schedule denorm — fail-soft in the background; do not hold the dialog.
+    if (widget.eventContext.head.eventDate != null) {
+      unawaited(_cloudFunctionManager.syncUserRolesForPost(
+        postId: widget.eventContext.id,
+        removedUserIds: widget.eventContext.collectRoleRemovalUserIds(),
+      ));
+    }
 
-      onProgress(completed: 2, total: total, message: 'Sending notifications…');
+    try {
+      onProgress(completed: 1, total: total, message: 'Sending notifications…');
       final List<Future<void>> tasks = [
         _sendContributorAdditionNotificaitons(),
         _sendContributorRemovalNotificaitons(),
@@ -135,7 +133,7 @@ class _EventLogDialogState extends State<EventLogDialog> {
       _sendPostNotification(log);
     } catch (e, stack) {
       debugPrint(
-          'Post saved but follow-up notifications/sync failed: $e\n$stack');
+          'Post saved but follow-up notifications failed: $e\n$stack');
     }
   }
 

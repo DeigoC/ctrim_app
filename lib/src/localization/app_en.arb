@@ -3693,6 +3693,46 @@
   "@postEditBulkCreateSubtitle": {
     "description": "Subtitle for Bulk Create Related Posts"
   },
+  "relatedPostsEmpty": "No related posts",
+  "@relatedPostsEmpty": {
+    "description": "Empty state when the open post has no parent or children"
+  },
+  "relatedPostsEmptyCategory": "No posts in this category",
+  "@relatedPostsEmptyCategory": {
+    "description": "Empty state when the related-posts relation or time filter matches nothing"
+  },
+  "relatedPostsLoading": "Loading related posts…",
+  "@relatedPostsLoading": {
+    "description": "Initial status while related posts load"
+  },
+  "relatedPostsFetching": "Fetching related posts…",
+  "@relatedPostsFetching": {
+    "description": "Step status while fetching related post heads"
+  },
+  "relatedPostsDone": "Done",
+  "@relatedPostsDone": {
+    "description": "Final step status after related posts load"
+  },
+  "relatedPostsLoadError": "Could not load related posts",
+  "@relatedPostsLoadError": {
+    "description": "Error title when related posts fail to load"
+  },
+  "relatedPostsFilterAll": "All",
+  "@relatedPostsFilterAll": {
+    "description": "Related posts chip: show parent, siblings, and children"
+  },
+  "relatedPostsFilterParent": "Parent",
+  "@relatedPostsFilterParent": {
+    "description": "Related posts chip: show only the parent post"
+  },
+  "relatedPostsFilterSiblings": "Siblings",
+  "@relatedPostsFilterSiblings": {
+    "description": "Related posts chip: show sibling posts under the same parent"
+  },
+  "relatedPostsFilterChildren": "Children",
+  "@relatedPostsFilterChildren": {
+    "description": "Related posts chip: show child posts of this post"
+  },
   "editGalleryMoreWaysToAddTitle": "More ways to add",
   "@editGalleryMoreWaysToAddTitle": {
     "description": "Secondary sheet title for folder and single-link media add"
@@ -3704,6 +3744,10 @@
   "editGalleryChooseFromThisMonth": "Choose from this month",
   "@editGalleryChooseFromThisMonth": {
     "description": "Primary button to pick photos from the shared month folder"
+  },
+  "editGalleryUploadPhotos": "Upload photos",
+  "@editGalleryUploadPhotos": {
+    "description": "Cell-group leader button to multi-pick device photos into their Drive month folder"
   },
   "editGalleryMoreWaysToAddButton": "More ways to add",
   "@editGalleryMoreWaysToAddButton": {

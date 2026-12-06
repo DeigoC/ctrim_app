@@ -5008,6 +5008,66 @@ abstract class AppLocalizations {
   /// **'Create several related posts at once'**
   String get postEditBulkCreateSubtitle;
 
+  /// Empty state when the open post has no parent or children
+  ///
+  /// In en, this message translates to:
+  /// **'No related posts'**
+  String get relatedPostsEmpty;
+
+  /// Empty state when the related-posts relation or time filter matches nothing
+  ///
+  /// In en, this message translates to:
+  /// **'No posts in this category'**
+  String get relatedPostsEmptyCategory;
+
+  /// Initial status while related posts load
+  ///
+  /// In en, this message translates to:
+  /// **'Loading related posts…'**
+  String get relatedPostsLoading;
+
+  /// Step status while fetching related post heads
+  ///
+  /// In en, this message translates to:
+  /// **'Fetching related posts…'**
+  String get relatedPostsFetching;
+
+  /// Final step status after related posts load
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get relatedPostsDone;
+
+  /// Error title when related posts fail to load
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load related posts'**
+  String get relatedPostsLoadError;
+
+  /// Related posts chip: show parent, siblings, and children
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get relatedPostsFilterAll;
+
+  /// Related posts chip: show only the parent post
+  ///
+  /// In en, this message translates to:
+  /// **'Parent'**
+  String get relatedPostsFilterParent;
+
+  /// Related posts chip: show sibling posts under the same parent
+  ///
+  /// In en, this message translates to:
+  /// **'Siblings'**
+  String get relatedPostsFilterSiblings;
+
+  /// Related posts chip: show child posts of this post
+  ///
+  /// In en, this message translates to:
+  /// **'Children'**
+  String get relatedPostsFilterChildren;
+
   /// Secondary sheet title for folder and single-link media add
   ///
   /// In en, this message translates to:
@@ -5025,6 +5085,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose from this month'**
   String get editGalleryChooseFromThisMonth;
+
+  /// Cell-group leader button to multi-pick device photos into their Drive month folder
+  ///
+  /// In en, this message translates to:
+  /// **'Upload photos'**
+  String get editGalleryUploadPhotos;
 
   /// Opens secondary add methods on the edit gallery page
   ///

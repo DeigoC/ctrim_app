@@ -5,6 +5,7 @@ import '../../models/event/event_head.dart';
 import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
 import '../../utility/dialog_manager.dart';
+import '../../utility/drive_upload_policy.dart';
 import '../../utility/drive_upload_service.dart';
 import '../../utility/event_context.dart';
 import '../../utility/cache/local_data_manager.dart';
@@ -301,15 +302,35 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
                           ],
                         ),
                         const SizedBox(height: 12),
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton.icon(
-                            onPressed: _onChooseFromThisMonth,
-                            icon: const Icon(Icons.photo_library_outlined,
-                                size: 18),
-                            label: Text(l10n.editGalleryChooseFromThisMonth),
+                        if (_showLeaderPhotoUpload) ...[
+                          SizedBox(
+                            width: double.infinity,
+                            child: FilledButton.icon(
+                              onPressed: _onUploadLeaderPhotos,
+                              icon: const Icon(Icons.upload_outlined, size: 18),
+                              label: Text(l10n.editGalleryUploadPhotos),
+                            ),
                           ),
-                        ),
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            width: double.infinity,
+                            child: FilledButton.tonalIcon(
+                              onPressed: _onChooseFromThisMonth,
+                              icon: const Icon(Icons.photo_library_outlined,
+                                  size: 18),
+                              label: Text(l10n.editGalleryChooseFromThisMonth),
+                            ),
+                          ),
+                        ] else
+                          SizedBox(
+                            width: double.infinity,
+                            child: FilledButton.icon(
+                              onPressed: _onChooseFromThisMonth,
+                              icon: const Icon(Icons.photo_library_outlined,
+                                  size: 18),
+                              label: Text(l10n.editGalleryChooseFromThisMonth),
+                            ),
+                          ),
                         const SizedBox(height: 8),
                         Align(
                           alignment: Alignment.center,
@@ -779,27 +800,6 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
                             : FontWeight.w500,
                       ),
                 ),
-                const SizedBox(height: 8),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .surfaceContainerHighest
-                        .withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    thisEntry['src']!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          fontFamily: 'monospace',
-                        ),
-                  ),
-                ),
                 if (isKey && count >= 2) ...[
                   const SizedBox(height: 12),
                   _buildKeyReorderActions(thisEntry, index, count),
@@ -992,6 +992,14 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
     });
   }
 
+  bool get _showLeaderPhotoUpload {
+    final isCellGroupPost = widget.eventContext.head.cellGroupIDs.isNotEmpty;
+    if (!isCellGroupPost) return false;
+    return LeaderDriveMediaAccess.canUseLeaderMonthPicker(
+      Provider.of<AppContext>(context, listen: false),
+    );
+  }
+
   void _onChooseFromThisMonth() {
     final appContext = Provider.of<AppContext>(context, listen: false);
     final isCellGroupPost =
@@ -1002,6 +1010,140 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
       return;
     }
     _onBulkAddMediaTap(initialTab: BulkAddMediaTab.thisMonth);
+  }
+
+  Future<void> _onUploadLeaderPhotos() async {
+    final appContext = Provider.of<AppContext>(context, listen: false);
+    final upload = DriveUploadService();
+
+    List<PickedDriveImage>? picked;
+    try {
+      picked = await upload.pickImages();
+    } on DriveUploadException catch (error) {
+      if (!mounted) return;
+      await DialogManager.showAlertDialog(
+        context: context,
+        title: 'Could not open those photos',
+        content: error.message,
+        isError: true,
+      );
+      return;
+    }
+    if (picked == null || picked.isEmpty || !mounted) return;
+
+    final monthFolderId = await ensureLeaderMonthFolderId(
+      context: context,
+      user: appContext.currentUser,
+    );
+    if (monthFolderId == null || !mounted) return;
+    final folderId = monthFolderId;
+    final images = List<PickedDriveImage>.from(picked);
+
+    var added = 0;
+    var skippedLarge = 0;
+    var failed = 0;
+    final existing = <String>{
+      for (final item in widget.eventContext.media.allMedia)
+        if (item['src'] is String) item['src'] as String,
+      for (final item in widget.eventContext.head.media)
+        if (item['src'] is String) item['src'] as String,
+    };
+
+    final ok = await DialogManager.runWithSteppedProgressDialog(
+      context: context,
+      title: 'Upload photos',
+      initialMessage: 'Preparing…',
+      errorTitle: 'Upload failed',
+      action: (onProgress) async {
+        final total = images.length;
+        for (var i = 0; i < images.length; i++) {
+          final image = images[i];
+          final index = i + 1;
+          final action = DriveUploadPolicy.actionForSize(image.bytes.length);
+          if (action == DriveUploadAction.reject) {
+            skippedLarge++;
+            onProgress(
+              completed: index,
+              total: total,
+              message: 'Skipping oversized photo ($index of $total)…',
+            );
+            continue;
+          }
+          try {
+            onProgress(
+              completed: i,
+              total: total,
+              message: action == DriveUploadAction.compress
+                  ? 'Compressing $index of $total…'
+                  : 'Uploading $index of $total…',
+            );
+            final prepared = await upload.prepareImage(image);
+            onProgress(
+              completed: i,
+              total: total,
+              message: 'Uploading $index of $total…',
+            );
+            final uploaded = await upload.upload(
+              prepared,
+              folderId: folderId,
+            );
+            if (existing.contains(uploaded.url)) {
+              onProgress(
+                completed: index,
+                total: total,
+                message: 'Already on this post ($index of $total)',
+              );
+              continue;
+            }
+            widget.eventContext.media.addMediaFile({
+              'title': '',
+              'src': uploaded.url,
+              'type': 'img',
+            });
+            widget.eventContext.head.addKeyMediaIfRoom(
+              type: 'img',
+              src: uploaded.url,
+              title: '',
+              thumbnail: '',
+            );
+            existing.add(uploaded.url);
+            added++;
+            onProgress(
+              completed: index,
+              total: total,
+              message: 'Uploaded $index of $total',
+            );
+          } on DriveUploadException {
+            failed++;
+            onProgress(
+              completed: index,
+              total: total,
+              message: 'Could not upload $index of $total',
+            );
+          }
+        }
+      },
+    );
+    if (!mounted) return;
+    if (!ok) return;
+
+    if (added > 0) {
+      widget.eventContext.allowSavingOfTheEdit();
+      setState(() {});
+      _shouldBeAbleToSave();
+    }
+
+    final parts = <String>[
+      if (added > 0) 'Added $added',
+      if (skippedLarge > 0) 'skipped $skippedLarge over 15 MB',
+      if (failed > 0) 'failed $failed',
+    ];
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(parts.isEmpty ? 'Nothing added.' : parts.join(' · ')),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   Future<void> _onChooseLeaderMonthPhotos(AppContext appContext) async {
@@ -1041,7 +1183,7 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
         context: context,
         title: 'No photos yet',
         content:
-            'Upload a photo first, or add one with More ways to add → Add image.',
+            'Use Upload photos first, or add one with More ways to add → Add image.',
       );
       return;
     }
@@ -1283,7 +1425,7 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
       icon: Icons.photo_library_outlined,
       title: 'Gallery',
       content: 'Photos and videos on the Media tab.\n\n'
-          '• Choose from this month is the usual way to add photos\n'
+          '• Upload photos (cell group leaders) or Choose from this month to add several at once\n'
           '• More ways to add covers a folder link or a single image/video URL\n'
           '• New items appear on the post card while there is room\n'
           '• Drag the handle, or use the arrows, to set the gallery order\n'

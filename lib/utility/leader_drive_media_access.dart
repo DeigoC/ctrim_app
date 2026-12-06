@@ -36,9 +36,8 @@ class LeaderDriveMediaAccess {
 
 /// Ensures the leader's user folder (with a one-time prompt) and this month's
 /// folder, then returns that month folder id. Returns null when the user
-/// cancels folder creation.
-///
-/// Callers own any progress UI around the Drive / Firestore work.
+/// cancels folder creation or the Drive / Firestore step fails (errors are
+/// shown in the progress dialog).
 Future<String?> ensureLeaderMonthFolderId({
   required BuildContext context,
   required User user,
@@ -46,7 +45,8 @@ Future<String?> ensureLeaderMonthFolderId({
 }) async {
   final service = folders ?? LeaderMediaFolderService();
   final existing = await service.fetch(user.id);
-  if (!existing.hasUserFolder) {
+  final creatingUserFolder = !existing.hasUserFolder;
+  if (creatingUserFolder) {
     if (!context.mounted) return null;
     final create = await DialogManager.showConfirmationDialog(
       context: context,
@@ -60,5 +60,22 @@ Future<String?> ensureLeaderMonthFolderId({
     );
     if (!create) return null;
   }
-  return service.ensureCurrentMonthFolderId(user);
+
+  if (!context.mounted) return null;
+  String? monthFolderId;
+  final ok = await DialogManager.runWithProgressDialog(
+    context: context,
+    title: creatingUserFolder
+        ? 'Creating your photo folder'
+        : 'Opening your photos',
+    subtitle: creatingUserFolder
+        ? 'Setting up your Drive folder…'
+        : 'Preparing this month’s folder…',
+    errorTitle: 'Could not open your photo folder',
+    action: () async {
+      monthFolderId = await service.ensureCurrentMonthFolderId(user);
+    },
+  );
+  if (!ok) return null;
+  return monthFolderId;
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -322,9 +323,9 @@ class _BulkCreatePostsPageState extends State<BulkCreatePostsPage> {
           eventDate: preview.date,
         );
 
-        // Denormalize schedule onto users/{uid}/supplemental/roles
-        // (programme roles + expected attendees). No push — bulk create never notifies.
-        await cloudFunctionManager.syncUserRolesForPost(postId: newID);
+        // My Schedule denorm — fail-soft in the background; do not hold the loop.
+        // No push — bulk create never notifies.
+        unawaited(cloudFunctionManager.syncUserRolesForPost(postId: newID));
 
         if (parentID != null &&
             parentMetadata != null &&

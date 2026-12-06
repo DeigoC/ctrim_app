@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:provider/provider.dart';
@@ -287,7 +289,7 @@ class _AddEventPageState extends State<AddEventPage>
   }
 
   Future<void> _savePost(LoadProgressReporter onProgress) async {
-    const total = 4;
+    const total = 3;
     onProgress(completed: 0, total: total, message: 'Creating post…');
     widget.eventContext.syncNotificationTopics(
       includeLocationUmbrella: BroadcastAudience.includesLocationUmbrella(
@@ -315,15 +317,12 @@ class _AddEventPageState extends State<AddEventPage>
     _updateAllUserPostInvolvement(newID);
     _notifyContributorAdditions(newID);
 
+    // My Schedule denorm — fail-soft in the background; do not hold the dialog.
     if (widget.eventContext.head.eventDate != null) {
-      onProgress(
-          completed: 2, total: total, message: 'Syncing schedule roles…');
-      await _cloudFunctionManager.syncUserRolesForPost(postId: newID);
-    } else {
-      onProgress(completed: 2, total: total, message: 'Sending notifications…');
+      unawaited(_cloudFunctionManager.syncUserRolesForPost(postId: newID));
     }
 
-    onProgress(completed: 3, total: total, message: 'Sending notifications…');
+    onProgress(completed: 2, total: total, message: 'Sending notifications…');
     if (widget.eventContext.notifyScheduledMembers) {
       debugPrint('---- NOTIFYING SCHEDULED MEMBERS ----');
       _notifyProgramRoleAddtitions(newID);

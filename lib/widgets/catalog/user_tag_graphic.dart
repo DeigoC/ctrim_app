@@ -17,7 +17,7 @@ class UserTagGraphic extends StatefulWidget {
     this.onTap,
     this.fit = BoxFit.cover,
     this.showFullImage = false,
-    this.maxHeight = 420,
+    this.maxHeight = 560,
     this.minHeight = 160,
   });
 
@@ -41,11 +41,12 @@ class UserTagGraphic extends StatefulWidget {
   final VoidCallback? onTap;
 
   /// How the photo fills its box. Ignored when [showFullImage] is true
-  /// (that mode always uses [BoxFit.contain]).
+  /// (that mode always uses [BoxFit.cover] in an aspect-matched frame).
   final BoxFit fit;
 
-  /// Size the frame from the photo's aspect ratio (clamped) and use
-  /// [BoxFit.contain] so the full image stays visible — for View Ministries.
+  /// Size the frame from the photo's aspect ratio (clamped) and fill the
+  /// card edge-to-edge ([BoxFit.cover]). When the natural height fits under
+  /// [maxHeight], the whole photo shows with no letterbox bars.
   final bool showFullImage;
 
   /// Cap for [showFullImage] so very tall portraits do not dominate the list.
@@ -124,8 +125,8 @@ class _UserTagGraphicState extends State<UserTagGraphic> {
       final natural = width * known.height / known.width;
       return natural.clamp(widget.minHeight, widget.maxHeight);
     }
-    // Portrait-friendly placeholder until decode — avoids the old wide crop.
-    return (width * 3 / 4).clamp(widget.minHeight, widget.maxHeight);
+    // Square placeholder until decode — ministry photos are often portrait/square.
+    return width.clamp(widget.minHeight, widget.maxHeight);
   }
 
   @override
@@ -134,7 +135,6 @@ class _UserTagGraphicState extends State<UserTagGraphic> {
     if (raw.isEmpty) return const SizedBox.shrink();
 
     final sanitized = NetworkImageHelper.sanitizeMediaUrl(raw);
-    final colorScheme = Theme.of(context).colorScheme;
 
     late final Widget image;
     if (widget.showFullImage) {
@@ -143,15 +143,14 @@ class _UserTagGraphicState extends State<UserTagGraphic> {
         builder: (context, constraints) {
           final width = constraints.maxWidth;
           final height = _heightForWidth(width, sanitized);
-          return ColoredBox(
-            color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
-            child: CachedImageWidget(
-              imageUrl: sanitized,
-              height: height,
-              width: double.infinity,
-              fit: BoxFit.contain,
-              heroTag: widget.heroTag,
-            ),
+          // Cover in an aspect-matched frame fills edge-to-edge with no side
+          // bars; only very tall portraits (past [maxHeight]) lose a little top/bottom.
+          return CachedImageWidget(
+            imageUrl: sanitized,
+            height: height,
+            width: double.infinity,
+            fit: BoxFit.cover,
+            heroTag: widget.heroTag,
           );
         },
       );

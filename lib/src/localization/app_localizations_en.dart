@@ -2853,6 +2853,36 @@ class AppLocalizationsEn extends AppLocalizations {
       'Create several related posts at once';
 
   @override
+  String get relatedPostsEmpty => 'No related posts';
+
+  @override
+  String get relatedPostsEmptyCategory => 'No posts in this category';
+
+  @override
+  String get relatedPostsLoading => 'Loading related posts…';
+
+  @override
+  String get relatedPostsFetching => 'Fetching related posts…';
+
+  @override
+  String get relatedPostsDone => 'Done';
+
+  @override
+  String get relatedPostsLoadError => 'Could not load related posts';
+
+  @override
+  String get relatedPostsFilterAll => 'All';
+
+  @override
+  String get relatedPostsFilterParent => 'Parent';
+
+  @override
+  String get relatedPostsFilterSiblings => 'Siblings';
+
+  @override
+  String get relatedPostsFilterChildren => 'Children';
+
+  @override
   String get editGalleryMoreWaysToAddTitle => 'More ways to add';
 
   @override
@@ -2861,6 +2891,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editGalleryChooseFromThisMonth => 'Choose from this month';
+
+  @override
+  String get editGalleryUploadPhotos => 'Upload photos';
 
   @override
   String get editGalleryMoreWaysToAddButton => 'More ways to add';
