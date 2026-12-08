@@ -78,11 +78,13 @@ class _EditChurchInfoBodyState extends State<EditChurchInfoBody>
   late final List<ChurchSocialLink> _initialSocials;
   late final ChurchKind _initialKind;
   late final String _initialParentChurchId;
+  late final String _initialStatus;
   String? _selectedLocation;
   List<String> _pastorUserIds = const [];
   List<ChurchSocialLink> _socials = const [];
   List<ChurchInfo> _allChurches = const [];
   late ChurchKind _kind;
+  late String _status;
   String? _parentChurchId;
   final _heroImageTest = _ImageUrlTestUiState();
   final _pastorsImageTest = _ImageUrlTestUiState();
@@ -147,6 +149,8 @@ class _EditChurchInfoBodyState extends State<EditChurchInfoBody>
     _initialParentChurchId = widget.info?.parentChurchId.trim() ??
         (creatingOutreach ? widget.parentChurchId!.trim() : '');
     _kind = _initialKind;
+    _initialStatus = widget.info?.status ?? ChurchStatus.active;
+    _status = _initialStatus;
     _parentChurchId =
         _initialParentChurchId.isEmpty ? null : _initialParentChurchId;
     _initialSummary = widget.info?.summary ?? '';
@@ -797,6 +801,7 @@ class _EditChurchInfoBodyState extends State<EditChurchInfoBody>
   @override
   bool hasUnsavedChangesExtras() {
     if (_kind != _initialKind) return true;
+    if (_status != _initialStatus) return true;
     if ((_parentChurchId ?? '') != _initialParentChurchId) return true;
     if (_summaryController.text.trim() != _initialSummary.trim()) {
       return true;
@@ -972,12 +977,42 @@ class _EditChurchInfoBodyState extends State<EditChurchInfoBody>
   List<Widget> _buildStatusFields() {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final parents = ChurchHierarchy.eligibleParents(
-      churches: _allChurches,
-      excludingId: widget.info?.id,
-    );
+    final parents = _parentChoices();
 
     return [
+      Text(
+        l10n.churchEditorVisibilityLabel,
+        style:
+            theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+      ),
+      const SizedBox(height: 4),
+      Text(
+        l10n.churchEditorVisibilityHelper,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+      const SizedBox(height: 12),
+      SegmentedButton<String>(
+        showSelectedIcon: false,
+        expandedInsets: EdgeInsets.zero,
+        segments: [
+          ButtonSegment(
+            value: ChurchStatus.active,
+            label: Text(l10n.churchEditorVisibilityActive),
+          ),
+          ButtonSegment(
+            value: ChurchStatus.hidden,
+            label: Text(l10n.churchEditorVisibilityHidden),
+          ),
+        ],
+        selected: {_status},
+        onSelectionChanged: (next) {
+          if (next.isEmpty) return;
+          setState(() => _status = next.first);
+        },
+      ),
+      const SizedBox(height: 20),
       Text(
         _isOutreach
             ? l10n.churchEditorKindOutreach
@@ -1033,6 +1068,28 @@ class _EditChurchInfoBodyState extends State<EditChurchInfoBody>
         ),
       ],
     ];
+  }
+
+  /// Active full churches, plus the current parent if it is already selected
+  /// (even when that parent is hidden, so an existing outreach can still save).
+  List<ChurchInfo> _parentChoices() {
+    final parents = ChurchHierarchy.eligibleParents(
+      churches: _allChurches,
+      excludingId: widget.info?.id,
+    );
+    final currentId = (_parentChurchId ?? '').trim();
+    if (currentId.isEmpty || parents.any((p) => p.id == currentId)) {
+      return parents;
+    }
+    for (final church in _allChurches) {
+      if (church.id == currentId && church.isFullChurch) {
+        return [...parents, church]
+          ..sort(
+            (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+          );
+      }
+    }
+    return parents;
   }
 
   Future<void> _promoteToChurch() async {
@@ -1578,6 +1635,7 @@ class _EditChurchInfoBodyState extends State<EditChurchInfoBody>
       body: body,
       kind: _kind,
       parentChurchId: _isOutreach ? (_parentChurchId ?? '') : '',
+      status: _status,
       heroImageSrc: heroUrls.isNotEmpty ? heroUrls.first : '',
       pastorsImageSrc: pastorsUrls.isNotEmpty ? pastorsUrls.first : '',
       galleryImageSources: _readGalleryImageSources(),

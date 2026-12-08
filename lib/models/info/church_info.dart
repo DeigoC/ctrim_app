@@ -19,12 +19,27 @@ enum ChurchKind {
   String get storageValue => name;
 }
 
+/// Visibility for [ChurchInfo.status]. Hidden records stay in Firestore so they
+/// can be enabled again; delete remains a separate permanent action.
+class ChurchStatus {
+  static const String active = 'active';
+  static const String hidden = 'hidden';
+
+  static const List<String> all = [active, hidden];
+
+  static String fromStorage(final dynamic raw) {
+    final value = (raw ?? '').toString().trim().toLowerCase();
+    return all.contains(value) ? value : active;
+  }
+}
+
 class ChurchInfo {
   late String _id, _title, _analyticsTitle, _summary, _updatedBy;
   late String _location, _mapLink, _address, _geoPostcode;
   double? _latitude, _longitude;
   late String _heroImageSrc, _pastorsImageSrc;
   late String _parentChurchId;
+  late String _status;
   late ChurchKind _kind;
   late List<dynamic> _body;
   late List<String> _galleryImageSources, _pastorUserIds;
@@ -39,6 +54,7 @@ class ChurchInfo {
     required List<dynamic> body,
     ChurchKind kind = ChurchKind.church,
     String parentChurchId = '',
+    String status = ChurchStatus.active,
     String heroImageSrc = '',
     String pastorsImageSrc = '',
     List<String>? galleryImageSources,
@@ -61,6 +77,7 @@ class ChurchInfo {
     _body = List<dynamic>.from(body);
     _kind = kind;
     _parentChurchId = parentChurchId.trim();
+    _status = ChurchStatus.fromStorage(status);
     _heroImageSrc = heroImageSrc.trim();
     _pastorsImageSrc = pastorsImageSrc.trim();
     _galleryImageSources =
@@ -96,6 +113,7 @@ class ChurchInfo {
       body: InfoParsing.parseBody(data['body']),
       kind: kind,
       parentChurchId: kind == ChurchKind.outreach ? parentChurchId : '',
+      status: ChurchStatus.fromStorage(data['status']),
       heroImageSrc: media.heroImageSrc,
       pastorsImageSrc: media.pastorsImageSrc,
       galleryImageSources: media.galleryImageSources,
@@ -121,6 +139,7 @@ class ChurchInfo {
       'body': _body,
       'kind': _kind.storageValue,
       'parentChurchId': _kind == ChurchKind.outreach ? _parentChurchId : '',
+      'status': _status,
       'heroImageSrc': _heroImageSrc,
       'pastorsImageSrc': _pastorsImageSrc,
       'galleryImageSources': _galleryImageSources,
@@ -147,6 +166,7 @@ class ChurchInfo {
       'body': _body,
       'kind': _kind.storageValue,
       'parentChurchId': _kind == ChurchKind.outreach ? _parentChurchId : '',
+      'status': _status,
       'heroImageSrc': _heroImageSrc,
       'pastorsImageSrc': _pastorsImageSrc,
       'galleryImageSources': _galleryImageSources,
@@ -171,6 +191,7 @@ class ChurchInfo {
   String get id => _id;
   ChurchKind get kind => _kind;
   String get parentChurchId => _parentChurchId;
+  String get status => _status;
   String get heroImageSrc => _heroImageSrc;
   String get pastorsImageSrc => _pastorsImageSrc;
   List<String> get galleryImageSources =>
@@ -193,6 +214,8 @@ class ChurchInfo {
 
   bool get isFullChurch => _kind == ChurchKind.church;
   bool get isOutreach => _kind == ChurchKind.outreach;
+  bool get isActive => _status == ChurchStatus.active;
+  bool get isHidden => _status == ChurchStatus.hidden;
   bool get hasParentChurch => isOutreach && _parentChurchId.trim().isNotEmpty;
   bool get hasLocation => _location.trim().isNotEmpty;
   bool get hasMapLink => _mapLink.trim().isNotEmpty;
@@ -219,6 +242,9 @@ class ChurchInfo {
   void setParentChurchId(final String value) {
     _parentChurchId = value.trim();
   }
+
+  void setStatus(final String value) =>
+      _status = ChurchStatus.fromStorage(value);
 
   void setHeroImageSrc(final String value) => _heroImageSrc = value.trim();
   void setPastorsImageSrc(final String value) =>

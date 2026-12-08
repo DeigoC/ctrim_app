@@ -3098,6 +3098,30 @@
   "@churchEditorStatusCardTitle": {
     "description": "Editor card for church vs outreach and parent"
   },
+  "churchEditorVisibilityLabel": "Visibility",
+  "@churchEditorVisibilityLabel": {
+    "description": "Label for Active / Hidden on the church editor"
+  },
+  "churchEditorVisibilityHelper": "Active churches appear in the Churches list. Hidden churches stay saved so you can enable them again. Delete removes the record permanently.",
+  "@churchEditorVisibilityHelper": {
+    "description": "Explains Active vs Hidden vs Delete for church records"
+  },
+  "churchEditorVisibilityActive": "Active",
+  "@churchEditorVisibilityActive": {
+    "description": "Church visibility: shown in the public Churches list"
+  },
+  "churchEditorVisibilityHidden": "Hidden",
+  "@churchEditorVisibilityHidden": {
+    "description": "Church visibility: hidden from guests until enabled again"
+  },
+  "churchesTabHiddenBadge": "Hidden",
+  "@churchesTabHiddenBadge": {
+    "description": "Badge on a Churches card that is hidden from guests"
+  },
+  "churchInfoHiddenBanner": "This church is hidden from the Churches list. Set Visibility to Active to show it again.",
+  "@churchInfoHiddenBanner": {
+    "description": "Banner on a hidden church hub for leaders"
+  },
   "churchEditorKindChurch": "Full church",
   "@churchEditorKindChurch": {
     "description": "Label when editing a full church hub"

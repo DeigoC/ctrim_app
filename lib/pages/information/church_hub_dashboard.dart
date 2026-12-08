@@ -492,19 +492,27 @@ class _OutreachesCard extends StatelessWidget {
             )
           else
             ...outreaches.map(
-              (outreach) => Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: InfoTopicListCard(
-                  title: outreach.title,
-                  description: outreach.summary.isNotEmpty
-                      ? outreach.summary
-                      : l10n.churchHubOutreachBadge,
-                  imageUrl: outreach.imgSrc,
-                  heroTag: 'info_church_${outreach.id}',
-                  fallbackIcon: Icons.diversity_3_outlined,
-                  onTap: () => onOpen?.call(outreach),
-                ),
-              ),
+              (outreach) {
+                final summary = outreach.summary.trim();
+                final description = outreach.isHidden
+                    ? (summary.isNotEmpty
+                        ? '${l10n.churchesTabHiddenBadge} · $summary'
+                        : l10n.churchesTabHiddenBadge)
+                    : (summary.isNotEmpty
+                        ? summary
+                        : l10n.churchHubOutreachBadge);
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: InfoTopicListCard(
+                    title: outreach.title,
+                    description: description,
+                    imageUrl: outreach.imgSrc,
+                    heroTag: 'info_church_${outreach.id}',
+                    fallbackIcon: Icons.diversity_3_outlined,
+                    onTap: () => onOpen?.call(outreach),
+                  ),
+                );
+              },
             ),
           if (canAdd && onAdd != null)
             InfoAddContentCard(

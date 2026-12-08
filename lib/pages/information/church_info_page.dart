@@ -69,7 +69,15 @@ class _ChurchInfoPageState extends State<ChurchInfoPage> {
     _directories.addListener(_onDirectories);
     final seeded = widget.initialChurch;
     if (seeded != null && seeded.id == widget.documentId) {
-      _church = seeded;
+      final canManageInfo = Provider.of<AppContext>(context, listen: false)
+          .currentUser
+          .canManageInfo;
+      if (ChurchHierarchy.canViewChurch(
+        seeded,
+        canManageInfo: canManageInfo,
+      )) {
+        _church = seeded;
+      }
     }
     _load(forceRefresh: false);
   }
@@ -109,6 +117,15 @@ class _ChurchInfoPageState extends State<ChurchInfoPage> {
         }
       }
       if (!mounted) return;
+
+      final canManageInfo = appContext.currentUser.canManageInfo;
+      if (church != null &&
+          !ChurchHierarchy.canViewChurch(
+            church,
+            canManageInfo: canManageInfo,
+          )) {
+        church = null;
+      }
 
       if (church != null && !_loggedScreen) {
         _loggedScreen = true;
@@ -387,8 +404,16 @@ class _ChurchInfoPageState extends State<ChurchInfoPage> {
     final hasHero = church.hasHeroImage;
     // Match post / cell-group key-graphic AppBars: edge-to-edge cover.
     final double? heroHeight = hasHero ? size.height * 0.33 : null;
-    final parent = ChurchHierarchy.parentOf(_allChurches, church);
-    final outreaches = ChurchHierarchy.outreachesOf(_allChurches, church.id);
+    final parent = ChurchHierarchy.parentOf(
+      _allChurches,
+      church,
+      includeHidden: canManageInfo,
+    );
+    final outreaches = ChurchHierarchy.outreachesOf(
+      _allChurches,
+      church.id,
+      includeHidden: canManageInfo,
+    );
 
     return Scaffold(
       backgroundColor: colorScheme.surface,
@@ -424,6 +449,35 @@ class _ChurchInfoPageState extends State<ChurchInfoPage> {
                   ),
               ],
             ),
+            if (church.isHidden && canManageInfo)
+              SliverToBoxAdapter(
+                child: Material(
+                  color: colorScheme.secondaryContainer,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.visibility_off_outlined,
+                          color: colorScheme.onSecondaryContainer,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            l10n.churchInfoHiddenBanner,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colorScheme.onSecondaryContainer,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             if (!_detailsReady)
               SliverFillRemaining(
                 hasScrollBody: false,

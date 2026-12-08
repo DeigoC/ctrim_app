@@ -4156,6 +4156,42 @@ abstract class AppLocalizations {
   /// **'Status'**
   String get churchEditorStatusCardTitle;
 
+  /// Label for Active / Hidden on the church editor
+  ///
+  /// In en, this message translates to:
+  /// **'Visibility'**
+  String get churchEditorVisibilityLabel;
+
+  /// Explains Active vs Hidden vs Delete for church records
+  ///
+  /// In en, this message translates to:
+  /// **'Active churches appear in the Churches list. Hidden churches stay saved so you can enable them again. Delete removes the record permanently.'**
+  String get churchEditorVisibilityHelper;
+
+  /// Church visibility: shown in the public Churches list
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get churchEditorVisibilityActive;
+
+  /// Church visibility: hidden from guests until enabled again
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get churchEditorVisibilityHidden;
+
+  /// Badge on a Churches card that is hidden from guests
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get churchesTabHiddenBadge;
+
+  /// Banner on a hidden church hub for leaders
+  ///
+  /// In en, this message translates to:
+  /// **'This church is hidden from the Churches list. Set Visibility to Active to show it again.'**
+  String get churchInfoHiddenBanner;
+
   /// Label when editing a full church hub
   ///
   /// In en, this message translates to:

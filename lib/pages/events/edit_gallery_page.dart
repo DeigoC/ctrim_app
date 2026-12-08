@@ -496,24 +496,20 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
               ],
             ),
             const SizedBox(height: 12),
+            // One filled primary: Choose from this month. Leader Upload is tonal.
+            FilledButton.icon(
+              onPressed: _onChooseFromThisMonth,
+              icon: const Icon(Icons.photo_library_outlined, size: 18),
+              label: Text(l10n.editGalleryChooseFromThisMonth),
+            ),
             if (_showLeaderPhotoUpload) ...[
-              FilledButton.icon(
+              const SizedBox(height: 8),
+              FilledButton.tonalIcon(
                 onPressed: _onUploadLeaderPhotos,
                 icon: const Icon(Icons.upload_outlined, size: 18),
                 label: Text(l10n.editGalleryUploadPhotos),
               ),
-              const SizedBox(height: 8),
-              FilledButton.tonalIcon(
-                onPressed: _onChooseFromThisMonth,
-                icon: const Icon(Icons.photo_library_outlined, size: 18),
-                label: Text(l10n.editGalleryChooseFromThisMonth),
-              ),
-            ] else
-              FilledButton.icon(
-                onPressed: _onChooseFromThisMonth,
-                icon: const Icon(Icons.photo_library_outlined, size: 18),
-                label: Text(l10n.editGalleryChooseFromThisMonth),
-              ),
+            ],
             const SizedBox(height: 4),
             Align(
               alignment: Alignment.center,
@@ -1531,7 +1527,8 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
       icon: Icons.photo_library_outlined,
       title: 'Photos',
       content: 'Photos and videos on the Media tab.\n\n'
-          '• Upload photos (cell group leaders) or Choose from this month to add several at once\n'
+          '• Choose from this month to add several at once\n'
+          '• Cell group leaders can also Upload photos from their device\n'
           '• More ways to add covers a folder link or a single image/video URL\n'
           '• Use ⋯ on a photo for cover, card, order, caption, or delete\n'
           '• New items appear on the post card while there is room',

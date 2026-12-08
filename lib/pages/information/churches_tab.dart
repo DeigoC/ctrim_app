@@ -28,13 +28,19 @@ class ChurchesTab extends StatelessWidget {
   final Future<List<ChurchInfo>> churchesFuture;
   final VoidCallback onRefresh;
 
-  Future<List<_ChurchListEntry>> get _entriesFuture async {
+  Future<List<_ChurchListEntry>> _entriesFuture({
+    required bool includeHidden,
+  }) async {
     final all = await churchesFuture;
-    return ChurchHierarchy.forChurchesTab(all)
+    return ChurchHierarchy.forChurchesTab(all, includeHidden: includeHidden)
         .map(
           (church) => _ChurchListEntry(
             church: church,
-            parentTitle: ChurchHierarchy.parentOf(all, church)?.title,
+            parentTitle: ChurchHierarchy.parentOf(
+              all,
+              church,
+              includeHidden: includeHidden,
+            )?.title,
           ),
         )
         .toList();
@@ -46,7 +52,7 @@ class ChurchesTab extends StatelessWidget {
         context.select((AppContext c) => c.currentUser.canManageInfo);
 
     return FutureBuilder<List<_ChurchListEntry>>(
-      future: _entriesFuture,
+      future: _entriesFuture(includeHidden: canManageInfo),
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
           if (snapshot.hasError) {
@@ -243,6 +249,17 @@ class ChurchesTab extends StatelessWidget {
               fontWeight: FontWeight.bold,
             ),
           ),
+          if (church.isHidden) ...[
+            const SizedBox(height: 4),
+            Text(
+              l10n.churchesTabHiddenBadge,
+              style: TextStyle(
+                fontSize: wide ? 13 : 14,
+                color: Colors.white.withValues(alpha: 0.9),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
           if (subtitle != null) ...[
             const SizedBox(height: 4),
             Text(

@@ -2388,6 +2388,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get churchEditorStatusCardTitle => 'Status';
 
   @override
+  String get churchEditorVisibilityLabel => 'Visibility';
+
+  @override
+  String get churchEditorVisibilityHelper =>
+      'Active churches appear in the Churches list. Hidden churches stay saved so you can enable them again. Delete removes the record permanently.';
+
+  @override
+  String get churchEditorVisibilityActive => 'Active';
+
+  @override
+  String get churchEditorVisibilityHidden => 'Hidden';
+
+  @override
+  String get churchesTabHiddenBadge => 'Hidden';
+
+  @override
+  String get churchInfoHiddenBanner =>
+      'This church is hidden from the Churches list. Set Visibility to Active to show it again.';
+
+  @override
   String get churchEditorKindChurch => 'Full church';
 
   @override

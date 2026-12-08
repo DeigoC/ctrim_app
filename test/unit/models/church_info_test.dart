@@ -40,8 +40,39 @@ void main() {
       expect(info.isFullChurch, isTrue);
       expect(info.isOutreach, isFalse);
       expect(info.parentChurchId, '');
+      expect(info.status, ChurchStatus.active);
+      expect(info.isActive, isTrue);
+      expect(info.isHidden, isFalse);
       expect(info.updatedBy, 'user-1');
       expect(info.displayOrder, 2);
+    });
+
+    test('fromMap defaults missing status to active', () {
+      final info = ChurchInfo.fromMap('belfast', {
+        'title': 'Belfast',
+        'analyticTitle': 'Belfast',
+        'body': [
+          {'insert': 'Hello\n'}
+        ],
+      });
+
+      expect(info.status, ChurchStatus.active);
+      expect(info.isActive, isTrue);
+    });
+
+    test('fromMap reads hidden status', () {
+      final info = ChurchInfo.fromMap('belfast', {
+        'title': 'Belfast',
+        'analyticTitle': 'Belfast',
+        'status': 'hidden',
+        'body': [
+          {'insert': 'Hello\n'}
+        ],
+      });
+
+      expect(info.status, ChurchStatus.hidden);
+      expect(info.isHidden, isTrue);
+      expect(info.isActive, isFalse);
     });
 
     test('fromMap defaults missing kind to full church', () {
@@ -248,10 +279,43 @@ void main() {
       ]);
       expect(json['kind'], 'church');
       expect(json['parentChurchId'], '');
+      expect(json['status'], ChurchStatus.active);
       expect(json['updatedBy'], 'admin-1');
       expect(json['updatedAt'], isA<Timestamp>());
       expect(json['displayOrder'], 1);
       expect(json.containsKey('imageSources'), isFalse);
+    });
+
+    test('toJson writes hidden status', () {
+      final info = ChurchInfo(
+        id: 'belfast',
+        title: 'Belfast',
+        analyticsTitle: 'Belfast',
+        status: ChurchStatus.hidden,
+        body: const [
+          {'insert': 'Body\n'}
+        ],
+        updatedAt: DateTime.fromMillisecondsSinceEpoch(1700000000000),
+      );
+
+      expect(info.toJson()['status'], ChurchStatus.hidden);
+      expect(info.toCacheJson()['status'], ChurchStatus.hidden);
+    });
+
+    test('setStatus normalises unknown values to active', () {
+      final info = ChurchInfo(
+        id: 'belfast',
+        title: 'Belfast',
+        analyticsTitle: 'Belfast',
+        body: const [
+          {'insert': '\n'}
+        ],
+      );
+
+      info.setStatus('hidden');
+      expect(info.isHidden, isTrue);
+      info.setStatus('nope');
+      expect(info.isActive, isTrue);
     });
 
     test('toJson writes outreach kind and parent', () {

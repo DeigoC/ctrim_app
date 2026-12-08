@@ -45,10 +45,18 @@ Only **area admins** see this control.
 3. Update the content. For full churches, location is required and cannot match another church. For Information topics, you can move a page between **Principles** and **Teachings** with the **Section** field. Extra church pages are edited from the page itself (area admins).  
 4. Save.  
 
+## Hide or show a church
+
+Prefer **Hide** when a church or outreach should leave the public list for a while but you may want it again later.
+
+1. Open the church or outreach and choose **Edit**.  
+2. Under **Status**, set **Visibility** to **Hidden**, then save. Guests no longer see it on **Churches**; leaders still see a **Hidden** badge and can open it.  
+3. To bring it back, set **Visibility** to **Active** and save.  
+
 ## Delete *(if available)*
 
 1. Open the item.  
-2. Use **Delete** only when you are sure — confirm any prompt. Deleting a church also removes its extra pages. You must promote or delete its outreaches first.  
+2. Use **Delete** only when you are sure — confirm any prompt. Deleting a church also removes its extra pages. You must promote or delete its outreaches first. Prefer **Hide** when you might need the record again.  
 
 ## Related
 
