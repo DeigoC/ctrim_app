@@ -110,8 +110,8 @@ class _EventLogDialogState extends State<EventLogDialog> {
       debugPrint('Could not persist event heads after post save: $e');
     }
 
-    // My Schedule denorm — fail-soft in the background; do not hold the dialog.
-    if (widget.eventContext.head.eventDate != null) {
+    // My Schedule denorm — only when schedule-relevant fields changed (Q2-B).
+    if (widget.eventContext.needsScheduleRoleSync) {
       unawaited(_cloudFunctionManager.syncUserRolesForPost(
         postId: widget.eventContext.id,
         removedUserIds: widget.eventContext.collectRoleRemovalUserIds(),

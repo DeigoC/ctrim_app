@@ -317,8 +317,8 @@ class _AddEventPageState extends State<AddEventPage>
     _updateAllUserPostInvolvement(newID);
     _notifyContributorAdditions(newID);
 
-    // My Schedule denorm — fail-soft in the background; do not hold the dialog.
-    if (widget.eventContext.head.eventDate != null) {
+    // My Schedule denorm — only when someone would land on the schedule (Q2-B).
+    if (widget.eventContext.needsInitialScheduleRoleSync) {
       unawaited(_cloudFunctionManager.syncUserRolesForPost(postId: newID));
     }
 

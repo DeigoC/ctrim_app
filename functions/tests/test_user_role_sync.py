@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from user_role_sync import (
     EXPECTED_ATTENDEE_ROLE_ID,
     EXPECTED_ATTENDEE_TITLE,
+    _apply_role_sync_for_uids,
     build_desired_roles,
     build_expected_attendee_entry,
     extract_uids_from_expected,
@@ -223,6 +224,12 @@ class UserRoleSyncTests(unittest.TestCase):
         assert entry is not None
         self.assertEqual(entry['postID'], 'post-9')
         self.assertEqual(entry['id'], EXPECTED_ATTENDEE_ROLE_ID)
+
+    def test_apply_role_sync_for_uids_empty(self):
+        self.assertEqual(
+            _apply_role_sync_for_uids(object(), 'post-1', {}, set()),
+            {'uids': 0, 'updated': 0},
+        )
 
 
 if __name__ == '__main__':

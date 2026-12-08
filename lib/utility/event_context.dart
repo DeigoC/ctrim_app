@@ -14,6 +14,7 @@ import '../models/event/event_program.dart';
 import '../models/user.dart';
 import 'notifications/broadcast_audience.dart';
 import 'parent_link.dart';
+import 'schedule_role_sync_dirty.dart';
 import 'user_activity_messages.dart';
 import 'user_activity_recorder.dart';
 
@@ -56,6 +57,10 @@ class EventContext {
   /// Expected attendees as loaded from the server — used to sync schedule removals on save.
   List<String> _baselineExpectedUserIds = <String>[];
 
+  /// Schedule fields last known synced / loaded — skip CF when unchanged (Q2-B).
+  String _scheduleSyncBaseline = '';
+  bool _programLoaded = false;
+
   // for viewing and editing
   EventContext.viewing(
       {required final EventHead eventHead,
@@ -67,6 +72,8 @@ class EventContext {
     if (data != null) {
       _setWholePostFromTxt(data);
       _initialiseInternalLists();
+      _programLoaded = true;
+      _captureScheduleSyncBaseline();
     }
   }
 
@@ -77,10 +84,12 @@ class EventContext {
     _metadata = EventMetadata(authorUID: currentUserID, parentID: parentID);
     _baselineParentID = parentID;
     _program = EventProgram();
+    _programLoaded = true;
     _media = EventMedia();
     _head = EventHead(id: id ?? 'x'); // temporary
     _currentUID = currentUserID;
     _initialiseInternalLists();
+    _captureScheduleSyncBaseline();
   }
 
   // * Head Related
@@ -105,7 +114,39 @@ class EventContext {
   // * Program Related (and the Event Date)
   EventProgram get program => _program;
 
-  void setFetchedProgram(final EventProgram program) => _program = program;
+  void setFetchedProgram(final EventProgram program) {
+    _program = program;
+    _programLoaded = true;
+    _captureScheduleSyncBaseline();
+  }
+
+  /// Fingerprint of fields `sync_user_roles_for_post` denormalizes.
+  String get scheduleSyncFingerprint => ScheduleRoleSyncDirty.fingerprint(
+        eventDate: _head.eventDate,
+        finishTime: _program.finishTime,
+        roles: _program.roles,
+        expectedUserIds: _attendance?.expectedUserIds ?? _expectedAttendeeUserIDs,
+      );
+
+  /// True when a dated post's My Schedule denorm may need the callable.
+  bool get needsScheduleRoleSync => ScheduleRoleSyncDirty.needsUpdateSync(
+        eventDate: _head.eventDate,
+        baselineFingerprint: _scheduleSyncBaseline,
+        currentFingerprint: scheduleSyncFingerprint,
+      );
+
+  /// Create / bulk: sync when dated and someone would land on My Schedule.
+  bool get needsInitialScheduleRoleSync =>
+      ScheduleRoleSyncDirty.needsInitialSync(
+        eventDate: _head.eventDate,
+        roles: _program.roles,
+        expectedUserIds: _attendance?.expectedUserIds ?? _expectedAttendeeUserIDs,
+      );
+
+  void _captureScheduleSyncBaseline() {
+    if (!_programLoaded) return;
+    _scheduleSyncBaseline = scheduleSyncFingerprint;
+  }
 
   // * Supplemental - Metadata Related
   EventMetadata get metadata => _metadata;
@@ -168,6 +209,9 @@ class EventContext {
       }
       _baselineExpectedUserIds =
           List<String>.from(_attendance!.expectedUserIds);
+      if (_programLoaded) {
+        _captureScheduleSyncBaseline();
+      }
     }
     _head.setInterestedCount(_attendance!.interestedCount);
     _head.setAttendeeCount(_attendance!.attendeeCount);
@@ -353,6 +397,7 @@ class EventContext {
       _baselineExpectedUserIds =
           List<String>.from(_attendance!.expectedUserIds);
     }
+    _captureScheduleSyncBaseline();
     _canSaveTheEditing = false;
   }
 

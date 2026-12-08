@@ -199,6 +199,53 @@ void main() {
       ]);
     });
 
+    test('deferColdRemote finishes before remote returns', () async {
+      final remote = Completer<List<String>>();
+      final applied = <List<String>>[];
+      final background = <Future<void> Function()>[];
+      var remoteCalls = 0;
+
+      await loadPaintFirstSlice<String>(
+        local: const [],
+        fetchRemote: () async {
+          remoteCalls++;
+          return remote.future;
+        },
+        apply: applied.add,
+        scheduleBackground: background.add,
+        deferColdRemote: true,
+      );
+
+      expect(applied, isEmpty);
+      expect(remoteCalls, 0);
+      expect(background, hasLength(1));
+
+      final pending = background.single();
+      remote.complete(const ['remote']);
+      await pending;
+
+      expect(remoteCalls, 1);
+      expect(applied, [
+        ['remote'],
+      ]);
+    });
+
+    test('deferColdRemote soft-fails and leaves apply empty', () async {
+      final applied = <List<String>>[];
+      final background = <Future<void> Function()>[];
+
+      await loadPaintFirstSlice<String>(
+        local: const [],
+        fetchRemote: () async => throw StateError('offline'),
+        apply: applied.add,
+        scheduleBackground: background.add,
+        deferColdRemote: true,
+      );
+      await background.single();
+
+      expect(applied, isEmpty);
+    });
+
     test('background failure keeps the local paint', () async {
       final applied = <List<String>>[];
       final background = <Future<void> Function()>[];

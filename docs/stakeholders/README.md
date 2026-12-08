@@ -22,7 +22,7 @@ pip install -r requirements-docs.txt
 mkdocs serve
 ```
 
-Open http://127.0.0.1:8000 — only files under this folder are published (`docs_dir`). Theme extras live in `docs/stakeholders-theme/`. Agent handoffs in `docs/*.md` stay private to the repo.
+Open http://127.0.0.1:8000 — only files under this folder are published (`docs_dir`). Theme extras live in `docs/stakeholders-theme/`; warm-editorial CSS/JS in `stylesheets/extra.css` and `javascripts/motion.js`. Agent handoffs in `docs/*.md` stay private to the repo.
 
 ## Documents
 

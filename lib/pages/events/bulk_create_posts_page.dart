@@ -323,9 +323,11 @@ class _BulkCreatePostsPageState extends State<BulkCreatePostsPage> {
           eventDate: preview.date,
         );
 
-        // My Schedule denorm — fail-soft in the background; do not hold the loop.
+        // My Schedule denorm — only when someone would land on the schedule (Q2-B).
         // No push — bulk create never notifies.
-        unawaited(cloudFunctionManager.syncUserRolesForPost(postId: newID));
+        if (eventContext.needsInitialScheduleRoleSync) {
+          unawaited(cloudFunctionManager.syncUserRolesForPost(postId: newID));
+        }
 
         if (parentID != null &&
             parentMetadata != null &&

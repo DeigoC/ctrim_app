@@ -16,17 +16,33 @@
     <div class="md-grid md-typeset">
       <div class="mdx-hero">
         <div class="mdx-hero__content">
-          <h1>CTRIM Community</h1>
-          <p>
+          <hr class="mdx-hero__rule mdx-hero__enter" aria-hidden="true">
+          <h1 class="mdx-hero__enter">CTRIM Community</h1>
+          <p class="mdx-hero__enter">
             What’s on the bulletin, longer information, your schedule, and cell groups —
             in the browser, with optional alerts by location.
           </p>
-          <a href="{{ 'overview/' | url }}" class="md-button md-button--primary">
-            Product overview
-          </a>
-          <a href="{{ 'how-to/' | url }}" class="md-button">
-            How-to guides
-          </a>
+          <button type="button" class="mdx-search-trigger mdx-hero__enter" data-md-toggle-search>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"/>
+            </svg>
+            <span>Search guides, roles, or features…</span>
+          </button>
+          <div class="mdx-hero__enter">
+            <a href="{{ 'overview/' | url }}" class="md-button md-button--primary">
+              Start with the basics
+            </a>
+            <a href="{{ 'servers-and-leaders/' | url }}" class="md-button">
+              For servers &amp; leaders
+            </a>
+          </div>
+          <nav class="mdx-hero__pills mdx-hero__enter" aria-label="Quick topics">
+            <a class="mdx-hero__pill" href="{{ 'events-and-bulletin/' | url }}">Bulletin</a>
+            <a class="mdx-hero__pill" href="{{ 'personal/' | url }}">Personal</a>
+            <a class="mdx-hero__pill" href="{{ 'people-and-roles/' | url }}">Roles</a>
+            <a class="mdx-hero__pill" href="{{ 'how-to/' | url }}">How-to</a>
+            <a class="mdx-hero__pill" href="{{ 'roadmap/' | url }}">Roadmap</a>
+          </nav>
         </div>
       </div>
     </div>

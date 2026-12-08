@@ -20,7 +20,7 @@ theme:
   custom_dir: docs/stakeholders-theme
   language: en
   font:
-    text: DM Sans
+    text: Plus Jakarta Sans
     code: Roboto Mono
   icon:
     logo: material/account-group
@@ -41,6 +41,7 @@ theme:
         name: Switch to light mode
   features:
     - navigation.instant
+    - navigation.instant.prefetch
     - navigation.sections
     - navigation.expand
     - navigation.indexes
@@ -72,6 +73,9 @@ markdown_extensions:
 
 extra_css:
   - stylesheets/extra.css
+
+extra_javascript:
+  - javascripts/motion.js
 
 # Keep GitHub-only / agent notes out of the published site
 exclude_docs: |

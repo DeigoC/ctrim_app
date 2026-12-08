@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -9,6 +10,8 @@ from typing import Any
 EXPECTED_ATTENDEE_ROLE_ID = 0
 EXPECTED_ATTENDEE_TITLE = 'Expected attendee'
 _DEFAULT_EVENT_DURATION = timedelta(hours=1)
+# Bound parallel per-uid RMW so a large programme does not stampede Firestore.
+_SYNC_MAX_WORKERS = 8
 
 
 def timestamp_to_millis(value: Any) -> int:
@@ -227,6 +230,37 @@ def _load_head_program_attendance(
     return head_data, program_data, attendance_data
 
 
+def _apply_role_sync_for_uids(
+    db: Any,
+    post_id: str,
+    desired_by_uid: dict[str, list[dict[str, Any]]],
+    uids_to_update: set[str],
+) -> dict[str, int]:
+    """Merge supplemental roles for each uid (parallel RMW, Q2-C)."""
+    uids = [uid for uid in uids_to_update if uid]
+    if not uids:
+        return {'uids': 0, 'updated': 0}
+
+    updated_count = 0
+    max_workers = min(_SYNC_MAX_WORKERS, len(uids))
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        futures = [
+            executor.submit(
+                sync_user_roles_for_post,
+                db,
+                uid=uid,
+                post_id=post_id,
+                post_entries=desired_by_uid.get(uid, []),
+            )
+            for uid in uids
+        ]
+        for future in as_completed(futures):
+            if future.result():
+                updated_count += 1
+
+    return {'uids': len(uids), 'updated': updated_count}
+
+
 def sync_post_program_roles(
     db: Any,
     post_id: str,
@@ -246,17 +280,7 @@ def sync_post_program_roles(
     if cleared_uids:
         uids_to_update |= {uid for uid in cleared_uids if uid}
 
-    updated_count = 0
-    for uid in uids_to_update:
-        if sync_user_roles_for_post(
-            db,
-            uid=uid,
-            post_id=post_id,
-            post_entries=desired_by_uid.get(uid, []),
-        ):
-            updated_count += 1
-
-    return {'uids': len(uids_to_update), 'updated': updated_count}
+    return _apply_role_sync_for_uids(db, post_id, desired_by_uid, uids_to_update)
 
 
 def sync_program_roles_from_change(
@@ -276,17 +300,7 @@ def sync_program_roles_from_change(
     )
     uids_to_update = before_uids | set(desired_by_uid.keys())
 
-    updated_count = 0
-    for uid in uids_to_update:
-        if sync_user_roles_for_post(
-            db,
-            uid=uid,
-            post_id=post_id,
-            post_entries=desired_by_uid.get(uid, []),
-        ):
-            updated_count += 1
-
-    return {'uids': len(uids_to_update), 'updated': updated_count}
+    return _apply_role_sync_for_uids(db, post_id, desired_by_uid, uids_to_update)
 
 
 def sync_attendance_roles_from_change(
@@ -306,17 +320,7 @@ def sync_attendance_roles_from_change(
     )
     uids_to_update = before_uids | set(desired_by_uid.keys())
 
-    updated_count = 0
-    for uid in uids_to_update:
-        if sync_user_roles_for_post(
-            db,
-            uid=uid,
-            post_id=post_id,
-            post_entries=desired_by_uid.get(uid, []),
-        ):
-            updated_count += 1
-
-    return {'uids': len(uids_to_update), 'updated': updated_count}
+    return _apply_role_sync_for_uids(db, post_id, desired_by_uid, uids_to_update)
 
 
 def sync_user_roles_for_post(

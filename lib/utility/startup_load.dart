@@ -147,7 +147,9 @@ class EssentialStartupLoader {
 ///
 /// Catalogues, posts, and people paint from Hive when a local snapshot exists,
 /// then revalidate in the background without holding [StartupGate]. Cold /
-/// empty Hive still awaits the network for that slice.
+/// empty Hive still awaits the network for catalogues and posts. Cold people
+/// are deferred off the gate (priority 8) so first open is not held by the
+/// full `users` fetch — directory still lands in RAM via background apply.
 ///
 /// The app is already on screen. Call this from [StartupGate] so the bar can
 /// follow [onProgress]. Failures stay on the guest session.
@@ -174,6 +176,7 @@ Future<void> loadEssentialAppData({
   final bool willSignIn =
       email != null && email != '' && password != null && password != '';
   final phaseASettled = Completer<void>();
+  final peopleReady = Completer<void>();
 
   return EssentialStartupLoader(
     loadCatalogs: () => _loadCatalogsPaintFirst(
@@ -193,6 +196,7 @@ Future<void> loadEssentialAppData({
           allUsers: allUsers,
           peopleRepository: peopleRepository,
           runBackground: runBackground,
+          peopleReady: peopleReady,
         ),
     signIn: willSignIn
         ? () => _signInFromStoredCredentials(
@@ -206,6 +210,7 @@ Future<void> loadEssentialAppData({
               peopleRepository: peopleRepository,
               directories: directoryCache,
               phaseASettled: phaseASettled.future,
+              peopleReady: peopleReady.future,
             )
         : null,
   ).run(
@@ -254,15 +259,29 @@ Future<void> _loadCatalogsPaintFirst({
 }
 
 /// Paint [local] when non-empty and soft-fail revalidate in the background.
-/// Empty [local] awaits [fetchRemote] so cold open does not flash empty data.
+///
+/// Empty [local] awaits [fetchRemote] by default so cold open does not flash
+/// empty data. Pass [deferColdRemote] for people (priority 8): finish the
+/// startup step immediately and apply the remote result in the background.
 Future<void> loadPaintFirstSlice<T>({
   required List<T> local,
   required Future<List<T>> Function() fetchRemote,
   required void Function(List<T> value) apply,
   required StartupBackgroundScheduler scheduleBackground,
   String debugLabel = 'startup',
+  bool deferColdRemote = false,
 }) async {
   if (local.isEmpty) {
+    if (deferColdRemote) {
+      scheduleBackground(() async {
+        try {
+          apply(await fetchRemote());
+        } catch (e) {
+          debugPrint('$debugLabel background revalidate failed: $e');
+        }
+      });
+      return;
+    }
     apply(await fetchRemote());
     return;
   }
@@ -305,26 +324,54 @@ Future<void> _loadPeoplePaintFirst({
   required List<User> allUsers,
   required UsersRepository peopleRepository,
   required StartupBackgroundScheduler runBackground,
+  required Completer<void> peopleReady,
 }) async {
   final local = await peopleRepository.readCachedUsersIfPresent();
-  await loadPaintFirstSlice<User>(
-    local: local,
-    fetchRemote: () async {
-      final result = await peopleRepository.fetchUsersWithMeta();
-      if (!result.fromCache) {
-        await preferences.setBool('fetchUserImages', true);
-      }
-      return result.users;
-    },
-    apply: (value) {
-      allUsers
-        ..clear()
-        ..addAll(value);
-      app.setAllUsers(value);
-    },
-    scheduleBackground: runBackground,
-    debugLabel: 'Startup people',
-  );
+  var deferredCold = false;
+  try {
+    await loadPaintFirstSlice<User>(
+      local: local,
+      fetchRemote: () async {
+        final result = await peopleRepository.fetchUsersWithMeta();
+        if (!result.fromCache) {
+          await preferences.setBool('fetchUserImages', true);
+        }
+        return result.users;
+      },
+      apply: (value) {
+        allUsers
+          ..clear()
+          ..addAll(value);
+        app.setAllUsers(value);
+      },
+      scheduleBackground: (task) {
+        if (local.isEmpty) {
+          deferredCold = true;
+          runBackground(() async {
+            try {
+              await task();
+            } finally {
+              _completeIfPending(peopleReady);
+            }
+          });
+          return;
+        }
+        runBackground(task);
+      },
+      deferColdRemote: true,
+      debugLabel: 'Startup people',
+    );
+  } finally {
+    if (!deferredCold) {
+      _completeIfPending(peopleReady);
+    }
+  }
+}
+
+void _completeIfPending(Completer<void> completer) {
+  if (!completer.isCompleted) {
+    completer.complete();
+  }
 }
 
 Future<void> _signInFromStoredCredentials({
@@ -338,6 +385,7 @@ Future<void> _signInFromStoredCredentials({
   required UsersRepository peopleRepository,
   required DirectoryCacheCoordinator directories,
   required Future<void> phaseASettled,
+  required Future<void> peopleReady,
 }) async {
   debugPrint('Found stored credentials, attempting background login...');
   try {
@@ -358,6 +406,11 @@ Future<void> _signInFromStoredCredentials({
       loadedHeads = await headsRepository.fetchEventHeads();
     }
     var loadedUsers = List<User>.from(allUsers);
+    if (loadedUsers.isEmpty) {
+      // Cold people may still be landing in the background (priority 8).
+      await peopleReady;
+      loadedUsers = List<User>.from(allUsers);
+    }
     if (loadedUsers.isEmpty) {
       loadedUsers = await peopleRepository.fetchUsers();
     }

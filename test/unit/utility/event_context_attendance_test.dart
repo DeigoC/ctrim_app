@@ -1,6 +1,7 @@
 import 'package:ctrim_app/models/event/event_attendance.dart';
 import 'package:ctrim_app/models/event/event_head.dart';
 import 'package:ctrim_app/models/event/event_metadata.dart';
+import 'package:ctrim_app/models/event/event_program.dart';
 import 'package:ctrim_app/utility/event_context.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -230,6 +231,46 @@ void main() {
         ).attendeeCount,
         0,
       );
+    });
+  });
+
+  group('EventContext schedule role sync dirty', () {
+    test('needsScheduleRoleSync is false until schedule fields move', () {
+      final context = EventContext.viewing(
+        eventHead: EventHead(id: 'post-1'),
+        currentUID: 'author-1',
+      );
+      context.setFetchedMetadata(EventMetadata(authorUID: 'author-1'));
+      context.head.setEventDate(DateTime.utc(2026, 6, 15, 10));
+      final program = EventProgram();
+      program.addRole(
+        uids: const ['u-1'],
+        title: 'Host',
+        start: DateTime.utc(2026, 6, 15, 10),
+        end: DateTime.utc(2026, 6, 15, 11),
+        id: 1,
+      );
+      context.setFetchedProgram(program);
+
+      expect(context.needsScheduleRoleSync, isFalse);
+
+      context.program.roles.first['title'] = 'Emcee';
+      expect(context.needsScheduleRoleSync, isTrue);
+    });
+
+    test('needsInitialScheduleRoleSync follows assignees', () {
+      final empty = EventContext.adding(currentUserID: 'author-1');
+      empty.head.setEventDate(DateTime.utc(2026, 6, 15, 10));
+      expect(empty.needsInitialScheduleRoleSync, isFalse);
+
+      empty.program.addRole(
+        uids: const ['u-1'],
+        title: 'Host',
+        start: DateTime.utc(2026, 6, 15, 10),
+        end: DateTime.utc(2026, 6, 15, 11),
+        id: 1,
+      );
+      expect(empty.needsInitialScheduleRoleSync, isTrue);
     });
   });
 }
