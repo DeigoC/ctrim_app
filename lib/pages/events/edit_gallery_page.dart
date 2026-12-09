@@ -130,7 +130,9 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        l10n.editGalleryEmptyBody,
+                        _usesPersonalPhotos
+                            ? l10n.editGalleryEmptyBodyPersonal
+                            : l10n.editGalleryEmptyBody,
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onSurface.withValues(alpha: 0.5),
@@ -496,13 +498,18 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
               ],
             ),
             const SizedBox(height: 12),
-            // One filled primary: Choose from this month. Leader Upload is tonal.
+            // Personal folder is the filled primary. Shared folder and URLs
+            // stay under More ways to add.
             FilledButton.icon(
               onPressed: _onChooseFromThisMonth,
               icon: const Icon(Icons.photo_library_outlined, size: 18),
-              label: Text(l10n.editGalleryChooseFromThisMonth),
+              label: Text(
+                _usesPersonalPhotos
+                    ? l10n.editGalleryYourPhotos
+                    : l10n.editGalleryChooseFromThisMonth,
+              ),
             ),
-            if (_showLeaderPhotoUpload) ...[
+            if (_usesPersonalPhotos) ...[
               const SizedBox(height: 8),
               FilledButton.tonalIcon(
                 onPressed: _onUploadLeaderPhotos,
@@ -1039,6 +1046,7 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
 
   void _showMoreWaysToAdd() {
     final l10n = AppLocalizations.of(context)!;
+    final personalPhotos = _usesPersonalPhotos;
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -1053,10 +1061,25 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
         return ActionSheetShell(
           icon: Icons.add_photo_alternate_outlined,
           title: l10n.editGalleryMoreWaysToAddTitle,
-          subtitle: l10n.editGalleryMoreWaysToAddSubtitle,
+          subtitle: personalPhotos
+              ? l10n.editGalleryMoreWaysToAddSubtitlePersonal
+              : l10n.editGalleryMoreWaysToAddSubtitle,
           children: [
             ActionSheetOptionGrid(
               children: [
+                if (personalPhotos)
+                  ActionSheetOption(
+                    icon: Icons.folder_shared_outlined,
+                    color: Colors.blueGrey,
+                    title: l10n.editGallerySharedMonthFolder,
+                    subtitle: l10n.editGallerySharedMonthFolderSubtitle,
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      _onBulkAddMediaTap(
+                        initialTab: BulkAddMediaTab.thisMonth,
+                      );
+                    },
+                  ),
                 ActionSheetOption(
                   icon: Icons.create_new_folder_outlined,
                   color: Colors.teal,
@@ -1109,9 +1132,7 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
     });
   }
 
-  bool get _showLeaderPhotoUpload {
-    final isCellGroupPost = widget.eventContext.head.cellGroupIDs.isNotEmpty;
-    if (!isCellGroupPost) return false;
+  bool get _usesPersonalPhotos {
     return LeaderDriveMediaAccess.canUseLeaderMonthPicker(
       Provider.of<AppContext>(context, listen: false),
     );
@@ -1119,10 +1140,7 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
 
   void _onChooseFromThisMonth() {
     final appContext = Provider.of<AppContext>(context, listen: false);
-    final isCellGroupPost =
-        widget.eventContext.head.cellGroupIDs.isNotEmpty;
-    if (isCellGroupPost &&
-        LeaderDriveMediaAccess.canUseLeaderMonthPicker(appContext)) {
+    if (LeaderDriveMediaAccess.canUseLeaderMonthPicker(appContext)) {
       _onChooseLeaderMonthPhotos(appContext);
       return;
     }
@@ -1286,11 +1304,14 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
     List<DriveExistingImage>? images;
     final ok = await DialogManager.runWithProgressDialog(
       context: context,
-      title: 'Choose from this month',
+      title: 'Your photos',
       subtitle: 'Loading your photos…',
       errorTitle: 'Could not load photos',
       action: () async {
-        images = await DriveUploadService().listImages(folderId: folderId);
+        images = await listPersonalDrivePhotos(
+          currentMonthFolderId: folderId,
+          user: appContext.currentUser,
+        );
       },
     );
     if (!ok || !mounted) return;
@@ -1300,7 +1321,7 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
         context: context,
         title: 'No photos yet',
         content:
-            'Use Upload photos first, or add one with More ways to add → Add image.',
+            'Use Upload photos first, or add one with More ways to add.',
       );
       return;
     }
@@ -1526,12 +1547,18 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
       context: context,
       icon: Icons.photo_library_outlined,
       title: 'Photos',
-      content: 'Photos and videos on the Media tab.\n\n'
-          '• Choose from this month to add several at once\n'
-          '• Cell group leaders can also Upload photos from their device\n'
-          '• More ways to add covers a folder link or a single image/video URL\n'
-          '• Use ⋯ on a photo for cover, card, order, caption, or delete\n'
-          '• New items appear on the post card while there is room',
+      content: _usesPersonalPhotos
+          ? 'Photos and videos on the Media tab.\n\n'
+              '• Your photos lists everything in your folder, including other posts\n'
+              '• Upload photos adds new ones from your device into that folder\n'
+              '• More ways to add covers a shared folder, a folder link, or a single image/video URL\n'
+              '• Use ⋯ on a photo for cover, card, order, caption, or delete\n'
+              '• New items appear on the post card while there is room'
+          : 'Photos and videos on the Media tab.\n\n'
+              '• Choose from this month to add several at once\n'
+              '• More ways to add covers a folder link or a single image/video URL\n'
+              '• Use ⋯ on a photo for cover, card, order, caption, or delete\n'
+              '• New items appear on the post card while there is room',
     );
   }
 

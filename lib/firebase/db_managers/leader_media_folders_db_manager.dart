@@ -4,8 +4,8 @@ import '../../models/leader_media_folders.dart';
 
 /// Per-leader Drive folder ids at `shared_media/leader_folders/{userId}`.
 ///
-/// Not loaded at startup. Add image / Choose existing read and write when a
-/// cell-group leader creates or uses their folder.
+/// Not loaded at startup. Add image / Your photos read and write when a
+/// signed-in person creates or uses their folder.
 class LeaderMediaFoldersDBManager {
   static final CollectionReference<Map<String, dynamic>> _ref =
       FirebaseFirestore.instance

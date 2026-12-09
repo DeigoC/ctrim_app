@@ -1,6 +1,6 @@
 import 'dart:collection';
 
-/// Drive folder ids for one cell-group leader's in-app photos.
+/// Drive folder ids for one person's in-app photos.
 ///
 /// Stored at `shared_media/leader_folders/{userId}`. The user folder sits
 /// under the Apps Script `FOLDER_ID` root; month folders nest under that.
@@ -33,6 +33,26 @@ class LeaderMediaFolders {
     final id = _monthFolderIds[monthKey.trim()];
     if (id == null || id.isEmpty) return null;
     return id;
+  }
+
+  /// Month folder ids, newest `yyyy-mm` first.
+  ///
+  /// [preferredId] is moved to the front when it is set, so the folder just
+  /// opened (usually this month) is listed before older months.
+  List<String> monthFolderIdsNewestFirst({String? preferredId}) {
+    final keys = _monthFolderIds.keys.toList()..sort((a, b) => b.compareTo(a));
+    final ids = <String>[];
+    for (final key in keys) {
+      final id = monthFolderId(key);
+      if (id == null || ids.contains(id)) continue;
+      ids.add(id);
+    }
+    final preferred = preferredId?.trim() ?? '';
+    if (preferred.isNotEmpty) {
+      ids.remove(preferred);
+      ids.insert(0, preferred);
+    }
+    return ids;
   }
 
   /// Calendar month key used as the Drive folder name and map key.

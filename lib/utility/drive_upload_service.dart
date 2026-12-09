@@ -62,6 +62,29 @@ class DriveEnsuredFolder {
   final String name;
 }
 
+/// Newest first. The same URL is kept once (first copy wins).
+List<DriveExistingImage> mergeDriveExistingImages(
+  Iterable<DriveExistingImage> images,
+) {
+  final byUrl = <String, DriveExistingImage>{};
+  for (final image in images) {
+    if (image.url.isEmpty) continue;
+    byUrl.putIfAbsent(image.url, () => image);
+  }
+  final list = byUrl.values.toList();
+  list.sort((a, b) {
+    final aTime = a.createdTime;
+    final bTime = b.createdTime;
+    if (aTime == null && bTime == null) return a.name.compareTo(b.name);
+    if (aTime == null) return 1;
+    if (bTime == null) return -1;
+    final byDate = bTime.compareTo(aTime);
+    if (byDate != 0) return byDate;
+    return a.name.compareTo(b.name);
+  });
+  return list;
+}
+
 /// One image already in the upload folder.
 class DriveExistingImage {
   const DriveExistingImage({

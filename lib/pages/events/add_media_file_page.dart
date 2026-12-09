@@ -745,7 +745,11 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
       subtitle: 'Loading photos…',
       errorTitle: 'Could not load photos',
       action: () async {
-        images = await _driveUpload.listImages(folderId: folderId);
+        images = await listPersonalDrivePhotos(
+          currentMonthFolderId: folderId,
+          user: appContext.currentUser,
+          upload: _driveUpload,
+        );
       },
     );
     if (!ok || !mounted) return;
@@ -754,7 +758,7 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
       await DialogManager.showAlertDialog(
         context: context,
         title: 'No photos yet',
-        content: 'Your folder does not have any photos this month yet.',
+        content: 'Your folder does not have any photos yet.',
       );
       return;
     }
@@ -774,7 +778,7 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
       content: 'Supported sources\n'
           '• Direct HTTPS URLs\n'
           '• Google Drive public links\n'
-          '${_canUploadPhoto ? '• Upload or choose from your month folder\n' : ''}\n'
+          '${_canUploadPhoto ? '• Upload or choose from your photo folder (any post)\n' : ''}\n'
           'File size limits\n'
           '• Images: Maximum $_maxImageSizeKB KB\n'
           '• Videos: Maximum $_maxVideoSizeMB MB\n\n'

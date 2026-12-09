@@ -2981,6 +2981,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editGalleryChooseFromThisMonth => 'Choose from this month';
 
   @override
+  String get editGalleryYourPhotos => 'Your photos';
+
+  @override
+  String get editGalleryEmptyBodyPersonal =>
+      'Upload photos or choose from your folder. A shared folder or a pasted link is under More ways to add.';
+
+  @override
+  String get editGallerySharedMonthFolder => 'Shared month folder';
+
+  @override
+  String get editGallerySharedMonthFolderSubtitle =>
+      'Services or cell groups, this month or last';
+
+  @override
+  String get editGalleryMoreWaysToAddSubtitlePersonal =>
+      'Shared folder, a folder link, or one image or video';
+
+  @override
   String get editGalleryUploadPhotos => 'Upload photos';
 
   @override

@@ -43,8 +43,8 @@ See [Reading the schedule](../../events-and-bulletin.md#reading-the-schedule) an
 
 1. Open **Edit Media** from the edit menu.  
 2. At the top, **On the post card** shows the cover and up to four small thumbs for the bulletin card (**Change cover** when you need another).  
-3. Under **Photos**, add with **Choose from this month** (the usual path). It lists loose photos in the shared folder, newest first, as large tiles — **Show file names** switches to a list. It opens on **Cell Groups** when the post already belongs to a cell group, and on **Services** otherwise. You can still switch group, then this month or last month. Cell group leaders on web can also **Upload photos** into their month folder.  
-4. Other add options sit under **More ways to add**: paste an event folder link (**Bulk add from a folder**), or a single image/video URL.  
+3. Under **Photos**, add with **Your photos** (the usual path). It lists photos already in your folder, including ones you added on another post, newest first. **Upload photos** puts new pictures from your device into that same folder. The first time, you’ll be asked to create the folder.  
+4. Other add options sit under **More ways to add**: the shared month folder (**Shared month folder** — Services or cell groups, this month or last), an event folder link (**Bulk add from a folder**), or a single image/video URL.  
 5. One **Photos** list holds everything. Use **⋯** on a photo for **Make cover** / **Add to card** / **Remove from card**, move, caption, or delete. New photos are marked for the card while there is room (first image is the cover). An area admin sets shared folders from Personal → **Admin Tools** → **Shared media folders**.  
 6. Save.  
 

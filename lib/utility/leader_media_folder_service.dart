@@ -3,7 +3,7 @@ import '../models/leader_media_folders.dart';
 import '../models/user.dart';
 import 'drive_upload_service.dart';
 
-/// Creates and resolves the Drive folder tree for one cell-group leader.
+/// Creates and resolves the Drive folder tree for one signed-in person.
 ///
 /// Tree: upload root / {user folder} / {yyyy-mm}. Ids live in
 /// `shared_media/leader_folders/items/{userId}` — not on [User] or event heads.

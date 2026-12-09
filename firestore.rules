@@ -191,7 +191,7 @@ service cloud.firestore {
       allow create, update: if isAreaAdmin() || isAdmin();
     }
 
-    // Per cell-group leader Drive folder ids (user folder + yyyy-mm children).
+    // Per-person Drive folder ids (user folder + yyyy-mm children).
     // Path: shared_media/leader_folders/items/{userId}. The leader whose
     // users/{userId}.AuthID matches, or an area admin, may write the row.
     function isOwnLeaderMediaFolder(userId) {

@@ -3852,7 +3852,27 @@
   },
   "editGalleryChooseFromThisMonth": "Choose from this month",
   "@editGalleryChooseFromThisMonth": {
-    "description": "Primary button to pick photos from the shared month folder"
+    "description": "Primary button to pick photos from the shared month folder when personal Drive upload is unavailable"
+  },
+  "editGalleryYourPhotos": "Your photos",
+  "@editGalleryYourPhotos": {
+    "description": "Primary button to pick photos from the signed-in person's Drive folder, including earlier months and other posts"
+  },
+  "editGalleryEmptyBodyPersonal": "Upload photos or choose from your folder. A shared folder or a pasted link is under More ways to add.",
+  "@editGalleryEmptyBodyPersonal": {
+    "description": "Empty gallery when the personal Drive folder is the default add path"
+  },
+  "editGallerySharedMonthFolder": "Shared month folder",
+  "@editGallerySharedMonthFolder": {
+    "description": "Secondary add path: the Services or Cell Groups month pool"
+  },
+  "editGallerySharedMonthFolderSubtitle": "Services or cell groups, this month or last",
+  "@editGallerySharedMonthFolderSubtitle": {
+    "description": "Subtitle for the shared month folder option"
+  },
+  "editGalleryMoreWaysToAddSubtitlePersonal": "Shared folder, a folder link, or one image or video",
+  "@editGalleryMoreWaysToAddSubtitlePersonal": {
+    "description": "More ways sheet subtitle when Your photos is the primary add path"
   },
   "editGalleryUploadPhotos": "Upload photos",
   "@editGalleryUploadPhotos": {

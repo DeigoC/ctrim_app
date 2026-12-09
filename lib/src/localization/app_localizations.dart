@@ -5242,11 +5242,41 @@ abstract class AppLocalizations {
   /// **'Folder link, or one image or video'**
   String get editGalleryMoreWaysToAddSubtitle;
 
-  /// Primary button to pick photos from the shared month folder
+  /// Primary button to pick photos from the shared month folder when personal Drive upload is unavailable
   ///
   /// In en, this message translates to:
   /// **'Choose from this month'**
   String get editGalleryChooseFromThisMonth;
+
+  /// Primary button to pick photos from the signed-in person's Drive folder, including earlier months and other posts
+  ///
+  /// In en, this message translates to:
+  /// **'Your photos'**
+  String get editGalleryYourPhotos;
+
+  /// Empty gallery when the personal Drive folder is the default add path
+  ///
+  /// In en, this message translates to:
+  /// **'Upload photos or choose from your folder. A shared folder or a pasted link is under More ways to add.'**
+  String get editGalleryEmptyBodyPersonal;
+
+  /// Secondary add path: the Services or Cell Groups month pool
+  ///
+  /// In en, this message translates to:
+  /// **'Shared month folder'**
+  String get editGallerySharedMonthFolder;
+
+  /// Subtitle for the shared month folder option
+  ///
+  /// In en, this message translates to:
+  /// **'Services or cell groups, this month or last'**
+  String get editGallerySharedMonthFolderSubtitle;
+
+  /// More ways sheet subtitle when Your photos is the primary add path
+  ///
+  /// In en, this message translates to:
+  /// **'Shared folder, a folder link, or one image or video'**
+  String get editGalleryMoreWaysToAddSubtitlePersonal;
 
   /// Cell-group leader button to multi-pick device photos into their Drive month folder
   ///

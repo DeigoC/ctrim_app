@@ -75,6 +75,30 @@ void main() {
         expect(next.monthFolderId('2026-11'), 'old');
       });
 
+      test('lists month folders newest first and prefers the open month', () {
+        final folders = LeaderMediaFolders(
+          userId: 'u1',
+          userFolderId: 'user-folder',
+          monthFolderIds: const {
+            '2026-09': 'sep',
+            '2026-12': 'dec',
+            '2025-12': 'old-dec',
+          },
+        );
+        expect(
+          folders.monthFolderIdsNewestFirst(),
+          ['dec', 'sep', 'old-dec'],
+        );
+        expect(
+          folders.monthFolderIdsNewestFirst(preferredId: 'sep'),
+          ['sep', 'dec', 'old-dec'],
+        );
+        expect(
+          folders.monthFolderIdsNewestFirst(preferredId: 'missing'),
+          ['missing', 'dec', 'sep', 'old-dec'],
+        );
+      });
+
       test('adds a month folder without clearing others', () {
         final base = LeaderMediaFolders(
           userId: 'u1',

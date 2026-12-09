@@ -23,7 +23,7 @@ Future<String?> showDriveExistingPhotoSheet({
         child: ActionSheetShell(
           icon: Icons.photo_library_outlined,
           title: 'Choose existing',
-          subtitle: 'Photos already in your folder this month',
+          subtitle: 'Photos already in your folder',
           children: [
             for (final image in images)
               Padding(
@@ -120,9 +120,9 @@ class _DriveExistingPhotoMultiBodyState
 
     return ActionSheetShell(
       icon: Icons.photo_library_outlined,
-      title: 'Choose from this month',
+      title: 'Your photos',
       subtitle: _selectedUrls.isEmpty
-          ? 'Photos in your folder this month'
+          ? 'Photos in your folder, including other posts'
           : '${_selectedUrls.length} selected',
       children: [
         if (selectable.isNotEmpty)

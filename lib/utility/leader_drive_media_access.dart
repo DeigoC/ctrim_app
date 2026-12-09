@@ -5,32 +5,47 @@ import '../models/user.dart';
 import 'app_context.dart';
 import 'dialog_manager.dart';
 import 'drive_upload_config.dart';
+import 'drive_upload_service.dart';
 import 'leader_media_folder_service.dart';
-import 'volunteer_role_helpers.dart';
 
-/// Whether the signed-in person may use the per-leader Drive photo tree.
+/// How many month folders **Your photos** asks the script to list.
 ///
-/// Needs the Apps Script dart-defines, a non-guest session, and cell-group
-/// leadership. Non-leaders keep the shared month-folder picker.
+/// Newest first, so a photo from another post in a recent month still shows.
+/// Older months stay in Drive; they are not deleted.
+const int personalDriveListedMonthCap = 12;
+
+/// True when a signed-in person should add images through their own Drive
+/// folder. The post (cell group or service) does not matter — the folder is
+/// theirs. Guests and builds without the Apps Script dart-defines stay on
+/// paste / the shared month picker.
+bool personalDrivePhotosEnabled({
+  required bool driveConfigured,
+  required bool isGuest,
+  required String userId,
+}) {
+  return driveConfigured && !isGuest && userId.trim().isNotEmpty;
+}
+
+/// Whether the signed-in person may use their Drive photo folder.
 class LeaderDriveMediaAccess {
   const LeaderDriveMediaAccess._();
 
-  static bool isCellGroupLeader(AppContext appContext) {
-    if (appContext.isCurrentUserGuest) return false;
-    return CellGroupLeaderIndex.fromGroups(appContext.allCellGroups)
-        .contains(appContext.currentUser);
+  static bool canUsePersonalPhotoFolder(AppContext appContext) {
+    return personalDrivePhotosEnabled(
+      driveConfigured: DriveUploadConfig.isConfigured,
+      isGuest: appContext.isCurrentUserGuest,
+      userId: appContext.currentUser.id,
+    );
   }
 
   /// Web upload/list buttons on Add image.
   static bool canUseLeaderUpload(AppContext appContext) {
-    return kIsWeb &&
-        DriveUploadConfig.isConfigured &&
-        isCellGroupLeader(appContext);
+    return kIsWeb && canUsePersonalPhotoFolder(appContext);
   }
 
-  /// Gallery **Choose from this month** for a leader's own month folder.
+  /// Gallery **Your photos** / **Upload photos** for this person's folder.
   static bool canUseLeaderMonthPicker(AppContext appContext) {
-    return DriveUploadConfig.isConfigured && isCellGroupLeader(appContext);
+    return canUsePersonalPhotoFolder(appContext);
   }
 }
 
@@ -54,7 +69,7 @@ Future<String?> ensureLeaderMonthFolderId({
       title: 'Create your photo folder',
       content:
           'Photos you upload stay in your own Drive folder, grouped by month. '
-          'Other cell group leaders cannot see this folder.',
+          'You can add them to any post. Other people cannot browse this folder.',
       confirmText: 'Create folder',
       cancelText: 'Not now',
     );
@@ -78,4 +93,43 @@ Future<String?> ensureLeaderMonthFolderId({
   );
   if (!ok) return null;
   return monthFolderId;
+}
+
+/// Photos in this person's month folders, newest first.
+///
+/// [currentMonthFolderId] is always included. Other stored months are listed
+/// too, so a photo uploaded on one post can be chosen on another. A month
+/// the script cannot list is skipped when another month succeeded.
+Future<List<DriveExistingImage>> listPersonalDrivePhotos({
+  required String currentMonthFolderId,
+  required User user,
+  LeaderMediaFolderService? folders,
+  DriveUploadService? upload,
+}) async {
+  final service = folders ?? LeaderMediaFolderService();
+  final client = upload ?? DriveUploadService();
+  final record = await service.fetch(user.id);
+  final ids = record
+      .monthFolderIdsNewestFirst(preferredId: currentMonthFolderId)
+      .take(personalDriveListedMonthCap)
+      .toList();
+  final current = currentMonthFolderId.trim();
+  if (ids.isEmpty) {
+    if (current.isEmpty) return const [];
+    return client.listImages(folderId: current);
+  }
+
+  final merged = <DriveExistingImage>[];
+  DriveUploadException? lastError;
+  var anySuccess = false;
+  for (final id in ids) {
+    try {
+      merged.addAll(await client.listImages(folderId: id));
+      anySuccess = true;
+    } on DriveUploadException catch (error) {
+      lastError = error;
+    }
+  }
+  if (!anySuccess && lastError != null) throw lastError;
+  return mergeDriveExistingImages(merged);
 }
