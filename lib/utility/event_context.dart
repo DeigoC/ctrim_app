@@ -234,6 +234,7 @@ class EventContext {
     required String uid,
     required String location,
     DateTime? eventDate,
+    bool recordActivity = true,
   }) async {
     final IDTrackerDBManager idTrackerDBManager = IDTrackerDBManager();
     final String newID = await idTrackerDBManager.getAndIncrementEventID();
@@ -282,12 +283,14 @@ class EventContext {
     await dbManager.setAttendance(
       buildAttendanceForNewPost(expectedUserIds: expectedIds, now: now),
     );
-    await UserActivityRecorder().record(
-      actorUserId: uid,
-      log: UserActivityMessages.createdBulletinPost,
-      documentId: newID,
-      title: title,
-    );
+    if (recordActivity) {
+      await UserActivityRecorder().record(
+        actorUserId: uid,
+        log: UserActivityMessages.createdBulletinPost,
+        documentId: newID,
+        title: title,
+      );
+    }
     return newID;
   }
 

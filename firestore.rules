@@ -183,6 +183,28 @@ service cloud.firestore {
       allow read, create, update, delete: if isAreaAdmin() || isAdmin();
     }
 
+    // Season programme registry. Posts stay in `events`. The scheduled
+    // function writes LastFillAt / LastError via the Admin SDK. Client
+    // updates must leave those stamps untouched.
+    function seasonProgrammeStampsUnchanged() {
+      return request.resource.data.get('LastFillAt', null) ==
+          resource.data.get('LastFillAt', null) &&
+        request.resource.data.get('LastError', null) ==
+          resource.data.get('LastError', null);
+    }
+
+    match /season_programme_packages/{locationId} {
+      allow read, create, update, delete: if isAreaAdmin() || isAdmin();
+    }
+
+    match /season_programmes/{programmeId} {
+      allow read, delete: if isAreaAdmin() || isAdmin();
+      allow create: if (isAreaAdmin() || isAdmin()) &&
+        !request.resource.data.keys().hasAny(['LastFillAt', 'LastError']);
+      allow update: if (isAreaAdmin() || isAdmin()) &&
+        seasonProgrammeStampsUnchanged();
+    }
+
     // Services and Cell Groups each have this month and last month's public
     // Drive folder for post media. Signed-in editors read the links; area
     // admins set them. Document id `folders` is the month-pair catalogue.

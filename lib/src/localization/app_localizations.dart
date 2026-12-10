@@ -6183,6 +6183,372 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in or create account'**
   String get signedInPermalinkSignIn;
+
+  /// Personal admin menu item for seasonal service programmes
+  ///
+  /// In en, this message translates to:
+  /// **'Season programmes'**
+  String get seasonProgrammesMenuTitle;
+
+  /// Personal admin menu subtitle for season programmes
+  ///
+  /// In en, this message translates to:
+  /// **'Quarterly services and the weekly fill'**
+  String get seasonProgrammesMenuSubtitle;
+
+  /// Title of the season programmes hub
+  ///
+  /// In en, this message translates to:
+  /// **'Season programmes'**
+  String get seasonProgrammesTitle;
+
+  /// Intro on the season programmes hub
+  ///
+  /// In en, this message translates to:
+  /// **'Set the default services for a location, then open a season. Dated posts are added on their own until the season ends.'**
+  String get seasonProgrammesIntro;
+
+  /// Empty state title when there are no locations to programme
+  ///
+  /// In en, this message translates to:
+  /// **'No locations yet'**
+  String get seasonProgrammesEmptyTitle;
+
+  /// Empty state body when there are no locations to programme
+  ///
+  /// In en, this message translates to:
+  /// **'Add a location in Admin Tools before setting up seasons.'**
+  String get seasonProgrammesEmptyBody;
+
+  /// Shown when someone who is not an area admin opens season programmes
+  ///
+  /// In en, this message translates to:
+  /// **'Season programmes are for area admins.'**
+  String get seasonProgrammesNotAllowed;
+
+  /// Loading message on season programme pages
+  ///
+  /// In en, this message translates to:
+  /// **'Loading season programmes…'**
+  String get seasonProgrammesLoading;
+
+  /// Error title when season programmes fail to load
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load season programmes'**
+  String get seasonProgrammesLoadFailed;
+
+  /// Location card when it has no default services
+  ///
+  /// In en, this message translates to:
+  /// **'Not set up'**
+  String get seasonProgrammesNotSetUp;
+
+  /// How many default services a location has
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 service} other{{count} services}}'**
+  String seasonProgrammesServiceCount(int count);
+
+  /// How many seasons a location has
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No seasons} =1{1 season} other{{count} seasons}}'**
+  String seasonProgrammesSeasonCount(int count);
+
+  /// Section title for a location's default service package
+  ///
+  /// In en, this message translates to:
+  /// **'Default services'**
+  String get seasonProgrammesDefaults;
+
+  /// Button that opens the default service editor
+  ///
+  /// In en, this message translates to:
+  /// **'Edit defaults'**
+  String get seasonProgrammesEditDefaults;
+
+  /// Button that starts the season wizard
+  ///
+  /// In en, this message translates to:
+  /// **'New season'**
+  String get seasonProgrammesNewSeason;
+
+  /// Section title for seasons at a location
+  ///
+  /// In en, this message translates to:
+  /// **'Seasons'**
+  String get seasonProgrammesSeasons;
+
+  /// Empty seasons list
+  ///
+  /// In en, this message translates to:
+  /// **'No seasons yet. The weekly fill starts after you create one.'**
+  String get seasonProgrammesNoSeasons;
+
+  /// Explains that a season needs a location root post
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the location\'s root post before starting a season.'**
+  String get seasonProgrammesNeedRoot;
+
+  /// Field label for the undated post that years sit under
+  ///
+  /// In en, this message translates to:
+  /// **'Location root post'**
+  String get seasonProgrammesRootPost;
+
+  /// Help text for the location root post field
+  ///
+  /// In en, this message translates to:
+  /// **'The undated post that years sit under. Create that post, and each year, as normal posts first.'**
+  String get seasonProgrammesRootHelp;
+
+  /// Dropdown hint when there is no post to use as the location root
+  ///
+  /// In en, this message translates to:
+  /// **'No period parent posts found'**
+  String get seasonProgrammesNoRootChoice;
+
+  /// Section title for the lines in a package or season
+  ///
+  /// In en, this message translates to:
+  /// **'Services'**
+  String get seasonProgrammesServices;
+
+  /// Button that adds a service line
+  ///
+  /// In en, this message translates to:
+  /// **'Add service'**
+  String get seasonProgrammesAddService;
+
+  /// Empty service list
+  ///
+  /// In en, this message translates to:
+  /// **'Add the services this location repeats, such as Sunday or midweek.'**
+  String get seasonProgrammesNoServices;
+
+  /// Save button on season programme editors
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get seasonProgrammesSave;
+
+  /// Progress title while a season programme saves
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get seasonProgrammesSaving;
+
+  /// Error when a season programme save fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save'**
+  String get seasonProgrammesSaveFailed;
+
+  /// Confirmation after a season programme saves
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get seasonProgrammesSaved;
+
+  /// Field label for the service's post tag
+  ///
+  /// In en, this message translates to:
+  /// **'Post tag'**
+  String get seasonProgrammesPostTag;
+
+  /// Field label for the template used to create dated posts
+  ///
+  /// In en, this message translates to:
+  /// **'Day template'**
+  String get seasonProgrammesDayTemplate;
+
+  /// Field label for the weekdays a service runs
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get seasonProgrammesDays;
+
+  /// Field label for how many weeks of dates to keep filled
+  ///
+  /// In en, this message translates to:
+  /// **'Weeks ahead'**
+  String get seasonProgrammesWeeksAhead;
+
+  /// Horizon length shown on a service line
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 week} other{{count} weeks}}'**
+  String seasonProgrammesWeeksValue(int count);
+
+  /// Switch on a default service that the wizard starts with ticked
+  ///
+  /// In en, this message translates to:
+  /// **'Include in the next season'**
+  String get seasonProgrammesIncludeNext;
+
+  /// Switch on a season service that the daily job fills
+  ///
+  /// In en, this message translates to:
+  /// **'Creating dates'**
+  String get seasonProgrammesCreatingDates;
+
+  /// Title when editing one service line
+  ///
+  /// In en, this message translates to:
+  /// **'Edit service'**
+  String get seasonProgrammesEditService;
+
+  /// Title when adding one service line
+  ///
+  /// In en, this message translates to:
+  /// **'New service'**
+  String get seasonProgrammesNewService;
+
+  /// Validation when a service has no post tag
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a post tag'**
+  String get seasonProgrammesChooseTag;
+
+  /// Validation when a service has no day template
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a day template'**
+  String get seasonProgrammesChooseTemplate;
+
+  /// Validation when a service has no weekday
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one day'**
+  String get seasonProgrammesChooseDay;
+
+  /// Validation when a service reuses a post tag
+  ///
+  /// In en, this message translates to:
+  /// **'That post tag is already on this list'**
+  String get seasonProgrammesTagTaken;
+
+  /// Shown when the day-template list is empty
+  ///
+  /// In en, this message translates to:
+  /// **'No service templates for this location yet.'**
+  String get seasonProgrammesNoTemplates;
+
+  /// Removes a service that has not created a post yet
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get seasonProgrammesRemove;
+
+  /// Shown when a service with an event-type post cannot be removed
+  ///
+  /// In en, this message translates to:
+  /// **'This service already has a post. Turn it off to stop new dates.'**
+  String get seasonProgrammesRemoveBlocked;
+
+  /// Help text on an open season's service list
+  ///
+  /// In en, this message translates to:
+  /// **'Turning a service off stops new dates. Posts already created stay.'**
+  String get seasonProgrammesDisableHelp;
+
+  /// Field label for the new season post's title
+  ///
+  /// In en, this message translates to:
+  /// **'Season title'**
+  String get seasonProgrammesSeasonTitle;
+
+  /// Field label for the year post a season sits under
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get seasonProgrammesYear;
+
+  /// Empty year list in the season wizard
+  ///
+  /// In en, this message translates to:
+  /// **'This root post has no year posts yet. Create an undated period parent under it, then come back.'**
+  String get seasonProgrammesNoYears;
+
+  /// Field label for the season start date
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get seasonProgrammesStart;
+
+  /// Field label for the season end date
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get seasonProgrammesEnd;
+
+  /// Hint on an empty season date field
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date'**
+  String get seasonProgrammesChooseDate;
+
+  /// Validation when a season ends before it starts
+  ///
+  /// In en, this message translates to:
+  /// **'The end date is before the start date.'**
+  String get seasonProgrammesBadDates;
+
+  /// Validation when a new season overlaps an existing one
+  ///
+  /// In en, this message translates to:
+  /// **'Those dates overlap another season at this location.'**
+  String get seasonProgrammesOverlap;
+
+  /// Validation when a new season has no enabled service
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on at least one service.'**
+  String get seasonProgrammesNeedService;
+
+  /// Validation when a season title is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Give the season a title.'**
+  String get seasonProgrammesNeedTitle;
+
+  /// Validation when a season has no year post
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the year this season sits under.'**
+  String get seasonProgrammesNeedYear;
+
+  /// Button that creates the season and its service posts
+  ///
+  /// In en, this message translates to:
+  /// **'Create season'**
+  String get seasonProgrammesCreate;
+
+  /// Progress title while the season wizard creates posts
+  ///
+  /// In en, this message translates to:
+  /// **'Creating the season…'**
+  String get seasonProgrammesCreating;
+
+  /// Error when the season wizard fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the season'**
+  String get seasonProgrammesCreateFailed;
+
+  /// Shows the scheduled job's last error on a season
+  ///
+  /// In en, this message translates to:
+  /// **'Last fill problem: {message}'**
+  String seasonProgrammesLastError(String message);
+
+  /// Opens one season from the location list
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get seasonProgrammesOpen;
 }
 
 class _AppLocalizationsDelegate

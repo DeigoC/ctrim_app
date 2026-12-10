@@ -108,6 +108,7 @@ Save under `assets/images/`. Skip a row if a **Home** shot already covers it.
 | [ ] | `personal-team-rota.png` | Ministry Schedule: Needs people card, Mine/All, agenda event card, or I'll do this on day schedule | Personal |
 | [ ] | `personal-tag-color.png` | Add/edit team or post tag dialog with colour picker | Personal |
 | [ ] | `personal-post-tag.png` | A post tag: past totals, weekly chart, a location row, and recent posts | Personal |
+| [ ] | `personal-season-programmes.png` | Admin Tools → Season programmes: a location’s services and an open season | Personal |
 | [ ] | `notifications-settings.png` | Push Notifications: This device + a location switch | Notifications |
 | [ ] | `cell-groups-add-meeting.png` *(optional)* | Group page: Add meeting beside Recent meetings, with the parent post title underneath | Cell Groups |
 | [ ] | `donations-bank-transfer.png` | Donations page: bank details and notes | Information |

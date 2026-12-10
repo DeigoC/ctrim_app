@@ -33,6 +33,7 @@ import 'edit_profile_picture_page.dart';
 import 'login_page.dart';
 import 'manage_user_locations_page.dart';
 import 'notification_schedules_page.dart';
+import 'season_programmes/season_programmes_page.dart';
 import '../../utility/responsive_layout.dart';
 import '../../utility/schedule_heads.dart';
 
@@ -182,6 +183,7 @@ class _PersonalHomeState extends State<PersonalHome> {
             onViewTemplates: _openViewTemplatesClick,
             onManageUserLocations: _openManageUserLocationsClick,
             onNotificationSchedules: _openNotificationSchedulesClick,
+            onSeasonProgrammes: _openSeasonProgrammesClick,
             onSharedMediaFolders: _openSharedMediaFoldersClick,
           ),
         ],
@@ -238,6 +240,7 @@ class _PersonalHomeState extends State<PersonalHome> {
                   onViewTemplates: _openViewTemplatesClick,
                   onManageUserLocations: _openManageUserLocationsClick,
                   onNotificationSchedules: _openNotificationSchedulesClick,
+                  onSeasonProgrammes: _openSeasonProgrammesClick,
                   onSharedMediaFolders: _openSharedMediaFoldersClick,
                 ),
               ),
@@ -582,6 +585,13 @@ class _PersonalHomeState extends State<PersonalHome> {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const NotificationSchedulesPage()),
+    );
+  }
+
+  void _openSeasonProgrammesClick() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const SeasonProgrammesPage()),
     );
   }
 

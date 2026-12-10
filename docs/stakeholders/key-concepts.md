@@ -45,6 +45,7 @@ Short definitions for terms used across this guide. For who can do what, see [Pe
 | **Schedule preset** | A named running order on a template (who is assigned, times, ministries). A template can have several; pick one when creating a post, or apply one onto an existing post. |
 | **Expected attendance preset** | A named list of **expected people** on a template (the usual checklist for the People tab). Independent of schedule presets; a template can have several; pick one when creating a post, or apply one onto an existing post. |
 | **Bulk create** | Create many dated posts from one template (e.g. a weekly series) without a push blast for every date. |
+| **Season programme** | An area-admin plan for a location’s weekly services over a date range. The app keeps adding the dated posts a few weeks ahead, without a push for each new date. |
 | **Post tag** | A label on posts for **browsing and filtering** the bulletin (for example Sunday Worship or Midweek). Not used for push notification opt-in. |
 | **Location notification** | A push opt-in tied to a church **location** — for example **All Belfast updates**. Broadcasts about a post can reach everyone who turned that location on. |
 | **Ministry** | A department on a person and on programme slots (Worship, Technical, and similar), with an optional short description and one main image. Anyone can open **View Ministries** under Personal → **People & Teams**. Area admins can hide the label from **guests**. The person and the schedule line still show. |

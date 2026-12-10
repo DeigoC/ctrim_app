@@ -10,6 +10,7 @@ from fcm_payload import (
     web_click_link,
 )
 from notification_schedule import run_scheduled_notifications
+from season_programme_fill import run_season_programme_fill
 from topic_message import apns_android_configs, build_topic_message
 from user_role_sync import (
     sync_attendance_roles_from_change,
@@ -171,6 +172,16 @@ def _build_topic_message(req_data, *, include_images: bool) -> messaging.Message
 def dispatch_scheduled_notifications(event: scheduler_fn.ScheduledEvent) -> None:
     """Send due tag reminders. One tick covers every enabled schedule row."""
     run_scheduled_notifications(firestore.client(), now=event.schedule_time)
+
+
+@scheduler_fn.on_schedule(
+    schedule='15 6 * * *',
+    timezone=scheduler_fn.Timezone('Europe/London'),
+    region='europe-west1',
+)
+def fill_season_programmes(event: scheduler_fn.ScheduledEvent) -> None:
+    """Create dated posts for seasons that have not ended. No push."""
+    run_season_programme_fill(firestore.client(), now=event.schedule_time)
 
 
 @https_fn.on_call(region='europe-west1')

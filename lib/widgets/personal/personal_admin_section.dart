@@ -11,6 +11,7 @@ class PersonalAdminSection extends StatelessWidget {
     required this.onViewTemplates,
     required this.onManageUserLocations,
     required this.onNotificationSchedules,
+    required this.onSeasonProgrammes,
     required this.onSharedMediaFolders,
   });
 
@@ -18,6 +19,7 @@ class PersonalAdminSection extends StatelessWidget {
   final VoidCallback onViewTemplates;
   final VoidCallback onManageUserLocations;
   final VoidCallback onNotificationSchedules;
+  final VoidCallback onSeasonProgrammes;
   final VoidCallback onSharedMediaFolders;
 
   @override
@@ -74,6 +76,15 @@ class PersonalAdminSection extends StatelessWidget {
           title: l10n.notificationSchedulesMenuTitle,
           subtitle: l10n.notificationSchedulesMenuSubtitle,
           onTap: onNotificationSchedules,
+          iconColor: colorScheme.primary,
+        ),
+      );
+      actions.add(
+        PersonalAction(
+          icon: Icons.event_repeat_rounded,
+          title: l10n.seasonProgrammesMenuTitle,
+          subtitle: l10n.seasonProgrammesMenuSubtitle,
+          onTap: onSeasonProgrammes,
           iconColor: colorScheme.primary,
         ),
       );

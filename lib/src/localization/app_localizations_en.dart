@@ -3518,4 +3518,230 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signedInPermalinkSignIn => 'Sign in or create account';
+
+  @override
+  String get seasonProgrammesMenuTitle => 'Season programmes';
+
+  @override
+  String get seasonProgrammesMenuSubtitle =>
+      'Quarterly services and the weekly fill';
+
+  @override
+  String get seasonProgrammesTitle => 'Season programmes';
+
+  @override
+  String get seasonProgrammesIntro =>
+      'Set the default services for a location, then open a season. Dated posts are added on their own until the season ends.';
+
+  @override
+  String get seasonProgrammesEmptyTitle => 'No locations yet';
+
+  @override
+  String get seasonProgrammesEmptyBody =>
+      'Add a location in Admin Tools before setting up seasons.';
+
+  @override
+  String get seasonProgrammesNotAllowed =>
+      'Season programmes are for area admins.';
+
+  @override
+  String get seasonProgrammesLoading => 'Loading season programmes…';
+
+  @override
+  String get seasonProgrammesLoadFailed => 'Could not load season programmes';
+
+  @override
+  String get seasonProgrammesNotSetUp => 'Not set up';
+
+  @override
+  String seasonProgrammesServiceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count services',
+      one: '1 service',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String seasonProgrammesSeasonCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seasons',
+      one: '1 season',
+      zero: 'No seasons',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seasonProgrammesDefaults => 'Default services';
+
+  @override
+  String get seasonProgrammesEditDefaults => 'Edit defaults';
+
+  @override
+  String get seasonProgrammesNewSeason => 'New season';
+
+  @override
+  String get seasonProgrammesSeasons => 'Seasons';
+
+  @override
+  String get seasonProgrammesNoSeasons =>
+      'No seasons yet. The weekly fill starts after you create one.';
+
+  @override
+  String get seasonProgrammesNeedRoot =>
+      'Choose the location\'s root post before starting a season.';
+
+  @override
+  String get seasonProgrammesRootPost => 'Location root post';
+
+  @override
+  String get seasonProgrammesRootHelp =>
+      'The undated post that years sit under. Create that post, and each year, as normal posts first.';
+
+  @override
+  String get seasonProgrammesNoRootChoice => 'No period parent posts found';
+
+  @override
+  String get seasonProgrammesServices => 'Services';
+
+  @override
+  String get seasonProgrammesAddService => 'Add service';
+
+  @override
+  String get seasonProgrammesNoServices =>
+      'Add the services this location repeats, such as Sunday or midweek.';
+
+  @override
+  String get seasonProgrammesSave => 'Save';
+
+  @override
+  String get seasonProgrammesSaving => 'Saving…';
+
+  @override
+  String get seasonProgrammesSaveFailed => 'Could not save';
+
+  @override
+  String get seasonProgrammesSaved => 'Saved';
+
+  @override
+  String get seasonProgrammesPostTag => 'Post tag';
+
+  @override
+  String get seasonProgrammesDayTemplate => 'Day template';
+
+  @override
+  String get seasonProgrammesDays => 'Days';
+
+  @override
+  String get seasonProgrammesWeeksAhead => 'Weeks ahead';
+
+  @override
+  String seasonProgrammesWeeksValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weeks',
+      one: '1 week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seasonProgrammesIncludeNext => 'Include in the next season';
+
+  @override
+  String get seasonProgrammesCreatingDates => 'Creating dates';
+
+  @override
+  String get seasonProgrammesEditService => 'Edit service';
+
+  @override
+  String get seasonProgrammesNewService => 'New service';
+
+  @override
+  String get seasonProgrammesChooseTag => 'Choose a post tag';
+
+  @override
+  String get seasonProgrammesChooseTemplate => 'Choose a day template';
+
+  @override
+  String get seasonProgrammesChooseDay => 'Choose at least one day';
+
+  @override
+  String get seasonProgrammesTagTaken =>
+      'That post tag is already on this list';
+
+  @override
+  String get seasonProgrammesNoTemplates =>
+      'No service templates for this location yet.';
+
+  @override
+  String get seasonProgrammesRemove => 'Remove';
+
+  @override
+  String get seasonProgrammesRemoveBlocked =>
+      'This service already has a post. Turn it off to stop new dates.';
+
+  @override
+  String get seasonProgrammesDisableHelp =>
+      'Turning a service off stops new dates. Posts already created stay.';
+
+  @override
+  String get seasonProgrammesSeasonTitle => 'Season title';
+
+  @override
+  String get seasonProgrammesYear => 'Year';
+
+  @override
+  String get seasonProgrammesNoYears =>
+      'This root post has no year posts yet. Create an undated period parent under it, then come back.';
+
+  @override
+  String get seasonProgrammesStart => 'Start';
+
+  @override
+  String get seasonProgrammesEnd => 'End';
+
+  @override
+  String get seasonProgrammesChooseDate => 'Choose a date';
+
+  @override
+  String get seasonProgrammesBadDates =>
+      'The end date is before the start date.';
+
+  @override
+  String get seasonProgrammesOverlap =>
+      'Those dates overlap another season at this location.';
+
+  @override
+  String get seasonProgrammesNeedService => 'Turn on at least one service.';
+
+  @override
+  String get seasonProgrammesNeedTitle => 'Give the season a title.';
+
+  @override
+  String get seasonProgrammesNeedYear =>
+      'Choose the year this season sits under.';
+
+  @override
+  String get seasonProgrammesCreate => 'Create season';
+
+  @override
+  String get seasonProgrammesCreating => 'Creating the season…';
+
+  @override
+  String get seasonProgrammesCreateFailed => 'Could not create the season';
+
+  @override
+  String seasonProgrammesLastError(String message) {
+    return 'Last fill problem: $message';
+  }
+
+  @override
+  String get seasonProgrammesOpen => 'Open';
 }
