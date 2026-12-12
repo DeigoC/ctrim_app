@@ -240,6 +240,7 @@ class CatalogItemDialogResult {
     this.visibleToGuests,
     this.description,
     this.imageUrl,
+    this.containerTemplateId,
   });
 
   final String name;
@@ -253,6 +254,9 @@ class CatalogItemDialogResult {
 
   /// Set when the dialog showed the image URL field. Empty input is null.
   final String? imageUrl;
+
+  /// Set when the dialog showed the container-template field. Empty is null.
+  final String? containerTemplateId;
 }
 
 /// Add/edit dialog for a catalog item. Omit [colorLabel] to hide the color field.
@@ -281,6 +285,11 @@ Future<CatalogItemDialogResult?> showCatalogItemDialog({
   String? imageUrlLabel,
   String? imageUrlHint,
   String? initialImageUrl,
+  String? containerTemplateLabel,
+  String? containerTemplateNoneLabel,
+  String? containerTemplateHelp,
+  List<({String id, String label})> containerTemplateChoices = const [],
+  String? initialContainerTemplateId,
 }) async {
   final nameController = TextEditingController(text: initialName ?? '');
   final descriptionController = descriptionLabel == null
@@ -301,6 +310,12 @@ Future<CatalogItemDialogResult?> showCatalogItemDialog({
   final showGuestSwitch = visibleToGuestsLabel != null;
   final showDescription = descriptionController != null;
   final showImageUrl = imageUrlController != null;
+  final showContainerTemplate = containerTemplateLabel != null;
+  final storedTemplate = initialContainerTemplateId?.trim() ?? '';
+  final knownTemplate = containerTemplateChoices.any(
+    (choice) => choice.id == storedTemplate,
+  );
+  var containerTemplateId = storedTemplate;
 
   try {
     final saved = await showDialog<bool>(
@@ -351,6 +366,50 @@ Future<CatalogItemDialogResult?> showCatalogItemDialog({
                       ),
                     ),
                   ],
+                  if (showContainerTemplate) ...[
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      key: ValueKey('container-$containerTemplateId'),
+                      initialValue: containerTemplateId,
+                      isExpanded: true,
+                      decoration: AppDialog.inputDecoration(
+                        label: containerTemplateLabel!,
+                      ),
+                      items: [
+                        DropdownMenuItem(
+                          value: '',
+                          child: Text(containerTemplateNoneLabel ?? ''),
+                        ),
+                        if (storedTemplate.isNotEmpty && !knownTemplate)
+                          DropdownMenuItem(
+                            value: storedTemplate,
+                            child: Text(storedTemplate),
+                          ),
+                        for (final choice in containerTemplateChoices)
+                          DropdownMenuItem(
+                            value: choice.id,
+                            child: Text(choice.label),
+                          ),
+                      ],
+                      onChanged: (value) => setDialogState(
+                        () => containerTemplateId = value ?? '',
+                      ),
+                    ),
+                    if (containerTemplateHelp != null) ...[
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          containerTemplateHelp!,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                              ),
+                        ),
+                      ),
+                    ],
+                  ],
                   if (showImageUrl) ...[
                     const SizedBox(height: 12),
                     TextField(
@@ -393,6 +452,9 @@ Future<CatalogItemDialogResult?> showCatalogItemDialog({
       description:
           showDescription ? _emptyToNull(descriptionController!.text) : null,
       imageUrl: showImageUrl ? _emptyToNull(imageUrlController!.text) : null,
+      containerTemplateId: showContainerTemplate
+          ? _emptyToNull(containerTemplateId)
+          : null,
     );
   } finally {
     nameController.dispose();

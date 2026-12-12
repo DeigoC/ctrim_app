@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
-import '../../../firebase/db_managers/event_db_manager.dart';
 import '../../../firebase/db_managers/season_programme_db_manager.dart';
 import '../../../models/event/event_head.dart';
 import '../../../models/post_tag.dart';
@@ -13,6 +12,7 @@ import '../../../src/localization/app_localizations.dart';
 import '../../../utility/app_context.dart';
 import '../../../utility/dialog_manager.dart';
 import '../../../utility/season_programme_posts.dart';
+import '../../../utility/season_programme_wiring.dart';
 import '../../../widgets/common/load_progress_body.dart';
 import '../../../widgets/responsive_content.dart';
 import 'season_programme_fields.dart';
@@ -47,7 +47,12 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
   bool _allowPop = false;
   Object? _error;
   List<EventHead> _years = const [];
+  List<EventHead> _seasonCandidates = const [];
+  List<EventHead> _eventTypes = const [];
   String? _yearId;
+  String? _seasonPostId;
+  String? _autoTitle;
+  bool _attachSeason = false;
   DateTime? _start;
   DateTime? _end;
   late List<SeasonProgrammeLine> _lines;
@@ -57,13 +62,7 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
     super.initState();
     _lines = [
       for (final line in widget.package.lines)
-        SeasonProgrammeLine(
-          postTagId: line.postTagId,
-          dayTemplateId: line.dayTemplateId,
-          daysOfWeek: line.daysOfWeek,
-          horizonWeeks: line.horizonWeeks,
-          enabled: line.enabled,
-        ),
+        line.copy(includeEventTypePost: false),
     ];
     _loadYears();
   }
@@ -81,11 +80,8 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
       return;
     }
     try {
-      final metadata = await EventSupplementalDBManager(rootId).fetchMetadata();
-      final heads = await EventHeadDBManager()
-          .fetchExistingHeadsFromList(metadata.childrenPostIDs);
-      final years = heads.where((head) => head.isPeriodParent).toList()
-        ..sort((a, b) => a.title.compareTo(b.title));
+      final heads = await SeasonProgrammePosts.childHeads(rootId);
+      final years = heads.where((head) => head.isPeriodParent).toList();
       if (!mounted) return;
       setState(() {
         _years = years;
@@ -99,6 +95,86 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
         _loading = false;
       });
     }
+  }
+
+  Future<void> _loadSeasonCandidates(String yearId) async {
+    try {
+      final candidates = await SeasonProgrammePosts.attachCandidates(yearId);
+      if (!mounted || _yearId != yearId) return;
+      setState(() => _seasonCandidates = candidates);
+    } catch (e, stack) {
+      debugPrint('Failed to load season posts: $e\n$stack');
+    }
+  }
+
+  Future<void> _loadEventTypes(String seasonPostId) async {
+    try {
+      final heads = await SeasonProgrammePosts.attachCandidates(seasonPostId);
+      if (!mounted || _seasonPostId != seasonPostId) return;
+      setState(() {
+        _eventTypes = heads;
+        final ids = heads.map((head) => head.id).toSet();
+        for (final line in _lines) {
+          final id = line.eventTypePostId;
+          if (id != null && !ids.contains(id)) line.setEventTypePostId(null);
+        }
+      });
+    } catch (e, stack) {
+      debugPrint('Failed to load event-type posts: $e\n$stack');
+    }
+  }
+
+  void _setSeasonChoice(SeasonPostChoice choice) {
+    final attach = choice == SeasonPostChoice.attach;
+    setState(() {
+      _attachSeason = attach;
+      _dirty = true;
+      if (!attach) {
+        _seasonPostId = null;
+        _eventTypes = const [];
+        for (final line in _lines) {
+          line.setEventTypePostId(null);
+        }
+      }
+    });
+    final yearId = _yearId;
+    if (attach && yearId != null) _loadSeasonCandidates(yearId);
+  }
+
+  void _onYear(String? yearId) {
+    setState(() {
+      _yearId = yearId;
+      _seasonPostId = null;
+      _seasonCandidates = const [];
+      _eventTypes = const [];
+      _dirty = true;
+      for (final line in _lines) {
+        line.setEventTypePostId(null);
+      }
+    });
+    if (yearId != null && _attachSeason) _loadSeasonCandidates(yearId);
+  }
+
+  void _onSeasonPost(String? postId) {
+    EventHead? head;
+    for (final candidate in _seasonCandidates) {
+      if (candidate.id == postId) head = candidate;
+    }
+    setState(() {
+      _seasonPostId = postId;
+      _eventTypes = const [];
+      _dirty = true;
+      if (head != null) {
+        final next = SeasonProgrammeWiring.titleAfterAttach(
+          typedTitle: _title.text,
+          postTitle: head.title,
+          previousAutoTitle: _autoTitle,
+        );
+        _autoTitle = head.title.trim();
+        if (next != _title.text) _title.text = next;
+      }
+    });
+    if (postId != null && postId.isNotEmpty) _loadEventTypes(postId);
   }
 
   Future<void> _pickDate({required bool start}) async {
@@ -156,15 +232,21 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
           takenTagIds: taken,
           enabledLabel: l10n.seasonProgrammesCreatingDates,
           existing: existing,
+          eventTypeCandidates:
+              _attachSeason && _seasonPostId != null ? _eventTypes : null,
         ),
       ),
     );
   }
 
   String? _validationMessage(AppLocalizations l10n) {
-    if (_title.text.trim().isEmpty) return l10n.seasonProgrammesNeedTitle;
-    if (_yearId == null || _yearId!.isEmpty)
+    if (_yearId == null || _yearId!.isEmpty) {
       return l10n.seasonProgrammesNeedYear;
+    }
+    if (_attachSeason && (_seasonPostId == null || _seasonPostId!.isEmpty)) {
+      return l10n.seasonProgrammesNeedSeasonPost;
+    }
+    if (_title.text.trim().isEmpty) return l10n.seasonProgrammesNeedTitle;
     if (_start == null || _end == null) return l10n.seasonProgrammesChooseDate;
     if (_end!.isBefore(_start!)) return l10n.seasonProgrammesBadDates;
     if (!_lines.any((line) => line.enabled)) {
@@ -175,6 +257,16 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
 
   Future<void> _create() async {
     final l10n = AppLocalizations.of(context)!;
+    if (_attachSeason && _title.text.trim().isEmpty) {
+      for (final candidate in _seasonCandidates) {
+        if (candidate.id != _seasonPostId) continue;
+        final title = candidate.title.trim();
+        if (title.isEmpty) break;
+        _title.text = title;
+        _autoTitle = title;
+        break;
+      }
+    }
     final message = _validationMessage(l10n);
     if (message != null) {
       DialogManager.showSnackBar(
@@ -191,29 +283,50 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
       errorDescription: (error) => error is StateError
           ? error.message
           : l10n.seasonProgrammesCreateFailed,
-      action: () => _write(appContext, l10n.seasonProgrammesOverlap),
+      action: () => _write(appContext, l10n),
     );
     if (saved && mounted) _pop(true);
   }
 
-  Future<void> _write(AppContext appContext, String overlapMessage) async {
+  Future<void> _write(AppContext appContext, AppLocalizations l10n) async {
     final existing = await _db.fetchForLocation(widget.package.id);
-    final draft = _draft(seasonPostId: null);
+    final draft = _draft(seasonPostId: _attachSeason ? _seasonPostId : null);
     for (final other in existing) {
-      if (draft.overlaps(other)) throw StateError(overlapMessage);
+      if (draft.overlaps(other)) {
+        throw StateError(l10n.seasonProgrammesOverlap);
+      }
     }
 
     String? seasonPostId;
     try {
-      seasonPostId = await SeasonProgrammePosts.createContainer(
-        appContext: appContext,
-        authorUserId: widget.authorUserId,
-        title: _title.text.trim(),
-        location: widget.package.location,
-        parentId: _yearId,
-      );
+      if (_attachSeason) {
+        final refusal = await SeasonProgrammePosts.refusalFor(
+          postId: _seasonPostId!,
+          requiredParentId: _yearId!,
+        );
+        final message = seasonAttachMessage(l10n, refusal, eventType: false);
+        if (message != null) throw StateError(message);
+        seasonPostId = _seasonPostId;
+      } else {
+        seasonPostId = await SeasonProgrammePosts.createContainer(
+          appContext: appContext,
+          authorUserId: widget.authorUserId,
+          title: _title.text.trim(),
+          location: widget.package.location,
+          parentId: _yearId,
+        );
+      }
       for (final line in _lines) {
         if (!line.enabled) continue;
+        if (line.hasEventTypePost) {
+          final refusal = await SeasonProgrammePosts.refusalFor(
+            postId: line.eventTypePostId!,
+            requiredParentId: seasonPostId,
+          );
+          final message = seasonAttachMessage(l10n, refusal, eventType: true);
+          if (message != null) throw StateError(message);
+          continue;
+        }
         final eventTypeId = await SeasonProgrammePosts.createEventType(
           appContext: appContext,
           authorUserId: widget.authorUserId,
@@ -322,39 +435,57 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
                             onChanged: (_) => _dirty = true,
                           ),
                           const SizedBox(height: 16),
-                          DropdownButtonFormField<String>(
-                            key: ValueKey('year-$yearValue'),
-                            initialValue: yearValue,
-                            decoration: seasonFieldDecoration(
-                              l10n.seasonProgrammesYear,
-                              icon: Icons.calendar_view_month_outlined,
-                            ),
-                            items: [
-                              for (final year in _years)
-                                DropdownMenuItem(
-                                  value: year.id,
-                                  child: Text(
-                                    year.title.trim().isEmpty
-                                        ? year.id
-                                        : year.title,
-                                  ),
-                                ),
-                            ],
-                            onChanged: (value) => setState(() {
-                              _yearId = value;
-                              _dirty = true;
-                            }),
+                          SeasonHeadDropdown(
+                            label: l10n.seasonProgrammesYear,
+                            heads: _years,
+                            value: yearValue,
+                            icon: Icons.calendar_view_month_outlined,
+                            onChanged: _onYear,
                           ),
+                          const SizedBox(height: 20),
+                          Text(
+                            l10n.seasonProgrammesSeasonPost,
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                          const SizedBox(height: 8),
+                          SeasonCreateOrAttach(
+                            attach: _attachSeason,
+                            createLabel: l10n.seasonProgrammesCreatePost,
+                            attachLabel: l10n.seasonProgrammesAttachPost,
+                            onChanged: _setSeasonChoice,
+                          ),
+                          if (_attachSeason) ...[
+                            const SizedBox(height: 12),
+                            Text(l10n.seasonProgrammesAttachKeepsChildren),
+                            const SizedBox(height: 12),
+                            if (_seasonCandidates.isEmpty)
+                              Text(l10n.seasonProgrammesNoSeasonChildren)
+                            else
+                              SeasonHeadDropdown(
+                                label: l10n.seasonProgrammesSeasonPost,
+                                heads: _seasonCandidates,
+                                value: _seasonPostId,
+                                onChanged: _onSeasonPost,
+                              ),
+                          ],
                           const SizedBox(height: 16),
-                          _DateButton(
+                          SeasonDateButton(
                             label: l10n.seasonProgrammesStart,
                             value: _start == null
                                 ? l10n.seasonProgrammesChooseDate
                                 : _dates.format(_start!),
                             onPressed: () => _pickDate(start: true),
                           ),
+                          const SizedBox(height: 8),
+                          Text(
+                            l10n.seasonProgrammesWinterHelp,
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyMedium
+                                ?.copyWith(color: colorScheme.onSurfaceVariant),
+                          ),
                           const SizedBox(height: 12),
-                          _DateButton(
+                          SeasonDateButton(
                             label: l10n.seasonProgrammesEnd,
                             value: _end == null
                                 ? l10n.seasonProgrammesChooseDate
@@ -387,21 +518,15 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
                               ),
                               enabled: _lines[index].enabled,
                               editTooltip: l10n.seasonProgrammesEditService,
-                              removeLabel: _lines[index].hasEventTypePost
-                                  ? null
-                                  : l10n.seasonProgrammesRemove,
+                              removeLabel: l10n.seasonProgrammesRemove,
                               onEdit: () => _editLine(index),
-                              onRemove: _lines[index].hasEventTypePost
-                                  ? null
-                                  : () => setState(() {
-                                        _lines = [
-                                          for (var i = 0;
-                                              i < _lines.length;
-                                              i++)
-                                            if (i != index) _lines[i],
-                                        ];
-                                        _dirty = true;
-                                      }),
+                              onRemove: () => setState(() {
+                                _lines = [
+                                  for (var i = 0; i < _lines.length; i++)
+                                    if (i != index) _lines[i],
+                                ];
+                                _dirty = true;
+                              }),
                               onEnabled: (enabled) => setState(() {
                                 _lines[index].setEnabled(enabled);
                                 _dirty = true;
@@ -422,38 +547,6 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
                         ],
                       ],
                     ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DateButton extends StatelessWidget {
-  const _DateButton({
-    required this.label,
-    required this.value,
-    required this.onPressed,
-  });
-
-  final String label;
-  final String value;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return OutlinedButton(
-      onPressed: onPressed,
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label, style: Theme.of(context).textTheme.labelLarge),
-              Text(value),
-            ],
-          ),
         ),
       ),
     );

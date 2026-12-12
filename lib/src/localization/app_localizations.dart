@@ -6205,7 +6205,7 @@ abstract class AppLocalizations {
   /// Intro on the season programmes hub
   ///
   /// In en, this message translates to:
-  /// **'Set the default services for a location, then open a season. Dated posts are added on their own until the season ends.'**
+  /// **'Set the default services for a location, then open a season. You can create the season post or attach one that already exists. Dated posts are added on their own until the season ends.'**
   String get seasonProgrammesIntro;
 
   /// Empty state title when there are no locations to programme
@@ -6549,6 +6549,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open'**
   String get seasonProgrammesOpen;
+
+  /// Optional template that creates the undated event-type post
+  ///
+  /// In en, this message translates to:
+  /// **'Container template'**
+  String get seasonProgrammesContainerTemplate;
+
+  /// Explains the line's container template override
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Overrides the template on the post tag. Leave this empty to use the tag\'s template, or the tag name when that is empty too.'**
+  String get seasonProgrammesContainerTemplateHelp;
+
+  /// Clears a line's container template override
+  ///
+  /// In en, this message translates to:
+  /// **'Use the post tag\'s template'**
+  String get seasonProgrammesTagDefault;
+
+  /// Start date can fall in the year before the year post
+  ///
+  /// In en, this message translates to:
+  /// **'A winter season can start in December of the previous year. The year post is only where this season is filed.'**
+  String get seasonProgrammesWinterHelp;
+
+  /// The undated post this season is filed as
+  ///
+  /// In en, this message translates to:
+  /// **'Season post'**
+  String get seasonProgrammesSeasonPost;
+
+  /// Create a season or event-type post instead of attaching one
+  ///
+  /// In en, this message translates to:
+  /// **'Create new'**
+  String get seasonProgrammesCreatePost;
+
+  /// Link a season or event-type post that already exists
+  ///
+  /// In en, this message translates to:
+  /// **'Attach existing'**
+  String get seasonProgrammesAttachPost;
+
+  /// Shown when a year has nothing that can be attached as the season
+  ///
+  /// In en, this message translates to:
+  /// **'This year has no undated period posts to attach. Create the season post, or add one under the year first.'**
+  String get seasonProgrammesNoSeasonChildren;
+
+  /// Attach mode needs a post
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the season post to attach.'**
+  String get seasonProgrammesNeedSeasonPost;
+
+  /// Attach target is missing
+  ///
+  /// In en, this message translates to:
+  /// **'That post could not be found.'**
+  String get seasonProgrammesAttachRefusedMissing;
+
+  /// Attach target is dated or not a period parent
+  ///
+  /// In en, this message translates to:
+  /// **'Only an undated period post can be attached.'**
+  String get seasonProgrammesAttachRefusedKind;
+
+  /// Season post parent is not the chosen year
+  ///
+  /// In en, this message translates to:
+  /// **'That post is not under the chosen year. Open it and set Related so it sits under that year, then try again.'**
+  String get seasonProgrammesAttachRefusedParent;
+
+  /// Event-type post parent is not the season post
+  ///
+  /// In en, this message translates to:
+  /// **'That post is not under this season. Open it and set Related so it sits under the season post, then try again.'**
+  String get seasonProgrammesAttachRefusedEventParent;
+
+  /// Create or attach the container for one service
+  ///
+  /// In en, this message translates to:
+  /// **'Event-type post'**
+  String get seasonProgrammesEventTypePost;
+
+  /// Nothing to attach as an event-type container
+  ///
+  /// In en, this message translates to:
+  /// **'No undated period posts under this season yet.'**
+  String get seasonProgrammesNoEventTypes;
+
+  /// An event-type link that is not one of the season's undated children
+  ///
+  /// In en, this message translates to:
+  /// **'The current post is not in this list. It stays linked until you choose another or create a new one.'**
+  String get seasonProgrammesEventTypeKept;
+
+  /// Attach mode on a service needs a post under the season
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the event-type post to attach.'**
+  String get seasonProgrammesNeedEventType;
+
+  /// Attach does not move or rewrite dated children
+  ///
+  /// In en, this message translates to:
+  /// **'Attaching leaves dates already on that post as they are.'**
+  String get seasonProgrammesAttachKeepsChildren;
+
+  /// Changing templates does not rewrite existing dated posts
+  ///
+  /// In en, this message translates to:
+  /// **'A new day template applies to dates created from now on. Dates already on the post stay.'**
+  String get seasonProgrammesTemplateFutureOnly;
+
+  /// Opens the season wiring editor
+  ///
+  /// In en, this message translates to:
+  /// **'Edit season'**
+  String get seasonProgrammesEditSeason;
+
+  /// Saves year, dates, and which posts are linked
+  ///
+  /// In en, this message translates to:
+  /// **'Save season'**
+  String get seasonProgrammesSaveSeason;
+
+  /// Changing the season post does not move event-type lines
+  ///
+  /// In en, this message translates to:
+  /// **'Services stay linked to their current posts. Open a service to attach a post under this season.'**
+  String get seasonProgrammesSeasonMoved;
+
+  /// Leave the linked season post as it is
+  ///
+  /// In en, this message translates to:
+  /// **'Keep current'**
+  String get seasonProgrammesKeepSeasonPost;
+
+  /// Optional default template for a season event-type post
+  ///
+  /// In en, this message translates to:
+  /// **'Container template'**
+  String get managePostTagsContainerTemplate;
+
+  /// Explains the post tag container template
+  ///
+  /// In en, this message translates to:
+  /// **'Used when a season creates this tag\'s event-type post. Empty uses the tag name. A season service can override this.'**
+  String get managePostTagsContainerTemplateHelp;
+
+  /// Clears the post tag's container template
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get managePostTagsContainerTemplateNone;
 }
 
 class _AppLocalizationsDelegate

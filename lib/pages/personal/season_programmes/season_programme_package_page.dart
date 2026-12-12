@@ -51,13 +51,7 @@ class _SeasonProgrammePackagePageState
     _rootId = widget.package?.locationRootPostId;
     _lines = [
       for (final line in widget.package?.lines ?? const <SeasonProgrammeLine>[])
-        SeasonProgrammeLine(
-          postTagId: line.postTagId,
-          dayTemplateId: line.dayTemplateId,
-          daysOfWeek: line.daysOfWeek,
-          horizonWeeks: line.horizonWeeks,
-          enabled: line.enabled,
-        ),
+        line.copy(includeEventTypePost: false),
     ];
     _loadParents();
   }

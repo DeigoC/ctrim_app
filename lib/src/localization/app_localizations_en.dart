@@ -3531,7 +3531,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seasonProgrammesIntro =>
-      'Set the default services for a location, then open a season. Dated posts are added on their own until the season ends.';
+      'Set the default services for a location, then open a season. You can create the season post or attach one that already exists. Dated posts are added on their own until the season ends.';
 
   @override
   String get seasonProgrammesEmptyTitle => 'No locations yet';
@@ -3744,4 +3744,97 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seasonProgrammesOpen => 'Open';
+
+  @override
+  String get seasonProgrammesContainerTemplate => 'Container template';
+
+  @override
+  String get seasonProgrammesContainerTemplateHelp =>
+      'Optional. Overrides the template on the post tag. Leave this empty to use the tag\'s template, or the tag name when that is empty too.';
+
+  @override
+  String get seasonProgrammesTagDefault => 'Use the post tag\'s template';
+
+  @override
+  String get seasonProgrammesWinterHelp =>
+      'A winter season can start in December of the previous year. The year post is only where this season is filed.';
+
+  @override
+  String get seasonProgrammesSeasonPost => 'Season post';
+
+  @override
+  String get seasonProgrammesCreatePost => 'Create new';
+
+  @override
+  String get seasonProgrammesAttachPost => 'Attach existing';
+
+  @override
+  String get seasonProgrammesNoSeasonChildren =>
+      'This year has no undated period posts to attach. Create the season post, or add one under the year first.';
+
+  @override
+  String get seasonProgrammesNeedSeasonPost =>
+      'Choose the season post to attach.';
+
+  @override
+  String get seasonProgrammesAttachRefusedMissing =>
+      'That post could not be found.';
+
+  @override
+  String get seasonProgrammesAttachRefusedKind =>
+      'Only an undated period post can be attached.';
+
+  @override
+  String get seasonProgrammesAttachRefusedParent =>
+      'That post is not under the chosen year. Open it and set Related so it sits under that year, then try again.';
+
+  @override
+  String get seasonProgrammesAttachRefusedEventParent =>
+      'That post is not under this season. Open it and set Related so it sits under the season post, then try again.';
+
+  @override
+  String get seasonProgrammesEventTypePost => 'Event-type post';
+
+  @override
+  String get seasonProgrammesNoEventTypes =>
+      'No undated period posts under this season yet.';
+
+  @override
+  String get seasonProgrammesEventTypeKept =>
+      'The current post is not in this list. It stays linked until you choose another or create a new one.';
+
+  @override
+  String get seasonProgrammesNeedEventType =>
+      'Choose the event-type post to attach.';
+
+  @override
+  String get seasonProgrammesAttachKeepsChildren =>
+      'Attaching leaves dates already on that post as they are.';
+
+  @override
+  String get seasonProgrammesTemplateFutureOnly =>
+      'A new day template applies to dates created from now on. Dates already on the post stay.';
+
+  @override
+  String get seasonProgrammesEditSeason => 'Edit season';
+
+  @override
+  String get seasonProgrammesSaveSeason => 'Save season';
+
+  @override
+  String get seasonProgrammesSeasonMoved =>
+      'Services stay linked to their current posts. Open a service to attach a post under this season.';
+
+  @override
+  String get seasonProgrammesKeepSeasonPost => 'Keep current';
+
+  @override
+  String get managePostTagsContainerTemplate => 'Container template';
+
+  @override
+  String get managePostTagsContainerTemplateHelp =>
+      'Used when a season creates this tag\'s event-type post. Empty uses the tag name. A season service can override this.';
+
+  @override
+  String get managePostTagsContainerTemplateNone => 'None';
 }

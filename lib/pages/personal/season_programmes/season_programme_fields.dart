@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../../models/event/event_head.dart';
 import '../../../models/post_tag.dart';
 import '../../../models/post_template.dart';
 import '../../../models/season_programme.dart';
+import '../../../src/localization/app_localizations.dart';
 import '../../../utility/bulk_post_dates.dart';
+import '../../../utility/season_programme_wiring.dart';
 
 InputDecoration seasonFieldDecoration(
   String label, {
@@ -44,6 +47,28 @@ String seasonLineSummary({
     weeksLabel,
   ];
   return parts.join(' · ');
+}
+
+String seasonHeadLabel(EventHead head) {
+  final title = head.title.trim();
+  return title.isEmpty ? head.id : title;
+}
+
+String? seasonAttachMessage(
+  AppLocalizations l10n,
+  SeasonAttachRefusal? refusal, {
+  required bool eventType,
+}) {
+  if (refusal == null) return null;
+  return switch (refusal) {
+    SeasonAttachRefusal.missing => l10n.seasonProgrammesAttachRefusedMissing,
+    SeasonAttachRefusal.dated ||
+    SeasonAttachRefusal.notPeriodParent =>
+      l10n.seasonProgrammesAttachRefusedKind,
+    SeasonAttachRefusal.wrongParent => eventType
+        ? l10n.seasonProgrammesAttachRefusedEventParent
+        : l10n.seasonProgrammesAttachRefusedParent,
+  };
 }
 
 String seasonTagName(List<PostTag> tags, String id) {
@@ -152,6 +177,127 @@ class SeasonServiceCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class SeasonDateButton extends StatelessWidget {
+  const SeasonDateButton({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onPressed,
+  });
+
+  final String label;
+  final String value;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton(
+      onPressed: onPressed,
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: Theme.of(context).textTheme.labelLarge),
+              Text(value),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Create a post, or attach one that already exists.
+class SeasonCreateOrAttach extends StatelessWidget {
+  const SeasonCreateOrAttach({
+    super.key,
+    required this.attach,
+    required this.createLabel,
+    required this.attachLabel,
+    required this.onChanged,
+    this.keepLabel,
+    this.keep = false,
+  });
+
+  final bool attach;
+  final bool keep;
+  final String createLabel;
+  final String attachLabel;
+  final String? keepLabel;
+  final ValueChanged<SeasonPostChoice> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final choice = keep
+        ? SeasonPostChoice.keep
+        : attach
+            ? SeasonPostChoice.attach
+            : SeasonPostChoice.create;
+    final colorScheme = Theme.of(context).colorScheme;
+    ChoiceChip chip(SeasonPostChoice value, String label) {
+      return ChoiceChip(
+        label: Text(label),
+        selected: choice == value,
+        showCheckmark: false,
+        selectedColor: colorScheme.primaryContainer,
+        onSelected: (_) => onChanged(value),
+      );
+    }
+
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        if (keepLabel != null) chip(SeasonPostChoice.keep, keepLabel!),
+        chip(SeasonPostChoice.create, createLabel),
+        chip(SeasonPostChoice.attach, attachLabel),
+      ],
+    );
+  }
+}
+
+enum SeasonPostChoice { keep, create, attach }
+
+class SeasonHeadDropdown extends StatelessWidget {
+  const SeasonHeadDropdown({
+    super.key,
+    required this.label,
+    required this.heads,
+    required this.value,
+    required this.onChanged,
+    this.helper,
+    this.icon = Icons.account_tree_outlined,
+  });
+
+  final String label;
+  final String? helper;
+  final IconData icon;
+  final List<EventHead> heads;
+  final String? value;
+  final ValueChanged<String?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = heads.any((head) => head.id == value) ? value : null;
+    return DropdownButtonFormField<String>(
+      key: ValueKey('$label-$selected'),
+      initialValue: selected,
+      decoration: seasonFieldDecoration(label, helper: helper, icon: icon),
+      items: [
+        for (final head in heads)
+          DropdownMenuItem(
+            value: head.id,
+            child: Text(seasonHeadLabel(head)),
+          ),
+      ],
+      onChanged: onChanged,
     );
   }
 }

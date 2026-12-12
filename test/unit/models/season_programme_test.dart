@@ -93,6 +93,33 @@ void main() {
       expect(line.horizonWeeks, SeasonProgrammeLine.maxHorizonWeeks);
     });
 
+    test('container template override is omitted when blank', () {
+      final line = SeasonProgrammeLine(
+        postTagId: 'tag-sun',
+        containerTemplateId: '  ',
+        dayTemplateId: 'template',
+      );
+      final stored = line.toJson(includeEventTypePost: false);
+
+      expect(line.containerTemplateId, isNull);
+      expect(stored.containsKey('ContainerTemplateId'), isFalse);
+
+      line.setContainerTemplateId(' container ');
+      expect(line.containerTemplateId, 'container');
+      expect(
+        line.copy(includeEventTypePost: false).containerTemplateId,
+        'container',
+      );
+      expect(line.toJson()['ContainerTemplateId'], 'container');
+
+      final mapped = SeasonProgrammeLine.fromMap({
+        'PostTagId': 'tag-sun',
+        'ContainerTemplateId': ' container ',
+        'DayTemplateId': 'template',
+      });
+      expect(mapped.containerTemplateId, 'container');
+    });
+
     test('toJson can omit the event-type post', () {
       final line = _sundayLine();
       expect(line.toJson().containsKey('EventTypePostId'), isTrue);

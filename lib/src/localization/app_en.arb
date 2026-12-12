@@ -4558,7 +4558,7 @@
   "@seasonProgrammesTitle": {
     "description": "Title of the season programmes hub"
   },
-  "seasonProgrammesIntro": "Set the default services for a location, then open a season. Dated posts are added on their own until the season ends.",
+  "seasonProgrammesIntro": "Set the default services for a location, then open a season. You can create the season post or attach one that already exists. Dated posts are added on their own until the season ends.",
   "@seasonProgrammesIntro": {
     "description": "Intro on the season programmes hub"
   },
@@ -4801,5 +4801,109 @@
   "seasonProgrammesOpen": "Open",
   "@seasonProgrammesOpen": {
     "description": "Opens one season from the location list"
+  },
+  "seasonProgrammesContainerTemplate": "Container template",
+  "@seasonProgrammesContainerTemplate": {
+    "description": "Optional template that creates the undated event-type post"
+  },
+  "seasonProgrammesContainerTemplateHelp": "Optional. Overrides the template on the post tag. Leave this empty to use the tag's template, or the tag name when that is empty too.",
+  "@seasonProgrammesContainerTemplateHelp": {
+    "description": "Explains the line's container template override"
+  },
+  "seasonProgrammesTagDefault": "Use the post tag's template",
+  "@seasonProgrammesTagDefault": {
+    "description": "Clears a line's container template override"
+  },
+  "seasonProgrammesWinterHelp": "A winter season can start in December of the previous year. The year post is only where this season is filed.",
+  "@seasonProgrammesWinterHelp": {
+    "description": "Start date can fall in the year before the year post"
+  },
+  "seasonProgrammesSeasonPost": "Season post",
+  "@seasonProgrammesSeasonPost": {
+    "description": "The undated post this season is filed as"
+  },
+  "seasonProgrammesCreatePost": "Create new",
+  "@seasonProgrammesCreatePost": {
+    "description": "Create a season or event-type post instead of attaching one"
+  },
+  "seasonProgrammesAttachPost": "Attach existing",
+  "@seasonProgrammesAttachPost": {
+    "description": "Link a season or event-type post that already exists"
+  },
+  "seasonProgrammesNoSeasonChildren": "This year has no undated period posts to attach. Create the season post, or add one under the year first.",
+  "@seasonProgrammesNoSeasonChildren": {
+    "description": "Shown when a year has nothing that can be attached as the season"
+  },
+  "seasonProgrammesNeedSeasonPost": "Choose the season post to attach.",
+  "@seasonProgrammesNeedSeasonPost": {
+    "description": "Attach mode needs a post"
+  },
+  "seasonProgrammesAttachRefusedMissing": "That post could not be found.",
+  "@seasonProgrammesAttachRefusedMissing": {
+    "description": "Attach target is missing"
+  },
+  "seasonProgrammesAttachRefusedKind": "Only an undated period post can be attached.",
+  "@seasonProgrammesAttachRefusedKind": {
+    "description": "Attach target is dated or not a period parent"
+  },
+  "seasonProgrammesAttachRefusedParent": "That post is not under the chosen year. Open it and set Related so it sits under that year, then try again.",
+  "@seasonProgrammesAttachRefusedParent": {
+    "description": "Season post parent is not the chosen year"
+  },
+  "seasonProgrammesAttachRefusedEventParent": "That post is not under this season. Open it and set Related so it sits under the season post, then try again.",
+  "@seasonProgrammesAttachRefusedEventParent": {
+    "description": "Event-type post parent is not the season post"
+  },
+  "seasonProgrammesEventTypePost": "Event-type post",
+  "@seasonProgrammesEventTypePost": {
+    "description": "Create or attach the container for one service"
+  },
+  "seasonProgrammesNoEventTypes": "No undated period posts under this season yet.",
+  "@seasonProgrammesNoEventTypes": {
+    "description": "Nothing to attach as an event-type container"
+  },
+  "seasonProgrammesEventTypeKept": "The current post is not in this list. It stays linked until you choose another or create a new one.",
+  "@seasonProgrammesEventTypeKept": {
+    "description": "An event-type link that is not one of the season's undated children"
+  },
+  "seasonProgrammesNeedEventType": "Choose the event-type post to attach.",
+  "@seasonProgrammesNeedEventType": {
+    "description": "Attach mode on a service needs a post under the season"
+  },
+  "seasonProgrammesAttachKeepsChildren": "Attaching leaves dates already on that post as they are.",
+  "@seasonProgrammesAttachKeepsChildren": {
+    "description": "Attach does not move or rewrite dated children"
+  },
+  "seasonProgrammesTemplateFutureOnly": "A new day template applies to dates created from now on. Dates already on the post stay.",
+  "@seasonProgrammesTemplateFutureOnly": {
+    "description": "Changing templates does not rewrite existing dated posts"
+  },
+  "seasonProgrammesEditSeason": "Edit season",
+  "@seasonProgrammesEditSeason": {
+    "description": "Opens the season wiring editor"
+  },
+  "seasonProgrammesSaveSeason": "Save season",
+  "@seasonProgrammesSaveSeason": {
+    "description": "Saves year, dates, and which posts are linked"
+  },
+  "seasonProgrammesSeasonMoved": "Services stay linked to their current posts. Open a service to attach a post under this season.",
+  "@seasonProgrammesSeasonMoved": {
+    "description": "Changing the season post does not move event-type lines"
+  },
+  "seasonProgrammesKeepSeasonPost": "Keep current",
+  "@seasonProgrammesKeepSeasonPost": {
+    "description": "Leave the linked season post as it is"
+  },
+  "managePostTagsContainerTemplate": "Container template",
+  "@managePostTagsContainerTemplate": {
+    "description": "Optional default template for a season event-type post"
+  },
+  "managePostTagsContainerTemplateHelp": "Used when a season creates this tag's event-type post. Empty uses the tag name. A season service can override this.",
+  "@managePostTagsContainerTemplateHelp": {
+    "description": "Explains the post tag container template"
+  },
+  "managePostTagsContainerTemplateNone": "None",
+  "@managePostTagsContainerTemplateNone": {
+    "description": "Clears the post tag's container template"
   }
 }

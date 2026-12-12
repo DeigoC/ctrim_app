@@ -1,11 +1,14 @@
 import 'package:flutter/foundation.dart';
 
 import '../firebase/db_managers/event_db_manager.dart';
+import '../models/event/event_head.dart';
 import '../models/post_tag.dart';
 import '../models/post_template.dart';
 import '../models/season_programme.dart';
 import 'app_context.dart';
 import 'event_context.dart';
+import 'post_template_mapper.dart';
+import 'season_programme_wiring.dart';
 
 /// Undated period-parent posts the season wizard and mid-season editor create.
 ///
@@ -34,9 +37,33 @@ class SeasonProgrammePosts {
     eventContext.program.setAddress('');
     eventContext.program.setMapLink('');
 
-    final newId = await eventContext.addNewPost(
+    return publish(
+      appContext: appContext,
+      eventContext: eventContext,
+      authorUserId: authorUserId,
       title: title,
       subtitle: '',
+      location: location,
+      parentId: parentId,
+    );
+  }
+
+  /// Writes [eventContext] as an undated container and links it under [parentId].
+  ///
+  /// No push and no personal activity line. The parent still gets a related-post
+  /// log, matching a container created by hand.
+  static Future<String> publish({
+    required AppContext appContext,
+    required EventContext eventContext,
+    required String authorUserId,
+    required String title,
+    required String subtitle,
+    required String location,
+    String? parentId,
+  }) async {
+    final newId = await eventContext.addNewPost(
+      title: title,
+      subtitle: subtitle,
       uid: authorUserId,
       location: location,
       recordActivity: false,
@@ -77,7 +104,57 @@ class SeasonProgrammePosts {
     return newId;
   }
 
-  /// Event-type title is the post tag name. Location comes from the day template.
+  /// Children of [parentId], title order. Missing children are skipped.
+  static Future<List<EventHead>> childHeads(final String parentId) async {
+    final id = parentId.trim();
+    if (id.isEmpty) return const [];
+    final metadata = await EventSupplementalDBManager(id).fetchMetadata();
+    final heads = await EventHeadDBManager()
+        .fetchExistingHeadsFromList(metadata.childrenPostIDs);
+    heads.sort((a, b) => a.title.compareTo(b.title));
+    return heads;
+  }
+
+  /// Undated period parents under [parentId]. These are the attach choices.
+  static Future<List<EventHead>> attachCandidates(final String parentId) async {
+    final heads = await childHeads(parentId);
+    return [
+      for (final head in heads)
+        if (SeasonProgrammeWiring.canListForAttach(
+          isPeriodParent: head.isPeriodParent,
+          hasEventDate: head.hasEventDate,
+        ))
+          head,
+    ];
+  }
+
+  /// Refuses a post that is dated, not a period parent, or filed under
+  /// another parent. Does not change the post.
+  static Future<SeasonAttachRefusal?> refusalFor({
+    required String postId,
+    required String requiredParentId,
+  }) async {
+    final head = await EventHeadDBManager().fetchHeadIfExists(postId);
+    if (head == null) return SeasonAttachRefusal.missing;
+    try {
+      final metadata = await EventSupplementalDBManager(postId).fetchMetadata();
+      return SeasonProgrammeWiring.refusal(
+        isPeriodParent: head.isPeriodParent,
+        hasEventDate: head.hasEventDate,
+        parentId: metadata.parentID,
+        requiredParentId: requiredParentId,
+      );
+    } catch (e, stack) {
+      debugPrint('Season attach check failed: $e\n$stack');
+      return SeasonAttachRefusal.missing;
+    }
+  }
+
+  /// Event-type container from the resolved template, or the tag-name shell.
+  ///
+  /// Location comes from the container template when it has one, otherwise
+  /// the day template. Dated children already on an attached post are not
+  /// touched; this method only creates.
   static Future<String> createEventType({
     required AppContext appContext,
     required String authorUserId,
@@ -87,26 +164,65 @@ class SeasonProgrammePosts {
     required List<PostTag> tags,
     required List<PostTemplate> templates,
   }) async {
-    final tagName = _tagName(tags, line.postTagId);
-    final template = _template(templates, line.dayTemplateId);
-    final location = template == null || template.location.trim().isEmpty
-        ? fallbackLocation
-        : template.location.trim();
-    return createContainer(
+    final tag = _tag(tags, line.postTagId);
+    final day = _template(templates, line.dayTemplateId);
+    final resolved = SeasonProgrammeWiring.resolveContainerTemplateId(
+      lineOverride: line.containerTemplateId,
+      tagDefault: tag?.containerTemplateId,
+    );
+    final container =
+        resolved == null ? null : _template(templates, resolved);
+    final title = SeasonProgrammeWiring.containerTitle(
+      tagName: tag?.name ?? '',
+      templateTitle: container?.title,
+    );
+    final location = SeasonProgrammeWiring.containerLocation(
+      containerLocation: container?.location,
+      dayLocation: day?.location,
+      fallback: fallbackLocation,
+    );
+    if (container == null) {
+      return createContainer(
+        appContext: appContext,
+        authorUserId: authorUserId,
+        title: title,
+        location: location,
+        parentId: seasonPostId,
+        tagIds: [line.postTagId],
+      );
+    }
+
+    final eventContext = PostTemplateMapper.mapTemplateToEventContext(
+      template: container,
+      currentUserID: authorUserId,
+      parentID: seasonPostId,
+    );
+    eventContext.applyIsPeriodParent(true);
+    eventContext.head.removeEventDate();
+    eventContext.head.setTitle(title);
+    eventContext.head.setLocation(location);
+    eventContext.applyTagIDs(
+      SeasonProgrammeWiring.containerTagIds(
+        templateTagIds: container.tagIDs,
+        lineTagId: line.postTagId,
+      ),
+    );
+    return publish(
       appContext: appContext,
+      eventContext: eventContext,
       authorUserId: authorUserId,
-      title: tagName,
+      title: title,
+      subtitle: eventContext.head.subtitle,
       location: location,
       parentId: seasonPostId,
-      tagIds: [line.postTagId],
     );
   }
 
-  static String _tagName(List<PostTag> tags, String id) {
+  static PostTag? _tag(List<PostTag> tags, String id) {
     for (final tag in tags) {
-      if (tag.id == id && tag.name.trim().isNotEmpty) return tag.name.trim();
+      if (tag.id == id) return tag;
     }
-    return 'Service';
+    return null;
   }
 
   static PostTemplate? _template(List<PostTemplate> templates, String id) {

@@ -10,6 +10,7 @@ class PostTag {
   String? _streamKind;
   String? _description;
   String? _imageUrl;
+  String? _containerTemplateId;
   late int _displayOrder;
   late bool _isActive;
 
@@ -23,6 +24,7 @@ class PostTag {
     String? streamKind,
     String? description,
     String? imageUrl,
+    String? containerTemplateId,
     int displayOrder = 0,
     bool isActive = true,
   }) {
@@ -32,6 +34,7 @@ class PostTag {
     _streamKind = streamKind;
     _description = _normalizeDescription(description);
     _imageUrl = _normalizeImageUrl(imageUrl);
+    _containerTemplateId = _normalizeId(containerTemplateId);
     _displayOrder = displayOrder;
     _isActive = isActive;
   }
@@ -43,6 +46,8 @@ class PostTag {
         _streamKind = data['StreamKind'] as String?,
         _description = _normalizeDescription(data['Description'] as String?),
         _imageUrl = _normalizeImageUrl(data['ImageUrl'] as String?),
+        _containerTemplateId =
+            _normalizeId(data['ContainerTemplateId'] as String?),
         _displayOrder = (data['DisplayOrder'] as num?)?.toInt() ?? 0,
         _isActive = data['IsActive'] as bool? ?? true;
 
@@ -54,6 +59,8 @@ class PostTag {
       // Empty string clears a previously stored blurb or cover on update.
       'Description': _description ?? '',
       'ImageUrl': _imageUrl ?? '',
+      // Empty string clears a previously stored container template.
+      'ContainerTemplateId': _containerTemplateId ?? '',
       if (_color != null && _color!.isNotEmpty) 'Color': _color,
       if (_streamKind != null && _streamKind!.isNotEmpty)
         'StreamKind': _streamKind,
@@ -72,6 +79,12 @@ class PostTag {
     return trimmed;
   }
 
+  static String? _normalizeId(final String? raw) {
+    final trimmed = raw?.trim() ?? '';
+    if (trimmed.isEmpty) return null;
+    return trimmed;
+  }
+
   String get id => _id;
   String get name => _name;
   String? get color => _color;
@@ -82,6 +95,10 @@ class PostTag {
 
   /// Single cover, shared by every location. Empty values stay null.
   String? get imageUrl => _imageUrl;
+
+  /// Default high-level template for a season event-type container.
+  /// Empty values stay null. A season line may override this.
+  String? get containerTemplateId => _containerTemplateId;
 
   int get displayOrder => _displayOrder;
   bool get isActive => _isActive;
@@ -94,6 +111,8 @@ class PostTag {
       _description = _normalizeDescription(description);
   void setImageUrl(final String? imageUrl) =>
       _imageUrl = _normalizeImageUrl(imageUrl);
+  void setContainerTemplateId(final String? containerTemplateId) =>
+      _containerTemplateId = _normalizeId(containerTemplateId);
   void setDisplayOrder(final int order) => _displayOrder = order;
   void setActive(final bool active) => _isActive = active;
 }

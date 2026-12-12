@@ -55,6 +55,7 @@ class SeasonProgrammeDates {
 class SeasonProgrammeLine {
   SeasonProgrammeLine({
     required String postTagId,
+    String? containerTemplateId,
     String dayTemplateId = '',
     Iterable<int> daysOfWeek = const [],
     int horizonWeeks = defaultHorizonWeeks,
@@ -62,6 +63,7 @@ class SeasonProgrammeLine {
     String? eventTypePostId,
   }) {
     _postTagId = postTagId.trim();
+    _containerTemplateId = _blankToNull(containerTemplateId);
     _dayTemplateId = dayTemplateId.trim();
     _daysOfWeek = _normalizeDays(daysOfWeek);
     _horizonWeeks = clampHorizonWeeks(horizonWeeks);
@@ -71,6 +73,7 @@ class SeasonProgrammeLine {
 
   SeasonProgrammeLine.fromMap(final Map<String, dynamic> data) {
     _postTagId = (data['PostTagId'] as String? ?? '').trim();
+    _containerTemplateId = _blankToNull(data['ContainerTemplateId'] as String?);
     _dayTemplateId = (data['DayTemplateId'] as String? ?? '').trim();
     _daysOfWeek = _normalizeDays(data['DaysOfWeek']);
     _horizonWeeks = clampHorizonWeeks(data['HorizonWeeks']);
@@ -83,6 +86,7 @@ class SeasonProgrammeLine {
   static const int maxHorizonWeeks = 12;
 
   late String _postTagId;
+  String? _containerTemplateId;
   late String _dayTemplateId;
   late List<int> _daysOfWeek;
   late int _horizonWeeks;
@@ -120,6 +124,8 @@ class SeasonProgrammeLine {
   Map<String, Object?> toJson({bool includeEventTypePost = true}) {
     return {
       'PostTagId': _postTagId,
+      if (_containerTemplateId != null)
+        'ContainerTemplateId': _containerTemplateId,
       'DayTemplateId': _dayTemplateId,
       'DaysOfWeek': List<int>.from(_daysOfWeek),
       'HorizonWeeks': _horizonWeeks,
@@ -130,6 +136,11 @@ class SeasonProgrammeLine {
   }
 
   String get postTagId => _postTagId;
+
+  /// Optional override of the post tag's container template.
+  /// Empty means the tag default, then the tag-name shell.
+  String? get containerTemplateId => _containerTemplateId;
+
   String get dayTemplateId => _dayTemplateId;
   List<int> get daysOfWeek => UnmodifiableListView(_daysOfWeek);
   int get horizonWeeks => _horizonWeeks;
@@ -140,6 +151,8 @@ class SeasonProgrammeLine {
       _eventTypePostId != null && _eventTypePostId!.isNotEmpty;
 
   void setPostTagId(final String postTagId) => _postTagId = postTagId.trim();
+  void setContainerTemplateId(final String? containerTemplateId) =>
+      _containerTemplateId = _blankToNull(containerTemplateId);
   void setDayTemplateId(final String dayTemplateId) =>
       _dayTemplateId = dayTemplateId.trim();
   void setDaysOfWeek(final Iterable<int> daysOfWeek) =>
@@ -149,6 +162,18 @@ class SeasonProgrammeLine {
   void setEnabled(final bool enabled) => _enabled = enabled;
   void setEventTypePostId(final String? eventTypePostId) =>
       _eventTypePostId = _blankToNull(eventTypePostId);
+
+  SeasonProgrammeLine copy({bool includeEventTypePost = true}) {
+    return SeasonProgrammeLine(
+      postTagId: _postTagId,
+      containerTemplateId: _containerTemplateId,
+      dayTemplateId: _dayTemplateId,
+      daysOfWeek: _daysOfWeek,
+      horizonWeeks: _horizonWeeks,
+      enabled: _enabled,
+      eventTypePostId: includeEventTypePost ? _eventTypePostId : null,
+    );
+  }
 }
 
 /// Per-location checklist copied by the season wizard.

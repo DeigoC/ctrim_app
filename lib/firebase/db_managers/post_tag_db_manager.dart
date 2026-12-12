@@ -31,6 +31,7 @@ class PostTagDBManager {
     String? streamKind,
     String? description,
     String? imageUrl,
+    String? containerTemplateId,
     required int displayOrder,
   }) async {
     final docRef = _ref.doc();
@@ -41,6 +42,7 @@ class PostTagDBManager {
       streamKind: streamKind,
       description: description,
       imageUrl: imageUrl,
+      containerTemplateId: containerTemplateId,
       displayOrder: displayOrder,
     );
     await docRef.set(tag.toJson());

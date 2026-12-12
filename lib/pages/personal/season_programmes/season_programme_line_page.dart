@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../models/event/event_head.dart';
 import '../../../models/post_tag.dart';
 import '../../../models/post_template.dart';
 import '../../../models/season_programme.dart';
@@ -19,6 +20,7 @@ class SeasonProgrammeLinePage extends StatefulWidget {
     required this.enabledLabel,
     this.existing,
     this.lockTag = false,
+    this.eventTypeCandidates,
   });
 
   final String locationName;
@@ -29,6 +31,10 @@ class SeasonProgrammeLinePage extends StatefulWidget {
   final SeasonProgrammeLine? existing;
   final bool lockTag;
 
+  /// When set, the line can attach an undated period post under the season.
+  /// Null hides that choice (package lines, or a season that is still being created).
+  final List<EventHead>? eventTypeCandidates;
+
   @override
   State<SeasonProgrammeLinePage> createState() =>
       _SeasonProgrammeLinePageState();
@@ -36,21 +42,27 @@ class SeasonProgrammeLinePage extends StatefulWidget {
 
 class _SeasonProgrammeLinePageState extends State<SeasonProgrammeLinePage> {
   String? _tagId;
+  String? _containerTemplateId;
   String? _templateId;
   List<int> _days = const [];
   int _horizon = SeasonProgrammeLine.defaultHorizonWeeks;
   bool _enabled = true;
+  bool _attachEventType = false;
+  String? _eventTypeId;
 
   @override
   void initState() {
     super.initState();
     final existing = widget.existing;
     _tagId = existing?.postTagId;
+    _containerTemplateId = existing?.containerTemplateId;
     _templateId = existing?.dayTemplateId;
     _days = List<int>.from(existing?.daysOfWeek ?? const []);
     _horizon =
         existing?.horizonWeeks ?? SeasonProgrammeLine.defaultHorizonWeeks;
     _enabled = existing?.enabled ?? true;
+    _attachEventType = existing?.hasEventTypePost ?? false;
+    _eventTypeId = existing?.eventTypePostId;
   }
 
   void _save() {
@@ -66,6 +78,16 @@ class _SeasonProgrammeLinePageState extends State<SeasonProgrammeLinePage> {
       message = l10n.seasonProgrammesChooseTemplate;
     } else if (_days.isEmpty) {
       message = l10n.seasonProgrammesChooseDay;
+    } else if (widget.eventTypeCandidates != null && _attachEventType) {
+      final eventTypeId = _eventTypeId?.trim() ?? '';
+      final kept = eventTypeId.isNotEmpty &&
+          eventTypeId == widget.existing?.eventTypePostId;
+      final known = widget.eventTypeCandidates!.any(
+        (head) => head.id == eventTypeId,
+      );
+      if (eventTypeId.isEmpty || (!known && !kept)) {
+        message = l10n.seasonProgrammesNeedEventType;
+      }
     }
     if (message != null) {
       DialogManager.showSnackBar(
@@ -75,15 +97,21 @@ class _SeasonProgrammeLinePageState extends State<SeasonProgrammeLinePage> {
       );
       return;
     }
+    final attaching = widget.eventTypeCandidates != null && _attachEventType;
     Navigator.pop(
       context,
       SeasonProgrammeLine(
         postTagId: tagId,
+        containerTemplateId: _containerTemplateId,
         dayTemplateId: templateId,
         daysOfWeek: _days,
         horizonWeeks: _horizon,
         enabled: _enabled,
-        eventTypePostId: widget.existing?.eventTypePostId,
+        eventTypePostId: attaching
+            ? _eventTypeId
+            : widget.eventTypeCandidates == null
+                ? widget.existing?.eventTypePostId
+                : null,
       ),
     );
   }
@@ -95,11 +123,27 @@ class _SeasonProgrammeLinePageState extends State<SeasonProgrammeLinePage> {
     final tags = seasonActiveTags(widget.tags);
     final templates =
         seasonServiceTemplates(widget.templates, widget.locationName);
+    final containerTemplates = [...templates];
+    final currentContainer = _containerTemplateId;
+    if (currentContainer != null &&
+        !containerTemplates.any((template) => template.id == currentContainer)) {
+      for (final template in widget.templates) {
+        if (template.id != currentContainer) continue;
+        containerTemplates.insert(0, template);
+        break;
+      }
+    }
     final tagValue = tags.any((tag) => tag.id == _tagId) ? _tagId : null;
     final templateValue =
         templates.any((template) => template.id == _templateId)
             ? _templateId
             : null;
+    final containerValue = containerTemplates.any(
+      (template) => template.id == _containerTemplateId,
+    )
+        ? _containerTemplateId
+        : null;
+    final candidates = widget.eventTypeCandidates;
 
     return Scaffold(
       backgroundColor: colorScheme.surface,
@@ -134,6 +178,34 @@ class _SeasonProgrammeLinePageState extends State<SeasonProgrammeLinePage> {
                 onChanged: widget.lockTag
                     ? null
                     : (value) => setState(() => _tagId = value),
+              ),
+            const SizedBox(height: 16),
+            if (templates.isEmpty)
+              Text(l10n.seasonProgrammesNoTemplates)
+            else
+              DropdownButtonFormField<String>(
+                key: ValueKey('container-${containerValue ?? ''}'),
+                initialValue: containerValue ?? '',
+                decoration: seasonFieldDecoration(
+                  l10n.seasonProgrammesContainerTemplate,
+                  helper: l10n.seasonProgrammesContainerTemplateHelp,
+                  icon: Icons.dashboard_customize_outlined,
+                ),
+                items: [
+                  DropdownMenuItem(
+                    value: '',
+                    child: Text(l10n.seasonProgrammesTagDefault),
+                  ),
+                  for (final template in containerTemplates)
+                    DropdownMenuItem(
+                      value: template.id,
+                      child: Text(template.title),
+                    ),
+                ],
+                onChanged: (value) => setState(() {
+                  final id = value?.trim() ?? '';
+                  _containerTemplateId = id.isEmpty ? null : id;
+                }),
               ),
             const SizedBox(height: 16),
             if (templates.isEmpty)
@@ -183,6 +255,61 @@ class _SeasonProgrammeLinePageState extends State<SeasonProgrammeLinePage> {
                 setState(() => _horizon = value);
               },
             ),
+            if (candidates != null) ...[
+              const SizedBox(height: 20),
+              Text(
+                l10n.seasonProgrammesEventTypePost,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              const SizedBox(height: 8),
+              SeasonCreateOrAttach(
+                attach: _attachEventType,
+                createLabel: l10n.seasonProgrammesCreatePost,
+                attachLabel: l10n.seasonProgrammesAttachPost,
+                onChanged: (choice) => setState(() {
+                  _attachEventType = choice == SeasonPostChoice.attach;
+                  if (!_attachEventType) _eventTypeId = null;
+                }),
+              ),
+              if (_attachEventType ||
+                  widget.existing?.hasEventTypePost == true) ...[
+                const SizedBox(height: 8),
+                Text(
+                  _attachEventType
+                      ? l10n.seasonProgrammesAttachKeepsChildren
+                      : l10n.seasonProgrammesTemplateFutureOnly,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                ),
+              ],
+              if (_attachEventType) ...[
+                const SizedBox(height: 12),
+                if (_eventTypeId != null &&
+                    !candidates.any((head) => head.id == _eventTypeId)) ...[
+                  Text(l10n.seasonProgrammesEventTypeKept),
+                  const SizedBox(height: 12),
+                ],
+                if (candidates.isEmpty)
+                  Text(l10n.seasonProgrammesNoEventTypes)
+                else
+                  SeasonHeadDropdown(
+                    label: l10n.seasonProgrammesEventTypePost,
+                    heads: candidates,
+                    value: _eventTypeId,
+                    icon: Icons.account_tree_outlined,
+                    onChanged: (value) => setState(() => _eventTypeId = value),
+                  ),
+              ],
+            ] else if (widget.existing?.hasEventTypePost == true) ...[
+              const SizedBox(height: 12),
+              Text(
+                l10n.seasonProgrammesTemplateFutureOnly,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+              ),
+            ],
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,

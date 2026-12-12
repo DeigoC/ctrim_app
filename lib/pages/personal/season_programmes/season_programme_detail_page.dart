@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../firebase/db_managers/season_programme_db_manager.dart';
+import '../../../models/event/event_head.dart';
 import '../../../models/post_tag.dart';
 import '../../../models/post_template.dart';
 import '../../../models/season_programme.dart';
@@ -12,6 +13,7 @@ import '../../../utility/dialog_manager.dart';
 import '../../../utility/season_programme_posts.dart';
 import '../../../widgets/common/load_progress_body.dart';
 import '../../../widgets/responsive_content.dart';
+import 'season_programme_edit_page.dart';
 import 'season_programme_fields.dart';
 import 'season_programme_line_page.dart';
 
@@ -78,7 +80,9 @@ class _SeasonProgrammeDetailPageState extends State<SeasonProgrammeDetailPage> {
     final saved = await DialogManager.runWithProgressDialog(
       context: context,
       title: l10n.seasonProgrammesSaving,
-      errorDescription: (_) => l10n.seasonProgrammesSaveFailed,
+      errorDescription: (error) => error is StateError
+          ? error.message
+          : l10n.seasonProgrammesSaveFailed,
       action: () async {
         await change(season);
         season.setMaintainerUserId(widget.authorUserId);
@@ -97,7 +101,7 @@ class _SeasonProgrammeDetailPageState extends State<SeasonProgrammeDetailPage> {
       if (seasonPostId == null) {
         DialogManager.showSnackBar(
           context: context,
-          message: l10n.seasonProgrammesSaveFailed,
+          message: l10n.seasonProgrammesNeedSeasonPost,
           isError: true,
         );
         return;
@@ -123,6 +127,63 @@ class _SeasonProgrammeDetailPageState extends State<SeasonProgrammeDetailPage> {
     });
   }
 
+  Future<List<EventHead>?> _eventTypeCandidates(String? seasonPostId) async {
+    if (seasonPostId == null || seasonPostId.isEmpty) return null;
+    try {
+      return await SeasonProgrammePosts.attachCandidates(seasonPostId);
+    } catch (e, stack) {
+      debugPrint('Failed to load event-type posts: $e\n$stack');
+      return const [];
+    }
+  }
+
+  Future<void> _ensureEventType({
+    required SeasonProgramme season,
+    required SeasonProgrammeLine line,
+    required bool create,
+  }) async {
+    final l10n = AppLocalizations.of(context)!;
+    final seasonPostId = season.seasonPostId;
+    if (seasonPostId == null) {
+      throw StateError(l10n.seasonProgrammesNeedSeasonPost);
+    }
+    if (line.hasEventTypePost && !create) {
+      final refusal = await SeasonProgrammePosts.refusalFor(
+        postId: line.eventTypePostId!,
+        requiredParentId: seasonPostId,
+      );
+      final message = seasonAttachMessage(l10n, refusal, eventType: true);
+      if (message != null) throw StateError(message);
+      return;
+    }
+    final appContext = Provider.of<AppContext>(context, listen: false);
+    final eventTypeId = await SeasonProgrammePosts.createEventType(
+      appContext: appContext,
+      authorUserId: widget.authorUserId,
+      line: line,
+      seasonPostId: seasonPostId,
+      fallbackLocation: season.location,
+      tags: widget.tags,
+      templates: widget.templates,
+    );
+    line.setEventTypePostId(eventTypeId);
+  }
+
+  Future<void> _editSeason() async {
+    final season = _season;
+    if (season == null) return;
+    final changed = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => SeasonProgrammeEditPage(
+          season: season,
+          authorUserId: widget.authorUserId,
+        ),
+      ),
+    );
+    if (changed == true && mounted) await _load();
+  }
+
   Future<void> _editLine(int index) async {
     final season = _season;
     if (season == null) return;
@@ -132,6 +193,8 @@ class _SeasonProgrammeDetailPageState extends State<SeasonProgrammeDetailPage> {
         if (line.postTagId != existing.postTagId) line.postTagId,
     };
     final l10n = AppLocalizations.of(context)!;
+    final candidates = await _eventTypeCandidates(season.seasonPostId);
+    if (!mounted) return;
     final edited = await Navigator.push<SeasonProgrammeLine>(
       context,
       MaterialPageRoute(
@@ -143,11 +206,20 @@ class _SeasonProgrammeDetailPageState extends State<SeasonProgrammeDetailPage> {
           enabledLabel: l10n.seasonProgrammesCreatingDates,
           existing: existing,
           lockTag: existing.hasEventTypePost,
+          eventTypeCandidates: candidates,
         ),
       ),
     );
     if (edited == null || !mounted) return;
     await _persist((current) async {
+      final replacing = existing.hasEventTypePost && !edited.hasEventTypePost;
+      if (edited.hasEventTypePost || edited.enabled || replacing) {
+        await _ensureEventType(
+          season: current,
+          line: edited,
+          create: !edited.hasEventTypePost,
+        );
+      }
       final next = List<SeasonProgrammeLine>.from(current.lines);
       next[index] = edited;
       current.setLines(next);
@@ -162,12 +234,14 @@ class _SeasonProgrammeDetailPageState extends State<SeasonProgrammeDetailPage> {
     if (seasonPostId == null) {
       DialogManager.showSnackBar(
         context: context,
-        message: l10n.seasonProgrammesSaveFailed,
+        message: l10n.seasonProgrammesNeedSeasonPost,
         isError: true,
       );
       return;
     }
     final taken = {for (final line in season.lines) line.postTagId};
+    final candidates = await _eventTypeCandidates(seasonPostId);
+    if (!mounted) return;
     final created = await Navigator.push<SeasonProgrammeLine>(
       context,
       MaterialPageRoute(
@@ -177,23 +251,18 @@ class _SeasonProgrammeDetailPageState extends State<SeasonProgrammeDetailPage> {
           templates: widget.templates,
           takenTagIds: taken,
           enabledLabel: l10n.seasonProgrammesCreatingDates,
+          eventTypeCandidates: candidates,
         ),
       ),
     );
     if (created == null || !mounted) return;
-    final appContext = Provider.of<AppContext>(context, listen: false);
     await _persist((current) async {
       created.setEnabled(true);
-      final eventTypeId = await SeasonProgrammePosts.createEventType(
-        appContext: appContext,
-        authorUserId: widget.authorUserId,
+      await _ensureEventType(
+        season: current,
         line: created,
-        seasonPostId: seasonPostId,
-        fallbackLocation: current.location,
-        tags: widget.tags,
-        templates: widget.templates,
+        create: !created.hasEventTypePost,
       );
-      created.setEventTypePostId(eventTypeId);
       current.setLines([...current.lines, created]);
     });
   }
@@ -266,6 +335,12 @@ class _SeasonProgrammeDetailPageState extends State<SeasonProgrammeDetailPage> {
       padding: const EdgeInsets.fromLTRB(0, 16, 0, 32),
       children: [
         if (range.isNotEmpty) Text(range),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          onPressed: _editSeason,
+          icon: const Icon(Icons.tune),
+          label: Text(l10n.seasonProgrammesEditSeason),
+        ),
         if (season.lastError != null) ...[
           const SizedBox(height: 8),
           Text(l10n.seasonProgrammesLastError(season.lastError!)),

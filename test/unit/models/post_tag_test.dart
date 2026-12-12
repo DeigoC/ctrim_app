@@ -62,6 +62,7 @@ void main() {
       expect(json.containsKey('StreamKind'), false);
       expect(json['Description'], '');
       expect(json['ImageUrl'], '');
+      expect(json['ContainerTemplateId'], '');
     });
 
     test('description trims blanks and round-trips in json', () {
@@ -109,6 +110,27 @@ void main() {
         streamKind: 'sunday-service',
       );
       expect(tag.toJson()['StreamKind'], 'sunday-service');
+    });
+
+    test('container template trims, clears, and round-trips', () {
+      final tag = PostTag(
+        id: 't1',
+        name: 'Sunday',
+        containerTemplateId: '  template-sun  ',
+      );
+
+      expect(tag.containerTemplateId, 'template-sun');
+      expect(tag.toJson()['ContainerTemplateId'], 'template-sun');
+
+      tag.setContainerTemplateId('   ');
+      expect(tag.containerTemplateId, isNull);
+      expect(tag.toJson()['ContainerTemplateId'], '');
+
+      final blank = PostTag.fromMap('abc', {
+        'Name': 'Sunday',
+        'ContainerTemplateId': '  ',
+      });
+      expect(blank.containerTemplateId, isNull);
     });
 
     test('setters update fields', () {

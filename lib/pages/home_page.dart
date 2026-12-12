@@ -24,6 +24,7 @@ import '../utility/notifications/notification_subscription_service.dart';
 import '../utility/app_links.dart';
 import '../utility/notifications/web_notification_deep_link.dart';
 import '../src/localization/app_localizations.dart';
+import '../src/theme/app_theme.dart';
 import '../widgets/common/app_dialog.dart';
 import 'events/post_templates/select_post_template_page.dart';
 import 'events/events_home.dart';
@@ -221,6 +222,7 @@ class _HomePageState extends State<HomePage>
           destinations: _destinations,
           selectedIndex: _selectedIndex,
           personalLabel: _personalLabel,
+          donationsIndex: AppLinks.donationsTab,
           nestSections: nestCtrimSections,
           groups: [
             _NavSectionGroup(
@@ -720,6 +722,7 @@ class _ShellNavRail extends StatelessWidget {
     required this.destinations,
     required this.selectedIndex,
     required this.personalLabel,
+    required this.donationsIndex,
     required this.nestSections,
     required this.groups,
     required this.onDestinationSelected,
@@ -729,6 +732,7 @@ class _ShellNavRail extends StatelessWidget {
   final List<_NavDestination> destinations;
   final int selectedIndex;
   final String personalLabel;
+  final int donationsIndex;
   final bool nestSections;
   final List<_NavSectionGroup> groups;
   final ValueChanged<int> onDestinationSelected;
@@ -744,6 +748,8 @@ class _ShellNavRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    final donations = destinations[donationsIndex];
     return Material(
       color: colorScheme.surface,
       child: SizedBox(
@@ -772,9 +778,18 @@ class _ShellNavRail extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   children: [
                     for (var index = 0; index < destinations.length; index++)
-                      ..._destination(context, index),
+                      if (index != donationsIndex)
+                        ..._destination(context, index),
                   ],
                 ),
+              ),
+              _DonationsRailCta(
+                icon: donations.icon,
+                label: l10n.donationsTitle,
+                subtitle: l10n.donationsMenuSubtitle,
+                selected: selectedIndex == donationsIndex,
+                showLabel: nestSections,
+                onTap: () => onDestinationSelected(donationsIndex),
               ),
             ],
           ),
@@ -881,6 +896,126 @@ class _ShellNavRail extends StatelessWidget {
         ],
       ),
     ];
+  }
+}
+
+/// Pinned donations control at the foot of the wide shell rail.
+///
+/// Labeled desktop rails get a short title + subtitle panel; tablet icon rails
+/// keep a compact bordered icon so it still reads apart from the main tabs.
+class _DonationsRailCta extends StatelessWidget {
+  const _DonationsRailCta({
+    required this.icon,
+    required this.label,
+    required this.subtitle,
+    required this.selected,
+    required this.showLabel,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final String subtitle;
+  final bool selected;
+  final bool showLabel;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final gold =
+        theme.extension<CtrimColors>()?.gold ?? CtrimPalette.gold;
+    final borderColor = selected
+        ? gold.withValues(alpha: 0.55)
+        : colorScheme.outlineVariant;
+    final fill = selected
+        ? colorScheme.secondaryContainer
+        : colorScheme.surfaceContainerLow.withValues(alpha: 0.85);
+    final foreground = selected
+        ? colorScheme.onSecondaryContainer
+        : colorScheme.onSurfaceVariant;
+    final iconColor = selected ? gold : foreground;
+
+    final button = Material(
+      color: fill,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: borderColor),
+          ),
+          child: showLabel
+              ? Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: gold.withValues(alpha: selected ? 0.22 : 0.14),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(icon, color: iconColor, size: 22),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                color: selected
+                                    ? colorScheme.onSecondaryContainer
+                                    : colorScheme.onSurface,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              subtitle,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: foreground,
+                                height: 1.25,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              : SizedBox(
+                  height: 52,
+                  child: Center(
+                    child: Icon(icon, color: iconColor, size: 24),
+                  ),
+                ),
+        ),
+      ),
+    );
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        showLabel ? 12 : 8,
+        8,
+        showLabel ? 12 : 8,
+        12,
+      ),
+      child: showLabel
+          ? button
+          : Tooltip(message: label, child: button),
+    );
   }
 }
 

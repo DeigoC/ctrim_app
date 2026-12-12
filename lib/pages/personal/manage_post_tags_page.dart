@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../firebase/db_managers/post_tag_db_manager.dart';
+import '../../firebase/db_managers/post_template_db_manager.dart';
 import '../../models/post_tag.dart';
+import '../../models/post_template.dart';
 import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
 import '../../utility/app_links.dart';
@@ -214,6 +216,21 @@ class _ManagePostTagsPageState extends State<ManagePostTagsPage> {
   Future<void> _showTagDialog({PostTag? existing}) async {
     final l10n = AppLocalizations.of(context)!;
     final isEditing = existing != null;
+    List<({String id, String label})>? containerTemplates;
+    try {
+      final templates = await PostTemplateDBManager().fetchAllTemplates();
+      final services = templates
+          .where((template) => template.category == PostTemplateCategory.service)
+          .toList()
+        ..sort((a, b) => a.title.compareTo(b.title));
+      containerTemplates = [
+        for (final template in services)
+          (id: template.id, label: template.title.trim()),
+      ];
+    } catch (e, stack) {
+      debugPrint('Failed to load container templates: $e\n$stack');
+    }
+    if (!mounted) return;
     final result = await showCatalogItemDialog(
       context: context,
       isEditing: isEditing,
@@ -237,6 +254,13 @@ class _ManagePostTagsPageState extends State<ManagePostTagsPage> {
       imageUrlLabel: l10n.managePostTagsImageUrlLabel,
       imageUrlHint: l10n.managePostTagsImageUrlHint,
       initialImageUrl: existing?.imageUrl,
+      containerTemplateLabel: containerTemplates == null
+          ? null
+          : l10n.managePostTagsContainerTemplate,
+      containerTemplateNoneLabel: l10n.managePostTagsContainerTemplateNone,
+      containerTemplateHelp: l10n.managePostTagsContainerTemplateHelp,
+      containerTemplateChoices: containerTemplates ?? const [],
+      initialContainerTemplateId: existing?.containerTemplateId,
     );
     if (result == null || !mounted) return;
 
@@ -249,6 +273,9 @@ class _ManagePostTagsPageState extends State<ManagePostTagsPage> {
         existing.setStreamKind(null);
         existing.setDescription(result.description);
         existing.setImageUrl(_storedImageUrl(result.imageUrl));
+        if (containerTemplates != null) {
+          existing.setContainerTemplateId(result.containerTemplateId);
+        }
         await _tagDBManager.updateTag(existing);
         appContext.addOrUpdatePostTag(existing);
         await UserActivityRecorder().record(
@@ -269,6 +296,7 @@ class _ManagePostTagsPageState extends State<ManagePostTagsPage> {
           color: result.color,
           description: result.description,
           imageUrl: _storedImageUrl(result.imageUrl),
+          containerTemplateId: result.containerTemplateId,
           displayOrder: nextOrder,
         );
         appContext.addOrUpdatePostTag(tag);
