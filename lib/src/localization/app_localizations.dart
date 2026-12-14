@@ -6205,7 +6205,7 @@ abstract class AppLocalizations {
   /// Intro on the season programmes hub
   ///
   /// In en, this message translates to:
-  /// **'Set the default services for a location, then open a season. You can create the season post or attach one that already exists. Dated posts are added on their own until the season ends.'**
+  /// **'Set the default services for a location, then open a season. You can create the season post or attach one that already exists. Creating a season makes the season and service posts. Dated posts can be added now, or on the next morning fill.'**
   String get seasonProgrammesIntro;
 
   /// Empty state title when there are no locations to programme
@@ -6283,7 +6283,7 @@ abstract class AppLocalizations {
   /// Empty seasons list
   ///
   /// In en, this message translates to:
-  /// **'No seasons yet. The weekly fill starts after you create one.'**
+  /// **'No seasons yet. Create one to add the season and service posts.'**
   String get seasonProgrammesNoSeasons;
 
   /// Explains that a season needs a location root post
@@ -6682,11 +6682,41 @@ abstract class AppLocalizations {
   /// **'Services stay linked to their current posts. Open a service to attach a post under this season.'**
   String get seasonProgrammesSeasonMoved;
 
-  /// Leave the linked season post as it is
+  /// Wizard/edit choice to leave the current season post linked
   ///
   /// In en, this message translates to:
   /// **'Keep current'**
   String get seasonProgrammesKeepSeasonPost;
+
+  /// Checkbox on the new-season form to fill dated posts immediately
+  ///
+  /// In en, this message translates to:
+  /// **'Create the next {weeks} now'**
+  String seasonProgrammesFillNow(String weeks);
+
+  /// Helper under the Fill now checkbox
+  ///
+  /// In en, this message translates to:
+  /// **'Dated posts use the same window as the morning fill, including today. A season that has not reached that window stays empty until it does. Leave this off to wait for the next morning.'**
+  String get seasonProgrammesFillNowHelp;
+
+  /// Progress while the fill callable creates dated posts
+  ///
+  /// In en, this message translates to:
+  /// **'Creating the dates…'**
+  String get seasonProgrammesFilling;
+
+  /// Error when Fill now fails after the season or service was saved
+  ///
+  /// In en, this message translates to:
+  /// **'The season was saved, but the dates could not be created. They can still appear on the next morning fill.'**
+  String get seasonProgrammesFillFailed;
+
+  /// Season detail action that creates missing dated posts immediately
+  ///
+  /// In en, this message translates to:
+  /// **'Fill now'**
+  String get seasonProgrammesFillNowButton;
 
   /// Optional default template for a season event-type post
   ///

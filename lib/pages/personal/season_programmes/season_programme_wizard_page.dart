@@ -1,9 +1,9 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../firebase/db_managers/season_programme_db_manager.dart';
+import '../../../firebase/functions_manager.dart';
 import '../../../models/event/event_head.dart';
 import '../../../models/post_tag.dart';
 import '../../../models/post_template.dart';
@@ -11,6 +11,7 @@ import '../../../models/season_programme.dart';
 import '../../../src/localization/app_localizations.dart';
 import '../../../utility/app_context.dart';
 import '../../../utility/dialog_manager.dart';
+import '../../../utility/season_fill_planner.dart';
 import '../../../utility/season_programme_posts.dart';
 import '../../../utility/season_programme_wiring.dart';
 import '../../../widgets/common/load_progress_body.dart';
@@ -55,6 +56,8 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
   bool _attachSeason = false;
   DateTime? _start;
   DateTime? _end;
+  bool _fillNow = false;
+  bool _fillNowTouched = false;
   late List<SeasonProgrammeLine> _lines;
 
   @override
@@ -119,9 +122,44 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
           if (id != null && !ids.contains(id)) line.setEventTypePostId(null);
         }
       });
+      await _syncFillNowDefault();
     } catch (e, stack) {
       debugPrint('Failed to load event-type posts: $e\n$stack');
     }
+  }
+
+  Future<Map<String, List<DateTime>>> _existingDatesForAttachedLines() async {
+    final found = <String, List<DateTime>>{};
+    for (final line in _lines) {
+      final id = line.eventTypePostId;
+      if (id == null || id.isEmpty || found.containsKey(id)) continue;
+      try {
+        final heads = await SeasonProgrammePosts.childHeads(id);
+        found[id] = [
+          for (final head in heads)
+            if (head.eventDate != null) head.eventDate!,
+        ];
+      } catch (e, stack) {
+        debugPrint('Failed to load attached dates: $e\n$stack');
+        found[id] = const [];
+      }
+    }
+    return found;
+  }
+
+  Future<void> _syncFillNowDefault() async {
+    if (_fillNowTouched) return;
+    final existing = await _existingDatesForAttachedLines();
+    if (!mounted || _fillNowTouched) return;
+    final wouldCreate = SeasonFillPlanner.fillNowWouldCreate(
+      lines: _lines,
+      seasonStart: _start,
+      seasonEnd: _end,
+      today: DateTime.now(),
+      existingDatesByEventType: existing,
+      requireEventTypePost: false,
+    );
+    setState(() => _fillNow = wouldCreate);
   }
 
   void _setSeasonChoice(SeasonPostChoice choice) {
@@ -194,6 +232,7 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
       }
       _dirty = true;
     });
+    await _syncFillNowDefault();
   }
 
   Future<void> _addLine() async {
@@ -203,6 +242,7 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
       _lines = [..._lines, line];
       _dirty = true;
     });
+    await _syncFillNowDefault();
   }
 
   Future<void> _editLine(int index) async {
@@ -214,6 +254,7 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
       _lines = next;
       _dirty = true;
     });
+    await _syncFillNowDefault();
   }
 
   Future<SeasonProgrammeLine?> _openLine({SeasonProgrammeLine? existing}) {
@@ -277,18 +318,34 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
       return;
     }
     final appContext = Provider.of<AppContext>(context, listen: false);
+    var created = false;
     final saved = await DialogManager.runWithProgressDialog(
       context: context,
-      title: l10n.seasonProgrammesCreating,
-      errorDescription: (error) => error is StateError
-          ? error.message
-          : l10n.seasonProgrammesCreateFailed,
-      action: () => _write(appContext, l10n),
+      title: _fillNow
+          ? l10n.seasonProgrammesFilling
+          : l10n.seasonProgrammesCreating,
+      errorDescription: (error) {
+        if (error is StateError) return error.message;
+        return l10n.seasonProgrammesCreateFailed;
+      },
+      action: () async {
+        final seasonId = await _write(appContext, l10n);
+        created = true;
+        if (!_fillNow) return;
+        try {
+          await CloudFunctionManager().fillSeasonProgrammeNow(
+            seasonId: seasonId,
+          );
+        } catch (e, stack) {
+          debugPrint('Season fill now failed: $e\n$stack');
+          throw StateError(l10n.seasonProgrammesFillFailed);
+        }
+      },
     );
-    if (saved && mounted) _pop(true);
+    if (mounted && (saved || created)) _pop(true);
   }
 
-  Future<void> _write(AppContext appContext, AppLocalizations l10n) async {
+  Future<String> _write(AppContext appContext, AppLocalizations l10n) async {
     final existing = await _db.fetchForLocation(widget.package.id);
     final draft = _draft(seasonPostId: _attachSeason ? _seasonPostId : null);
     for (final other in existing) {
@@ -316,12 +373,16 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
           parentId: _yearId,
         );
       }
+      final seasonId = seasonPostId;
+      if (seasonId == null || seasonId.isEmpty) {
+        throw StateError(l10n.seasonProgrammesCreateFailed);
+      }
       for (final line in _lines) {
         if (!line.enabled) continue;
         if (line.hasEventTypePost) {
           final refusal = await SeasonProgrammePosts.refusalFor(
             postId: line.eventTypePostId!,
-            requiredParentId: seasonPostId,
+            requiredParentId: seasonId,
           );
           final message = seasonAttachMessage(l10n, refusal, eventType: true);
           if (message != null) throw StateError(message);
@@ -331,14 +392,15 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
           appContext: appContext,
           authorUserId: widget.authorUserId,
           line: line,
-          seasonPostId: seasonPostId,
+          seasonPostId: seasonId,
           fallbackLocation: widget.package.location,
           tags: widget.tags,
           templates: widget.templates,
         );
         line.setEventTypePostId(eventTypeId);
       }
-      await _db.create(_draft(seasonPostId: seasonPostId));
+      final stored = await _db.create(_draft(seasonPostId: seasonId));
+      return stored.id;
     } catch (e) {
       if (seasonPostId != null) {
         try {
@@ -520,17 +582,23 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
                               editTooltip: l10n.seasonProgrammesEditService,
                               removeLabel: l10n.seasonProgrammesRemove,
                               onEdit: () => _editLine(index),
-                              onRemove: () => setState(() {
-                                _lines = [
-                                  for (var i = 0; i < _lines.length; i++)
-                                    if (i != index) _lines[i],
-                                ];
-                                _dirty = true;
-                              }),
-                              onEnabled: (enabled) => setState(() {
-                                _lines[index].setEnabled(enabled);
-                                _dirty = true;
-                              }),
+                              onRemove: () {
+                                setState(() {
+                                  _lines = [
+                                    for (var i = 0; i < _lines.length; i++)
+                                      if (i != index) _lines[i],
+                                  ];
+                                  _dirty = true;
+                                });
+                                _syncFillNowDefault();
+                              },
+                              onEnabled: (enabled) {
+                                setState(() {
+                                  _lines[index].setEnabled(enabled);
+                                  _dirty = true;
+                                });
+                                _syncFillNowDefault();
+                              },
                             ),
                             const SizedBox(height: 12),
                           ],
@@ -538,6 +606,25 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
                             onPressed: _addLine,
                             icon: const Icon(Icons.add),
                             label: Text(l10n.seasonProgrammesAddService),
+                          ),
+                          const SizedBox(height: 20),
+                          CheckboxListTile(
+                            contentPadding: EdgeInsets.zero,
+                            value: _fillNow,
+                            onChanged: (value) => setState(() {
+                              _fillNow = value ?? false;
+                              _fillNowTouched = true;
+                              _dirty = true;
+                            }),
+                            title: Text(
+                              l10n.seasonProgrammesFillNow(
+                                l10n.seasonProgrammesWeeksValue(
+                                  SeasonFillPlanner.fillNowHorizonWeeks(_lines),
+                                ),
+                              ),
+                            ),
+                            subtitle: Text(l10n.seasonProgrammesFillNowHelp),
+                            controlAffinity: ListTileControlAffinity.leading,
                           ),
                           const SizedBox(height: 20),
                           FilledButton(

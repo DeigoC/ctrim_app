@@ -165,4 +165,99 @@ void main() {
       );
     });
   });
+
+  group('SeasonFillPlanner.fillNowWouldCreate', () {
+    SeasonProgrammeLine sunday({
+      bool enabled = true,
+      String? eventTypePostId = 'event-type-1',
+      int horizonWeeks = 4,
+    }) {
+      return SeasonProgrammeLine(
+        postTagId: 'tag-sun',
+        dayTemplateId: 'template-sun',
+        daysOfWeek: const [7],
+        horizonWeeks: horizonWeeks,
+        enabled: enabled,
+        eventTypePostId: eventTypePostId,
+      );
+    }
+
+    test('is on when an enabled line would create a date today', () {
+      expect(
+        SeasonFillPlanner.fillNowWouldCreate(
+          lines: [sunday()],
+          seasonStart: seasonStart,
+          seasonEnd: seasonEnd,
+          today: DateTime(2026, 1, 4),
+        ),
+        isTrue,
+      );
+    });
+
+    test('is off when the season is still after the horizon window', () {
+      expect(
+        SeasonFillPlanner.fillNowWouldCreate(
+          lines: [sunday()],
+          seasonStart: DateTime(2026, 3, 1),
+          seasonEnd: DateTime(2026, 5, 31),
+          today: DateTime(2026, 1, 4),
+        ),
+        isFalse,
+      );
+    });
+
+    test('is off when every date in the window is already present', () {
+      expect(
+        SeasonFillPlanner.fillNowWouldCreate(
+          lines: [sunday(horizonWeeks: 1)],
+          seasonStart: seasonStart,
+          seasonEnd: seasonEnd,
+          today: DateTime(2026, 1, 4),
+          existingDatesByEventType: {
+            'event-type-1': [DateTime(2026, 1, 4)],
+          },
+        ),
+        isFalse,
+      );
+    });
+
+    test('wizard preview does not require an event-type post yet', () {
+      expect(
+        SeasonFillPlanner.fillNowWouldCreate(
+          lines: [sunday(eventTypePostId: null)],
+          seasonStart: seasonStart,
+          seasonEnd: seasonEnd,
+          today: DateTime(2026, 1, 4),
+          requireEventTypePost: false,
+        ),
+        isTrue,
+      );
+      expect(
+        SeasonFillPlanner.fillNowWouldCreate(
+          lines: [sunday(eventTypePostId: null)],
+          seasonStart: seasonStart,
+          seasonEnd: seasonEnd,
+          today: DateTime(2026, 1, 4),
+        ),
+        isFalse,
+      );
+    });
+
+    test('horizon label uses the longest enabled line', () {
+      expect(
+        SeasonFillPlanner.fillNowHorizonWeeks([
+          sunday(horizonWeeks: 2),
+          sunday(enabled: false, horizonWeeks: 8),
+          SeasonProgrammeLine(
+            postTagId: 'tag-mid',
+            dayTemplateId: 'template-mid',
+            daysOfWeek: const [3],
+            horizonWeeks: 6,
+            eventTypePostId: 'event-type-2',
+          ),
+        ]),
+        6,
+      );
+    });
+  });
 }

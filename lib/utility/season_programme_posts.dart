@@ -12,8 +12,8 @@ import 'season_programme_wiring.dart';
 
 /// Undated period-parent posts the season wizard and mid-season editor create.
 ///
-/// Dated instances are left to the scheduled function. These writes do not
-/// send a push or add a personal activity line.
+/// Dated instances are left to the fill function (on demand or the morning
+/// job). These writes do not send a push or add a personal activity line.
 class SeasonProgrammePosts {
   static const String emptyBody = '[{"insert":"\\n"}]';
 
@@ -170,8 +170,7 @@ class SeasonProgrammePosts {
       lineOverride: line.containerTemplateId,
       tagDefault: tag?.containerTemplateId,
     );
-    final container =
-        resolved == null ? null : _template(templates, resolved);
+    final container = resolved == null ? null : _template(templates, resolved);
     final title = SeasonProgrammeWiring.containerTitle(
       tagName: tag?.name ?? '',
       templateTitle: container?.title,

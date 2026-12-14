@@ -1,9 +1,13 @@
 import unittest
 from datetime import date, datetime, timezone
+from unittest.mock import MagicMock, patch
 
 from season_fill import dates_for_line, dates_to_create
 from season_post_writer import build_dated_post
-from season_programme_fill import run_season_programme_fill
+from season_programme_fill import (
+    fill_season_programme_now_impl,
+    run_season_programme_fill,
+)
 
 
 def _utc(*parts) -> datetime:
@@ -267,6 +271,169 @@ class FillRunTests(unittest.TestCase):
             allocate_id=lambda: next(ids),
         )
         self.assertEqual(second['posts'], 0)
+
+    def test_on_demand_fill_can_limit_to_one_line(self):
+        db = _Db()
+        db.docs[('users', 'expected-1')] = {'Forename': 'Sam', 'Surname': 'Lee'}
+        db.docs[('post_templates', 'template-sun')] = {
+            'Title': 'Sunday',
+            'Location': 'Belfast',
+            'StartTime': _utc(2026, 1, 4, 11, 0),
+            'ExpectedAttendeeUserIDs': ['expected-1'],
+            'Roles': [],
+        }
+        db.docs[('post_templates', 'template-mid')] = {
+            'Title': 'Midweek',
+            'Location': 'Belfast',
+            'StartTime': _utc(2026, 1, 7, 19, 30),
+            'ExpectedAttendeeUserIDs': ['expected-1'],
+            'Roles': [],
+        }
+        db.docs[('events', 'event-sun', 'supplemental', 'metadata')] = {
+            'ChildrenIDs': [],
+        }
+        db.docs[('events', 'event-mid', 'supplemental', 'metadata')] = {
+            'ChildrenIDs': [],
+        }
+        db.docs[('season_programmes', 'season-1')] = {
+            'Location': 'Belfast',
+            'LocationId': 'loc',
+            'StartDate': '2026-01-01',
+            'EndDate': '2026-03-31',
+            'MaintainerUserId': 'admin',
+            'Lines': [
+                {
+                    'Enabled': True,
+                    'PostTagId': 'tag-sun',
+                    'DayTemplateId': 'template-sun',
+                    'EventTypePostId': 'event-sun',
+                    'DaysOfWeek': [7],
+                    'HorizonWeeks': 1,
+                },
+                {
+                    'Enabled': True,
+                    'PostTagId': 'tag-mid',
+                    'DayTemplateId': 'template-mid',
+                    'EventTypePostId': 'event-mid',
+                    'DaysOfWeek': [3],
+                    'HorizonWeeks': 1,
+                },
+            ],
+        }
+        db.docs[('season_programmes', 'season-2')] = {
+            'Location': 'Belfast',
+            'LocationId': 'loc',
+            'StartDate': '2026-01-01',
+            'EndDate': '2026-03-31',
+            'MaintainerUserId': 'admin',
+            'Lines': [{
+                'Enabled': True,
+                'PostTagId': 'tag-sun',
+                'DayTemplateId': 'template-sun',
+                'EventTypePostId': 'event-sun',
+                'DaysOfWeek': [7],
+                'HorizonWeeks': 1,
+            }],
+        }
+        ids = iter(['601', '602', '603'])
+        filled = run_season_programme_fill(
+            db,
+            now=_utc(2026, 1, 4, 10, 0),
+            allocate_id=lambda: next(ids),
+            season_id='season-1',
+            post_tag_id='tag-mid',
+        )
+        self.assertEqual(filled['posts'], 1)
+        self.assertTrue(filled['lineFound'])
+        self.assertIn(('events', '601'), db.docs)
+        self.assertEqual(db.docs[('events', '601')]['TagIDs'], ['tag-mid'])
+        self.assertEqual(
+            db.docs[('events', 'event-sun', 'supplemental', 'metadata')]['ChildrenIDs'],
+            [],
+        )
+        self.assertEqual(
+            db.docs[('events', 'event-mid', 'supplemental', 'metadata')]['ChildrenIDs'],
+            ['601'],
+        )
+        self.assertNotIn('LastFillAt', db.docs[('season_programmes', 'season-2')])
+
+        missing = run_season_programme_fill(
+            db,
+            now=_utc(2026, 1, 4, 10, 0),
+            season_id='no-such-season',
+        )
+        self.assertTrue(missing['missing'])
+
+        again = run_season_programme_fill(
+            db,
+            now=_utc(2026, 1, 4, 10, 0),
+            allocate_id=lambda: next(ids),
+            season_id='season-1',
+            post_tag_id='tag-mid',
+        )
+        self.assertEqual(again['posts'], 0)
+
+
+class FillNowCallableTests(unittest.TestCase):
+    def _req(self, **data):
+        req = MagicMock()
+        req.auth.uid = 'admin-auth'
+        req.data = data
+        return req
+
+    def test_requires_area_admin(self):
+        db = _Db()
+        db.docs[('everyone', 'admin-auth')] = {'isUser': True}
+        with self.assertRaises(Exception) as ctx:
+            fill_season_programme_now_impl(
+                db,
+                self._req(SeasonID='season-1'),
+            )
+        message = getattr(ctx.exception, 'message', None) or str(ctx.exception)
+        self.assertIn('Area admin', message)
+
+    def test_fills_the_named_season_for_an_area_admin(self):
+        db = _Db()
+        db.docs[('everyone', 'admin-auth')] = {'isAreaAdmin': True}
+        db.docs[('users', 'expected-1')] = {'Forename': 'Sam', 'Surname': 'Lee'}
+        db.docs[('post_templates', 'template-sun')] = {
+            'Title': 'Sunday',
+            'Location': 'Belfast',
+            'StartTime': _utc(2026, 1, 4, 11, 0),
+            'ExpectedAttendeeUserIDs': ['expected-1'],
+            'Roles': [],
+        }
+        db.docs[('events', 'event-type', 'supplemental', 'metadata')] = {
+            'ChildrenIDs': [],
+        }
+        db.docs[('season_programmes', 'season-1')] = {
+            'Location': 'Belfast',
+            'LocationId': 'loc',
+            'StartDate': '2026-01-01',
+            'EndDate': '2026-03-31',
+            'MaintainerUserId': 'admin',
+            'Lines': [{
+                'Enabled': True,
+                'PostTagId': 'tag-sun',
+                'DayTemplateId': 'template-sun',
+                'EventTypePostId': 'event-type',
+                'DaysOfWeek': [7],
+                'HorizonWeeks': 1,
+            }],
+        }
+        with patch(
+            'season_programme_fill.allocate_event_id',
+            return_value='701',
+        ):
+            result = fill_season_programme_now_impl(
+                db,
+                self._req(SeasonID='season-1'),
+                now=_utc(2026, 1, 4, 10, 0),
+            )
+        self.assertEqual(result['posts'], 1)
+        self.assertEqual(result['seasons'], 1)
+        self.assertIsNone(db.docs[('season_programmes', 'season-1')]['LastError'])
+        self.assertEqual(db.docs[('events', '701')]['TagIDs'], ['tag-sun'])
 
 
 if __name__ == '__main__':

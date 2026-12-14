@@ -3531,7 +3531,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seasonProgrammesIntro =>
-      'Set the default services for a location, then open a season. You can create the season post or attach one that already exists. Dated posts are added on their own until the season ends.';
+      'Set the default services for a location, then open a season. You can create the season post or attach one that already exists. Creating a season makes the season and service posts. Dated posts can be added now, or on the next morning fill.';
 
   @override
   String get seasonProgrammesEmptyTitle => 'No locations yet';
@@ -3590,7 +3590,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seasonProgrammesNoSeasons =>
-      'No seasons yet. The weekly fill starts after you create one.';
+      'No seasons yet. Create one to add the season and service posts.';
 
   @override
   String get seasonProgrammesNeedRoot =>
@@ -3827,6 +3827,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seasonProgrammesKeepSeasonPost => 'Keep current';
+
+  @override
+  String seasonProgrammesFillNow(String weeks) {
+    return 'Create the next $weeks now';
+  }
+
+  @override
+  String get seasonProgrammesFillNowHelp =>
+      'Dated posts use the same window as the morning fill, including today. A season that has not reached that window stays empty until it does. Leave this off to wait for the next morning.';
+
+  @override
+  String get seasonProgrammesFilling => 'Creating the dates…';
+
+  @override
+  String get seasonProgrammesFillFailed =>
+      'The season was saved, but the dates could not be created. They can still appear on the next morning fill.';
+
+  @override
+  String get seasonProgrammesFillNowButton => 'Fill now';
 
   @override
   String get managePostTagsContainerTemplate => 'Container template';

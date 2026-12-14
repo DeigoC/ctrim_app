@@ -61,4 +61,52 @@ class SeasonFillPlanner {
       existingDates: existingDates,
     );
   }
+
+  /// Longest horizon among enabled lines, for the Fill now label.
+  static int fillNowHorizonWeeks(Iterable<SeasonProgrammeLine> lines) {
+    var weeks = SeasonProgrammeLine.defaultHorizonWeeks;
+    var found = false;
+    for (final line in lines) {
+      if (!line.enabled) continue;
+      if (!found || line.horizonWeeks > weeks) {
+        weeks = line.horizonWeeks;
+        found = true;
+      }
+    }
+    return weeks;
+  }
+
+  /// True when a fill today would create at least one dated post.
+  ///
+  /// [requireEventTypePost] is false on the wizard, because those containers
+  /// are created as part of the same save. Existing child dates may be passed
+  /// per event-type post id so a full attached line stays off by default.
+  static bool fillNowWouldCreate({
+    required Iterable<SeasonProgrammeLine> lines,
+    required DateTime? seasonStart,
+    required DateTime? seasonEnd,
+    required DateTime today,
+    Map<String, Iterable<DateTime>> existingDatesByEventType = const {},
+    bool requireEventTypePost = true,
+  }) {
+    if (seasonStart == null || seasonEnd == null) return false;
+    for (final line in lines) {
+      if (!line.enabled) continue;
+      if (line.dayTemplateId.isEmpty || line.daysOfWeek.isEmpty) continue;
+      if (requireEventTypePost && !line.hasEventTypePost) continue;
+      final existing = line.hasEventTypePost
+          ? (existingDatesByEventType[line.eventTypePostId!] ?? const [])
+          : const <DateTime>[];
+      final dates = datesToCreate(
+        daysOfWeek: line.daysOfWeek,
+        horizonWeeks: line.horizonWeeks,
+        seasonStart: seasonStart,
+        seasonEnd: seasonEnd,
+        today: today,
+        existingDates: existing,
+      );
+      if (dates.isNotEmpty) return true;
+    }
+    return false;
+  }
 }

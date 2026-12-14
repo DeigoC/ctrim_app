@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../firebase/db_managers/season_programme_db_manager.dart';
+import '../../../firebase/functions_manager.dart';
 import '../../../models/event/event_head.dart';
 import '../../../models/post_tag.dart';
 import '../../../models/post_template.dart';
@@ -73,23 +74,57 @@ class _SeasonProgrammeDetailPageState extends State<SeasonProgrammeDetailPage> {
   }
 
   Future<void> _persist(
-      Future<void> Function(SeasonProgramme season) change) async {
+    Future<void> Function(SeasonProgramme season) change, {
+    String? fillPostTagId,
+  }) async {
     final season = _season;
     final l10n = AppLocalizations.of(context)!;
     if (season == null) return;
+    var savedConfig = false;
     final saved = await DialogManager.runWithProgressDialog(
       context: context,
-      title: l10n.seasonProgrammesSaving,
-      errorDescription: (error) => error is StateError
-          ? error.message
-          : l10n.seasonProgrammesSaveFailed,
+      title: fillPostTagId == null
+          ? l10n.seasonProgrammesSaving
+          : l10n.seasonProgrammesFilling,
+      errorDescription: (error) =>
+          error is StateError ? error.message : l10n.seasonProgrammesSaveFailed,
       action: () async {
         await change(season);
         season.setMaintainerUserId(widget.authorUserId);
         await _db.updateConfig(season);
+        savedConfig = true;
+        final tagId = fillPostTagId?.trim() ?? '';
+        if (tagId.isEmpty) return;
+        try {
+          await CloudFunctionManager().fillSeasonProgrammeNow(
+            seasonId: season.id,
+            postTagId: tagId,
+          );
+        } catch (e, stack) {
+          debugPrint('Season line fill failed: $e\n$stack');
+          throw StateError(l10n.seasonProgrammesFillFailed);
+        }
       },
     );
-    if (saved && mounted) await _load();
+    if (mounted && (saved || savedConfig)) await _load();
+  }
+
+  Future<void> _fillNow({String? postTagId}) async {
+    final season = _season;
+    final l10n = AppLocalizations.of(context)!;
+    if (season == null) return;
+    final filled = await DialogManager.runWithProgressDialog(
+      context: context,
+      title: l10n.seasonProgrammesFilling,
+      errorDescription: (error) => error is StateError
+          ? error.message
+          : CloudFunctionManager.callableError(error),
+      action: () => CloudFunctionManager().fillSeasonProgrammeNow(
+        seasonId: season.id,
+        postTagId: postTagId,
+      ),
+    );
+    if (filled && mounted) await _load();
   }
 
   Future<void> _setEnabled(SeasonProgrammeLine line, bool enabled) async {
@@ -119,12 +154,12 @@ class _SeasonProgrammeDetailPageState extends State<SeasonProgrammeDetailPage> {
         );
         line.setEventTypePostId(eventTypeId);
         line.setEnabled(true);
-      });
+      }, fillPostTagId: line.postTagId);
       return;
     }
     await _persist((_) async {
       line.setEnabled(enabled);
-    });
+    }, fillPostTagId: enabled ? line.postTagId : null);
   }
 
   Future<List<EventHead>?> _eventTypeCandidates(String? seasonPostId) async {
@@ -211,6 +246,7 @@ class _SeasonProgrammeDetailPageState extends State<SeasonProgrammeDetailPage> {
       ),
     );
     if (edited == null || !mounted) return;
+    final becameEnabled = edited.enabled && !existing.enabled;
     await _persist((current) async {
       final replacing = existing.hasEventTypePost && !edited.hasEventTypePost;
       if (edited.hasEventTypePost || edited.enabled || replacing) {
@@ -223,7 +259,7 @@ class _SeasonProgrammeDetailPageState extends State<SeasonProgrammeDetailPage> {
       final next = List<SeasonProgrammeLine>.from(current.lines);
       next[index] = edited;
       current.setLines(next);
-    });
+    }, fillPostTagId: becameEnabled ? edited.postTagId : null);
   }
 
   Future<void> _addLine() async {
@@ -264,7 +300,7 @@ class _SeasonProgrammeDetailPageState extends State<SeasonProgrammeDetailPage> {
         create: !created.hasEventTypePost,
       );
       current.setLines([...current.lines, created]);
-    });
+    }, fillPostTagId: created.postTagId);
   }
 
   Future<void> _remove(int index) async {
@@ -340,6 +376,12 @@ class _SeasonProgrammeDetailPageState extends State<SeasonProgrammeDetailPage> {
           onPressed: _editSeason,
           icon: const Icon(Icons.tune),
           label: Text(l10n.seasonProgrammesEditSeason),
+        ),
+        const SizedBox(height: 8),
+        FilledButton.tonalIcon(
+          onPressed: () => _fillNow(),
+          icon: const Icon(Icons.event_available_outlined),
+          label: Text(l10n.seasonProgrammesFillNowButton),
         ),
         if (season.lastError != null) ...[
           const SizedBox(height: 8),

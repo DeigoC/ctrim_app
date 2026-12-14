@@ -4558,7 +4558,7 @@
   "@seasonProgrammesTitle": {
     "description": "Title of the season programmes hub"
   },
-  "seasonProgrammesIntro": "Set the default services for a location, then open a season. You can create the season post or attach one that already exists. Dated posts are added on their own until the season ends.",
+  "seasonProgrammesIntro": "Set the default services for a location, then open a season. You can create the season post or attach one that already exists. Creating a season makes the season and service posts. Dated posts can be added now, or on the next morning fill.",
   "@seasonProgrammesIntro": {
     "description": "Intro on the season programmes hub"
   },
@@ -4616,7 +4616,7 @@
   "@seasonProgrammesSeasons": {
     "description": "Section title for seasons at a location"
   },
-  "seasonProgrammesNoSeasons": "No seasons yet. The weekly fill starts after you create one.",
+  "seasonProgrammesNoSeasons": "No seasons yet. Create one to add the season and service posts.",
   "@seasonProgrammesNoSeasons": {
     "description": "Empty seasons list"
   },
@@ -4892,7 +4892,32 @@
   },
   "seasonProgrammesKeepSeasonPost": "Keep current",
   "@seasonProgrammesKeepSeasonPost": {
-    "description": "Leave the linked season post as it is"
+    "description": "Wizard/edit choice to leave the current season post linked"
+  },
+  "seasonProgrammesFillNow": "Create the next {weeks} now",
+  "@seasonProgrammesFillNow": {
+    "description": "Checkbox on the new-season form to fill dated posts immediately",
+    "placeholders": {
+      "weeks": {
+        "type": "String"
+      }
+    }
+  },
+  "seasonProgrammesFillNowHelp": "Dated posts use the same window as the morning fill, including today. A season that has not reached that window stays empty until it does. Leave this off to wait for the next morning.",
+  "@seasonProgrammesFillNowHelp": {
+    "description": "Helper under the Fill now checkbox"
+  },
+  "seasonProgrammesFilling": "Creating the dates…",
+  "@seasonProgrammesFilling": {
+    "description": "Progress while the fill callable creates dated posts"
+  },
+  "seasonProgrammesFillFailed": "The season was saved, but the dates could not be created. They can still appear on the next morning fill.",
+  "@seasonProgrammesFillFailed": {
+    "description": "Error when Fill now fails after the season or service was saved"
+  },
+  "seasonProgrammesFillNowButton": "Fill now",
+  "@seasonProgrammesFillNowButton": {
+    "description": "Season detail action that creates missing dated posts immediately"
   },
   "managePostTagsContainerTemplate": "Container template",
   "@managePostTagsContainerTemplate": {

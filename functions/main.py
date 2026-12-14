@@ -10,7 +10,10 @@ from fcm_payload import (
     web_click_link,
 )
 from notification_schedule import run_scheduled_notifications
-from season_programme_fill import run_season_programme_fill
+from season_programme_fill import (
+    fill_season_programme_now_from_admin,
+    run_season_programme_fill,
+)
 from topic_message import apns_android_configs, build_topic_message
 from user_role_sync import (
     sync_attendance_roles_from_change,
@@ -182,6 +185,21 @@ def dispatch_scheduled_notifications(event: scheduler_fn.ScheduledEvent) -> None
 def fill_season_programmes(event: scheduler_fn.ScheduledEvent) -> None:
     """Create dated posts for seasons that have not ended. No push."""
     run_season_programme_fill(firestore.client(), now=event.schedule_time)
+
+
+@https_fn.on_call(
+    region='europe-west1',
+    timeout_sec=300,
+    memory=options.MemoryOption.MB_512,
+)
+def fill_season_programme_now(req: https_fn.CallableRequest) -> any:
+    """Area admin: fill one season, or one line of that season. Same writer as cron."""
+    result = fill_season_programme_now_from_admin(req)
+    print(
+        'fill_season_programme_now '
+        f"posts={result.get('posts')} seasons={result.get('seasons')}"
+    )
+    return result
 
 
 @https_fn.on_call(region='europe-west1')

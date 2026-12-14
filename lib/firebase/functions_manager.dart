@@ -288,6 +288,30 @@ class CloudFunctionManager {
     return 0;
   }
 
+  /// Area admin: create missing dated posts for one season, or one service line.
+  ///
+  /// The Cloud Function uses the same writer as the daily fill. It does not
+  /// send a push. [postTagId] empty fills every enabled line.
+  Future<Map<String, dynamic>> fillSeasonProgrammeNow({
+    required String seasonId,
+    String? postTagId,
+  }) async {
+    final callable = _inst.httpsCallable(
+      'fill_season_programme_now',
+      options: HttpsCallableOptions(timeout: const Duration(seconds: 300)),
+    );
+    final result = await callable.call({
+      'SeasonID': seasonId.trim(),
+      if (postTagId != null && postTagId.trim().isNotEmpty)
+        'PostTagId': postTagId.trim(),
+    });
+    final data = result.data;
+    if (data is Map) {
+      return Map<String, dynamic>.from(data);
+    }
+    throw StateError('fill_season_programme_now returned no data');
+  }
+
   /// Area admin: forward a placeholder onto an existing non-placeholder profile.
   ///
   /// Rewrites volunteer IDs across posts, attendance, cell groups, templates,
