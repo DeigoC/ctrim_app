@@ -123,9 +123,26 @@ class _SeasonProgrammeEditPageState extends State<SeasonProgrammeEditPage> {
     for (final head in _seasonCandidates) {
       if (head.id != currentId) continue;
       final postTitle = head.title.trim();
+      final next = SeasonProgrammeWiring.titleDenormIfStale(
+        registryTitle: _title.text,
+        postTitle: postTitle,
+      );
+      if (next != null) {
+        _title.text = next;
+        widget.season.setTitle(next);
+        _persistTitleDenorm();
+      }
       final registry = _title.text.trim();
       _autoTitle = registry.isEmpty || registry == postTitle ? postTitle : null;
       return;
+    }
+  }
+
+  Future<void> _persistTitleDenorm() async {
+    try {
+      await _db.updateConfig(widget.season);
+    } catch (e, stack) {
+      debugPrint('Season title denorm refresh failed: $e\n$stack');
     }
   }
 
@@ -325,6 +342,16 @@ class _SeasonProgrammeEditPageState extends State<SeasonProgrammeEditPage> {
       }
     }
 
+    if (_choice != SeasonPostChoice.create &&
+        seasonPostId != null &&
+        seasonPostId.isNotEmpty) {
+      await SeasonProgrammePosts.syncSeasonPostTitle(
+        postId: seasonPostId,
+        title: title,
+        appContext: appContext,
+      );
+    }
+
     await _db.updateConfig(
       SeasonProgramme(
         id: season.id,
@@ -418,7 +445,11 @@ class _SeasonProgrammeEditPageState extends State<SeasonProgrammeEditPage> {
                       padding: const EdgeInsets.fromLTRB(0, 16, 0, 32),
                       children: [
                         if (_roots.isEmpty)
-                          Text(l10n.seasonProgrammesNoRootChoice)
+                          SeasonProgrammeEmpty(
+                            icon: Icons.account_tree_outlined,
+                            title: l10n.seasonProgrammesMissingRootChoiceTitle,
+                            body: l10n.seasonProgrammesMissingRootChoiceBody,
+                          )
                         else
                           SeasonHeadDropdown(
                             label: l10n.seasonProgrammesRootPost,
@@ -430,9 +461,13 @@ class _SeasonProgrammeEditPageState extends State<SeasonProgrammeEditPage> {
                             },
                           ),
                         const SizedBox(height: 16),
-                        if (_years.isEmpty)
-                          Text(l10n.seasonProgrammesNoYears)
-                        else
+                        if (_roots.isNotEmpty && _years.isEmpty)
+                          SeasonProgrammeEmpty(
+                            icon: Icons.calendar_view_month_outlined,
+                            title: l10n.seasonProgrammesMissingYearTitle,
+                            body: l10n.seasonProgrammesMissingYearBody,
+                          )
+                        else if (_years.isNotEmpty)
                           SeasonHeadDropdown(
                             label: l10n.seasonProgrammesYear,
                             heads: _years,
@@ -442,79 +477,81 @@ class _SeasonProgrammeEditPageState extends State<SeasonProgrammeEditPage> {
                               _onYear(value);
                             },
                           ),
-                        const SizedBox(height: 20),
-                        Text(
-                          l10n.seasonProgrammesSeasonPost,
-                          style: Theme.of(context).textTheme.titleSmall,
-                        ),
-                        const SizedBox(height: 8),
-                        SeasonCreateOrAttach(
-                          keep: _choice == SeasonPostChoice.keep,
-                          attach: _choice == SeasonPostChoice.attach,
-                          keepLabel: widget.season.seasonPostId == null
-                              ? null
-                              : l10n.seasonProgrammesKeepSeasonPost,
-                          createLabel: l10n.seasonProgrammesCreatePost,
-                          attachLabel: l10n.seasonProgrammesAttachPost,
-                          onChanged: _onChoice,
-                        ),
-                        if (_choice == SeasonPostChoice.attach) ...[
-                          const SizedBox(height: 12),
-                          Text(l10n.seasonProgrammesAttachKeepsChildren),
-                          const SizedBox(height: 12),
-                          if (_seasonCandidates.isEmpty)
-                            Text(l10n.seasonProgrammesNoSeasonChildren)
-                          else
-                            SeasonHeadDropdown(
-                              label: l10n.seasonProgrammesSeasonPost,
-                              heads: _seasonCandidates,
-                              value: _seasonPostId,
-                              onChanged: _onSeasonPost,
-                            ),
-                        ],
-                        if (moving) ...[
-                          const SizedBox(height: 12),
-                          Text(l10n.seasonProgrammesSeasonMoved),
-                        ],
-                        const SizedBox(height: 16),
-                        TextField(
-                          controller: _title,
-                          textCapitalization: TextCapitalization.sentences,
-                          decoration: seasonFieldDecoration(
-                            l10n.seasonProgrammesSeasonTitle,
-                            icon: Icons.title,
+                        if (_roots.isNotEmpty && _years.isNotEmpty) ...[
+                          const SizedBox(height: 20),
+                          Text(
+                            l10n.seasonProgrammesSeasonPost,
+                            style: Theme.of(context).textTheme.titleSmall,
                           ),
-                          onChanged: (_) => _dirty = true,
-                        ),
-                        const SizedBox(height: 16),
-                        SeasonDateButton(
-                          label: l10n.seasonProgrammesStart,
-                          value: _start == null
-                              ? l10n.seasonProgrammesChooseDate
-                              : _dates.format(_start!),
-                          onPressed: () => _pickDate(start: true),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          l10n.seasonProgrammesWinterHelp,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyMedium
-                              ?.copyWith(color: colorScheme.onSurfaceVariant),
-                        ),
-                        const SizedBox(height: 12),
-                        SeasonDateButton(
-                          label: l10n.seasonProgrammesEnd,
-                          value: _end == null
-                              ? l10n.seasonProgrammesChooseDate
-                              : _dates.format(_end!),
-                          onPressed: () => _pickDate(start: false),
-                        ),
-                        const SizedBox(height: 20),
-                        FilledButton(
-                          onPressed: _save,
-                          child: Text(l10n.seasonProgrammesSaveSeason),
-                        ),
+                          const SizedBox(height: 8),
+                          SeasonCreateOrAttach(
+                            keep: _choice == SeasonPostChoice.keep,
+                            attach: _choice == SeasonPostChoice.attach,
+                            keepLabel: widget.season.seasonPostId == null
+                                ? null
+                                : l10n.seasonProgrammesKeepSeasonPost,
+                            createLabel: l10n.seasonProgrammesCreatePost,
+                            attachLabel: l10n.seasonProgrammesAttachPost,
+                            onChanged: _onChoice,
+                          ),
+                          if (_choice == SeasonPostChoice.attach) ...[
+                            const SizedBox(height: 12),
+                            Text(l10n.seasonProgrammesAttachKeepsChildren),
+                            const SizedBox(height: 12),
+                            if (_seasonCandidates.isEmpty)
+                              Text(l10n.seasonProgrammesNoSeasonChildren)
+                            else
+                              SeasonHeadDropdown(
+                                label: l10n.seasonProgrammesSeasonPost,
+                                heads: _seasonCandidates,
+                                value: _seasonPostId,
+                                onChanged: _onSeasonPost,
+                              ),
+                          ],
+                          if (moving) ...[
+                            const SizedBox(height: 12),
+                            Text(l10n.seasonProgrammesSeasonMoved),
+                          ],
+                          const SizedBox(height: 16),
+                          TextField(
+                            controller: _title,
+                            textCapitalization: TextCapitalization.sentences,
+                            decoration: seasonFieldDecoration(
+                              l10n.seasonProgrammesSeasonTitle,
+                              icon: Icons.title,
+                            ),
+                            onChanged: (_) => _dirty = true,
+                          ),
+                          const SizedBox(height: 16),
+                          SeasonDateButton(
+                            label: l10n.seasonProgrammesStart,
+                            value: _start == null
+                                ? l10n.seasonProgrammesChooseDate
+                                : _dates.format(_start!),
+                            onPressed: () => _pickDate(start: true),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            l10n.seasonProgrammesWinterHelp,
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyMedium
+                                ?.copyWith(color: colorScheme.onSurfaceVariant),
+                          ),
+                          const SizedBox(height: 12),
+                          SeasonDateButton(
+                            label: l10n.seasonProgrammesEnd,
+                            value: _end == null
+                                ? l10n.seasonProgrammesChooseDate
+                                : _dates.format(_end!),
+                            onPressed: () => _pickDate(start: false),
+                          ),
+                          const SizedBox(height: 20),
+                          FilledButton(
+                            onPressed: _save,
+                            child: Text(l10n.seasonProgrammesSaveSeason),
+                          ),
+                        ],
                       ],
                     ),
         ),

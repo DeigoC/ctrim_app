@@ -11,6 +11,7 @@ import '../../../models/season_programme.dart';
 import '../../../models/user_location.dart';
 import '../../../src/localization/app_localizations.dart';
 import '../../../utility/app_context.dart';
+import '../../../utility/season_programme_posts.dart';
 import '../../../widgets/common/load_progress_body.dart';
 import '../../../widgets/information/info_section_card.dart';
 import '../../../widgets/responsive_content.dart';
@@ -58,10 +59,14 @@ class _SeasonProgrammeLocationPageState
         _seasons.fetchForLocation(widget.location.id),
         PostTemplateDBManager().fetchAllTemplates(),
       ]);
+      final seasons = await SeasonProgrammePosts.refreshTitleDenorms(
+        results[1] as List<SeasonProgramme>,
+        db: _seasons,
+      );
       if (!mounted) return;
       setState(() {
         _package = results[0] as SeasonProgrammePackage?;
-        _seasonList = results[1] as List<SeasonProgramme>;
+        _seasonList = seasons;
         _templates = results[2] as List<PostTemplate>;
         _loading = false;
       });
@@ -204,14 +209,19 @@ class _SeasonProgrammeLocationPageState
                   ),
                   const SizedBox(height: 8),
                 ],
-              if (!hasRoot) ...[
-                Text(l10n.seasonProgrammesNeedRoot),
-                const SizedBox(height: 12),
-              ],
-              FilledButton.tonal(
-                onPressed: _editPackage,
-                child: Text(l10n.seasonProgrammesEditDefaults),
-              ),
+              if (!hasRoot)
+                SeasonProgrammeEmpty(
+                  icon: Icons.account_tree_outlined,
+                  title: l10n.seasonProgrammesMissingRootTitle,
+                  body: l10n.seasonProgrammesMissingRootBody,
+                  actionLabel: l10n.seasonProgrammesEditDefaults,
+                  onAction: _editPackage,
+                )
+              else
+                FilledButton.tonal(
+                  onPressed: _editPackage,
+                  child: Text(l10n.seasonProgrammesEditDefaults),
+                ),
             ],
           ),
         ),
@@ -222,7 +232,13 @@ class _SeasonProgrammeLocationPageState
           content: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (_seasonList.isEmpty)
+              if (!hasRoot)
+                SeasonProgrammeEmpty(
+                  icon: Icons.event_busy_outlined,
+                  title: l10n.seasonProgrammesMissingRootTitle,
+                  body: l10n.seasonProgrammesNeedRoot,
+                )
+              else if (_seasonList.isEmpty)
                 Text(l10n.seasonProgrammesNoSeasons)
               else
                 for (final season in _seasonList) ...[
@@ -238,11 +254,13 @@ class _SeasonProgrammeLocationPageState
                   ),
                   const SizedBox(height: 8),
                 ],
-              const SizedBox(height: 8),
-              FilledButton(
-                onPressed: hasRoot ? _newSeason : null,
-                child: Text(l10n.seasonProgrammesNewSeason),
-              ),
+              if (hasRoot) ...[
+                const SizedBox(height: 8),
+                FilledButton(
+                  onPressed: _newSeason,
+                  child: Text(l10n.seasonProgrammesNewSeason),
+                ),
+              ],
             ],
           ),
         ),

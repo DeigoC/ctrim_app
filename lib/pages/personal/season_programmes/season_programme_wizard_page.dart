@@ -383,6 +383,11 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
         final message = seasonAttachMessage(l10n, refusal, eventType: false);
         if (message != null) throw StateError(message);
         seasonPostId = _seasonPostId;
+        await SeasonProgrammePosts.syncSeasonPostTitle(
+          postId: seasonPostId!,
+          title: _title.text.trim(),
+          appContext: appContext,
+        );
       } else {
         seasonPostId = await SeasonProgrammePosts.createContainer(
           appContext: appContext,
@@ -504,7 +509,11 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
                       padding: const EdgeInsets.fromLTRB(0, 16, 0, 32),
                       children: [
                         if (_years.isEmpty)
-                          Text(l10n.seasonProgrammesNoYears)
+                          SeasonProgrammeEmpty(
+                            icon: Icons.calendar_view_month_outlined,
+                            title: l10n.seasonProgrammesMissingYearTitle,
+                            body: l10n.seasonProgrammesMissingYearBody,
+                          )
                         else ...[
                           TextField(
                             controller: _title,

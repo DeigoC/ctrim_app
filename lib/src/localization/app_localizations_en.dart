@@ -3597,6 +3597,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose the location\'s root post before starting a season.';
 
   @override
+  String get seasonProgrammesMissingRootTitle => 'Location root needed';
+
+  @override
+  String get seasonProgrammesMissingRootBody =>
+      'Pick the undated post that years sit under in Edit defaults. Create that post as a normal period parent first if it is not there yet.';
+
+  @override
   String get seasonProgrammesRootPost => 'Location root post';
 
   @override
@@ -3605,6 +3612,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seasonProgrammesNoRootChoice => 'No period parent posts found';
+
+  @override
+  String get seasonProgrammesMissingRootChoiceTitle => 'No root posts yet';
+
+  @override
+  String get seasonProgrammesMissingRootChoiceBody =>
+      'Create an undated period parent post for this location, then come back to choose it as the root.';
 
   @override
   String get seasonProgrammesServices => 'Services';
@@ -3700,6 +3714,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get seasonProgrammesNoYears =>
       'This root post has no year posts yet. Create an undated period parent under it, then come back.';
+
+  @override
+  String get seasonProgrammesMissingYearTitle => 'No year posts yet';
+
+  @override
+  String get seasonProgrammesMissingYearBody =>
+      'Create an undated period parent under the location root for this year, then come back to start a season.';
 
   @override
   String get seasonProgrammesStart => 'Start';

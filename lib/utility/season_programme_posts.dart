@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../firebase/db_managers/event_db_manager.dart';
+import '../firebase/db_managers/season_programme_db_manager.dart';
 import '../models/event/event_head.dart';
 import '../models/post_tag.dart';
 import '../models/post_template.dart';
@@ -126,6 +127,74 @@ class SeasonProgrammePosts {
         ))
           head,
     ];
+  }
+
+  /// Writes [title] onto the linked season post when Keep / Attach saves a
+  /// lasting rename. No-op when the post is missing or already matches.
+  static Future<void> syncSeasonPostTitle({
+    required String postId,
+    required String title,
+    AppContext? appContext,
+  }) async {
+    final id = postId.trim();
+    final next = title.trim();
+    if (id.isEmpty || next.isEmpty) return;
+    final head = await EventHeadDBManager().fetchHeadIfExists(id);
+    if (head == null) return;
+    final writeThrough = SeasonProgrammeWiring.seasonPostTitleWriteThrough(
+      registryTitle: next,
+      postTitle: head.title,
+    );
+    if (writeThrough == null) return;
+    head.setTitle(writeThrough);
+    await EventHeadDBManager().updateHead(head);
+    appContext?.addOrUpdatePostHead(head);
+  }
+
+  /// Updates each season's denorm [Title] when its season post was renamed
+  /// outside Season programmes. Missing posts are left alone.
+  static Future<List<SeasonProgramme>> refreshTitleDenorms(
+    List<SeasonProgramme> seasons, {
+    SeasonProgrammeDBManager? db,
+  }) async {
+    final ids = <String>[
+      for (final season in seasons)
+        if (season.seasonPostId != null) season.seasonPostId!,
+    ];
+    if (ids.isEmpty) return List<SeasonProgramme>.from(seasons);
+
+    final heads =
+        await EventHeadDBManager().fetchExistingHeadsFromList(ids);
+    final byId = {for (final head in heads) head.id: head};
+    final writer = db ?? SeasonProgrammeDBManager();
+    final refreshed = <SeasonProgramme>[];
+
+    for (final season in seasons) {
+      final postId = season.seasonPostId;
+      if (postId == null) {
+        refreshed.add(season);
+        continue;
+      }
+      final head = byId[postId];
+      final next = head == null
+          ? null
+          : SeasonProgrammeWiring.titleDenormIfStale(
+              registryTitle: season.title,
+              postTitle: head.title,
+            );
+      if (next == null) {
+        refreshed.add(season);
+        continue;
+      }
+      season.setTitle(next);
+      try {
+        await writer.updateConfig(season);
+      } catch (e, stack) {
+        debugPrint('Season title denorm refresh failed: $e\n$stack');
+      }
+      refreshed.add(season);
+    }
+    return refreshed;
   }
 
   /// Refuses a post that is dated, not a period parent, or filed under

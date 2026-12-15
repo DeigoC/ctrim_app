@@ -189,7 +189,7 @@ void main() {
       );
     });
 
-    test('keeps a title the admin typed', () {
+    test('keeps a title the admin typed for write-through to the post', () {
       expect(
         SeasonProgrammeWiring.titleAfterAttach(
           typedTitle: ' Lent ',
@@ -205,6 +205,64 @@ void main() {
           previousAutoTitle: null,
         ),
         'Lent',
+      );
+    });
+
+    test('write-through pushes a lasting registry title onto the post', () {
+      expect(
+        SeasonProgrammeWiring.seasonPostTitleWriteThrough(
+          registryTitle: ' Lent ',
+          postTitle: 'Spring',
+        ),
+        'Lent',
+      );
+      expect(
+        SeasonProgrammeWiring.seasonPostTitleWriteThrough(
+          registryTitle: 'Winter',
+          postTitle: 'Winter',
+        ),
+        isNull,
+      );
+      expect(
+        SeasonProgrammeWiring.seasonPostTitleWriteThrough(
+          registryTitle: '  ',
+          postTitle: 'Spring',
+        ),
+        isNull,
+      );
+    });
+
+    test('refreshes the denorm when the season post was renamed elsewhere', () {
+      expect(
+        SeasonProgrammeWiring.titleDenormIfStale(
+          registryTitle: 'Winter',
+          postTitle: ' Winter 2026 ',
+        ),
+        'Winter 2026',
+      );
+      expect(
+        SeasonProgrammeWiring.titleDenormIfStale(
+          registryTitle: '  ',
+          postTitle: 'Spring',
+        ),
+        'Spring',
+      );
+    });
+
+    test('leaves the denorm alone when it already matches the post', () {
+      expect(
+        SeasonProgrammeWiring.titleDenormIfStale(
+          registryTitle: ' Winter ',
+          postTitle: 'Winter',
+        ),
+        isNull,
+      );
+      expect(
+        SeasonProgrammeWiring.titleDenormIfStale(
+          registryTitle: 'Winter',
+          postTitle: '  ',
+        ),
+        isNull,
       );
     });
   });

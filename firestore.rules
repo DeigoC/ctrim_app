@@ -248,6 +248,170 @@ service cloud.firestore {
       }
     }
 
+    // Cell-group surveys. Guests cannot read this tree. Answer text is
+    // responses/{userId}. progress/{userId} is the checklist only, so an area
+    // admin can see who submitted without opening replies while sharing is off.
+    function surveyRequest(surveyId) {
+      return get(/databases/$(database)/documents/survey_requests/$(surveyId)).data;
+    }
+
+    function cellGroupLeaderAuthIds(groupId) {
+      return get(/databases/$(database)/documents/cell_groups/$(groupId))
+        .data.get('LeaderAuthIds', []);
+    }
+
+    function surveyManagerIdsMatchLeaders() {
+      let leaders = cellGroupLeaderAuthIds(request.resource.data.CellGroupId);
+      let managers = request.resource.data.get('ManagerAuthIds', []);
+      return managers is list && leaders is list
+        && managers.hasAll(leaders)
+        && leaders.hasAll(managers);
+    }
+
+    function surveyManagerIdsUnchanged() {
+      let before = resource.data.get('ManagerAuthIds', []);
+      let after = request.resource.data.get('ManagerAuthIds', []);
+      return after.hasAll(before) && before.hasAll(after);
+    }
+
+    function surveyShapeOk() {
+      let data = request.resource.data;
+      return data.Origin == 'cellGroup'
+        && data.CellGroupId is string
+        && data.CellGroupId.size() > 0
+        && data.Title is string
+        && data.Title.size() > 0
+        && data.Title.size() <= 120
+        && data.Description is string
+        && data.Description.size() <= 2000
+        && data.Questions is list
+        && data.Questions.size() > 0
+        && data.Questions.size() <= 20
+        && data.RecipientIds is list
+        && data.RecipientIds.size() <= 300
+        && data.RecipientAuthIds is list
+        && data.RecipientAuthIds.size() <= 300
+        && data.PostIds is list
+        && data.PostIds.size() <= 12
+        && data.ShareReplies is bool
+        && data.ManagerAuthIds is list
+        && data.CreatedByUserId is string
+        && data.UpdatedAt == request.time
+        && (
+          !('DueDate' in data) ||
+          data.DueDate == null ||
+          data.DueDate is timestamp
+        );
+    }
+
+    function canMaintainSurvey() {
+      return request.auth != null && (
+        isAreaAdmin() ||
+        cellGroupLeaderAuthIds(request.resource.data.CellGroupId)
+          .hasAny([request.auth.uid])
+      );
+    }
+
+    function activeProfileAuth(userId) {
+      let user = get(/databases/$(database)/documents/users/$(userId)).data;
+      return user.get('AuthID', '') == request.auth.uid
+        && user.get('Status', 'active') == 'active';
+    }
+
+    function surveyAnswerStampOk() {
+      return !('SubmittedAt' in request.resource.data)
+        || request.resource.data.SubmittedAt == null
+        || request.resource.data.SubmittedAt == request.time;
+    }
+
+    function canReadSurveyResponse(surveyId, userId) {
+      return request.auth != null && (
+        activeProfileAuth(userId) ||
+        surveyRequest(surveyId).get('ManagerAuthIds', []).hasAny([request.auth.uid]) ||
+        (
+          surveyRequest(surveyId).get('ShareReplies', false) == true &&
+          (isLeader() || isAreaAdmin())
+        )
+      );
+    }
+
+    function canWriteSurveyAnswer(surveyId, userId, isCreate) {
+      return request.auth != null
+        && activeProfileAuth(userId)
+        && surveyRequest(surveyId).get('RecipientIds', []).hasAny([userId])
+        && request.resource.data.keys().hasOnly(['Answers', 'UpdatedAt', 'SubmittedAt'])
+        && request.resource.data.Answers is list
+        && request.resource.data.Answers.size() <= 20
+        && request.resource.data.UpdatedAt == request.time
+        && surveyAnswerStampOk()
+        && (isCreate || resource.data.get('SubmittedAt', null) == null);
+    }
+
+    function canWriteSurveyProgress(surveyId, userId, isCreate) {
+      return request.auth != null
+        && activeProfileAuth(userId)
+        && surveyRequest(surveyId).get('RecipientIds', []).hasAny([userId])
+        && request.resource.data.keys().hasOnly(['UpdatedAt', 'SubmittedAt'])
+        && request.resource.data.UpdatedAt == request.time
+        && surveyAnswerStampOk()
+        && (isCreate || resource.data.get('SubmittedAt', null) == null);
+    }
+
+    match /survey_requests/{surveyId} {
+      allow get, list: if request.auth != null && (
+        resource.data.get('RecipientAuthIds', []).hasAny([request.auth.uid]) ||
+        resource.data.get('ManagerAuthIds', []).hasAny([request.auth.uid]) ||
+        isAreaAdmin() ||
+        (
+          resource.data.get('ShareReplies', false) == true &&
+          (isLeader() || isAreaAdmin())
+        )
+      );
+
+      allow create: if surveyShapeOk()
+        && canMaintainSurvey()
+        && surveyManagerIdsMatchLeaders()
+        && request.resource.data.CreatedAt == request.time;
+
+      allow update: if surveyShapeOk()
+        && request.resource.data.Origin == resource.data.Origin
+        && request.resource.data.CellGroupId == resource.data.CellGroupId
+        && request.resource.data.CreatedByUserId == resource.data.CreatedByUserId
+        && request.resource.data.CreatedAt == resource.data.CreatedAt
+        && (
+          resource.data.get('ManagerAuthIds', []).hasAny([request.auth.uid]) ||
+          isAreaAdmin()
+        )
+        && (surveyManagerIdsUnchanged() || surveyManagerIdsMatchLeaders());
+
+      allow delete: if request.auth != null && (
+        resource.data.get('ManagerAuthIds', []).hasAny([request.auth.uid]) ||
+        isAreaAdmin()
+      );
+
+      match /responses/{userId} {
+        allow get: if canReadSurveyResponse(surveyId, userId);
+        allow create: if canWriteSurveyAnswer(surveyId, userId, true);
+        allow update: if canWriteSurveyAnswer(surveyId, userId, false);
+        allow delete: if request.auth != null && (
+          surveyRequest(surveyId).get('ManagerAuthIds', []).hasAny([request.auth.uid]) ||
+          isAreaAdmin()
+        );
+      }
+
+      match /progress/{userId} {
+        allow get: if canReadSurveyResponse(surveyId, userId) || (
+          request.auth != null && isAreaAdmin()
+        );
+        allow create: if canWriteSurveyProgress(surveyId, userId, true);
+        allow update: if canWriteSurveyProgress(surveyId, userId, false);
+        allow delete: if request.auth != null && (
+          surveyRequest(surveyId).get('ManagerAuthIds', []).hasAny([request.auth.uid]) ||
+          isAreaAdmin()
+        );
+      }
+    }
+
     /// Signed-in users may bump collection watermarks (profile photo, interest
     /// counts) without touching ID counters.
     function isLastUpdateOnlyTrackerUpdate() {

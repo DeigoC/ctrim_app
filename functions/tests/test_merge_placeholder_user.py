@@ -44,6 +44,7 @@ from merge_placeholder_user import (  # noqa: E402
     merge_placeholder_into_user_impl,
     merge_post_lists,
     merge_role_lists,
+    merge_tag_lists,
     rewrite_attendance,
     rewrite_cell_group,
     rewrite_heads_by_location,
@@ -51,6 +52,7 @@ from merge_placeholder_user import (  # noqa: E402
     rewrite_metadata,
     rewrite_program_roles,
     rewrite_roster,
+    rewrite_survey_request,
     rewrite_template,
 )
 
@@ -227,6 +229,43 @@ class RewriteHelperTests(unittest.TestCase):
         )
         self.assertEqual(len(logs), 2)
 
+    def test_merge_tag_lists_unions_and_dedupes(self):
+        self.assertEqual(
+            merge_tag_lists(['m1', 'm2'], ['m2', 'm3', '']),
+            ['m1', 'm2', 'm3'],
+        )
+        self.assertEqual(merge_tag_lists([], ['m1']), ['m1'])
+        self.assertEqual(merge_tag_lists(['m1'], None), ['m1'])
+
+    def test_rewrite_survey_request(self):
+        data = {
+            'RecipientIds': ['9', '2', '7'],
+            'RecipientAuthIds': ['auth-2'],
+            'CreatedByUserId': '9',
+        }
+        out, changed = rewrite_survey_request(
+            data, '9', '7', survivor_auth_id='auth-7'
+        )
+        self.assertTrue(changed)
+        self.assertEqual(out['RecipientIds'], ['7', '2'])
+        self.assertEqual(out['CreatedByUserId'], '7')
+        self.assertIn('auth-7', out['RecipientAuthIds'])
+
+        placeholder_out, placeholder_changed = rewrite_survey_request(
+            {
+                'RecipientIds': ['9', '2'],
+                'RecipientAuthIds': [],
+                'CreatedByUserId': '3',
+            },
+            '9',
+            '12',
+            survivor_auth_id='',
+        )
+        self.assertTrue(placeholder_changed)
+        self.assertEqual(placeholder_out['RecipientIds'], ['12', '2'])
+        self.assertEqual(placeholder_out['CreatedByUserId'], '3')
+        self.assertEqual(placeholder_out['RecipientAuthIds'], [])
+
 
 class MergeImplGateTests(unittest.TestCase):
     def _req(self, **data):
@@ -305,12 +344,14 @@ class MergeImplGateTests(unittest.TestCase):
             )
         self.assertIn('not a placeholder', _error_text(ctx.exception))
 
-    def test_rejects_placeholder_survivor(self):
+    def test_allows_placeholder_survivor_dry_run(self):
         db = MagicMock()
+        empty_stream = MagicMock()
+        empty_stream.stream.return_value = []
 
         def collection(name):
-            col = MagicMock()
             if name == 'everyone':
+                col = MagicMock()
                 doc = MagicMock()
                 doc.get.return_value.exists = True
                 doc.get.return_value.to_dict.return_value = {
@@ -319,6 +360,8 @@ class MergeImplGateTests(unittest.TestCase):
                 col.document.return_value = doc
                 return col
             if name == 'users':
+                col = MagicMock()
+
                 def user_doc(uid):
                     ref = MagicMock()
                     if uid == '9':
@@ -328,6 +371,7 @@ class MergeImplGateTests(unittest.TestCase):
                                 'Surname': 'Person',
                                 'AuthID': '',
                                 'IsPlaceholder': True,
+                                'Tags': ['m1'],
                             }
                         )
                     else:
@@ -337,22 +381,34 @@ class MergeImplGateTests(unittest.TestCase):
                                 'Surname': 'Temp',
                                 'AuthID': '',
                                 'IsPlaceholder': True,
+                                'Tags': ['m2'],
                             }
                         )
+                    ref.collection.return_value.document.return_value.get.return_value = (
+                        self._user_doc({}, exists=False)
+                    )
                     return ref
 
                 col.document.side_effect = user_doc
+                col.stream.return_value = []
                 return col
-            return MagicMock()
+            return empty_stream
 
         db.collection.side_effect = collection
 
-        with self.assertRaises(Exception) as ctx:
-            merge_placeholder_into_user_impl(
-                db,
-                self._req(PlaceholderUserID='9', SurvivorUserID='7'),
-            )
-        self.assertIn('non-placeholder', _error_text(ctx.exception))
+        result = merge_placeholder_into_user_impl(
+            db,
+            self._req(
+                PlaceholderUserID='9',
+                SurvivorUserID='7',
+                DryRun=True,
+            ),
+        )
+        self.assertEqual(result['placeholderUserId'], '9')
+        self.assertEqual(result['survivorUserId'], '7')
+        self.assertTrue(result['dryRun'])
+        self.assertTrue(result['updated']['users_tags_merged'])
+        self.assertFalse(result['placeholderDeleted'])
 
 
 if __name__ == '__main__':

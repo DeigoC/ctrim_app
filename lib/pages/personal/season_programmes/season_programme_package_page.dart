@@ -192,7 +192,11 @@ class _SeasonProgrammePackagePageState
                       padding: const EdgeInsets.fromLTRB(0, 16, 0, 32),
                       children: [
                         if (_parents.isEmpty)
-                          Text(l10n.seasonProgrammesNoRootChoice)
+                          SeasonProgrammeEmpty(
+                            icon: Icons.account_tree_outlined,
+                            title: l10n.seasonProgrammesMissingRootChoiceTitle,
+                            body: l10n.seasonProgrammesMissingRootChoiceBody,
+                          )
                         else
                           DropdownButtonFormField<String>(
                             key: ValueKey('root-$rootValue'),

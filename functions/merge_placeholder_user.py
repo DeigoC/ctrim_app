@@ -1,8 +1,10 @@
-"""Merge a placeholder volunteer profile into an existing non-placeholder user.
+"""Merge a placeholder volunteer profile into another volunteer profile.
 
-Area/global admins only. Rewrites stored volunteer document IDs across
-events, templates, cell groups, church info, ministry heads, and user
-indexes so posts and rosters keep working without hand-editing each record.
+Area/global admins only. The survivor may still be a placeholder. Rewrites
+stored volunteer document IDs across events, templates, cell groups, church
+info, ministry heads, surveys, and user indexes so posts and rosters keep
+working without hand-editing each record. Unions discarded Tags onto the
+survivor; other profile fields stay the survivor's.
 """
 
 from __future__ import annotations
@@ -501,6 +503,55 @@ def merge_activity_logs(existing: list, incoming: list) -> list:
     return result
 
 
+def merge_tag_lists(existing: Any, incoming: Any) -> list[str]:
+    """Union ministry Tags; preserve survivor order, then append new ids."""
+    result: list[str] = []
+    seen: set[str] = set()
+    for raw in list(existing or []) + list(incoming or []):
+        tag_id = str(raw).strip()
+        if not tag_id or tag_id in seen:
+            continue
+        seen.add(tag_id)
+        result.append(tag_id)
+    return result
+
+
+def rewrite_survey_request(
+    data: dict,
+    old: str,
+    new: str,
+    *,
+    survivor_auth_id: str = '',
+) -> tuple[dict, bool]:
+    """Rewrite RecipientIds / CreatedByUserId; keep auth lists in sync."""
+    out = dict(data)
+    changed = False
+
+    if 'RecipientIds' in out:
+        original = out.get('RecipientIds') or []
+        rewritten = _replace_uid_in_list(original, old, new)
+        if rewritten != [str(x).strip() for x in original if str(x).strip()]:
+            out['RecipientIds'] = rewritten
+            changed = True
+            if survivor_auth_id and new in rewritten:
+                auth_ids = [
+                    str(x).strip()
+                    for x in (out.get('RecipientAuthIds') or [])
+                    if str(x).strip()
+                ]
+                if survivor_auth_id not in auth_ids:
+                    auth_ids.append(survivor_auth_id)
+                    out['RecipientAuthIds'] = auth_ids
+
+    if 'CreatedByUserId' in out:
+        rewritten = _replace_uid_string(out.get('CreatedByUserId'), old, new)
+        if rewritten != str(out.get('CreatedByUserId') or '').strip():
+            out['CreatedByUserId'] = rewritten
+            changed = True
+
+    return out, changed
+
+
 def rewrite_activity_document_ids(data: dict, old: str, new: str) -> tuple[dict, bool]:
     logs = data.get('Logs')
     if not isinstance(logs, list):
@@ -586,11 +637,6 @@ def merge_placeholder_into_user_impl(db, req: https_fn.CallableRequest) -> dict:
             code=https_fn.FunctionsErrorCode.FAILED_PRECONDITION,
             message='Source profile is not a placeholder',
         )
-    if _effective_is_placeholder(survivor):
-        raise https_fn.HttpsError(
-            code=https_fn.FunctionsErrorCode.FAILED_PRECONDITION,
-            message='Target must be an existing non-placeholder profile',
-        )
 
     survivor_name = (
         f"{survivor.get('Forename', '')} {survivor.get('Surname', '')}".strip()
@@ -607,12 +653,14 @@ def merge_placeholder_into_user_impl(db, req: https_fn.CallableRequest) -> dict:
         'users_created_by': 0,
         'users_activity_document_ids': 0,
         'users_supplemental_merged': False,
+        'users_tags_merged': False,
         'cell_groups': 0,
         'cell_group_rosters': 0,
         'post_templates': 0,
         'church_pastor_user_ids': 0,
         'church_updated_by': 0,
         'user_tags_heads': 0,
+        'survey_requests': 0,
     }
     touched_post_ids: set[str] = set()
 
@@ -737,6 +785,20 @@ def merge_placeholder_into_user_impl(db, req: https_fn.CallableRequest) -> dict:
             if not dry_run:
                 tag_snap.reference.set(tag_out, merge=True)
 
+    # --- Survey requests (recipients + creator) ---
+    for survey_snap in db.collection('survey_requests').stream():
+        survey = survey_snap.to_dict() or {}
+        survey_out, survey_changed = rewrite_survey_request(
+            survey,
+            placeholder_id,
+            survivor_id,
+            survivor_auth_id=survivor_auth,
+        )
+        if survey_changed:
+            updated['survey_requests'] += 1
+            if not dry_run:
+                survey_snap.reference.set(survey_out, merge=True)
+
     # --- Church pastors / updatedBy ---
     churches = db.collection('information').document('churches').collection('items')
     for church_snap in churches.stream():
@@ -793,6 +855,19 @@ def merge_placeholder_into_user_impl(db, req: https_fn.CallableRequest) -> dict:
                 updated['users_activity_document_ids'] += 1
                 if not dry_run:
                     activity_snap.reference.set(activity_out, merge=True)
+
+    # --- Union discarded ministries onto the survivor (profile fields stay) ---
+    merged_tags = merge_tag_lists(
+        survivor.get('Tags'),
+        placeholder.get('Tags'),
+    )
+    survivor_tags = [
+        str(x).strip() for x in (survivor.get('Tags') or []) if str(x).strip()
+    ]
+    if merged_tags != survivor_tags:
+        updated['users_tags_merged'] = True
+        if not dry_run:
+            survivor_ref.set({'Tags': merged_tags}, merge=True)
 
     # --- Merge supplemental indexes from placeholder into survivor ---
     placeholder_roles = (

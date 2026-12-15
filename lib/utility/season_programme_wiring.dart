@@ -83,6 +83,9 @@ class SeasonProgrammeWiring {
 
   /// Keeps a title the admin typed. An empty title, or one that still matches
   /// the previous automatic title, follows the attached post.
+  ///
+  /// Keep / Attach saves must write this title through to the season post so
+  /// a later denorm refresh does not wipe it.
   static String titleAfterAttach({
     required String typedTitle,
     required String postTitle,
@@ -95,6 +98,31 @@ class SeasonProgrammeWiring {
       return post;
     }
     return typed;
+  }
+
+  /// Registry [Title] is a denorm of the linked season post. When that post is
+  /// renamed outside Season programmes, return the post title so the registry
+  /// can catch up. Null when already in sync or the post title is empty.
+  static String? titleDenormIfStale({
+    required String registryTitle,
+    required String postTitle,
+  }) {
+    final registry = registryTitle.trim();
+    final post = postTitle.trim();
+    if (post.isEmpty || registry == post) return null;
+    return post;
+  }
+
+  /// Title to push onto the linked season post when Keep / Attach saves.
+  /// Null when the post already matches or the registry title is empty.
+  static String? seasonPostTitleWriteThrough({
+    required String registryTitle,
+    required String postTitle,
+  }) {
+    final next = registryTitle.trim();
+    final post = postTitle.trim();
+    if (next.isEmpty || next == post) return null;
+    return next;
   }
 }
 

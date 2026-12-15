@@ -168,7 +168,7 @@ void main() {
         );
       });
 
-      test('denies merging into another placeholder', () {
+      test('allows merging into another placeholder', () {
         final otherPlaceholder = User(
           id: '12',
           forname: 'Other',
@@ -182,11 +182,19 @@ void main() {
             placeholder: placeholder,
             survivor: otherPlaceholder,
           ),
-          isFalse,
+          isTrue,
         );
       });
 
-      test('denies non-admin and linked source', () {
+      test('denies same id, non-admin, and linked source', () {
+        expect(
+          canMergePlaceholderIntoUser(
+            actor: admin,
+            placeholder: placeholder,
+            survivor: placeholder,
+          ),
+          isFalse,
+        );
         expect(
           canMergePlaceholderIntoUser(
             actor: author,

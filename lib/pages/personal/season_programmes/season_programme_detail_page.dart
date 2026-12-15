@@ -57,10 +57,16 @@ class _SeasonProgrammeDetailPageState extends State<SeasonProgrammeDetailPage> {
       _error = null;
     });
     try {
-      final season = await _db.fetch(widget.seasonId);
+      final fetched = await _db.fetch(widget.seasonId);
+      final seasons = fetched == null
+          ? const <SeasonProgramme>[]
+          : await SeasonProgrammePosts.refreshTitleDenorms(
+              [fetched],
+              db: _db,
+            );
       if (!mounted) return;
       setState(() {
-        _season = season;
+        _season = seasons.isEmpty ? null : seasons.first;
         _loading = false;
       });
     } catch (e, stack) {

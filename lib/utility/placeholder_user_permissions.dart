@@ -65,9 +65,10 @@ bool canLinkPlaceholderAuth({
 /// Whether [actor] may unlink Auth from [target] (area admin only).
 bool canUnlinkUserAuth({required User actor}) => actor.isAreaAdmin;
 
-/// Whether [actor] may merge [placeholder] into an existing non-placeholder.
+/// Whether [actor] may merge [placeholder] into [survivor].
 ///
-/// Area admin only. Source must still be a placeholder; destination must not.
+/// Area admin only. Source must still be a placeholder. Survivor may still be
+/// a placeholder (same person, not registered yet) or a linked profile.
 bool canMergePlaceholderIntoUser({
   required User actor,
   required User placeholder,
@@ -77,7 +78,7 @@ bool canMergePlaceholderIntoUser({
   if (!placeholder.isPlaceholder) return false;
   if (survivor == null) return true;
   if (survivor.id == placeholder.id) return false;
-  return !survivor.isPlaceholder;
+  return true;
 }
 
 /// Picker-minted placeholders (have a creator). Used to decide whether a

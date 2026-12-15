@@ -6292,6 +6292,18 @@ abstract class AppLocalizations {
   /// **'Choose the location\'s root post before starting a season.'**
   String get seasonProgrammesNeedRoot;
 
+  /// Empty state title when the package has no location root post
+  ///
+  /// In en, this message translates to:
+  /// **'Location root needed'**
+  String get seasonProgrammesMissingRootTitle;
+
+  /// Empty state body when the package has no location root post
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the undated post that years sit under in Edit defaults. Create that post as a normal period parent first if it is not there yet.'**
+  String get seasonProgrammesMissingRootBody;
+
   /// Field label for the undated post that years sit under
   ///
   /// In en, this message translates to:
@@ -6309,6 +6321,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No period parent posts found'**
   String get seasonProgrammesNoRootChoice;
+
+  /// Empty state title when there are no period parents to pick as the location root
+  ///
+  /// In en, this message translates to:
+  /// **'No root posts yet'**
+  String get seasonProgrammesMissingRootChoiceTitle;
+
+  /// Empty state body when there are no period parents to pick as the location root
+  ///
+  /// In en, this message translates to:
+  /// **'Create an undated period parent post for this location, then come back to choose it as the root.'**
+  String get seasonProgrammesMissingRootChoiceBody;
 
   /// Section title for the lines in a package or season
   ///
@@ -6471,6 +6495,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This root post has no year posts yet. Create an undated period parent under it, then come back.'**
   String get seasonProgrammesNoYears;
+
+  /// Empty state title when the location root has no year children
+  ///
+  /// In en, this message translates to:
+  /// **'No year posts yet'**
+  String get seasonProgrammesMissingYearTitle;
+
+  /// Empty state body when the location root has no year children
+  ///
+  /// In en, this message translates to:
+  /// **'Create an undated period parent under the location root for this year, then come back to start a season.'**
+  String get seasonProgrammesMissingYearBody;
 
   /// Field label for the season start date
   ///

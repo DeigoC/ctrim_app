@@ -845,9 +845,10 @@ class _EditUserPageState extends State<EditUserPage> {
       context: context,
       title: 'Merge into existing',
       content:
-          'Choose the real profile this placeholder was meant to be. Every post, '
+          'Choose the profile whose name and photo should remain. That may still '
+          'be a temporary profile if they have not signed in yet. Every post, '
           'attendance list, cell group, and roster that used this placeholder will '
-          'point at that profile instead. The placeholder is then removed.',
+          'point at that profile instead. This placeholder is then removed.',
       confirmText: 'Choose profile',
       icon: Icons.merge_type,
     );
@@ -860,7 +861,7 @@ class _EditUserPageState extends State<EditUserPage> {
           excludedUIDs: [widget.user.id],
           title: 'Merge into…',
           maxSelection: 1,
-          includePlaceholders: false,
+          includePlaceholders: true,
           allowCreatePlaceholder: false,
           preferServing: false,
         ),
@@ -871,10 +872,15 @@ class _EditUserPageState extends State<EditUserPage> {
     final survivorId = selected.first;
     final appContext = Provider.of<AppContext>(context, listen: false);
     final survivor = appContext.userById(survivorId);
-    if (survivor == null || survivor.isPlaceholder) {
+    if (survivor == null ||
+        !canMergePlaceholderIntoUser(
+          actor: appContext.currentUser,
+          placeholder: widget.user,
+          survivor: survivor,
+        )) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Pick an existing non-placeholder profile'),
+          content: Text('Pick a different profile to keep'),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -885,7 +891,7 @@ class _EditUserPageState extends State<EditUserPage> {
       context: context,
       title: 'Confirm merge',
       content: 'Forward “${widget.user.fullname}” onto “${survivor.fullname}”? '
-          'Posts and lists keep their history under ${survivor.fullname}. '
+          'History moves onto that name and photo. '
           'This cannot be undone from the app.',
       confirmText: 'Merge',
       icon: Icons.merge_type,

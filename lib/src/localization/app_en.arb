@@ -4624,6 +4624,14 @@
   "@seasonProgrammesNeedRoot": {
     "description": "Explains that a season needs a location root post"
   },
+  "seasonProgrammesMissingRootTitle": "Location root needed",
+  "@seasonProgrammesMissingRootTitle": {
+    "description": "Empty state title when the package has no location root post"
+  },
+  "seasonProgrammesMissingRootBody": "Pick the undated post that years sit under in Edit defaults. Create that post as a normal period parent first if it is not there yet.",
+  "@seasonProgrammesMissingRootBody": {
+    "description": "Empty state body when the package has no location root post"
+  },
   "seasonProgrammesRootPost": "Location root post",
   "@seasonProgrammesRootPost": {
     "description": "Field label for the undated post that years sit under"
@@ -4635,6 +4643,14 @@
   "seasonProgrammesNoRootChoice": "No period parent posts found",
   "@seasonProgrammesNoRootChoice": {
     "description": "Dropdown hint when there is no post to use as the location root"
+  },
+  "seasonProgrammesMissingRootChoiceTitle": "No root posts yet",
+  "@seasonProgrammesMissingRootChoiceTitle": {
+    "description": "Empty state title when there are no period parents to pick as the location root"
+  },
+  "seasonProgrammesMissingRootChoiceBody": "Create an undated period parent post for this location, then come back to choose it as the root.",
+  "@seasonProgrammesMissingRootChoiceBody": {
+    "description": "Empty state body when there are no period parents to pick as the location root"
   },
   "seasonProgrammesServices": "Services",
   "@seasonProgrammesServices": {
@@ -4746,6 +4762,14 @@
   "seasonProgrammesNoYears": "This root post has no year posts yet. Create an undated period parent under it, then come back.",
   "@seasonProgrammesNoYears": {
     "description": "Empty year list in the season wizard"
+  },
+  "seasonProgrammesMissingYearTitle": "No year posts yet",
+  "@seasonProgrammesMissingYearTitle": {
+    "description": "Empty state title when the location root has no year children"
+  },
+  "seasonProgrammesMissingYearBody": "Create an undated period parent under the location root for this year, then come back to start a season.",
+  "@seasonProgrammesMissingYearBody": {
+    "description": "Empty state body when the location root has no year children"
   },
   "seasonProgrammesStart": "Start",
   "@seasonProgrammesStart": {

@@ -34,14 +34,14 @@
 
 ## Merge a mistaken placeholder into an existing profile
 
-When a placeholder was added even though the person already has a proper profile:
+When a placeholder was added even though the person already has a proper profile — or when there are two placeholders for the same person who has not signed in yet:
 
-1. Open the placeholder in **Who's Who** and choose **Edit**.  
+1. Open the placeholder you want to remove in **Who's Who** and choose **Edit**.  
 2. Under the email / account section, choose **Merge into existing** (area admins only).  
-3. Pick the real profile.  
-4. Confirm. Posts, attendance, and other lists that used the placeholder now point at that profile, and the placeholder is removed.
+3. Pick the profile whose **name and photo should remain** (that can still be a temporary profile).  
+4. Confirm. Posts, attendance, and other lists that used the removed placeholder now point at the one you kept, and the spare is deleted.
 
-Prefer **Link account** when the person registered and the placeholder itself should become their login. Use **Merge into existing** when a second, temporary profile was created by mistake.
+Prefer **Link account** when the person registered and the placeholder itself should become their login. Use **Merge into existing** when a second, temporary profile was created by mistake, including when both profiles are still placeholders.
 
 ## Related
 
