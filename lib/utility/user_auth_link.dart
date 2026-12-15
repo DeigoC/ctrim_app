@@ -1,5 +1,8 @@
+import 'package:flutter/foundation.dart';
+
 import '../firebase/db_managers/everyone_db_manager.dart';
 import '../firebase/db_managers/id_tracker.dart';
+import '../firebase/db_managers/survey_request_db_manager.dart';
 import '../firebase/db_managers/user_db_manager.dart';
 import '../firebase/functions_manager.dart';
 import '../models/user.dart';
@@ -46,6 +49,8 @@ class UserAuthLinkService {
     required String newAuthID,
     required bool isLeader,
     bool isAreaAdmin = false,
+    String actorAuthId = '',
+    bool actorIsAreaAdmin = false,
   }) async {
     final authID = newAuthID.trim();
     final existingOwner = await _userDBManager.fetchUserByAuthID(authID);
@@ -64,6 +69,13 @@ class UserAuthLinkService {
         isLeader: isLeader,
         isAreaAdmin: isAreaAdmin,
       );
+      await _syncSurveyRecipientAuth(
+        userId: user.id,
+        authId: authID,
+        actorAuthId: actorAuthId,
+        actorIsAreaAdmin: actorIsAreaAdmin,
+        grant: true,
+      );
       return user;
     }
 
@@ -74,7 +86,15 @@ class UserAuthLinkService {
       isAreaAdmin: isAreaAdmin,
     );
     await _idTracker.tryTouchLastUpdate(IDTrackerDBManager.usersDoc);
-    return _userFromLinkResult(user, raw);
+    final updated = _userFromLinkResult(user, raw);
+    await _syncSurveyRecipientAuth(
+      userId: updated.id,
+      authId: updated.authID,
+      actorAuthId: actorAuthId,
+      actorIsAreaAdmin: actorIsAreaAdmin,
+      grant: true,
+    );
+    return updated;
   }
 
   /// Clears Auth on [user] and clears `isUser` / `isLeader` on the previous `everyone` doc.
@@ -88,7 +108,39 @@ class UserAuthLinkService {
     final updated = copyUser(user, authID: '', isPlaceholder: true);
     await _userDBManager.updateUser(updated);
     await _everyoneDBManager.clearAsUser(oldAuthID);
+    await _syncSurveyRecipientAuth(
+      userId: user.id,
+      authId: oldAuthID,
+      actorAuthId: '',
+      actorIsAreaAdmin: true,
+      grant: false,
+    );
     return updated;
+  }
+
+  Future<void> _syncSurveyRecipientAuth({
+    required String userId,
+    required String authId,
+    required String actorAuthId,
+    required bool actorIsAreaAdmin,
+    required bool grant,
+  }) async {
+    if (authId.trim().isEmpty) return;
+    try {
+      final db = SurveyRequestDBManager();
+      if (grant) {
+        await db.grantRecipientAuth(
+          userId: userId,
+          authId: authId,
+          actorAuthId: actorAuthId,
+          actorIsAreaAdmin: actorIsAreaAdmin,
+        );
+      } else {
+        await db.revokeRecipientAuth(userId: userId, authId: authId);
+      }
+    } catch (error, stack) {
+      debugPrint('Survey recipient auth sync failed: $error\n$stack');
+    }
   }
 
   User _userFromLinkResult(User previous, Map<String, dynamic> raw) {

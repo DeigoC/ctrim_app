@@ -41,6 +41,34 @@
           "order": "DESCENDING"
         }
       ]
+    },
+    {
+      "collectionGroup": "survey_requests",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "CellGroupId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ManagerAuthIds",
+          "arrayConfig": "CONTAINS"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "survey_requests",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "CellGroupId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ShareReplies",
+          "order": "ASCENDING"
+        }
+      ]
     }
   ],
   "fieldOverrides": []

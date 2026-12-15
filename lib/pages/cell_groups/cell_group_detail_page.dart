@@ -34,6 +34,7 @@ import '../../widgets/user_avatar.dart';
 import '../events/post_templates/start_post_from_template.dart';
 import '../personal/select_users_page.dart';
 import '../view_gallery_page.dart';
+import 'cell_group_surveys_page.dart';
 import 'edit_cell_group_page.dart';
 
 class CellGroupDetailPage extends StatefulWidget {
@@ -739,6 +740,15 @@ class _CellGroupDetailPageState extends State<CellGroupDetailPage> {
       group: group,
       isGuest: isGuest,
     );
+    final surveysCard = _buildSurveysCard(
+      l10n: l10n,
+      theme: theme,
+      colorScheme: colorScheme,
+      appContext: appContext,
+      group: group,
+      isGuest: isGuest,
+      canManage: canRoster,
+    );
 
     final peopleColumn = <Widget>[
       if (leadersCard != null) leadersCard,
@@ -766,6 +776,10 @@ class _CellGroupDetailPageState extends State<CellGroupDetailPage> {
           if (membersCard != null) ...[
             const SizedBox(height: 12),
             membersCard,
+          ],
+          if (surveysCard != null) ...[
+            const SizedBox(height: 12),
+            surveysCard,
           ],
           const SizedBox(height: 20),
           meetingsBlock,
@@ -801,6 +815,10 @@ class _CellGroupDetailPageState extends State<CellGroupDetailPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ...peopleColumn,
+                  if (surveysCard != null) ...[
+                    const SizedBox(height: 12),
+                    surveysCard,
+                  ],
                   const SizedBox(height: 12),
                   activityCard,
                 ],
@@ -809,6 +827,60 @@ class _CellGroupDetailPageState extends State<CellGroupDetailPage> {
           ],
         ),
       ],
+    );
+  }
+
+  Widget? _buildSurveysCard({
+    required AppLocalizations l10n,
+    required ThemeData theme,
+    required ColorScheme colorScheme,
+    required AppContext appContext,
+    required CellGroup group,
+    required bool isGuest,
+    required bool canManage,
+  }) {
+    if (isGuest) return null;
+    final canReviewShared = !canManage &&
+        appContext.currentUser.isProfileActive &&
+        appContext.currentUser.isLeader;
+    final hint = canManage
+        ? l10n.surveysGroupManageHint
+        : canReviewShared
+            ? l10n.surveysGroupReviewHint
+            : l10n.surveysGroupMemberHint;
+    return _CgSectionCard(
+      title: l10n.surveysTitle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            hint,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+          if (canManage || canReviewShared)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => CellGroupSurveysPage(
+                        group: group,
+                        canManage: canManage,
+                      ),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.edit_note_outlined, size: 18),
+                label: Text(
+                  canManage ? l10n.surveysOpen : l10n.surveysReviewShared,
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 

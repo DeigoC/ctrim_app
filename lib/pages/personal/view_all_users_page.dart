@@ -26,7 +26,6 @@ import '../../widgets/personal/people_directory_band.dart';
 import '../../widgets/app_search_bar.dart';
 import '../../widgets/user_avatar.dart';
 import '../../widgets/catalog/user_tag_chip.dart';
-import '../../widgets/catalog/user_tag_graphic.dart';
 import '../../widgets/volunteer_role_badge.dart';
 import 'edit_user_page.dart';
 import 'register_user_page.dart';
@@ -260,11 +259,6 @@ class _ViewAllUsersPageState extends State<ViewAllUsersPage> {
         return true;
       }).toList();
 
-      final locationCover = VolunteerLocations.keyGraphicSrcForName(
-        locations: appContext.allLocations,
-        name: _locationFilter,
-      );
-
       return Scaffold(
           appBar: AppBar(
             leading: PermalinkAppBarLeading.homeOrNull(context),
@@ -377,7 +371,6 @@ class _ViewAllUsersPageState extends State<ViewAllUsersPage> {
                   headerPadding: filterHorizontalPadding,
                   isWide: isWide,
                   l10n: l10n,
-                  locationCover: locationCover,
                   showingUnfilteredSearchFallback:
                       showingUnfilteredSearchFallback,
                   unfilteredMatchCount: unfilteredSearchMatches.length,
@@ -610,7 +603,6 @@ class _ViewAllUsersPageState extends State<ViewAllUsersPage> {
     required double headerPadding,
     required bool isWide,
     required AppLocalizations l10n,
-    required String? locationCover,
     required bool showingUnfilteredSearchFallback,
     required int unfilteredMatchCount,
   }) {
@@ -629,19 +621,9 @@ class _ViewAllUsersPageState extends State<ViewAllUsersPage> {
 
     return CustomScrollView(
       slivers: [
-        if (locationCover != null)
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(headerPadding, 8, headerPadding, 4),
-              child: UserTagGraphic(
-                imageUrl: locationCover,
-                height: MediaQuery.sizeOf(context).height * 0.33,
-              ),
-            ),
-          ),
         SliverToBoxAdapter(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(headerPadding, 0, headerPadding, 4),
+            padding: EdgeInsets.fromLTRB(headerPadding, 8, headerPadding, 4),
             child: Text(
               l10n.volunteersDirectoryIntro,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(

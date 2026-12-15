@@ -11,6 +11,7 @@ import '../../../models/season_programme.dart';
 import '../../../src/localization/app_localizations.dart';
 import '../../../utility/app_context.dart';
 import '../../../utility/dialog_manager.dart';
+import '../../../utility/notifications/london_time.dart';
 import '../../../utility/season_fill_planner.dart';
 import '../../../utility/season_programme_posts.dart';
 import '../../../utility/season_programme_wiring.dart';
@@ -128,6 +129,17 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
     }
   }
 
+  DateTime _londonToday() {
+    final wall = LondonTime.wall(DateTime.now());
+    return DateTime(wall.year, wall.month, wall.day);
+  }
+
+  DateTime? _londonDay(DateTime? value) {
+    if (value == null) return null;
+    final wall = LondonTime.wall(value);
+    return DateTime(wall.year, wall.month, wall.day);
+  }
+
   Future<Map<String, List<DateTime>>> _existingDatesForAttachedLines() async {
     final found = <String, List<DateTime>>{};
     for (final line in _lines) {
@@ -137,7 +149,7 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
         final heads = await SeasonProgrammePosts.childHeads(id);
         found[id] = [
           for (final head in heads)
-            if (head.eventDate != null) head.eventDate!,
+            if (_londonDay(head.eventDate) case final day?) day,
         ];
       } catch (e, stack) {
         debugPrint('Failed to load attached dates: $e\n$stack');
@@ -155,7 +167,7 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
       lines: _lines,
       seasonStart: _start,
       seasonEnd: _end,
-      today: DateTime.now(),
+      today: _londonToday(),
       existingDatesByEventType: existing,
       requireEventTypePost: false,
     );
@@ -177,6 +189,8 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
     });
     final yearId = _yearId;
     if (attach && yearId != null) _loadSeasonCandidates(yearId);
+    // Event-type links may have been cleared; recompute before a season is picked.
+    _syncFillNowDefault();
   }
 
   void _onYear(String? yearId) {
@@ -191,6 +205,8 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
       }
     });
     if (yearId != null && _attachSeason) _loadSeasonCandidates(yearId);
+    // Cleared event-type ids; do not wait for the next season attach pick.
+    _syncFillNowDefault();
   }
 
   void _onSeasonPost(String? postId) {
@@ -338,7 +354,10 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
           );
         } catch (e, stack) {
           debugPrint('Season fill now failed: $e\n$stack');
-          throw StateError(l10n.seasonProgrammesFillFailed);
+          throw StateError(
+            '${l10n.seasonProgrammesFillFailed} '
+            '${CloudFunctionManager.callableError(e)}',
+          );
         }
       },
     );

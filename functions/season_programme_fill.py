@@ -64,6 +64,27 @@ def _child_dates(db: Any, event_type_id: str) -> set:
     return found
 
 
+def _line_on_season(data: dict, post_tag_id: str | None) -> bool:
+    wanted = (post_tag_id or '').strip()
+    if not wanted:
+        return True
+    for line in data.get('Lines') or []:
+        if not isinstance(line, dict):
+            continue
+        if str(line.get('PostTagId') or '').strip() == wanted:
+            return True
+    return False
+
+
+def _empty_fill(*, line_found: bool) -> dict[str, Any]:
+    return {
+        'posts': 0,
+        'filled': False,
+        'lineFound': line_found,
+        'lastError': None,
+    }
+
+
 def _fill_one_season(
     db: Any,
     doc_id: str,
@@ -75,25 +96,24 @@ def _fill_one_season(
     post_tag_id: str | None = None,
 ) -> dict[str, Any]:
     """Create missing dated posts for one season. Optionally one line."""
+    line_found = _line_on_season(data, post_tag_id)
     start = _parse_iso(data.get('StartDate'))
     end = _parse_iso(data.get('EndDate'))
     if start is None or end is None or end < today:
-        return {'posts': 0, 'filled': False, 'lineFound': post_tag_id is None}
+        # Empty window: zero posts is success. Do not pretend the line is missing.
+        return _empty_fill(line_found=line_found)
     maintainer = str(data.get('MaintainerUserId') or '').strip()
     if not maintainer:
-        return {'posts': 0, 'filled': False, 'lineFound': post_tag_id is None}
+        return _empty_fill(line_found=line_found)
 
     wanted = (post_tag_id or '').strip()
-    line_found = not wanted
     created = 0
     errors: list[str] = []
     for line in data.get('Lines') or []:
         if not isinstance(line, dict):
             continue
-        if wanted:
-            if str(line.get('PostTagId') or '').strip() != wanted:
-                continue
-            line_found = True
+        if wanted and str(line.get('PostTagId') or '').strip() != wanted:
+            continue
         event_type_id = str(line.get('EventTypePostId') or '').strip()
         template_id = str(line.get('DayTemplateId') or '').strip()
         existing = _child_dates(db, event_type_id) if event_type_id else set()
@@ -127,11 +147,17 @@ def _fill_one_season(
             except Exception as exc:  # noqa: BLE001 — one date must not stop the run
                 errors.append(str(exc))
                 break
+    last_error = errors[0] if errors else None
     db.collection('season_programmes').document(doc_id).update({
         'LastFillAt': now,
-        'LastError': errors[0] if errors else None,
+        'LastError': last_error,
     })
-    return {'posts': created, 'filled': True, 'lineFound': line_found}
+    return {
+        'posts': created,
+        'filled': True,
+        'lineFound': line_found,
+        'lastError': last_error,
+    }
 
 
 def run_season_programme_fill(
@@ -168,6 +194,7 @@ def run_season_programme_fill(
                 'seasons': 0,
                 'missing': True,
                 'lineFound': False,
+                'lastError': None,
             }
         result = _fill_one_season(
             db,
@@ -183,9 +210,11 @@ def run_season_programme_fill(
             'seasons': 1 if result['filled'] else 0,
             'missing': False,
             'lineFound': result['lineFound'],
+            'lastError': result.get('lastError'),
         }
 
     query = db.collection('season_programmes').where('EndDate', '>=', iso)
+    first_error = None
     for doc in query.stream():
         data = doc.to_dict() or {}
         result = _fill_one_season(
@@ -200,11 +229,14 @@ def run_season_programme_fill(
             continue
         seasons += 1
         created += result['posts']
+        if first_error is None and result.get('lastError'):
+            first_error = result['lastError']
     return {
         'posts': created,
         'seasons': seasons,
         'missing': missing,
         'lineFound': line_found,
+        'lastError': first_error,
     }
 
 
@@ -262,6 +294,12 @@ def fill_season_programme_now_impl(
         raise https_fn.HttpsError(
             code=https_fn.FunctionsErrorCode.INVALID_ARGUMENT,
             message='That service is not on this season',
+        )
+    last_error = result.get('lastError')
+    if last_error:
+        raise https_fn.HttpsError(
+            code=https_fn.FunctionsErrorCode.FAILED_PRECONDITION,
+            message=str(last_error),
         )
     return {
         'posts': result.get('posts', 0),

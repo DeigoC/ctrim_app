@@ -14,7 +14,7 @@ Personal uses a warmer, calmer look than a typical form screen: soft bordered pa
 |---------|----------------|
 | **Profile** (or guest welcome) | Greeting, location, and photo — the visual “you are here” for signed-in people |
 | **Dashboard cards** *(signed in)* | **My Schedule** (up to three upcoming posts), **Cell Groups** (your groups and upcoming meetings in the next eight weeks), and **Ministry Schedule** (a square for each of your ministries) |
-| **For You** | Everyday shortcuts: my posts, **Post Tags**, **Profile Picture**, **Share Web App**, and the **Product Guide** (create account when browsing as a guest; share and the guide stay available). **Donations** has its own main menu section. Guests open this site’s home for the Product Guide. Signed-in people open [For servers & leaders](servers-and-leaders.md) |
+| **For You** | Everyday shortcuts: **Your surveys** (signed in, with a community profile), my posts, **Post Tags**, **Profile Picture**, **Share Web App**, and the **Product Guide** (create account when browsing as a guest; share and the guide stay available). **Donations** has its own main menu section. Guests open this site’s home for the Product Guide. Signed-in people open [For servers & leaders](servers-and-leaders.md) |
 | **People & Teams** | **Who's Who**, **Ministry Schedule**, and **View Ministries**. View Ministries stays available to guests; the directory and Ministry Schedule are for signed-in people |
 | **Admin / Leader tools** | Post templates and locations — only when your role allows. Post Tags are browsed from **For You**. Ministries are edited from **People & Teams** |
 | **Settings** | Appearance, startup tab (signed in), **full surname for guests** (signed in), **push notifications**, slide deck utils, privacy/terms, account deletion |
@@ -27,6 +27,7 @@ Personal uses a warmer, calmer look than a typical form screen: soft bordered pa
 | Browse bulletin & information | Yes | Yes |
 | Mark interest (“follow updates”) | No (prompted to sign in) | Yes |
 | My Schedule / My Posts | No | Yes (when they have a community profile) |
+| Your surveys | No | Yes (when a cell group has asked them, and they have an active profile) |
 | Post Tags | No | Yes |
 | Who's Who / Ministry Schedule | No | Yes (when they have a community profile) |
 | View Ministries | Yes (People & Teams) | Yes |
@@ -55,6 +56,12 @@ Signed-in people see a profile header (including profile picture where set). Fro
 - Choose which main tab opens on startup (the plain site address). A link to a section, such as Personal or the bulletin, still opens that section  
 - Change appearance (light / dark / match device)  
 - Manage **push notifications** for this device and each location
+
+## Your surveys
+
+When a cell group asks you for written answers, **Your surveys** under **For You** lists them. Open one to read what it is about, see which posts it points at, and see who can read your answers before you submit. You can save a draft. **Submit** locks the answers. You can still send them after the due date. A placeholder name on the group cannot sign in, so that person stays waiting until an account is linked.
+
+Cell-group leaders start these from the group page. Personal is where you answer, not where you create one.
 
 ## My Schedule
 

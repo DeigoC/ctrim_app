@@ -4930,5 +4930,339 @@
   "managePostTagsContainerTemplateNone": "None",
   "@managePostTagsContainerTemplateNone": {
     "description": "Clears the post tag's container template"
+  },
+  "surveysTitle": "Surveys",
+  "@surveysTitle": {
+    "description": "Section and page title for cell-group surveys"
+  },
+  "surveysOpen": "Open surveys",
+  "@surveysOpen": {
+    "description": "Button on a cell group that opens its surveys"
+  },
+  "surveysReviewShared": "Review shared surveys",
+  "@surveysReviewShared": {
+    "description": "Button for Leaders who are not this group's leaders"
+  },
+  "surveysGroupManageHint": "Ask this group for written answers and see who has replied. People answer from Personal.",
+  "@surveysGroupManageHint": {
+    "description": "Survey card on a cell group for its leaders and area admins"
+  },
+  "surveysGroupReviewHint": "When a survey is shared, Leaders can read the answers here.",
+  "@surveysGroupReviewHint": {
+    "description": "Survey card for a Leader who does not lead this group"
+  },
+  "surveysGroupMemberHint": "Surveys assigned to you are on Personal.",
+  "@surveysGroupMemberHint": {
+    "description": "Short line on a cell group for people who only answer"
+  },
+  "surveysEmptyTitle": "No surveys yet",
+  "@surveysEmptyTitle": {
+    "description": "Empty title on a cell group's survey list"
+  },
+  "surveysEmptyBody": "Ask the group for written answers. Each person replies from Personal.",
+  "@surveysEmptyBody": {
+    "description": "Empty body on a cell group's survey list"
+  },
+  "surveysNew": "New survey",
+  "@surveysNew": {
+    "description": "Creates a cell-group survey"
+  },
+  "surveysEdit": "Edit survey",
+  "@surveysEdit": {
+    "description": "Opens the survey editor"
+  },
+  "surveysSave": "Save survey",
+  "@surveysSave": {
+    "description": "Saves a survey"
+  },
+  "surveysSaving": "Saving survey…",
+  "@surveysSaving": {
+    "description": "Progress while a survey is saved"
+  },
+  "surveysSaveFailed": "The survey could not be saved.",
+  "@surveysSaveFailed": {
+    "description": "Error when creating or updating a survey fails"
+  },
+  "surveysDelete": "Delete survey",
+  "@surveysDelete": {
+    "description": "Deletes a survey and its replies"
+  },
+  "surveysDeleteConfirmTitle": "Delete this survey?",
+  "@surveysDeleteConfirmTitle": {
+    "description": "Confirm title before deleting a survey"
+  },
+  "surveysDeleteConfirmBody": "The questions and every reply will be removed.",
+  "@surveysDeleteConfirmBody": {
+    "description": "Confirm body before deleting a survey"
+  },
+  "surveysTitleLabel": "Title",
+  "@surveysTitleLabel": {
+    "description": "Survey title field"
+  },
+  "surveysDescriptionLabel": "Description",
+  "@surveysDescriptionLabel": {
+    "description": "Survey description field"
+  },
+  "surveysDescriptionHint": "What this is about. You can leave this empty when the posts already say it.",
+  "@surveysDescriptionHint": {
+    "description": "Helper for the survey description"
+  },
+  "surveysQuestionsTitle": "Questions",
+  "@surveysQuestionsTitle": {
+    "description": "Section of written questions"
+  },
+  "surveysQuestionLabel": "Question",
+  "@surveysQuestionLabel": {
+    "description": "Label for one question field"
+  },
+  "surveysQuestionHint": "Write the question",
+  "@surveysQuestionHint": {
+    "description": "Placeholder for a question field"
+  },
+  "surveysAddQuestion": "Add question",
+  "@surveysAddQuestion": {
+    "description": "Adds another written question"
+  },
+  "surveysRemoveQuestion": "Remove question",
+  "@surveysRemoveQuestion": {
+    "description": "Removes one question"
+  },
+  "surveysNeedTitle": "Add a title.",
+  "@surveysNeedTitle": {
+    "description": "Validation when the survey title is empty"
+  },
+  "surveysNeedQuestion": "Add at least one question.",
+  "@surveysNeedQuestion": {
+    "description": "Validation when a question is missing or blank"
+  },
+  "surveysPeopleTitle": "People",
+  "@surveysPeopleTitle": {
+    "description": "Recipient section title"
+  },
+  "surveysPeopleCount": "{count, plural, =0{No one selected} =1{1 person} other{{count} people}}",
+  "@surveysPeopleCount": {
+    "description": "How many people are on a survey",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "surveysChangePeople": "Change people",
+  "@surveysChangePeople": {
+    "description": "Opens the people picker for survey recipients"
+  },
+  "surveysPostsTitle": "Posts",
+  "@surveysPostsTitle": {
+    "description": "Optional posts a survey points at"
+  },
+  "surveysPostsHint": "Optional. A post tag helps you find them.",
+  "@surveysPostsHint": {
+    "description": "Helper under the posts section"
+  },
+  "surveysChoosePosts": "Choose posts",
+  "@surveysChoosePosts": {
+    "description": "Opens the post picker"
+  },
+  "surveysNoPosts": "No posts attached",
+  "@surveysNoPosts": {
+    "description": "Shown when a survey has no posts"
+  },
+  "surveysDueTitle": "Due date",
+  "@surveysDueTitle": {
+    "description": "Optional due date section"
+  },
+  "surveysDueNone": "No due date",
+  "@surveysDueNone": {
+    "description": "Shown when a survey has no due date"
+  },
+  "surveysDueOn": "Due {date}",
+  "@surveysDueOn": {
+    "description": "Due date on a survey card",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "surveysDueLate": "People can still reply after this date.",
+  "@surveysDueLate": {
+    "description": "Explains that a due date does not lock replies"
+  },
+  "surveysChooseDate": "Choose a date",
+  "@surveysChooseDate": {
+    "description": "Opens the due date picker"
+  },
+  "surveysClearDate": "Clear date",
+  "@surveysClearDate": {
+    "description": "Removes the due date"
+  },
+  "surveysPastDue": "Past due",
+  "@surveysPastDue": {
+    "description": "Chip when the due date is before today"
+  },
+  "surveysShareTitle": "Share answers",
+  "@surveysShareTitle": {
+    "description": "Switch that lets every Leader read replies"
+  },
+  "surveysSharedChip": "Shared",
+  "@surveysSharedChip": {
+    "description": "Chip when answers are shared with every Leader"
+  },
+  "surveysShareOffDetail": "The group's leaders can read the answers. Other Leaders cannot.",
+  "@surveysShareOffDetail": {
+    "description": "Share switch off, shown to the people running the survey"
+  },
+  "surveysShareOnDetail": "The group's leaders can read the answers, and so can every Leader.",
+  "@surveysShareOnDetail": {
+    "description": "Share switch on, shown to the people running the survey"
+  },
+  "surveysShareRespondentOff": "The leaders of this cell group can read your answers.",
+  "@surveysShareRespondentOff": {
+    "description": "Share setting shown to the person answering, when sharing is off"
+  },
+  "surveysShareRespondentOn": "The leaders of this cell group can read your answers, and so can every Leader.",
+  "@surveysShareRespondentOn": {
+    "description": "Share setting shown to the person answering, when sharing is on"
+  },
+  "surveysPrivateToLeaders": "Answers stay with the group's leaders. Turn on sharing to read them.",
+  "@surveysPrivateToLeaders": {
+    "description": "Shown to an area admin or Leader who cannot open reply text"
+  },
+  "surveysSubmittedCount": "{submitted} of {total} submitted",
+  "@surveysSubmittedCount": {
+    "description": "How many people have submitted a survey",
+    "placeholders": {
+      "submitted": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "surveysWaitingForAccount": "Waiting for an account",
+  "@surveysWaitingForAccount": {
+    "description": "A placeholder recipient cannot sign in yet"
+  },
+  "surveysNotStarted": "Not started",
+  "@surveysNotStarted": {
+    "description": "Recipient has not opened a draft"
+  },
+  "surveysStarted": "Started",
+  "@surveysStarted": {
+    "description": "Recipient saved a draft and has not submitted"
+  },
+  "surveysSubmitted": "Submitted",
+  "@surveysSubmitted": {
+    "description": "Recipient has submitted and locked their answers"
+  },
+  "surveysReviewTitle": "Replies",
+  "@surveysReviewTitle": {
+    "description": "Page that lists who submitted a survey"
+  },
+  "surveysNoAnswer": "No answer",
+  "@surveysNoAnswer": {
+    "description": "A submitted question that was left blank"
+  },
+  "surveysYourSurveys": "Your surveys",
+  "@surveysYourSurveys": {
+    "description": "Personal shortcut and inbox title"
+  },
+  "surveysYourSurveysSubtitle": "Questions asked of you",
+  "@surveysYourSurveysSubtitle": {
+    "description": "Personal shortcut subtitle for surveys"
+  },
+  "surveysInboxEmptyTitle": "Nothing to answer",
+  "@surveysInboxEmptyTitle": {
+    "description": "Empty title when no survey is assigned"
+  },
+  "surveysInboxEmptyBody": "When a cell group asks you for written answers, they show up here.",
+  "@surveysInboxEmptyBody": {
+    "description": "Empty body when no survey is assigned"
+  },
+  "surveysDraft": "Draft",
+  "@surveysDraft": {
+    "description": "Chip for a survey the person has started"
+  },
+  "surveysSaveDraft": "Save draft",
+  "@surveysSaveDraft": {
+    "description": "Saves answers without locking them"
+  },
+  "surveysDraftSaved": "Draft saved",
+  "@surveysDraftSaved": {
+    "description": "Confirmation after a draft is saved"
+  },
+  "surveysSubmit": "Submit",
+  "@surveysSubmit": {
+    "description": "Locks the person's answers"
+  },
+  "surveysSubmitConfirmTitle": "Submit your answers?",
+  "@surveysSubmitConfirmTitle": {
+    "description": "Confirm title before locking answers"
+  },
+  "surveysSubmitConfirmBody": "You won't be able to change them after this.",
+  "@surveysSubmitConfirmBody": {
+    "description": "Confirm body before locking answers"
+  },
+  "surveysSubmitEmptyIntro": "These questions are empty. You can still submit.",
+  "@surveysSubmitEmptyIntro": {
+    "description": "Names blank questions in the submit confirm"
+  },
+  "surveysSubmittedLocked": "Submitted. These answers are locked.",
+  "@surveysSubmittedLocked": {
+    "description": "Shown after a person submits"
+  },
+  "surveysAnswerHint": "Your answer",
+  "@surveysAnswerHint": {
+    "description": "Placeholder for an answer field"
+  },
+  "surveysLoading": "Loading surveys…",
+  "@surveysLoading": {
+    "description": "Progress while surveys load"
+  },
+  "surveysSelectPostsTitle": "Choose posts",
+  "@surveysSelectPostsTitle": {
+    "description": "Post picker title"
+  },
+  "surveysSelectPostsSearch": "Search posts",
+  "@surveysSelectPostsSearch": {
+    "description": "Search hint on the post picker"
+  },
+  "surveysAllTags": "All tags",
+  "@surveysAllTags": {
+    "description": "Clears the post-tag filter on the post picker"
+  },
+  "surveysNoPostsMatch": "No posts match",
+  "@surveysNoPostsMatch": {
+    "description": "Empty post picker"
+  },
+  "surveysDone": "Done",
+  "@surveysDone": {
+    "description": "Closes the post picker and keeps the selection"
+  },
+  "surveysPostsSelected": "Selected",
+  "@surveysPostsSelected": {
+    "description": "Section of posts already chosen, including ones outside the date window"
+  },
+  "surveysAnswerFailed": "Those answers could not be saved.",
+  "@surveysAnswerFailed": {
+    "description": "Error when a draft or submit fails"
+  },
+  "surveysRemovePost": "Remove post",
+  "@surveysRemovePost": {
+    "description": "Removes one attached post from a survey"
+  },
+  "surveysUnknownPerson": "Unknown person",
+  "@surveysUnknownPerson": {
+    "description": "Recipient whose profile could not be loaded"
+  },
+  "surveysPostLimit": "You can attach up to 12 posts.",
+  "@surveysPostLimit": {
+    "description": "Shown when the post picker is already at the survey limit"
+  },
+  "surveysNotAssigned": "This survey is not assigned to you.",
+  "@surveysNotAssigned": {
+    "description": "Shown when the signed-in person is not a recipient"
   }
 }

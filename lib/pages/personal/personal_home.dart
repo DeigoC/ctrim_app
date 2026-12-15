@@ -32,6 +32,7 @@ import 'guest_registration_page.dart';
 import 'edit_profile_picture_page.dart';
 import 'login_page.dart';
 import 'manage_user_locations_page.dart';
+import 'my_surveys_page.dart';
 import 'notification_schedules_page.dart';
 import 'season_programmes/season_programmes_page.dart';
 import '../../utility/responsive_layout.dart';
@@ -350,6 +351,21 @@ class _PersonalHomeState extends State<PersonalHome> {
     }
 
     actions.addAll([
+      if (appContext.currentUser.isProfileActive &&
+          !appContext.currentUser.isPlaceholder)
+        PersonalAction(
+          icon: Icons.edit_note_rounded,
+          title: l10n.surveysYourSurveys,
+          subtitle: l10n.surveysYourSurveysSubtitle,
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const MySurveysPage(),
+              ),
+            );
+          },
+          iconColor: colorScheme.primary,
+        ),
       PersonalAction(
         icon: Icons.article_rounded,
         title: 'My Posts',

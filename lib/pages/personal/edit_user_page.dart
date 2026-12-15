@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
+import '../../firebase/auth_manager.dart';
 import '../../firebase/db_managers/everyone_db_manager.dart';
 import '../../firebase/db_managers/id_tracker.dart';
 import '../../firebase/db_managers/user_db_manager.dart';
@@ -800,13 +801,15 @@ class _EditUserPageState extends State<EditUserPage> {
               'No account found for that email. Ask them to register first.');
         }
         onProgress(completed: 1, total: total, message: 'Linking account…');
-        final actorUserId =
-            Provider.of<AppContext>(context, listen: false).currentUser.id;
+        final appContext = Provider.of<AppContext>(context, listen: false);
+        final actorUserId = appContext.currentUser.id;
         final updated = await _authLinkService.linkAuth(
           user: _userSnapshot(),
           newAuthID: authID,
           isLeader: _isLeader,
           isAreaAdmin: _isAreaAdmin,
+          actorAuthId: AuthManager().currentAuthUIDOrNull ?? '',
+          actorIsAreaAdmin: appContext.currentUser.isAreaAdmin,
         );
         if (!mounted) return;
         _replaceUserInAppContext(updated);
@@ -881,8 +884,7 @@ class _EditUserPageState extends State<EditUserPage> {
     final confirmed = await DialogManager.showConfirmationDialog(
       context: context,
       title: 'Confirm merge',
-      content:
-          'Forward “${widget.user.fullname}” onto “${survivor.fullname}”? '
+      content: 'Forward “${widget.user.fullname}” onto “${survivor.fullname}”? '
           'Posts and lists keep their history under ${survivor.fullname}. '
           'This cannot be undone from the app.',
       confirmText: 'Merge',
@@ -898,8 +900,7 @@ class _EditUserPageState extends State<EditUserPage> {
       errorTitle: 'Could not merge placeholder',
       action: () async {
         final actorUserId = appContext.currentUser.id;
-        final result =
-            await CloudFunctionManager().mergePlaceholderIntoUser(
+        final result = await CloudFunctionManager().mergePlaceholderIntoUser(
           placeholderUserId: widget.user.id,
           survivorUserId: survivor.id,
         );

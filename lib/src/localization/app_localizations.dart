@@ -6735,6 +6735,480 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'None'**
   String get managePostTagsContainerTemplateNone;
+
+  /// Section and page title for cell-group surveys
+  ///
+  /// In en, this message translates to:
+  /// **'Surveys'**
+  String get surveysTitle;
+
+  /// Button on a cell group that opens its surveys
+  ///
+  /// In en, this message translates to:
+  /// **'Open surveys'**
+  String get surveysOpen;
+
+  /// Button for Leaders who are not this group's leaders
+  ///
+  /// In en, this message translates to:
+  /// **'Review shared surveys'**
+  String get surveysReviewShared;
+
+  /// Survey card on a cell group for its leaders and area admins
+  ///
+  /// In en, this message translates to:
+  /// **'Ask this group for written answers and see who has replied. People answer from Personal.'**
+  String get surveysGroupManageHint;
+
+  /// Survey card for a Leader who does not lead this group
+  ///
+  /// In en, this message translates to:
+  /// **'When a survey is shared, Leaders can read the answers here.'**
+  String get surveysGroupReviewHint;
+
+  /// Short line on a cell group for people who only answer
+  ///
+  /// In en, this message translates to:
+  /// **'Surveys assigned to you are on Personal.'**
+  String get surveysGroupMemberHint;
+
+  /// Empty title on a cell group's survey list
+  ///
+  /// In en, this message translates to:
+  /// **'No surveys yet'**
+  String get surveysEmptyTitle;
+
+  /// Empty body on a cell group's survey list
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the group for written answers. Each person replies from Personal.'**
+  String get surveysEmptyBody;
+
+  /// Creates a cell-group survey
+  ///
+  /// In en, this message translates to:
+  /// **'New survey'**
+  String get surveysNew;
+
+  /// Opens the survey editor
+  ///
+  /// In en, this message translates to:
+  /// **'Edit survey'**
+  String get surveysEdit;
+
+  /// Saves a survey
+  ///
+  /// In en, this message translates to:
+  /// **'Save survey'**
+  String get surveysSave;
+
+  /// Progress while a survey is saved
+  ///
+  /// In en, this message translates to:
+  /// **'Saving survey…'**
+  String get surveysSaving;
+
+  /// Error when creating or updating a survey fails
+  ///
+  /// In en, this message translates to:
+  /// **'The survey could not be saved.'**
+  String get surveysSaveFailed;
+
+  /// Deletes a survey and its replies
+  ///
+  /// In en, this message translates to:
+  /// **'Delete survey'**
+  String get surveysDelete;
+
+  /// Confirm title before deleting a survey
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this survey?'**
+  String get surveysDeleteConfirmTitle;
+
+  /// Confirm body before deleting a survey
+  ///
+  /// In en, this message translates to:
+  /// **'The questions and every reply will be removed.'**
+  String get surveysDeleteConfirmBody;
+
+  /// Survey title field
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get surveysTitleLabel;
+
+  /// Survey description field
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get surveysDescriptionLabel;
+
+  /// Helper for the survey description
+  ///
+  /// In en, this message translates to:
+  /// **'What this is about. You can leave this empty when the posts already say it.'**
+  String get surveysDescriptionHint;
+
+  /// Section of written questions
+  ///
+  /// In en, this message translates to:
+  /// **'Questions'**
+  String get surveysQuestionsTitle;
+
+  /// Label for one question field
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get surveysQuestionLabel;
+
+  /// Placeholder for a question field
+  ///
+  /// In en, this message translates to:
+  /// **'Write the question'**
+  String get surveysQuestionHint;
+
+  /// Adds another written question
+  ///
+  /// In en, this message translates to:
+  /// **'Add question'**
+  String get surveysAddQuestion;
+
+  /// Removes one question
+  ///
+  /// In en, this message translates to:
+  /// **'Remove question'**
+  String get surveysRemoveQuestion;
+
+  /// Validation when the survey title is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Add a title.'**
+  String get surveysNeedTitle;
+
+  /// Validation when a question is missing or blank
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one question.'**
+  String get surveysNeedQuestion;
+
+  /// Recipient section title
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get surveysPeopleTitle;
+
+  /// How many people are on a survey
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No one selected} =1{1 person} other{{count} people}}'**
+  String surveysPeopleCount(int count);
+
+  /// Opens the people picker for survey recipients
+  ///
+  /// In en, this message translates to:
+  /// **'Change people'**
+  String get surveysChangePeople;
+
+  /// Optional posts a survey points at
+  ///
+  /// In en, this message translates to:
+  /// **'Posts'**
+  String get surveysPostsTitle;
+
+  /// Helper under the posts section
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. A post tag helps you find them.'**
+  String get surveysPostsHint;
+
+  /// Opens the post picker
+  ///
+  /// In en, this message translates to:
+  /// **'Choose posts'**
+  String get surveysChoosePosts;
+
+  /// Shown when a survey has no posts
+  ///
+  /// In en, this message translates to:
+  /// **'No posts attached'**
+  String get surveysNoPosts;
+
+  /// Optional due date section
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get surveysDueTitle;
+
+  /// Shown when a survey has no due date
+  ///
+  /// In en, this message translates to:
+  /// **'No due date'**
+  String get surveysDueNone;
+
+  /// Due date on a survey card
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String surveysDueOn(String date);
+
+  /// Explains that a due date does not lock replies
+  ///
+  /// In en, this message translates to:
+  /// **'People can still reply after this date.'**
+  String get surveysDueLate;
+
+  /// Opens the due date picker
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date'**
+  String get surveysChooseDate;
+
+  /// Removes the due date
+  ///
+  /// In en, this message translates to:
+  /// **'Clear date'**
+  String get surveysClearDate;
+
+  /// Chip when the due date is before today
+  ///
+  /// In en, this message translates to:
+  /// **'Past due'**
+  String get surveysPastDue;
+
+  /// Switch that lets every Leader read replies
+  ///
+  /// In en, this message translates to:
+  /// **'Share answers'**
+  String get surveysShareTitle;
+
+  /// Chip when answers are shared with every Leader
+  ///
+  /// In en, this message translates to:
+  /// **'Shared'**
+  String get surveysSharedChip;
+
+  /// Share switch off, shown to the people running the survey
+  ///
+  /// In en, this message translates to:
+  /// **'The group\'s leaders can read the answers. Other Leaders cannot.'**
+  String get surveysShareOffDetail;
+
+  /// Share switch on, shown to the people running the survey
+  ///
+  /// In en, this message translates to:
+  /// **'The group\'s leaders can read the answers, and so can every Leader.'**
+  String get surveysShareOnDetail;
+
+  /// Share setting shown to the person answering, when sharing is off
+  ///
+  /// In en, this message translates to:
+  /// **'The leaders of this cell group can read your answers.'**
+  String get surveysShareRespondentOff;
+
+  /// Share setting shown to the person answering, when sharing is on
+  ///
+  /// In en, this message translates to:
+  /// **'The leaders of this cell group can read your answers, and so can every Leader.'**
+  String get surveysShareRespondentOn;
+
+  /// Shown to an area admin or Leader who cannot open reply text
+  ///
+  /// In en, this message translates to:
+  /// **'Answers stay with the group\'s leaders. Turn on sharing to read them.'**
+  String get surveysPrivateToLeaders;
+
+  /// How many people have submitted a survey
+  ///
+  /// In en, this message translates to:
+  /// **'{submitted} of {total} submitted'**
+  String surveysSubmittedCount(int submitted, int total);
+
+  /// A placeholder recipient cannot sign in yet
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for an account'**
+  String get surveysWaitingForAccount;
+
+  /// Recipient has not opened a draft
+  ///
+  /// In en, this message translates to:
+  /// **'Not started'**
+  String get surveysNotStarted;
+
+  /// Recipient saved a draft and has not submitted
+  ///
+  /// In en, this message translates to:
+  /// **'Started'**
+  String get surveysStarted;
+
+  /// Recipient has submitted and locked their answers
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get surveysSubmitted;
+
+  /// Page that lists who submitted a survey
+  ///
+  /// In en, this message translates to:
+  /// **'Replies'**
+  String get surveysReviewTitle;
+
+  /// A submitted question that was left blank
+  ///
+  /// In en, this message translates to:
+  /// **'No answer'**
+  String get surveysNoAnswer;
+
+  /// Personal shortcut and inbox title
+  ///
+  /// In en, this message translates to:
+  /// **'Your surveys'**
+  String get surveysYourSurveys;
+
+  /// Personal shortcut subtitle for surveys
+  ///
+  /// In en, this message translates to:
+  /// **'Questions asked of you'**
+  String get surveysYourSurveysSubtitle;
+
+  /// Empty title when no survey is assigned
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to answer'**
+  String get surveysInboxEmptyTitle;
+
+  /// Empty body when no survey is assigned
+  ///
+  /// In en, this message translates to:
+  /// **'When a cell group asks you for written answers, they show up here.'**
+  String get surveysInboxEmptyBody;
+
+  /// Chip for a survey the person has started
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get surveysDraft;
+
+  /// Saves answers without locking them
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get surveysSaveDraft;
+
+  /// Confirmation after a draft is saved
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved'**
+  String get surveysDraftSaved;
+
+  /// Locks the person's answers
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get surveysSubmit;
+
+  /// Confirm title before locking answers
+  ///
+  /// In en, this message translates to:
+  /// **'Submit your answers?'**
+  String get surveysSubmitConfirmTitle;
+
+  /// Confirm body before locking answers
+  ///
+  /// In en, this message translates to:
+  /// **'You won\'t be able to change them after this.'**
+  String get surveysSubmitConfirmBody;
+
+  /// Names blank questions in the submit confirm
+  ///
+  /// In en, this message translates to:
+  /// **'These questions are empty. You can still submit.'**
+  String get surveysSubmitEmptyIntro;
+
+  /// Shown after a person submits
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted. These answers are locked.'**
+  String get surveysSubmittedLocked;
+
+  /// Placeholder for an answer field
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get surveysAnswerHint;
+
+  /// Progress while surveys load
+  ///
+  /// In en, this message translates to:
+  /// **'Loading surveys…'**
+  String get surveysLoading;
+
+  /// Post picker title
+  ///
+  /// In en, this message translates to:
+  /// **'Choose posts'**
+  String get surveysSelectPostsTitle;
+
+  /// Search hint on the post picker
+  ///
+  /// In en, this message translates to:
+  /// **'Search posts'**
+  String get surveysSelectPostsSearch;
+
+  /// Clears the post-tag filter on the post picker
+  ///
+  /// In en, this message translates to:
+  /// **'All tags'**
+  String get surveysAllTags;
+
+  /// Empty post picker
+  ///
+  /// In en, this message translates to:
+  /// **'No posts match'**
+  String get surveysNoPostsMatch;
+
+  /// Closes the post picker and keeps the selection
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get surveysDone;
+
+  /// Section of posts already chosen, including ones outside the date window
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get surveysPostsSelected;
+
+  /// Error when a draft or submit fails
+  ///
+  /// In en, this message translates to:
+  /// **'Those answers could not be saved.'**
+  String get surveysAnswerFailed;
+
+  /// Removes one attached post from a survey
+  ///
+  /// In en, this message translates to:
+  /// **'Remove post'**
+  String get surveysRemovePost;
+
+  /// Recipient whose profile could not be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown person'**
+  String get surveysUnknownPerson;
+
+  /// Shown when the post picker is already at the survey limit
+  ///
+  /// In en, this message translates to:
+  /// **'You can attach up to 12 posts.'**
+  String get surveysPostLimit;
+
+  /// Shown when the signed-in person is not a recipient
+  ///
+  /// In en, this message translates to:
+  /// **'This survey is not assigned to you.'**
+  String get surveysNotAssigned;
 }
 
 class _AppLocalizationsDelegate

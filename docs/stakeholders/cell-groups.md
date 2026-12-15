@@ -32,6 +32,16 @@ An area admin can choose two things on the edit group page: the **parent post** 
 
 More on posts: [Events & bulletin](events-and-bulletin.md).
 
+## Surveys
+
+A listed leader of a cell group (including a co-leader) can ask the group for written answers. An area admin can do the same for a group they look after. The survey starts from the people on the group, including names that are still waiting for an account. The leader can add or remove people, attach posts (or none), set a due date, and write the questions.
+
+People answer from **Personal → Your surveys**. They can save a draft, then submit. After submit, the answers stay as they were. A due date does not stop a late reply. Before they submit, they can see who will be able to read the answers.
+
+While sharing is off, the group’s own leaders read who has replied and the answers. An area admin can turn sharing on, and can see who has replied, but does not open the written answers until sharing is on — unless they are also a listed leader of that group. When sharing is on, every **Leader** can read the answers, at any location.
+
+More than one group can ask about the same post. Each survey has its own questions.
+
 ## Still growing
 
 Day-to-day operating rhythms (how groups run week to week in the app) continue to be developed and tested. Expect this page to grow as that work lands — see [Roadmap](roadmap.md).

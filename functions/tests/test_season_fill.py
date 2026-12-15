@@ -373,6 +373,43 @@ class FillRunTests(unittest.TestCase):
         )
         self.assertEqual(again['posts'], 0)
 
+    def test_line_fill_of_an_ended_season_is_zero_posts_not_missing_line(self):
+        db = _Db()
+        db.docs[('season_programmes', 'season-old')] = {
+            'Location': 'Belfast',
+            'LocationId': 'loc',
+            'StartDate': '2025-01-01',
+            'EndDate': '2025-03-31',
+            'MaintainerUserId': 'admin',
+            'Lines': [{
+                'Enabled': True,
+                'PostTagId': 'tag-sun',
+                'DayTemplateId': 'template-sun',
+                'EventTypePostId': 'event-type',
+                'DaysOfWeek': [7],
+                'HorizonWeeks': 4,
+            }],
+        }
+        filled = run_season_programme_fill(
+            db,
+            now=_utc(2026, 1, 4, 10, 0),
+            season_id='season-old',
+            post_tag_id='tag-sun',
+        )
+        self.assertEqual(filled['posts'], 0)
+        self.assertFalse(filled['missing'])
+        self.assertTrue(filled['lineFound'])
+        self.assertIsNone(filled['lastError'])
+        self.assertNotIn('LastFillAt', db.docs[('season_programmes', 'season-old')])
+
+        missing_line = run_season_programme_fill(
+            db,
+            now=_utc(2026, 1, 4, 10, 0),
+            season_id='season-old',
+            post_tag_id='tag-missing',
+        )
+        self.assertFalse(missing_line['lineFound'])
+
 
 class FillNowCallableTests(unittest.TestCase):
     def _req(self, **data):
@@ -434,6 +471,66 @@ class FillNowCallableTests(unittest.TestCase):
         self.assertEqual(result['seasons'], 1)
         self.assertIsNone(db.docs[('season_programmes', 'season-1')]['LastError'])
         self.assertEqual(db.docs[('events', '701')]['TagIDs'], ['tag-sun'])
+
+    def test_ended_season_line_fill_succeeds_with_zero_posts(self):
+        db = _Db()
+        db.docs[('everyone', 'admin-auth')] = {'isAreaAdmin': True}
+        db.docs[('season_programmes', 'season-old')] = {
+            'Location': 'Belfast',
+            'LocationId': 'loc',
+            'StartDate': '2025-01-01',
+            'EndDate': '2025-03-31',
+            'MaintainerUserId': 'admin',
+            'Lines': [{
+                'Enabled': True,
+                'PostTagId': 'tag-sun',
+                'DayTemplateId': 'template-sun',
+                'EventTypePostId': 'event-type',
+                'DaysOfWeek': [7],
+                'HorizonWeeks': 4,
+            }],
+        }
+        result = fill_season_programme_now_impl(
+            db,
+            self._req(SeasonID='season-old', PostTagId='tag-sun'),
+            now=_utc(2026, 1, 4, 10, 0),
+        )
+        self.assertEqual(result['posts'], 0)
+        self.assertEqual(result['seasons'], 0)
+
+    def test_raises_when_the_fill_writes_a_last_error(self):
+        db = _Db()
+        db.docs[('everyone', 'admin-auth')] = {'isAreaAdmin': True}
+        db.docs[('events', 'event-type', 'supplemental', 'metadata')] = {
+            'ChildrenIDs': [],
+        }
+        db.docs[('season_programmes', 'season-1')] = {
+            'Location': 'Belfast',
+            'LocationId': 'loc',
+            'StartDate': '2026-01-01',
+            'EndDate': '2026-03-31',
+            'MaintainerUserId': 'admin',
+            'Lines': [{
+                'Enabled': True,
+                'PostTagId': 'tag-sun',
+                'DayTemplateId': 'missing-template',
+                'EventTypePostId': 'event-type',
+                'DaysOfWeek': [7],
+                'HorizonWeeks': 1,
+            }],
+        }
+        with self.assertRaises(Exception) as ctx:
+            fill_season_programme_now_impl(
+                db,
+                self._req(SeasonID='season-1'),
+                now=_utc(2026, 1, 4, 10, 0),
+            )
+        message = getattr(ctx.exception, 'message', None) or str(ctx.exception)
+        self.assertIn('Missing template', message)
+        self.assertIn(
+            'Missing template missing-template',
+            db.docs[('season_programmes', 'season-1')]['LastError'],
+        )
 
 
 if __name__ == '__main__':

@@ -102,7 +102,10 @@ class _SeasonProgrammeDetailPageState extends State<SeasonProgrammeDetailPage> {
           );
         } catch (e, stack) {
           debugPrint('Season line fill failed: $e\n$stack');
-          throw StateError(l10n.seasonProgrammesFillFailed);
+          throw StateError(
+            '${l10n.seasonProgrammesFillFailed} '
+            '${CloudFunctionManager.callableError(e)}',
+          );
         }
       },
     );

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../firebase/db_managers/cell_group_db_manager.dart';
 import '../../firebase/db_managers/event_db_manager.dart';
 import '../../firebase/db_managers/post_template_db_manager.dart';
+import '../../firebase/db_managers/survey_request_db_manager.dart';
 import '../../models/cell_group.dart';
 import '../../models/user.dart';
 import '../../src/localization/app_localizations.dart';
@@ -1066,6 +1067,14 @@ class _EditCellGroupPageState extends State<EditCellGroupPage> {
           }
           await db.updateGroup(group);
           appContext.addOrUpdateCellGroup(group);
+          try {
+            await SurveyRequestDBManager().syncManagerAuthIdsForGroup(
+              cellGroupId: group.id,
+              leaderAuthIds: authIds,
+            );
+          } catch (error) {
+            debugPrint('Survey manager sync failed: $error');
+          }
           await UserActivityRecorder().record(
             actorUserId: appContext.currentUser.id,
             log: UserActivityMessages.editedCellGroup,

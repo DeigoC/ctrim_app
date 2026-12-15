@@ -3856,4 +3856,268 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get managePostTagsContainerTemplateNone => 'None';
+
+  @override
+  String get surveysTitle => 'Surveys';
+
+  @override
+  String get surveysOpen => 'Open surveys';
+
+  @override
+  String get surveysReviewShared => 'Review shared surveys';
+
+  @override
+  String get surveysGroupManageHint =>
+      'Ask this group for written answers and see who has replied. People answer from Personal.';
+
+  @override
+  String get surveysGroupReviewHint =>
+      'When a survey is shared, Leaders can read the answers here.';
+
+  @override
+  String get surveysGroupMemberHint =>
+      'Surveys assigned to you are on Personal.';
+
+  @override
+  String get surveysEmptyTitle => 'No surveys yet';
+
+  @override
+  String get surveysEmptyBody =>
+      'Ask the group for written answers. Each person replies from Personal.';
+
+  @override
+  String get surveysNew => 'New survey';
+
+  @override
+  String get surveysEdit => 'Edit survey';
+
+  @override
+  String get surveysSave => 'Save survey';
+
+  @override
+  String get surveysSaving => 'Saving survey…';
+
+  @override
+  String get surveysSaveFailed => 'The survey could not be saved.';
+
+  @override
+  String get surveysDelete => 'Delete survey';
+
+  @override
+  String get surveysDeleteConfirmTitle => 'Delete this survey?';
+
+  @override
+  String get surveysDeleteConfirmBody =>
+      'The questions and every reply will be removed.';
+
+  @override
+  String get surveysTitleLabel => 'Title';
+
+  @override
+  String get surveysDescriptionLabel => 'Description';
+
+  @override
+  String get surveysDescriptionHint =>
+      'What this is about. You can leave this empty when the posts already say it.';
+
+  @override
+  String get surveysQuestionsTitle => 'Questions';
+
+  @override
+  String get surveysQuestionLabel => 'Question';
+
+  @override
+  String get surveysQuestionHint => 'Write the question';
+
+  @override
+  String get surveysAddQuestion => 'Add question';
+
+  @override
+  String get surveysRemoveQuestion => 'Remove question';
+
+  @override
+  String get surveysNeedTitle => 'Add a title.';
+
+  @override
+  String get surveysNeedQuestion => 'Add at least one question.';
+
+  @override
+  String get surveysPeopleTitle => 'People';
+
+  @override
+  String surveysPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+      zero: 'No one selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surveysChangePeople => 'Change people';
+
+  @override
+  String get surveysPostsTitle => 'Posts';
+
+  @override
+  String get surveysPostsHint => 'Optional. A post tag helps you find them.';
+
+  @override
+  String get surveysChoosePosts => 'Choose posts';
+
+  @override
+  String get surveysNoPosts => 'No posts attached';
+
+  @override
+  String get surveysDueTitle => 'Due date';
+
+  @override
+  String get surveysDueNone => 'No due date';
+
+  @override
+  String surveysDueOn(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String get surveysDueLate => 'People can still reply after this date.';
+
+  @override
+  String get surveysChooseDate => 'Choose a date';
+
+  @override
+  String get surveysClearDate => 'Clear date';
+
+  @override
+  String get surveysPastDue => 'Past due';
+
+  @override
+  String get surveysShareTitle => 'Share answers';
+
+  @override
+  String get surveysSharedChip => 'Shared';
+
+  @override
+  String get surveysShareOffDetail =>
+      'The group\'s leaders can read the answers. Other Leaders cannot.';
+
+  @override
+  String get surveysShareOnDetail =>
+      'The group\'s leaders can read the answers, and so can every Leader.';
+
+  @override
+  String get surveysShareRespondentOff =>
+      'The leaders of this cell group can read your answers.';
+
+  @override
+  String get surveysShareRespondentOn =>
+      'The leaders of this cell group can read your answers, and so can every Leader.';
+
+  @override
+  String get surveysPrivateToLeaders =>
+      'Answers stay with the group\'s leaders. Turn on sharing to read them.';
+
+  @override
+  String surveysSubmittedCount(int submitted, int total) {
+    return '$submitted of $total submitted';
+  }
+
+  @override
+  String get surveysWaitingForAccount => 'Waiting for an account';
+
+  @override
+  String get surveysNotStarted => 'Not started';
+
+  @override
+  String get surveysStarted => 'Started';
+
+  @override
+  String get surveysSubmitted => 'Submitted';
+
+  @override
+  String get surveysReviewTitle => 'Replies';
+
+  @override
+  String get surveysNoAnswer => 'No answer';
+
+  @override
+  String get surveysYourSurveys => 'Your surveys';
+
+  @override
+  String get surveysYourSurveysSubtitle => 'Questions asked of you';
+
+  @override
+  String get surveysInboxEmptyTitle => 'Nothing to answer';
+
+  @override
+  String get surveysInboxEmptyBody =>
+      'When a cell group asks you for written answers, they show up here.';
+
+  @override
+  String get surveysDraft => 'Draft';
+
+  @override
+  String get surveysSaveDraft => 'Save draft';
+
+  @override
+  String get surveysDraftSaved => 'Draft saved';
+
+  @override
+  String get surveysSubmit => 'Submit';
+
+  @override
+  String get surveysSubmitConfirmTitle => 'Submit your answers?';
+
+  @override
+  String get surveysSubmitConfirmBody =>
+      'You won\'t be able to change them after this.';
+
+  @override
+  String get surveysSubmitEmptyIntro =>
+      'These questions are empty. You can still submit.';
+
+  @override
+  String get surveysSubmittedLocked => 'Submitted. These answers are locked.';
+
+  @override
+  String get surveysAnswerHint => 'Your answer';
+
+  @override
+  String get surveysLoading => 'Loading surveys…';
+
+  @override
+  String get surveysSelectPostsTitle => 'Choose posts';
+
+  @override
+  String get surveysSelectPostsSearch => 'Search posts';
+
+  @override
+  String get surveysAllTags => 'All tags';
+
+  @override
+  String get surveysNoPostsMatch => 'No posts match';
+
+  @override
+  String get surveysDone => 'Done';
+
+  @override
+  String get surveysPostsSelected => 'Selected';
+
+  @override
+  String get surveysAnswerFailed => 'Those answers could not be saved.';
+
+  @override
+  String get surveysRemovePost => 'Remove post';
+
+  @override
+  String get surveysUnknownPerson => 'Unknown person';
+
+  @override
+  String get surveysPostLimit => 'You can attach up to 12 posts.';
+
+  @override
+  String get surveysNotAssigned => 'This survey is not assigned to you.';
 }

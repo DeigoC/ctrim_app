@@ -1,0 +1,429 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+
+import '../../firebase/db_managers/event_db_manager.dart';
+import '../../firebase/db_managers/survey_request_db_manager.dart';
+import '../../models/event/event_head.dart';
+import '../../models/survey_request.dart';
+import '../../src/localization/app_localizations.dart';
+import '../../utility/app_context.dart';
+import '../../utility/dialog_manager.dart';
+import '../../utility/survey_access.dart';
+import '../../widgets/catalog/colored_chip.dart';
+import '../../widgets/common/load_progress_body.dart';
+import '../../widgets/information/info_section_card.dart';
+import '../../widgets/posts/post_head.dart';
+import '../../widgets/responsive_content.dart';
+
+class AnswerSurveyPage extends StatefulWidget {
+  const AnswerSurveyPage({super.key, required this.surveyId});
+
+  final String surveyId;
+
+  @override
+  State<AnswerSurveyPage> createState() => _AnswerSurveyPageState();
+}
+
+class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
+  final SurveyRequestDBManager _db = SurveyRequestDBManager();
+  SurveyRequest? _survey;
+  List<EventHead> _posts = const [];
+  final Map<String, TextEditingController> _answers = {};
+  bool _loading = true;
+  Object? _error;
+  bool _submitted = false;
+  bool _assigned = false;
+  bool _allowPop = false;
+  String _initialSignature = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    for (final controller in _answers.values) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _load({bool keepText = false}) async {
+    if (!keepText) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
+    try {
+      final appContext = Provider.of<AppContext>(context, listen: false);
+      final survey = await _db.fetchById(widget.surveyId);
+      if (survey == null) {
+        throw StateError('missing');
+      }
+      final response = await _db.fetchResponse(
+        surveyId: survey.id,
+        userId: appContext.currentUser.id,
+      );
+      final posts = survey.postIds.isEmpty
+          ? const <EventHead>[]
+          : await EventHeadDBManager()
+              .fetchExistingHeadsFromList(survey.postIds.toList());
+      final byId = {for (final head in posts) head.id: head};
+      if (!mounted) return;
+      final submitted = response?.isSubmitted == true;
+      if (!keepText) {
+        for (final controller in _answers.values) {
+          controller.dispose();
+        }
+        _answers.clear();
+        for (final question in survey.questions) {
+          _answers[question.id] = TextEditingController(
+            text: response?.textFor(question.id) ?? '',
+          );
+        }
+      } else {
+        for (final question in survey.questions) {
+          _answers.putIfAbsent(
+            question.id,
+            () => TextEditingController(
+              text: response?.textFor(question.id) ?? '',
+            ),
+          );
+        }
+      }
+      setState(() {
+        _survey = survey;
+        _posts = [
+          for (final id in survey.postIds)
+            if (byId[id] != null) byId[id]!,
+        ];
+        _submitted = submitted;
+        _assigned = SurveyAccess.canAnswer(
+          actor: appContext.currentUser,
+          isGuest: appContext.isCurrentUserGuest,
+          recipientIds: survey.recipientIds.toList(),
+        );
+        _loading = false;
+        if (!keepText) _initialSignature = _signature();
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _error = error;
+        _loading = false;
+      });
+    }
+  }
+
+  String _signature() {
+    final survey = _survey;
+    if (survey == null) return '';
+    return [
+      for (final question in survey.questions)
+        _answers[question.id]?.text.trim() ?? '',
+    ].join('§');
+  }
+
+  bool get _isDirty =>
+      !_submitted && _survey != null && _signature() != _initialSignature;
+
+  List<SurveyAnswer> _currentAnswers() {
+    final survey = _survey;
+    if (survey == null) return const [];
+    return survey.answersAligned({
+      for (final question in survey.questions)
+        question.id: _answers[question.id]?.text ?? '',
+    });
+  }
+
+  Future<void> _saveDraft() async {
+    final l10n = AppLocalizations.of(context)!;
+    final appContext = Provider.of<AppContext>(context, listen: false);
+    final survey = _survey;
+    if (survey == null) return;
+    final ok = await DialogManager.runWithProgressDialog(
+      context: context,
+      title: l10n.surveysSaving,
+      errorTitle: l10n.surveysAnswerFailed,
+      action: () => _db.saveDraft(
+        surveyId: survey.id,
+        userId: appContext.currentUser.id,
+        answers: _currentAnswers(),
+      ),
+    );
+    if (!ok || !mounted) return;
+    setState(() => _initialSignature = _signature());
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.surveysDraftSaved)),
+    );
+  }
+
+  Future<void> _submit() async {
+    final l10n = AppLocalizations.of(context)!;
+    final survey = _survey;
+    final appContext = Provider.of<AppContext>(context, listen: false);
+    if (survey == null) return;
+    final answers = _currentAnswers();
+    final blanks = survey.questionsMissingAnswers(answers);
+    final message = StringBuffer(l10n.surveysSubmitConfirmBody);
+    if (blanks.isNotEmpty) {
+      message
+        ..writeln()
+        ..writeln()
+        ..write(l10n.surveysSubmitEmptyIntro);
+      for (final question in blanks) {
+        message
+          ..writeln()
+          ..write('• ${question.prompt}');
+      }
+    }
+    final confirmed = await DialogManager.showConfirmationDialog(
+      context: context,
+      title: l10n.surveysSubmitConfirmTitle,
+      content: message.toString(),
+      confirmText: l10n.surveysSubmit,
+    );
+    if (!confirmed || !mounted) return;
+    final ok = await DialogManager.runWithProgressDialog(
+      context: context,
+      title: l10n.surveysSaving,
+      errorTitle: l10n.surveysAnswerFailed,
+      action: () => _db.submit(
+        surveyId: survey.id,
+        userId: appContext.currentUser.id,
+        answers: answers,
+      ),
+    );
+    if (!ok || !mounted) return;
+    setState(() {
+      _submitted = true;
+      _initialSignature = _signature();
+    });
+  }
+
+  void _leave() {
+    if (_allowPop) return;
+    setState(() => _allowPop = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) Navigator.of(context).pop();
+    });
+  }
+
+  Future<void> _maybePop() async {
+    if (_allowPop) return;
+    if (!_isDirty) {
+      _leave();
+      return;
+    }
+    final discard = await DialogManager.discardChanges(context: context);
+    if (!discard || !mounted) return;
+    _leave();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final survey = _survey;
+
+    return PopScope(
+      canPop: _allowPop,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _maybePop();
+      },
+      child: Scaffold(
+        backgroundColor: colorScheme.surface,
+        body: RefreshIndicator(
+          onRefresh: () => _load(keepText: true),
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverAppBar(
+                pinned: true,
+                backgroundColor: colorScheme.surface,
+                surfaceTintColor: colorScheme.surfaceTint,
+                title: Text(survey?.title ?? l10n.surveysYourSurveys),
+                leading: IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: _maybePop,
+                ),
+              ),
+              if (_loading)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: LoadProgressBody(
+                    message: l10n.surveysLoading,
+                    completedSteps: 0,
+                    totalSteps: 1,
+                  ),
+                )
+              else if (_error != null || survey == null)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: LoadProgressBody(
+                    message: l10n.surveysLoading,
+                    completedSteps: 0,
+                    totalSteps: 1,
+                    error: _error ?? 'missing',
+                    onRetry: () => _load(),
+                  ),
+                )
+              else if (!_assigned)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(child: Text(l10n.surveysNotAssigned)),
+                )
+              else
+                SliverToBoxAdapter(
+                  child: ResponsiveContent(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          InfoSectionCard(
+                            icon: survey.shareReplies
+                                ? Icons.groups_outlined
+                                : Icons.lock_outline,
+                            title: l10n.surveysShareTitle,
+                            content: Text(
+                              survey.shareReplies
+                                  ? l10n.surveysShareRespondentOn
+                                  : l10n.surveysShareRespondentOff,
+                            ),
+                          ),
+                          if (survey.description.isNotEmpty) ...[
+                            const SizedBox(height: 12),
+                            Text(
+                              survey.description,
+                              style: theme.textTheme.bodyLarge,
+                            ),
+                          ],
+                          if (survey.dueDate != null) ...[
+                            const SizedBox(height: 12),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(
+                                  l10n.surveysDueOn(
+                                    DateFormat.yMMMMd().format(survey.dueDate!),
+                                  ),
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                                if (SurveyRequest.dueDateHasPassed(
+                                  survey.dueDate,
+                                  DateTime.now(),
+                                ))
+                                  ColoredChip(
+                                    label: l10n.surveysPastDue,
+                                    dense: true,
+                                    color: colorScheme.tertiary,
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              l10n.surveysDueLate,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                          if (_posts.isNotEmpty) ...[
+                            const SizedBox(height: 16),
+                            for (final head in _posts) ...[
+                              PostHead(
+                                thisHead: head,
+                                updatePost: () {
+                                  if (mounted) setState(() {});
+                                },
+                              ),
+                              const SizedBox(height: 12),
+                            ],
+                          ],
+                          if (_submitted) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              l10n.surveysSubmittedLocked,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                          for (final question in survey.questions) ...[
+                            Text(
+                              question.prompt,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            if (_submitted)
+                              Text(
+                                _answers[question.id]?.text.trim().isNotEmpty ==
+                                        true
+                                    ? _answers[question.id]!.text.trim()
+                                    : l10n.surveysNoAnswer,
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  color: _answers[question.id]
+                                              ?.text
+                                              .trim()
+                                              .isNotEmpty ==
+                                          true
+                                      ? colorScheme.onSurface
+                                      : colorScheme.onSurfaceVariant,
+                                ),
+                              )
+                            else
+                              TextField(
+                                controller: _answers[question.id],
+                                textCapitalization:
+                                    TextCapitalization.sentences,
+                                minLines: 3,
+                                maxLines: 8,
+                                maxLength: SurveyRequest.answerMaxLength,
+                                decoration: InputDecoration(
+                                  hintText: l10n.surveysAnswerHint,
+                                  filled: true,
+                                  alignLabelWithHint: true,
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                ),
+                              ),
+                            const SizedBox(height: 16),
+                          ],
+                          if (!_submitted) ...[
+                            FilledButton(
+                              onPressed: _submit,
+                              child: Text(l10n.surveysSubmit),
+                            ),
+                            const SizedBox(height: 8),
+                            FilledButton.tonal(
+                              onPressed: _saveDraft,
+                              child: Text(l10n.surveysSaveDraft),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
