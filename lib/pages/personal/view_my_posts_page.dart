@@ -12,8 +12,11 @@ import '../../utility/dialog_manager.dart';
 import '../../utility/responsive_layout.dart';
 import '../../utility/user_schedule_service.dart';
 import '../../widgets/bulletin/bulletin_setting_sheet.dart';
+import '../../widgets/common/app_empty_state.dart';
+import '../../widgets/common/filter_app_bar_button.dart';
 import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/common/permalink_app_bar_leading.dart';
+import '../../widgets/common/showing_filter_banner.dart';
 import '../../widgets/posts/post_head.dart';
 import '../../widgets/two_column_masonry.dart';
 
@@ -132,18 +135,11 @@ class _ViewMyPostsPageState extends State<ViewMyPostsPage> {
         backgroundColor: colorScheme.surface,
         surfaceTintColor: colorScheme.surfaceTint,
         actions: [
-          IconButton(
+          FilterAppBarButton(
             onPressed: () => _showFilterSheet(context),
             tooltip: l10n.bulletinSortTooltip,
-            style: IconButton.styleFrom(
-              backgroundColor:
-                  colorScheme.primaryContainer.withValues(alpha: 0.3),
-              foregroundColor: colorScheme.primary,
-            ),
-            icon: Badge(
-              isLabelVisible: query.showsNonDefaultBanner,
-              child: const Icon(Icons.sort),
-            ),
+            icon: Icons.sort,
+            active: query.showsNonDefaultBanner,
           ),
           IconButton(
             onPressed: _onHelpClick,
@@ -232,8 +228,6 @@ class _ViewMyPostsPageState extends State<ViewMyPostsPage> {
                 sliver: heads.isEmpty
                     ? SliverToBoxAdapter(
                         child: _buildEmptyState(
-                          colorScheme: colorScheme,
-                          theme: theme,
                           l10n: l10n,
                           hasAnyPosts: hasAnyPosts,
                         ),
@@ -322,121 +316,52 @@ class _ViewMyPostsPageState extends State<ViewMyPostsPage> {
     }
 
     final Color accent = switch (query.timeFilter) {
-      BulletinTimeFilter.upcoming => Colors.green,
-      BulletinTimeFilter.past => Colors.orange,
-      BulletinTimeFilter.undated => Colors.blueGrey,
+      BulletinTimeFilter.upcoming => colorScheme.tertiary,
+      BulletinTimeFilter.past => colorScheme.secondary,
+      BulletinTimeFilter.undated => colorScheme.onSurfaceVariant,
       BulletinTimeFilter.all => colorScheme.primary,
     };
 
-    return Tooltip(
-      message: l10n.bulletinClearFilters,
-      child: Material(
-        color: accent.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(20),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: _clearListingPrefs,
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: accent.withValues(alpha: 0.3),
-                width: 1,
-              ),
-            ),
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
-              child: Row(
-                key: ValueKey<String>(parts.join(' · ')),
-                children: [
-                  Icon(
-                    switch (query.timeFilter) {
-                      BulletinTimeFilter.upcoming => Icons.upcoming,
-                      BulletinTimeFilter.past => Icons.history,
-                      BulletinTimeFilter.undated => Icons.event_busy,
-                      BulletinTimeFilter.all => Icons.filter_alt,
-                    },
-                    size: 16,
-                    color: accent,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      l10n.bulletinShowing(parts.join(' · ')),
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: accent,
-                      ),
-                    ),
-                  ),
-                  Icon(Icons.close, size: 16, color: accent),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+    return ShowingFilterBanner(
+      parts: parts,
+      showingLabel: l10n.bulletinShowing,
+      tooltip: l10n.bulletinClearFilters,
+      accent: accent,
+      icon: switch (query.timeFilter) {
+        BulletinTimeFilter.upcoming => Icons.upcoming,
+        BulletinTimeFilter.past => Icons.history,
+        BulletinTimeFilter.undated => Icons.event_busy,
+        BulletinTimeFilter.all => Icons.filter_alt,
+      },
+      onTap: _clearListingPrefs,
     );
   }
 
   Widget _buildEmptyState({
-    required ColorScheme colorScheme,
-    required ThemeData theme,
     required AppLocalizations l10n,
     required bool hasAnyPosts,
   }) {
     return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        children: [
-          const SizedBox(height: 60),
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: colorScheme.primaryContainer.withValues(alpha: 0.3),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              hasAnyPosts ? Icons.filter_alt_off : Icons.event_note,
-              size: 64,
-              color: colorScheme.primary.withValues(alpha: 0.7),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            hasAnyPosts ? l10n.bulletinEmptyTitle : l10n.myPostsEmptyTitle,
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            hasAnyPosts ? l10n.bulletinEmptyBody : l10n.myPostsEmptyBody,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
-              height: 1.4,
-            ),
-          ),
-          if (hasAnyPosts) ...[
-            const SizedBox(height: 24),
-            FilledButton.tonal(
-              onPressed: () => _showFilterSheet(context),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.filter_alt, size: 20),
-                  const SizedBox(width: 8),
-                  Text(l10n.bulletinChangeFilter),
-                ],
-              ),
-            ),
-          ],
-        ],
+      padding: const EdgeInsets.fromLTRB(32, 92, 32, 32),
+      child: AppEmptyState(
+        icon: hasAnyPosts ? Icons.filter_alt_off : Icons.event_note,
+        title: hasAnyPosts ? l10n.bulletinEmptyTitle : l10n.myPostsEmptyTitle,
+        body: hasAnyPosts ? l10n.bulletinEmptyBody : l10n.myPostsEmptyBody,
+        iconSize: 64,
+        padding: EdgeInsets.zero,
+        action: hasAnyPosts
+            ? FilledButton.tonal(
+                onPressed: () => _showFilterSheet(context),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.filter_alt, size: 20),
+                    const SizedBox(width: 8),
+                    Text(l10n.bulletinChangeFilter),
+                  ],
+                ),
+              )
+            : null,
       ),
     );
   }

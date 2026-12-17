@@ -13,6 +13,9 @@ import '../../utility/responsive_layout.dart';
 import '../../widgets/two_column_masonry.dart';
 import '../../widgets/bulletin/bulletin_first_time_dialog.dart';
 import '../../widgets/bulletin/bulletin_setting_sheet.dart';
+import '../../widgets/common/app_empty_state.dart';
+import '../../widgets/common/filter_app_bar_button.dart';
+import '../../widgets/common/showing_filter_banner.dart';
 import '../../widgets/posts/post_head.dart';
 import '../../utility/catalog/post_tag_helpers.dart';
 import '../../utility/catalog/volunteer_locations.dart';
@@ -198,18 +201,11 @@ class _ViewEventsHomeState extends State<ViewEventsHome> {
                 backgroundColor: colorScheme.surface,
                 surfaceTintColor: colorScheme.surfaceTint,
                 actions: [
-                  IconButton(
+                  FilterAppBarButton(
                     onPressed: () => _showFilterModel(context),
                     tooltip: l10n.bulletinSortTooltip,
-                    style: IconButton.styleFrom(
-                      backgroundColor:
-                          colorScheme.primaryContainer.withValues(alpha: 0.3),
-                      foregroundColor: colorScheme.primary,
-                    ),
-                    icon: Badge(
-                      isLabelVisible: query.showsNonDefaultBanner,
-                      child: const Icon(Icons.sort),
-                    ),
+                    icon: Icons.sort,
+                    active: query.showsNonDefaultBanner,
                   ),
                   const SizedBox(width: 8),
                 ],
@@ -287,7 +283,7 @@ class _ViewEventsHomeState extends State<ViewEventsHome> {
     if (itemCount == 0) {
       return _undatedSnippetLoading
           ? _buildTopUpPlaceholder(colorScheme)
-          : _buildEmptyState(colorScheme, theme, l10n);
+          : _buildEmptyState(l10n);
     }
     if (!isWideScreen) {
       return SliverList.separated(
@@ -393,59 +389,20 @@ class _ViewEventsHomeState extends State<ViewEventsHome> {
       BulletinTimeFilter.all => colorScheme.primary,
     };
 
-    return Tooltip(
-      message: l10n.bulletinClearFilters,
-      child: Material(
-        color: accent.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(20),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: _clearListingPrefs,
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: accent.withValues(alpha: 0.3),
-                width: 1,
-              ),
-            ),
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
-              child: Row(
-                key: ValueKey<String>(parts.join(' · ')),
-                children: [
-                  Icon(
-                    query.bookmarksOnly
-                        ? Icons.bookmark
-                        : switch (query.timeFilter) {
-                            BulletinTimeFilter.upcoming => Icons.upcoming,
-                            BulletinTimeFilter.past => Icons.history,
-                            BulletinTimeFilter.undated => Icons.event_busy,
-                            BulletinTimeFilter.all => Icons.filter_alt,
-                          },
-                    size: 16,
-                    color: accent,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      l10n.bulletinShowing(parts.join(' · ')),
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: accent,
-                      ),
-                    ),
-                  ),
-                  Icon(Icons.close, size: 16, color: accent),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+    return ShowingFilterBanner(
+      parts: parts,
+      showingLabel: l10n.bulletinShowing,
+      tooltip: l10n.bulletinClearFilters,
+      accent: accent,
+      icon: query.bookmarksOnly
+          ? Icons.bookmark
+          : switch (query.timeFilter) {
+              BulletinTimeFilter.upcoming => Icons.upcoming,
+              BulletinTimeFilter.past => Icons.history,
+              BulletinTimeFilter.undated => Icons.event_busy,
+              BulletinTimeFilter.all => Icons.filter_alt,
+            },
+      onTap: _clearListingPrefs,
     );
   }
 
@@ -460,59 +417,27 @@ class _ViewEventsHomeState extends State<ViewEventsHome> {
     );
   }
 
-  Widget _buildEmptyState(
-    ColorScheme colorScheme,
-    ThemeData theme,
-    AppLocalizations l10n,
-  ) {
+  Widget _buildEmptyState(AppLocalizations l10n) {
     return SliverToBoxAdapter(
-      child: Container(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          children: [
-            const SizedBox(height: 60),
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: colorScheme.primary.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.event_note,
-                size: 64,
-                color: colorScheme.primary,
-              ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(32, 92, 32, 32),
+        child: AppEmptyState(
+          icon: Icons.event_note,
+          title: l10n.bulletinEmptyTitle,
+          body: l10n.bulletinEmptyBody,
+          iconSize: 64,
+          padding: EdgeInsets.zero,
+          action: FilledButton.tonal(
+            onPressed: () => _showFilterModel(context),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.filter_alt, size: 20),
+                const SizedBox(width: 8),
+                Text(l10n.bulletinChangeFilter),
+              ],
             ),
-            const SizedBox(height: 24),
-            Text(
-              l10n.bulletinEmptyTitle,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: colorScheme.onSurface,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.bulletinEmptyBody,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-                height: 1.4,
-              ),
-            ),
-            const SizedBox(height: 24),
-            FilledButton.tonal(
-              onPressed: () => _showFilterModel(context),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.filter_alt, size: 20),
-                  const SizedBox(width: 8),
-                  Text(l10n.bulletinChangeFilter),
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

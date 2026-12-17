@@ -12,7 +12,9 @@ import '../../utility/catalog/volunteer_locations.dart';
 import '../../utility/event_context.dart';
 import '../../utility/responsive_layout.dart';
 import '../bulletin/bulletin_setting_sheet.dart';
+import '../common/filter_app_bar_button.dart';
 import '../common/load_progress_body.dart';
+import '../common/showing_filter_banner.dart';
 import '../two_column_masonry.dart';
 import 'post_head.dart';
 
@@ -227,18 +229,11 @@ class _ViewRelatedPostsTabState extends State<ViewRelatedPostsTab> {
                   ),
                 ),
               ),
-              IconButton(
+              FilterAppBarButton(
                 onPressed: () => _showFilterSheet(context),
                 tooltip: l10n.bulletinSortTooltip,
-                style: IconButton.styleFrom(
-                  backgroundColor:
-                      colorScheme.primaryContainer.withValues(alpha: 0.3),
-                  foregroundColor: colorScheme.primary,
-                ),
-                icon: Badge(
-                  isLabelVisible: query.showsNonDefaultBanner,
-                  child: const Icon(Icons.sort),
-                ),
+                icon: Icons.sort,
+                active: query.showsNonDefaultBanner,
               ),
             ],
           ),
@@ -320,59 +315,24 @@ class _ViewRelatedPostsTabState extends State<ViewRelatedPostsTab> {
     }
 
     final Color accent = switch (query.timeFilter) {
-      BulletinTimeFilter.upcoming => Colors.green,
-      BulletinTimeFilter.past => Colors.orange,
-      BulletinTimeFilter.undated => Colors.blueGrey,
+      BulletinTimeFilter.upcoming => colorScheme.tertiary,
+      BulletinTimeFilter.past => colorScheme.secondary,
+      BulletinTimeFilter.undated => colorScheme.onSurfaceVariant,
       BulletinTimeFilter.all => colorScheme.primary,
     };
 
-    return Tooltip(
-      message: l10n.bulletinClearFilters,
-      child: Material(
-        color: accent.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(20),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: _clearListingPrefs,
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: accent.withValues(alpha: 0.3),
-                width: 1,
-              ),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  switch (query.timeFilter) {
-                    BulletinTimeFilter.upcoming => Icons.upcoming,
-                    BulletinTimeFilter.past => Icons.history,
-                    BulletinTimeFilter.undated => Icons.event_busy,
-                    BulletinTimeFilter.all => Icons.filter_alt,
-                  },
-                  size: 16,
-                  color: accent,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    l10n.bulletinShowing(parts.join(' · ')),
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: accent,
-                    ),
-                  ),
-                ),
-                Icon(Icons.close, size: 16, color: accent),
-              ],
-            ),
-          ),
-        ),
-      ),
+    return ShowingFilterBanner(
+      parts: parts,
+      showingLabel: l10n.bulletinShowing,
+      tooltip: l10n.bulletinClearFilters,
+      accent: accent,
+      icon: switch (query.timeFilter) {
+        BulletinTimeFilter.upcoming => Icons.upcoming,
+        BulletinTimeFilter.past => Icons.history,
+        BulletinTimeFilter.undated => Icons.event_busy,
+        BulletinTimeFilter.all => Icons.filter_alt,
+      },
+      onTap: _clearListingPrefs,
     );
   }
 

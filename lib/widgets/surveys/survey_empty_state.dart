@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../common/app_empty_state.dart';
+
 /// Circular icon wash, title, and body used by empty survey lists.
 class SurveyEmptyState extends StatelessWidget {
   const SurveyEmptyState({
@@ -17,43 +19,11 @@ class SurveyEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 8),
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: colorScheme.primary.withValues(alpha: 0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, size: 48, color: colorScheme.primary),
-          ),
-          const SizedBox(height: 20),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            body,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-              height: 1.4,
-            ),
-          ),
-          if (action != null) ...[
-            const SizedBox(height: 20),
-            action!,
-          ],
-        ],
-      ),
+    return AppEmptyState(
+      icon: icon,
+      title: title,
+      body: body,
+      action: action,
     );
   }
 }

@@ -213,7 +213,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teamRotaFilterSheetTitle => 'Filter schedule';
 
   @override
-  String get teamRotaFilterSheetSubtitle => 'Choose a location and ministries';
+  String get teamRotaFilterSheetSubtitle => 'Location and open slots';
+
+  @override
+  String get refineMoreFilters => 'More filters';
 
   @override
   String get teamRotaClearMinistries => 'Clear ministries';
@@ -1165,8 +1168,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectUsersTitle => 'Select people';
 
   @override
-  String get selectUsersFilterSheetSubtitle =>
-      'Location, ministry, or who is shown';
+  String get selectUsersFilterSheetSubtitle => 'Location and who is shown';
 
   @override
   String get selectUsersDone => 'Done';
@@ -1359,7 +1361,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get volunteersFilterSheetSubtitle =>
-      'Location, sort, role, ministry, or who is shown';
+      'Location, who is shown, and sort';
+
+  @override
+  String get volunteersShowInactiveSheetHint =>
+      'Include hidden and archived profiles';
 
   @override
   String get volunteersFilterShowSection => 'Show';

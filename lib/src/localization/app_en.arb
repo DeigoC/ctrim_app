@@ -281,9 +281,13 @@
   "@teamRotaFilterSheetTitle": {
     "description": "Title of the team rota filter bottom sheet"
   },
-  "teamRotaFilterSheetSubtitle": "Choose a location and ministries",
+  "teamRotaFilterSheetSubtitle": "Location and open slots",
   "@teamRotaFilterSheetSubtitle": {
     "description": "Subtitle of the team rota filter bottom sheet"
+  },
+  "refineMoreFilters": "More filters",
+  "@refineMoreFilters": {
+    "description": "Expansion title nesting secondary refine-sheet controls"
   },
   "teamRotaClearMinistries": "Clear ministries",
   "@teamRotaClearMinistries": {
@@ -1551,7 +1555,7 @@
   "@selectUsersTitle": {
     "description": "Title for the multi-select people picker page"
   },
-  "selectUsersFilterSheetSubtitle": "Location, ministry, or who is shown",
+  "selectUsersFilterSheetSubtitle": "Location and who is shown",
   "@selectUsersFilterSheetSubtitle": {
     "description": "Subtitle for the people picker refine sheet"
   },
@@ -1809,9 +1813,13 @@
   "@volunteersFilterSheetTitle": {
     "description": "Title for the people directory filter bottom sheet"
   },
-  "volunteersFilterSheetSubtitle": "Location, sort, role, ministry, or who is shown",
+  "volunteersFilterSheetSubtitle": "Location, who is shown, and sort",
   "@volunteersFilterSheetSubtitle": {
     "description": "Subtitle for the people directory filter bottom sheet"
+  },
+  "volunteersShowInactiveSheetHint": "Include hidden and archived profiles",
+  "@volunteersShowInactiveSheetHint": {
+    "description": "Short hint under Hidden & archived in the people refine sheet"
   },
   "volunteersFilterShowSection": "Show",
   "@volunteersFilterShowSection": {

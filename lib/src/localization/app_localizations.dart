@@ -445,8 +445,14 @@ abstract class AppLocalizations {
   /// Subtitle of the team rota filter bottom sheet
   ///
   /// In en, this message translates to:
-  /// **'Choose a location and ministries'**
+  /// **'Location and open slots'**
   String get teamRotaFilterSheetSubtitle;
+
+  /// Expansion title nesting secondary refine-sheet controls
+  ///
+  /// In en, this message translates to:
+  /// **'More filters'**
+  String get refineMoreFilters;
 
   /// Clears every selected ministry on the team rota
   ///
@@ -1975,7 +1981,7 @@ abstract class AppLocalizations {
   /// Subtitle for the people picker refine sheet
   ///
   /// In en, this message translates to:
-  /// **'Location, ministry, or who is shown'**
+  /// **'Location and who is shown'**
   String get selectUsersFilterSheetSubtitle;
 
   /// Confirm button on the volunteer picker page
@@ -2317,8 +2323,14 @@ abstract class AppLocalizations {
   /// Subtitle for the people directory filter bottom sheet
   ///
   /// In en, this message translates to:
-  /// **'Location, sort, role, ministry, or who is shown'**
+  /// **'Location, who is shown, and sort'**
   String get volunteersFilterSheetSubtitle;
+
+  /// Short hint under Hidden & archived in the people refine sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Include hidden and archived profiles'**
+  String get volunteersShowInactiveSheetHint;
 
   /// Section label for Everyone, Serving, and Placeholders chips in people filters
   ///

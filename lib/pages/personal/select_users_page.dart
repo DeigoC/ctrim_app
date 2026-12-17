@@ -30,6 +30,9 @@ import '../../widgets/personal/people_directory_band.dart';
 import '../../widgets/user_avatar.dart';
 import '../../widgets/catalog/user_tag_chip.dart';
 import '../../widgets/common/action_sheet.dart';
+import '../../widgets/common/filter_app_bar_button.dart';
+import '../../widgets/common/people_refine_sheet_body.dart';
+import '../../widgets/common/showing_filter_banner.dart';
 import 'view_user_roles_page.dart';
 
 /// Full-screen multi-select picker for people and placeholder profiles.
@@ -227,14 +230,11 @@ class _SelectUsersPageState extends State<SelectUsersPage> {
                 : Text(widget.title ?? l10n.selectUsersTitle),
             actions: [
               if (!_isSearching)
-                IconButton(
+                FilterAppBarButton(
                   tooltip: l10n.volunteersFilterTooltip,
+                  tonal: false,
+                  badgeCount: _activeFilterCount(appContext),
                   onPressed: () => _showFilterSheet(appContext),
-                  icon: Badge(
-                    isLabelVisible: _activeFilterCount(appContext) > 0,
-                    label: Text('${_activeFilterCount(appContext)}'),
-                    child: const Icon(Icons.tune),
-                  ),
                 ),
               IconButton(
                 icon: Icon(_isSearching ? Icons.close : Icons.search),
@@ -900,72 +900,16 @@ class _SelectUsersPageState extends State<SelectUsersPage> {
     final parts = _scopeSummaryParts(l10n);
     if (parts.isEmpty) return const SizedBox.shrink();
 
-    final colorScheme = Theme.of(context).colorScheme;
-    final accent = colorScheme.primary;
     final canClear = _activeFilterCount(appContext) > 0;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(horizontalPadding, 8, horizontalPadding, 0),
-      child: Material(
-        color: accent.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: accent.withValues(alpha: 0.3)),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(20),
-                  onTap: () => _showFilterSheet(appContext),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-                    child: Row(
-                      children: [
-                        Icon(Icons.tune, size: 16, color: accent),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            l10n.volunteersShowing(parts.join(' · ')),
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              color: accent,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              if (canClear)
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  tooltip: l10n.volunteersClearFilters,
-                  onPressed: () => _clearFilters(appContext),
-                  icon: Icon(Icons.close, size: 16, color: accent),
-                )
-              else
-                const SizedBox(width: 8),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _filterSectionLabel(String label) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
+      child: ShowingFilterBanner(
+        parts: parts,
+        showingLabel: l10n.volunteersShowing,
+        tooltip: l10n.volunteersClearFilters,
+        onTap: () => _showFilterSheet(appContext),
+        onClear: canClear ? () => _clearFilters(appContext) : null,
       ),
     );
   }
@@ -999,89 +943,53 @@ class _SelectUsersPageState extends State<SelectUsersPage> {
               title: l10n.volunteersFilterSheetTitle,
               subtitle: l10n.selectUsersFilterSheetSubtitle,
               children: [
-                if (!_locationIsLocked) ...[
-                  _filterSectionLabel(l10n.volunteersFilterLocationSection),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: VolunteerLocations.filterOptionsFrom(
-                              appContext.allLocations)
-                          .map((location) {
-                        final label = location == VolunteerLocations.all
-                            ? l10n.volunteersFilterAll
-                            : location;
-                        return FilterChip(
-                          label: Text(label),
-                          selected: _locationFilter == location,
-                          onSelected: (selected) {
-                            if (!selected) return;
-                            refreshSheet(() => _locationFilter = location);
-                          },
-                        );
-                      }).toList(),
-                    ),
+                PeopleRefineSheetBody(
+                  locationFilter: _locationFilter,
+                  locationOptions: VolunteerLocations.filterOptionsFrom(
+                    appContext.allLocations,
                   ),
-                ],
-                _filterSectionLabel(l10n.volunteersFilterShowSection),
-                SwitchListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-                  title: Text(l10n.volunteersFilterServing),
-                  subtitle: Text(l10n.volunteersFilterServingSubtitle),
-                  value: _servingOnly,
-                  onChanged: (value) =>
-                      refreshSheet(() => _servingOnly = value),
-                ),
-                if (widget.includePlaceholders)
-                  SwitchListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-                    title: Text(l10n.volunteersShowPlaceholders),
-                    value: _placeholdersOnly,
-                    onChanged: (value) =>
-                        refreshSheet(() => _placeholdersOnly = value),
-                  ),
-                if (activeTags.isNotEmpty) ...[
-                  _filterSectionLabel(l10n.volunteersFilterTeamsSection),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: activeTags.map((tag) {
-                        final selected = _selectedTagIDs.contains(tag.id);
-                        return UserTagChip(
-                          tag: tag,
-                          selected: selected,
-                          onTap: () => refreshSheet(() {
-                            _selectedTagIDs = Set<String>.from(_selectedTagIDs);
-                            if (selected) {
-                              _selectedTagIDs.remove(tag.id);
-                            } else {
-                              _selectedTagIDs.add(tag.id);
-                            }
-                          }),
-                        );
-                      }).toList(),
-                    ),
-                  ),
-                ],
-                if (_activeFilterCount(appContext) > 0)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: TextButton(
-                        onPressed: () => refreshSheet(() {
-                          _locationFilter = _defaultLocationFilter(appContext);
-                          _servingOnly = false;
-                          _placeholdersOnly = false;
+                  locationLocked: _locationIsLocked,
+                  onLocationSelected: (location) =>
+                      refreshSheet(() => _locationFilter = location),
+                  servingOnly: _servingOnly,
+                  placeholdersOnly: _placeholdersOnly,
+                  showPlaceholdersOption: widget.includePlaceholders,
+                  onShowChanged: ({
+                    required bool servingOnly,
+                    required bool placeholdersOnly,
+                  }) {
+                    refreshSheet(() {
+                      applyPeopleRefineShow(
+                        servingOnly: servingOnly,
+                        placeholdersOnly: placeholdersOnly,
+                        assign: (serving, placeholders) {
+                          _servingOnly = serving;
+                          _placeholdersOnly = placeholders;
+                        },
+                        clearRolesAndTagsWhenPlaceholdersOnly: () {
                           _selectedTagIDs = {};
-                        }),
-                        child: Text(l10n.volunteersClearFilters),
-                      ),
-                    ),
-                  ),
+                        },
+                      );
+                    });
+                  },
+                  selectedTagIDs: _selectedTagIDs,
+                  activeTags: activeTags,
+                  onToggleTag: (tag) => refreshSheet(() {
+                    _selectedTagIDs = Set<String>.from(_selectedTagIDs);
+                    if (_selectedTagIDs.contains(tag.id)) {
+                      _selectedTagIDs.remove(tag.id);
+                    } else {
+                      _selectedTagIDs.add(tag.id);
+                    }
+                  }),
+                  showClear: _activeFilterCount(appContext) > 0,
+                  onClear: () => refreshSheet(() {
+                    _locationFilter = _defaultLocationFilter(appContext);
+                    _servingOnly = false;
+                    _placeholdersOnly = false;
+                    _selectedTagIDs = {};
+                  }),
+                ),
               ],
             );
           },

@@ -21,7 +21,10 @@ import '../../utility/catalog/volunteer_locations.dart';
 import '../../utility/volunteer_role_helpers.dart';
 import '../../utility/app_links.dart';
 import '../../widgets/common/action_sheet.dart';
+import '../../widgets/common/filter_app_bar_button.dart';
+import '../../widgets/common/people_refine_sheet_body.dart';
 import '../../widgets/common/permalink_app_bar_leading.dart';
+import '../../widgets/common/showing_filter_banner.dart';
 import '../../widgets/personal/people_directory_band.dart';
 import '../../widgets/app_search_bar.dart';
 import '../../widgets/user_avatar.dart';
@@ -29,8 +32,6 @@ import '../../widgets/catalog/user_tag_chip.dart';
 import '../../widgets/volunteer_role_badge.dart';
 import 'edit_user_page.dart';
 import 'register_user_page.dart';
-
-enum _VolunteerSortMode { surname, tags }
 
 class ViewAllUsersPage extends StatefulWidget {
   const ViewAllUsersPage({super.key});
@@ -47,7 +48,7 @@ class _ViewAllUsersPageState extends State<ViewAllUsersPage> {
   late String _locationFilter;
   Set<String> _selectedTagIDs = {};
   Set<VolunteerRoleKind> _selectedRoles = {};
-  _VolunteerSortMode _sortMode = _VolunteerSortMode.surname;
+  PeopleRefineSortMode _sortMode = PeopleRefineSortMode.surname;
   bool _placeholdersOnly = false;
   bool _showInactive = false;
   bool _servingOnly = false;
@@ -290,18 +291,15 @@ class _ViewAllUsersPageState extends State<ViewAllUsersPage> {
                       _refreshing ? null : () => _refreshUsersFromServer(),
                 ),
               if (!_isSearching)
-                IconButton(
+                FilterAppBarButton(
                   tooltip: l10n.volunteersFilterTooltip,
+                  tonal: false,
+                  badgeCount: _activeFilterCount(appContext),
                   onPressed: () => _showFilterSheet(
                     activeTags: activeTags,
                     canEdit: canEdit,
                     appContext: appContext,
                     cellGroupLeaders: cellGroupLeaders,
-                  ),
-                  icon: Badge(
-                    isLabelVisible: _activeFilterCount(appContext) > 0,
-                    label: Text('${_activeFilterCount(appContext)}'),
-                    child: const Icon(Icons.tune),
                   ),
                 ),
               IconButton(
@@ -397,7 +395,7 @@ class _ViewAllUsersPageState extends State<ViewAllUsersPage> {
     if (_servingOnly) count++;
     if (_placeholdersOnly) count++;
     if (_showInactive) count++;
-    if (_sortMode != _VolunteerSortMode.surname) count++;
+    if (_sortMode != PeopleRefineSortMode.surname) count++;
     count += _selectedRoles.length;
     count += _selectedTagIDs.length;
     return count;
@@ -419,7 +417,7 @@ class _ViewAllUsersPageState extends State<ViewAllUsersPage> {
     if (_servingOnly) parts.add(l10n.volunteersFilterServing);
     if (_placeholdersOnly) parts.add(l10n.volunteersShowPlaceholders);
     if (_showInactive) parts.add(l10n.volunteersShowInactive);
-    if (_sortMode == _VolunteerSortMode.tags) {
+    if (_sortMode == PeopleRefineSortMode.tags) {
       parts.add(l10n.volunteersSortTags);
     }
     if (_selectedRoles.contains(VolunteerRoleKind.leader)) {
@@ -445,7 +443,7 @@ class _ViewAllUsersPageState extends State<ViewAllUsersPage> {
       _servingOnly = false;
       _placeholdersOnly = false;
       _showInactive = false;
-      _sortMode = _VolunteerSortMode.surname;
+      _sortMode = PeopleRefineSortMode.surname;
       _selectedRoles = {};
       _selectedTagIDs = {};
     });
@@ -498,41 +496,13 @@ class _ViewAllUsersPageState extends State<ViewAllUsersPage> {
     final parts = _filterSummaryParts(l10n, appContext);
     if (parts.isEmpty) return const SizedBox.shrink();
 
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final accent = colorScheme.primary;
-
     return Padding(
       padding: EdgeInsets.fromLTRB(horizontalPadding, 0, horizontalPadding, 8),
-      child: Material(
-        color: accent.withValues(alpha: 0.08),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: accent.withValues(alpha: 0.25)),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: _clearFilters,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              children: [
-                Icon(Icons.tune, size: 16, color: accent),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    l10n.volunteersShowing(parts.join(' · ')),
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w500,
-                      color: accent,
-                    ),
-                  ),
-                ),
-                Icon(Icons.close, size: 16, color: accent),
-              ],
-            ),
-          ),
-        ),
+      child: ShowingFilterBanner(
+        parts: parts,
+        showingLabel: l10n.volunteersShowing,
+        tooltip: l10n.volunteersClearFilters,
+        onTap: _clearFilters,
       ),
     );
   }
@@ -591,7 +561,7 @@ class _ViewAllUsersPageState extends State<ViewAllUsersPage> {
   }
 
   bool get _useLetterSections =>
-      _sortMode == _VolunteerSortMode.surname && _searchQuery.isEmpty;
+      _sortMode == PeopleRefineSortMode.surname && _searchQuery.isEmpty;
 
   Widget _buildSectionedUserList({
     required List<User> users,
@@ -924,97 +894,6 @@ class _ViewAllUsersPageState extends State<ViewAllUsersPage> {
     );
   }
 
-  void _setDirectoryShow({
-    required bool servingOnly,
-    required bool placeholdersOnly,
-  }) {
-    _servingOnly = servingOnly;
-    _placeholdersOnly = placeholdersOnly;
-    if (placeholdersOnly && !servingOnly) {
-      _selectedRoles = {};
-      _selectedTagIDs = {};
-    }
-  }
-
-  String _directoryShowHint(AppLocalizations l10n) {
-    if (_servingOnly && _placeholdersOnly) {
-      return l10n.volunteersFilterAudienceHintBoth;
-    }
-    if (_placeholdersOnly) return l10n.volunteersFilterAudienceHintPlaceholders;
-    if (_servingOnly) return l10n.volunteersFilterServingSubtitle;
-    return l10n.volunteersFilterAudienceHintEveryone;
-  }
-
-  Widget _buildShowFilterControls({
-    required AppLocalizations l10n,
-    required bool showPlaceholdersOption,
-    required void Function(VoidCallback update) refreshSheet,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              FilterChip(
-                label: Text(l10n.volunteersFilterEveryone),
-                selected: !_servingOnly && !_placeholdersOnly,
-                onSelected: (selected) {
-                  if (!selected) return;
-                  refreshSheet(() => _setDirectoryShow(
-                        servingOnly: false,
-                        placeholdersOnly: false,
-                      ));
-                },
-              ),
-              FilterChip(
-                label: Text(l10n.volunteersFilterServing),
-                selected: _servingOnly,
-                onSelected: (selected) => refreshSheet(() => _setDirectoryShow(
-                      servingOnly: selected,
-                      placeholdersOnly: _placeholdersOnly,
-                    )),
-              ),
-              if (showPlaceholdersOption)
-                FilterChip(
-                  label: Text(l10n.volunteersShowPlaceholders),
-                  selected: _placeholdersOnly,
-                  onSelected: (selected) => refreshSheet(
-                    () => _setDirectoryShow(
-                      servingOnly: _servingOnly,
-                      placeholdersOnly: selected,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            _directoryShowHint(l10n),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _filterSectionLabel(String label) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-      ),
-    );
-  }
-
   void _showFilterSheet({
     required List<UserTag> activeTags,
     required bool canEdit,
@@ -1064,171 +943,66 @@ class _ViewAllUsersPageState extends State<ViewAllUsersPage> {
               title: l10n.volunteersFilterSheetTitle,
               subtitle: l10n.volunteersFilterSheetSubtitle,
               children: [
-                _filterSectionLabel(l10n.volunteersFilterLocationSection),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: VolunteerLocations.filterOptionsFrom(
-                            appContext.allLocations)
-                        .map((location) {
-                      final label = location == VolunteerLocations.all
-                          ? l10n.volunteersFilterAll
-                          : location;
-                      return FilterChip(
-                        label: Text(label),
-                        selected: _locationFilter == location,
-                        onSelected: (selected) {
-                          if (!selected) return;
-                          refreshSheet(() => _locationFilter = location);
-                        },
-                      );
-                    }).toList(),
+                PeopleRefineSheetBody(
+                  locationFilter: _locationFilter,
+                  locationOptions: VolunteerLocations.filterOptionsFrom(
+                    appContext.allLocations,
                   ),
-                ),
-                _filterSectionLabel(l10n.volunteersFilterShowSection),
-                _buildShowFilterControls(
-                  l10n: l10n,
+                  onLocationSelected: (location) =>
+                      refreshSheet(() => _locationFilter = location),
+                  servingOnly: _servingOnly,
+                  placeholdersOnly: _placeholdersOnly,
                   showPlaceholdersOption: showPlaceholdersOption,
-                  refreshSheet: refreshSheet,
-                ),
-                if (canEdit)
-                  SwitchListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-                    title: Text(l10n.volunteersShowInactive),
-                    subtitle: Text(l10n.volunteersStatusHelper),
-                    value: _showInactive,
-                    onChanged: (value) =>
-                        refreshSheet(() => _showInactive = value),
-                  ),
-                _filterSectionLabel(l10n.volunteersSortLabel),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      FilterChip(
-                        label: Text(l10n.volunteersSortSurname),
-                        selected: _sortMode == _VolunteerSortMode.surname,
-                        onSelected: (selected) {
-                          if (!selected) return;
-                          refreshSheet(
-                              () => _sortMode = _VolunteerSortMode.surname);
+                  onShowChanged: ({
+                    required bool servingOnly,
+                    required bool placeholdersOnly,
+                  }) {
+                    refreshSheet(() {
+                      applyPeopleRefineShow(
+                        servingOnly: servingOnly,
+                        placeholdersOnly: placeholdersOnly,
+                        assign: (serving, placeholders) {
+                          _servingOnly = serving;
+                          _placeholdersOnly = placeholders;
                         },
-                      ),
-                      FilterChip(
-                        label: Text(l10n.volunteersSortTags),
-                        selected: _sortMode == _VolunteerSortMode.tags,
-                        onSelected: (selected) {
-                          if (!selected) return;
-                          refreshSheet(
-                              () => _sortMode = _VolunteerSortMode.tags);
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-                if (!_placeholdersOnly || _servingOnly) ...[
-                  _filterSectionLabel(l10n.volunteersFilterRolesSection),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        FilterChip(
-                          label: Text(l10n.volunteersFilterLeaders),
-                          selected:
-                              _selectedRoles.contains(VolunteerRoleKind.leader),
-                          onSelected: (selected) => refreshSheet(() {
-                            _selectedRoles = selected
-                                ? VolunteerRoleHelpers.toggleRole(
-                                    current: _selectedRoles,
-                                    role: VolunteerRoleKind.leader,
-                                  )
-                                : (Set<VolunteerRoleKind>.from(_selectedRoles)
-                                  ..remove(VolunteerRoleKind.leader));
-                          }),
-                        ),
-                        FilterChip(
-                          label: Text(l10n.volunteersFilterAdmins),
-                          selected: _selectedRoles
-                              .contains(VolunteerRoleKind.areaAdmin),
-                          onSelected: (selected) => refreshSheet(() {
-                            _selectedRoles = selected
-                                ? VolunteerRoleHelpers.toggleRole(
-                                    current: _selectedRoles,
-                                    role: VolunteerRoleKind.areaAdmin,
-                                  )
-                                : (Set<VolunteerRoleKind>.from(_selectedRoles)
-                                  ..remove(VolunteerRoleKind.areaAdmin));
-                          }),
-                        ),
-                        FilterChip(
-                          label: Text(l10n.volunteersFilterCellGroupLeaders),
-                          selected: _selectedRoles
-                              .contains(VolunteerRoleKind.cellGroupLeader),
-                          onSelected: (selected) => refreshSheet(() {
-                            _selectedRoles = selected
-                                ? VolunteerRoleHelpers.toggleRole(
-                                    current: _selectedRoles,
-                                    role: VolunteerRoleKind.cellGroupLeader,
-                                  )
-                                : (Set<VolunteerRoleKind>.from(_selectedRoles)
-                                  ..remove(VolunteerRoleKind.cellGroupLeader));
-                          }),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-                if (activeTags.isNotEmpty &&
-                    (!_placeholdersOnly || _servingOnly)) ...[
-                  _filterSectionLabel(l10n.volunteersFilterTeamsSection),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: activeTags.map((tag) {
-                        final selected = _selectedTagIDs.contains(tag.id);
-                        return UserTagChip(
-                          tag: tag,
-                          selected: selected,
-                          onTap: () => refreshSheet(() {
-                            _selectedTagIDs = Set<String>.from(_selectedTagIDs);
-                            if (selected) {
-                              _selectedTagIDs.remove(tag.id);
-                            } else {
-                              _selectedTagIDs.add(tag.id);
-                            }
-                          }),
-                        );
-                      }).toList(),
-                    ),
-                  ),
-                ],
-                if (_hasNonDefaultFilters(appContext))
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: TextButton(
-                        onPressed: () => refreshSheet(() {
-                          _locationFilter = _defaultLocationFilter(appContext);
-                          _servingOnly = false;
-                          _placeholdersOnly = false;
-                          _showInactive = false;
-                          _sortMode = _VolunteerSortMode.surname;
+                        clearRolesAndTagsWhenPlaceholdersOnly: () {
                           _selectedRoles = {};
                           _selectedTagIDs = {};
-                        }),
-                        child: Text(l10n.volunteersClearFilters),
-                      ),
-                    ),
-                  ),
+                        },
+                      );
+                    });
+                  },
+                  sortMode: _sortMode,
+                  onSortChanged: (mode) =>
+                      refreshSheet(() => _sortMode = mode),
+                  selectedRoles: _selectedRoles,
+                  onRolesChanged: (roles) =>
+                      refreshSheet(() => _selectedRoles = roles),
+                  selectedTagIDs: _selectedTagIDs,
+                  activeTags: activeTags,
+                  onToggleTag: (tag) => refreshSheet(() {
+                    _selectedTagIDs = Set<String>.from(_selectedTagIDs);
+                    if (_selectedTagIDs.contains(tag.id)) {
+                      _selectedTagIDs.remove(tag.id);
+                    } else {
+                      _selectedTagIDs.add(tag.id);
+                    }
+                  }),
+                  showInactive: _showInactive,
+                  showInactiveOption: canEdit,
+                  onShowInactiveChanged: (value) =>
+                      refreshSheet(() => _showInactive = value),
+                  showClear: _hasNonDefaultFilters(appContext),
+                  onClear: () => refreshSheet(() {
+                    _locationFilter = _defaultLocationFilter(appContext);
+                    _servingOnly = false;
+                    _placeholdersOnly = false;
+                    _showInactive = false;
+                    _sortMode = PeopleRefineSortMode.surname;
+                    _selectedRoles = {};
+                    _selectedTagIDs = {};
+                  }),
+                ),
               ],
             );
           },
@@ -1316,9 +1090,9 @@ class _ViewAllUsersPageState extends State<ViewAllUsersPage> {
     final result = users.toList()
       ..sort((a, b) {
         return switch (_sortMode) {
-          _VolunteerSortMode.surname =>
+          PeopleRefineSortMode.surname =>
             UserTagHelpers.compareUsersBySurname(a, b),
-          _VolunteerSortMode.tags => UserTagHelpers.compareUsersByPrimaryTag(
+          PeopleRefineSortMode.tags => UserTagHelpers.compareUsersByPrimaryTag(
               a,
               b,
               allTags,

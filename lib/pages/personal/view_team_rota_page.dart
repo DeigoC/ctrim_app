@@ -6,7 +6,6 @@ import 'package:provider/provider.dart';
 import '../../firebase/db_managers/event_db_manager.dart';
 import '../../models/event/event_head.dart';
 import '../../models/event/event_program.dart';
-import '../../models/user.dart';
 import '../../models/user_tag.dart';
 import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
@@ -15,11 +14,13 @@ import '../../utility/catalog/volunteer_locations.dart';
 import '../../utility/dialog_manager.dart';
 import '../../utility/responsive_layout.dart';
 import '../../utility/team_rota.dart';
-import '../../widgets/catalog/colored_chip.dart';
-import '../../widgets/catalog/user_tag_chip.dart';
 import '../../widgets/common/action_sheet.dart';
+import '../../widgets/common/app_empty_state.dart';
+import '../../widgets/common/filter_app_bar_button.dart';
 import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/common/permalink_app_bar_leading.dart';
+import '../../widgets/common/refine_sheet_primitives.dart';
+import '../../widgets/common/showing_filter_banner.dart';
 import '../../widgets/paired_row_list.dart';
 import '../../widgets/personal/team_rota_gaps_card.dart';
 import '../../widgets/personal/team_rota_post_card.dart';
@@ -173,18 +174,10 @@ class _ViewTeamRotaPageState extends State<ViewTeamRotaPage> {
         surfaceTintColor: colorScheme.surfaceTint,
         actions: [
           if (filtersReady)
-            IconButton(
+            FilterAppBarButton(
               onPressed: _showFilterSheet,
               tooltip: l10n.teamRotaFilterTooltip,
-              style: IconButton.styleFrom(
-                backgroundColor:
-                    colorScheme.primaryContainer.withValues(alpha: 0.3),
-                foregroundColor: colorScheme.primary,
-              ),
-              icon: Badge(
-                isLabelVisible: _showsFilterBanner,
-                child: const Icon(Icons.tune),
-              ),
+              active: _showsFilterBanner,
             ),
           const SizedBox(width: 8),
         ],
@@ -261,7 +254,6 @@ class _ViewTeamRotaPageState extends State<ViewTeamRotaPage> {
             ],
             if (groups.isEmpty)
               _buildEmptyState(
-                theme,
                 l10n: l10n,
                 icon: Icons.event_note,
                 title: l10n.teamRotaEmptyTitle,
@@ -313,54 +305,11 @@ class _ViewTeamRotaPageState extends State<ViewTeamRotaPage> {
     final parts = _filterSummaryParts(l10n);
     if (parts.isEmpty) return const SizedBox.shrink();
 
-    final accent = Theme.of(context).colorScheme.primary;
-
-    return Material(
-      color: accent.withValues(alpha: 0.1),
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        width: double.infinity,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: accent.withValues(alpha: 0.3)),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: InkWell(
-                borderRadius: BorderRadius.circular(20),
-                onTap: _showFilterSheet,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 200),
-                    child: Row(
-                      key: ValueKey<String>(parts.join(' · ')),
-                      children: [
-                        Icon(Icons.tune, size: 16, color: accent),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            l10n.bulletinShowing(parts.join(' · ')),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              color: accent,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-          ],
-        ),
-      ),
+    return ShowingFilterBanner(
+      parts: parts,
+      showingLabel: l10n.bulletinShowing,
+      showClearTrailing: false,
+      onTap: _showFilterSheet,
     );
   }
 
@@ -398,64 +347,16 @@ class _ViewTeamRotaPageState extends State<ViewTeamRotaPage> {
               title: l10n.teamRotaFilterSheetTitle,
               subtitle: l10n.teamRotaFilterSheetSubtitle,
               children: [
-                _filterSectionLabel(l10n.teamRotaFilterLocation),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final location in locationOptions)
-                        ColoredChip(
-                          label: location == VolunteerLocations.all
-                              ? l10n.volunteersFilterAll
-                              : location,
-                          selected: _locationFilter == location,
-                          onTap: () => _onLocationSelected(
-                            location,
-                            refreshSheet: refreshSheet,
-                          ),
-                        ),
-                    ],
+                RefineSheetSectionLabel(l10n.teamRotaFilterLocation),
+                RefineLocationChips(
+                  locations: locationOptions,
+                  selected: _locationFilter,
+                  onSelected: (location) => _onLocationSelected(
+                    location,
+                    refreshSheet: refreshSheet,
                   ),
                 ),
-                if (tags.isNotEmpty) ...[
-                  _filterSectionLabel(l10n.teamRotaFilterTeams),
-                  if (_selectedTagIDs.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 0, 20, 4),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextButton.icon(
-                          onPressed: () {
-                            HapticFeedback.selectionClick();
-                            refreshSheet(_selectedTagIDs.clear);
-                          },
-                          icon: const Icon(Icons.filter_alt_off, size: 18),
-                          label: Text(l10n.teamRotaClearMinistries),
-                        ),
-                      ),
-                    ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final tag in tags)
-                          UserTagChip(
-                            tag: tag,
-                            selected: _selectedTagIDs.contains(tag.id),
-                            onTap: () => _toggleTag(
-                              tag,
-                              refreshSheet: refreshSheet,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-                _filterSectionLabel(l10n.teamRotaFilterShow),
+                RefineSheetSectionLabel(l10n.teamRotaFilterShow),
                 SwitchListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 20),
                   title: Text(l10n.teamRotaNeedsPeople),
@@ -466,33 +367,52 @@ class _ViewTeamRotaPageState extends State<ViewTeamRotaPage> {
                     refreshSheet(() => _needsPeople = value);
                   },
                 ),
-                SwitchListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-                  title: Text(l10n.teamRotaSharedResponsibilities),
-                  subtitle: Text(l10n.teamRotaSharedResponsibilitiesSubtitle),
-                  value: _showSharedResponsibilities,
-                  onChanged: (value) {
-                    HapticFeedback.selectionClick();
-                    refreshSheet(() => _showSharedResponsibilities = value);
-                  },
+                if (tags.isNotEmpty)
+                  RefineMinistrySummary(
+                    tags: tags,
+                    selectedIds: _selectedTagIDs,
+                  ),
+                RefineMoreFilters(
+                  initiallyExpanded: _selectedTagIDs.isNotEmpty ||
+                      _showSharedResponsibilities,
+                  children: [
+                    if (tags.isNotEmpty) ...[
+                      RefineSheetSectionLabel(l10n.teamRotaFilterTeams),
+                      RefineMinistryChips(
+                        tags: tags,
+                        selectedIds: _selectedTagIDs,
+                        onToggle: (tag) => _toggleTag(
+                          tag,
+                          refreshSheet: refreshSheet,
+                        ),
+                        onClear: () {
+                          HapticFeedback.selectionClick();
+                          refreshSheet(_selectedTagIDs.clear);
+                        },
+                        clearLabel: l10n.teamRotaClearMinistries,
+                      ),
+                    ],
+                    SwitchListTile(
+                      contentPadding:
+                          const EdgeInsets.symmetric(horizontal: 20),
+                      title: Text(l10n.teamRotaSharedResponsibilities),
+                      subtitle:
+                          Text(l10n.teamRotaSharedResponsibilitiesSubtitle),
+                      value: _showSharedResponsibilities,
+                      onChanged: (value) {
+                        HapticFeedback.selectionClick();
+                        refreshSheet(
+                          () => _showSharedResponsibilities = value,
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ],
             );
           },
         );
       },
-    );
-  }
-
-  Widget _filterSectionLabel(String label) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-      ),
     );
   }
 
@@ -741,66 +661,38 @@ class _ViewTeamRotaPageState extends State<ViewTeamRotaPage> {
     ).openRole(head: post.head, role: role);
   }
 
-  Widget _buildEmptyState(
-    ThemeData theme, {
+  Widget _buildEmptyState({
     required AppLocalizations l10n,
     required IconData icon,
     required String title,
     required String body,
   }) {
-    final colorScheme = theme.colorScheme;
     final canClearMinistries = _selectedTagIDs.isNotEmpty;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 32),
-      child: Column(
+    Widget? action;
+    if (canClearMinistries || _showsFilterBanner) {
+      action = Column(
         children: [
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: colorScheme.primaryContainer.withValues(alpha: 0.3),
-              shape: BoxShape.circle,
+          if (canClearMinistries) ...[
+            FilledButton.tonalIcon(
+              onPressed: _clearMinistries,
+              icon: const Icon(Icons.filter_alt_off, size: 20),
+              label: Text(l10n.teamRotaClearMinistries),
             ),
-            child: Icon(
-              icon,
-              size: 64,
-              color: colorScheme.primary.withValues(alpha: 0.7),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            body,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-            ),
-          ),
-          if (canClearMinistries || _showsFilterBanner) ...[
-            const SizedBox(height: 24),
-            if (canClearMinistries) ...[
-              FilledButton.tonalIcon(
-                onPressed: _clearMinistries,
-                icon: const Icon(Icons.filter_alt_off, size: 20),
-                label: Text(l10n.teamRotaClearMinistries),
-              ),
-              const SizedBox(height: 8),
-            ],
-            TextButton(
-              onPressed: _showFilterSheet,
-              child: Text(l10n.teamRotaChangeFilter),
-            ),
+            const SizedBox(height: 8),
           ],
+          TextButton(
+            onPressed: _showFilterSheet,
+            child: Text(l10n.teamRotaChangeFilter),
+          ),
         ],
-      ),
+      );
+    }
+    return AppEmptyState(
+      icon: icon,
+      title: title,
+      body: body,
+      iconSize: 64,
+      action: action,
     );
   }
-
 }
