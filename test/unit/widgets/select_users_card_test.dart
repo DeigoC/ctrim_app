@@ -23,13 +23,14 @@ void main() {
     required String id,
     required String forname,
     String surname = 'Estareja',
+    String location = 'Belfast',
     required List<String> tagIDs,
   }) {
     return User(
       id: id,
       forname: forname,
       surname: surname,
-      location: 'Belfast',
+      location: location,
       authID: 'auth-$id',
       tagIDs: tagIDs,
     );
@@ -99,6 +100,16 @@ void main() {
     );
   }
 
+  Finder wideCardFor(String name) {
+    return find.ancestor(
+      of: find.text(name),
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is Material && widget.clipBehavior == Clip.antiAlias,
+      ),
+    );
+  }
+
   testWidgets('wide picker card fits a person with tags', (tester) async {
     await pumpPicker(
       tester,
@@ -157,7 +168,7 @@ void main() {
       ],
     );
     expect(find.text('Jean Estareja'), findsOneWidget);
-    expect(tester.getSize(find.byType(Card)).height, 108);
+    expect(tester.getSize(wideCardFor('Jean Estareja')).height, 108);
     expect(tester.takeException(), isNull);
   });
 
@@ -216,7 +227,53 @@ void main() {
 
     expect(find.text('Portadown'), findsOneWidget);
     expect(find.text('Serving'), findsWidgets);
+    expect(find.text('Selected'), findsWidgets);
     expect(find.text('Worship Team'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Selected filter lists only people already ticked', (tester) async {
+    await pumpPicker(
+      tester,
+      width: 400,
+      selectedUIDs: const ['cara'],
+      users: [
+        person(id: 'amy', forname: 'Amy', surname: 'Adams', tagIDs: []),
+        person(id: 'ben', forname: 'Ben', surname: 'Campbell', tagIDs: []),
+        person(
+          id: 'cara',
+          forname: 'Cara',
+          surname: 'Campbell',
+          location: 'Portadown',
+          tagIDs: [],
+        ),
+      ],
+    );
+
+    expect(find.text('Amy Adams'), findsOneWidget);
+    expect(find.text('Ben Campbell'), findsOneWidget);
+    expect(find.text('Cara Campbell'), findsNothing);
+
+    await tester.tap(find.widgetWithText(FilterChip, 'Selected'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Amy Adams'), findsNothing);
+    expect(find.text('Ben Campbell'), findsNothing);
+    expect(find.text('Cara Campbell'), findsOneWidget);
+    expect(find.text('Showing: Selected'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ListTile, 'Cara Campbell'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cara Campbell'), findsNothing);
+    expect(find.text('No people selected yet'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilterChip, 'Selected'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Amy Adams'), findsOneWidget);
+    expect(find.text('Ben Campbell'), findsOneWidget);
+    expect(find.text('Cara Campbell'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -309,12 +366,12 @@ void main() {
         matching: find.byType(InkWell),
       ),
     );
-    final above = tester.getRect(find.widgetWithText(Card, 'Ada Cain'));
-    final familyCard = tester.getRect(find.widgetWithText(Card, 'Ben Campbell'));
+    final above = tester.getRect(wideCardFor('Ada Cain'));
+    final familyCard = tester.getRect(wideCardFor('Ben Campbell'));
 
     expect(bar.top - above.bottom, greaterThanOrEqualTo(16));
     expect(familyCard.top - bar.bottom, greaterThanOrEqualTo(12));
-    expect(tester.getSize(find.widgetWithText(Card, 'Ben Campbell')).height, 108);
+    expect(tester.getSize(wideCardFor('Ben Campbell')).height, 108);
     expect(tester.takeException(), isNull);
   });
 }

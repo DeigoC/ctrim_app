@@ -28,6 +28,17 @@ void main() {
       );
       expect(LoadErrorGuidance.suggestsOpenInDedicatedBrowser(null), isFalse);
     });
+
+    test('unwraps a captured IndexedDB failure', () {
+      final captured = LoadFailure.capture(
+        Exception('IndexedDB open failed'),
+        StackTrace.current,
+      );
+      expect(
+        LoadErrorGuidance.suggestsOpenInDedicatedBrowser(captured),
+        isTrue,
+      );
+    });
   });
 
   group('LoadErrorGuidance.shareableDetails', () {
@@ -38,6 +49,26 @@ void main() {
       );
       expect(text, contains('https://ctrim.org/churches/abc/pastors'));
       expect(text, contains('boom'));
+    });
+
+    test('includes a captured stack trace', () {
+      final stack = StackTrace.current;
+      final text = LoadErrorGuidance.shareableDetails(
+        error: LoadFailure.capture(Exception('permission-denied'), stack),
+        pageUrl: 'https://ctrim.org/personal',
+      );
+      expect(text, contains('permission-denied'));
+      expect(text, contains('Stack:'));
+      expect(text, contains(stack.toString().trim().split('\n').first));
+    });
+  });
+
+  group('LoadFailure', () {
+    test('toString stays the original error text', () {
+      final captured = LoadFailure.capture(Exception('permission-denied'));
+      expect(captured.toString(), contains('permission-denied'));
+      expect(LoadFailure.unwrap(captured).toString(),
+          contains('permission-denied'));
     });
   });
 }

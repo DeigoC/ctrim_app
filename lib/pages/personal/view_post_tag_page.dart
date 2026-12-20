@@ -24,6 +24,7 @@ import '../../widgets/posts/post_head.dart';
 import '../../widgets/role_access_gate.dart';
 import '../../widgets/two_column_masonry.dart';
 import '../../widgets/user_avatar.dart';
+import '../../utility/load_error_guidance.dart';
 
 /// Signed-in progress for one post tag: past totals, a weekly chart, and the
 /// posts themselves.
@@ -94,7 +95,7 @@ class _ViewPostTagPageState extends State<ViewPostTagPage> {
       if (!mounted || generation != _loadGeneration) return;
       setState(() {
         _loading = false;
-        _error = e;
+        _error = LoadFailure.capture(e, st);
       });
     }
   }

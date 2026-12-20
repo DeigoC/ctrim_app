@@ -17,6 +17,7 @@ import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../widgets/paired_row_list.dart';
 import '../../widgets/posts/post_head.dart';
 import '../../widgets/two_column_masonry.dart';
+import '../../utility/load_error_guidance.dart';
 
 class ViewUserRolesPage extends StatefulWidget {
   const ViewUserRolesPage({
@@ -120,7 +121,7 @@ class _ViewUserRolesPageState extends State<ViewUserRolesPage> {
       if (!mounted) return;
       setState(() {
         _loadingRoles = false;
-        _rolesError = e;
+        _rolesError = LoadFailure.capture(e, st);
       });
     }
   }
@@ -160,7 +161,7 @@ class _ViewUserRolesPageState extends State<ViewUserRolesPage> {
       if (!mounted) return;
       setState(() {
         _loadingPosts = false;
-        _postsError = e;
+        _postsError = LoadFailure.capture(e, st);
       });
     }
   }
@@ -473,6 +474,7 @@ class _ViewUserRolesPageState extends State<ViewUserRolesPage> {
             completedSteps: 0,
             totalSteps: 1,
             error: snap.error,
+            errorStackTrace: snap.stackTrace,
             errorTitle: 'Could not load this event',
             onRetry: () {
               setState(() {

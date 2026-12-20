@@ -40,6 +40,7 @@ import '../events/add_media_file_page.dart';
 import '../information/church_pastors_page.dart';
 import '../view_gallery_page.dart';
 import 'select_users_page.dart';
+import '../../utility/load_error_guidance.dart';
 
 /// Public detail for one team tag.
 ///
@@ -203,7 +204,7 @@ class _ViewUserTagPageState extends State<ViewUserTagPage> {
       if (!mounted || generation != _loadGeneration) return;
       setState(() {
         _scheduleLoading = false;
-        _scheduleError = e;
+        _scheduleError = LoadFailure.capture(e, st);
       });
     }
   }
@@ -248,7 +249,7 @@ class _ViewUserTagPageState extends State<ViewUserTagPage> {
       if (!mounted) return;
       setState(() {
         _programsLoading = false;
-        _scheduleError = e;
+        _scheduleError = LoadFailure.capture(e, st);
       });
     }
   }

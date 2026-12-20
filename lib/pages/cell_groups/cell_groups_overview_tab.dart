@@ -16,10 +16,12 @@ import '../../utility/personal_cell_group_meetings.dart';
 import '../../utility/responsive_layout.dart';
 import '../../utility/volunteer_role_helpers.dart';
 import '../../widgets/common/activity_trend_section.dart';
+import '../../widgets/common/load_error_report.dart';
 import '../../widgets/information/hub_intro_panel.dart';
 import '../../widgets/information/info_section_card.dart';
 import '../../widgets/media/cached_image_widget.dart';
 import '../../widgets/user_avatar.dart';
+import '../../utility/load_error_guidance.dart';
 
 /// Cell Groups Overview: short hero, Find a group first, optional Activity
 /// for people who serve, then quieter teaching / scripture.
@@ -216,11 +218,11 @@ class _CellGroupsOverviewTabState extends State<CellGroupsOverviewTab> {
         _showActivity = true;
         _loadingStats = false;
       });
-    } catch (e) {
+    } catch (e, st) {
       if (!mounted || loadGeneration != _loadGeneration) return;
       setState(() {
         _showActivity = true;
-        _statsError = e;
+        _statsError = LoadFailure.capture(e, st);
         _loadingStats = false;
       });
     }
@@ -266,8 +268,7 @@ class _CellGroupsOverviewTabState extends State<CellGroupsOverviewTab> {
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color:
-                                  colorScheme.primary.withValues(alpha: 0.1),
+                              color: colorScheme.primary.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Icon(
@@ -456,6 +457,10 @@ class _CellGroupsOverviewTabState extends State<CellGroupsOverviewTab> {
             onPressed: () => _loadMembership(force: true),
             icon: const Icon(Icons.refresh),
             label: Text(l10n.cellGroupsActivityRetry),
+          ),
+          LoadErrorReport(
+            error: _statsError!,
+            compact: true,
           ),
         ],
       );

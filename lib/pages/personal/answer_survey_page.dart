@@ -15,6 +15,7 @@ import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/information/info_section_card.dart';
 import '../../widgets/posts/post_head.dart';
 import '../../widgets/responsive_content.dart';
+import '../../utility/load_error_guidance.dart';
 
 class AnswerSurveyPage extends StatefulWidget {
   const AnswerSurveyPage({super.key, required this.surveyId});
@@ -110,10 +111,10 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
         _loading = false;
         if (!keepText) _initialSignature = _signature();
       });
-    } catch (error) {
+    } catch (error, stack) {
       if (!mounted) return;
       setState(() {
-        _error = error;
+        _error = LoadFailure.capture(error, stack);
         _loading = false;
       });
     }

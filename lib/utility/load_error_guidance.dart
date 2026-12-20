@@ -4,6 +4,41 @@ import 'package:go_router/go_router.dart';
 
 import 'app_links.dart';
 
+/// A load failure plus the stack from the catch site, when one was kept.
+class LoadFailure {
+  const LoadFailure(this.error, [this.stackTrace]);
+
+  final Object error;
+  final StackTrace? stackTrace;
+
+  /// Wraps [error] so a later copy can include [stackTrace].
+  ///
+  /// Reuses an existing [LoadFailure] unless a new stack is supplied.
+  static Object capture(Object error, [StackTrace? stackTrace]) {
+    if (error is LoadFailure) {
+      if (stackTrace == null || error.stackTrace != null) return error;
+      return LoadFailure(error.error, stackTrace);
+    }
+    final resolved = stackTrace ?? (error is Error ? error.stackTrace : null);
+    return LoadFailure(error, resolved);
+  }
+
+  static Object unwrap(Object error) =>
+      error is LoadFailure ? error.error : error;
+
+  static StackTrace? stackOf(Object error, [StackTrace? fallback]) {
+    if (error is LoadFailure && error.stackTrace != null) {
+      return error.stackTrace;
+    }
+    if (fallback != null) return fallback;
+    final inner = unwrap(error);
+    return inner is Error ? inner.stackTrace : null;
+  }
+
+  @override
+  String toString() => unwrap(error).toString();
+}
+
 /// Detects environment / storage failures that often break inside in-app
 /// browsers (Messenger, Instagram, etc.) and builds a shareable page URL.
 class LoadErrorGuidance {
@@ -13,7 +48,7 @@ class LoadErrorGuidance {
   /// failure — typically "open this page in Chrome or Safari" territory.
   static bool suggestsOpenInDedicatedBrowser(Object? error) {
     if (error == null) return false;
-    final text = error.toString().toLowerCase();
+    final text = LoadFailure.unwrap(error).toString().toLowerCase();
     if (text.contains('idbdatabase') || text.contains('indexeddb')) {
       return true;
     }
@@ -45,8 +80,21 @@ class LoadErrorGuidance {
   static String shareableDetails({
     required Object error,
     required String pageUrl,
+    StackTrace? stackTrace,
   }) {
-    return 'Page: $pageUrl\nError: $error';
+    final inner = LoadFailure.unwrap(error);
+    final stack = LoadFailure.stackOf(error, stackTrace);
+    final buffer = StringBuffer()
+      ..writeln('Page: $pageUrl')
+      ..write('Error: $inner');
+    final stackText = stack?.toString().trim() ?? '';
+    if (stackText.isNotEmpty) {
+      buffer
+        ..writeln()
+        ..writeln('Stack:')
+        ..write(stackText);
+    }
+    return buffer.toString();
   }
 
   static String? _routerPageUrl(BuildContext context) {

@@ -10,6 +10,7 @@ import '../../../utility/app_context.dart';
 import '../../../widgets/common/load_progress_body.dart';
 import '../../../widgets/responsive_content.dart';
 import 'season_programme_location_page.dart';
+import '../../../utility/load_error_guidance.dart';
 
 /// Area-admin list of locations. Not a permalink.
 class SeasonProgrammesPage extends StatefulWidget {
@@ -68,7 +69,7 @@ class _SeasonProgrammesPageState extends State<SeasonProgrammesPage> {
       debugPrint('Failed to load season programmes: $e\n$stack');
       if (!mounted) return;
       setState(() {
-        _error = e;
+        _error = LoadFailure.capture(e, stack);
         _loading = false;
       });
     }

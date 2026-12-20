@@ -17,6 +17,7 @@ import '../../../widgets/responsive_content.dart';
 import 'season_programme_edit_page.dart';
 import 'season_programme_fields.dart';
 import 'season_programme_line_page.dart';
+import '../../../utility/load_error_guidance.dart';
 
 class SeasonProgrammeDetailPage extends StatefulWidget {
   const SeasonProgrammeDetailPage({
@@ -73,7 +74,7 @@ class _SeasonProgrammeDetailPageState extends State<SeasonProgrammeDetailPage> {
       debugPrint('Failed to load season: $e\n$stack');
       if (!mounted) return;
       setState(() {
-        _error = e;
+        _error = LoadFailure.capture(e, stack);
         _loading = false;
       });
     }

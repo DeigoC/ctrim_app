@@ -19,6 +19,7 @@ import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../widgets/common/showing_filter_banner.dart';
 import '../../widgets/posts/post_head.dart';
 import '../../widgets/two_column_masonry.dart';
+import '../../utility/load_error_guidance.dart';
 
 class ViewMyPostsPage extends StatefulWidget {
   const ViewMyPostsPage({super.key});
@@ -116,7 +117,7 @@ class _ViewMyPostsPageState extends State<ViewMyPostsPage> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _loadError = e;
+        _loadError = LoadFailure.capture(e, st);
       });
     }
   }

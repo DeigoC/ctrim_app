@@ -12,6 +12,7 @@ import '../../widgets/common/section_tab_bar.dart';
 import 'cell_groups_list_tab.dart';
 import 'cell_groups_overview_tab.dart';
 import 'edit_cell_group_page.dart';
+import '../../utility/load_error_guidance.dart';
 
 /// Cell Groups section shell: Overview + Groups tabs (same pattern as CTRIM).
 class CellGroupsHome extends StatefulWidget {
@@ -95,9 +96,9 @@ class _CellGroupsHomeState extends State<CellGroupsHome> {
       );
       if (!mounted) return;
       setState(() => _rosterUsersByGroupId = rosterUsers);
-    } catch (e) {
+    } catch (e, st) {
       if (!mounted) return;
-      setState(() => _error = e);
+      setState(() => _error = LoadFailure.capture(e, st));
     } finally {
       if (mounted) setState(() => _loading = false);
     }

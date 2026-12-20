@@ -93,6 +93,7 @@ class _SelectPeriodParentPageState extends State<SelectPeriodParentPage> {
               completedSteps: 0,
               totalSteps: 1,
               error: snapshot.error,
+              errorStackTrace: snapshot.stackTrace,
               errorTitle: 'Could not load period parents',
               onRetry: () => setState(() {
                 _loadFuture = _loadParents();

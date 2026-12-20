@@ -28,6 +28,7 @@ import '../common/load_progress_body.dart';
 import '../two_column_masonry.dart';
 import '../user_avatar.dart';
 import 'attendance_people_preview.dart';
+import '../../utility/load_error_guidance.dart';
 
 /// People tab: interested (self-serve) + expected checklist + attendees (author/contributor).
 class ViewAttendanceTab extends StatefulWidget {
@@ -95,11 +96,11 @@ class _ViewAttendanceTabState extends State<ViewAttendanceTab>
       );
       setState(() => _loading = false);
       widget.onChanged();
-    } catch (e) {
+    } catch (e, st) {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _loadError = e;
+        _loadError = LoadFailure.capture(e, st);
       });
     }
   }
@@ -271,8 +272,8 @@ class _ViewAttendanceTabState extends State<ViewAttendanceTab>
                     child: FilledButton.tonalIcon(
                       onPressed: _busy ? null : _manageExpected,
                       icon: const Icon(Icons.edit_outlined, size: 18),
-                      label: Text(
-                          hasExpected ? 'Edit expected' : 'Add expected'),
+                      label:
+                          Text(hasExpected ? 'Edit expected' : 'Add expected'),
                     ),
                   ),
                   if (hasLinkedCellGroups)
@@ -352,8 +353,9 @@ class _ViewAttendanceTabState extends State<ViewAttendanceTab>
                     child: FilledButton.tonalIcon(
                       onPressed: _busy ? null : _manageAttendees,
                       icon: const Icon(Icons.person_add_alt_1, size: 18),
-                      label: Text(
-                          hasAttendees ? 'Edit $attendeeLabel' : 'Add attendees'),
+                      label: Text(hasAttendees
+                          ? 'Edit $attendeeLabel'
+                          : 'Add attendees'),
                     ),
                   ),
                 ],
@@ -561,9 +563,7 @@ class _ViewAttendanceTabState extends State<ViewAttendanceTab>
       title: Text(name),
       subtitle: Text(
         checked
-            ? (widget.eventContext.head.isRecent
-                ? 'Attended'
-                : 'Attending')
+            ? (widget.eventContext.head.isRecent ? 'Attended' : 'Attending')
             : 'Not yet',
       ),
       controlAffinity: ListTileControlAffinity.leading,

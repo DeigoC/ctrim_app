@@ -15,6 +15,7 @@ import '../../../widgets/responsive_content.dart';
 import '../../../widgets/role_access_gate.dart';
 import '../bulk_create_posts_page.dart';
 import 'start_post_from_template.dart';
+import '../../../utility/load_error_guidance.dart';
 
 class SelectPostTemplatePage extends StatefulWidget {
   const SelectPostTemplatePage({
@@ -106,7 +107,7 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
       debugPrint('Error fetching templates: $e\n$st');
       if (!mounted) return;
       setState(() {
-        _loadError = e;
+        _loadError = LoadFailure.capture(e, st);
         _loading = false;
       });
     }

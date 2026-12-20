@@ -63,6 +63,7 @@ class _CtrimInfoListTabState extends State<CtrimInfoListTab> {
           if (snapshot.hasError) {
             return InfoErrorState(
               error: snapshot.error,
+              stackTrace: snapshot.stackTrace,
               canManageInfo: canManageInfo,
               addLabel: 'Add CTRIM Topic',
               addDescription: 'Create a new Principles or Teachings topic.',
@@ -83,6 +84,7 @@ class _CtrimInfoListTabState extends State<CtrimInfoListTab> {
         if (snapshot.hasError && items.isEmpty) {
           return InfoErrorState(
             error: snapshot.error,
+            stackTrace: snapshot.stackTrace,
             canManageInfo: canManageInfo,
             addLabel: 'Add CTRIM Topic',
             addDescription: 'Create a new Principles or Teachings topic.',

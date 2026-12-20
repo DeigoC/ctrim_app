@@ -1559,6 +1559,18 @@
   "@selectUsersFilterSheetSubtitle": {
     "description": "Subtitle for the people picker refine sheet"
   },
+  "selectUsersFilterSelected": "Selected",
+  "@selectUsersFilterSelected": {
+    "description": "People picker filter that shows only people already ticked"
+  },
+  "selectUsersFilterSelectedHint": "Only people you have already selected.",
+  "@selectUsersFilterSelectedHint": {
+    "description": "Hint under the Selected chip on the people picker refine sheet"
+  },
+  "selectUsersEmptySelected": "No people selected yet",
+  "@selectUsersEmptySelected": {
+    "description": "Empty state when the people picker is filtered to the current selection and nobody is ticked"
+  },
   "selectUsersDone": "Done",
   "@selectUsersDone": {
     "description": "Confirm button on the volunteer picker page"
@@ -4532,7 +4544,7 @@
   },
   "loadErrorCopyDetails": "Copy error details",
   "@loadErrorCopyDetails": {
-    "description": "Copies the page URL and raw error for sharing with developers"
+    "description": "Copies the page URL, raw error, and stack trace when available"
   },
   "loadErrorDetailsCopied": "Error details copied",
   "@loadErrorDetailsCopied": {

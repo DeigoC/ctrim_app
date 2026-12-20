@@ -13,6 +13,7 @@ import '../../../widgets/common/load_progress_body.dart';
 import '../../../widgets/responsive_content.dart';
 import 'season_programme_fields.dart';
 import 'season_programme_line_page.dart';
+import '../../../utility/load_error_guidance.dart';
 
 class SeasonProgrammePackagePage extends StatefulWidget {
   const SeasonProgrammePackagePage({
@@ -70,7 +71,7 @@ class _SeasonProgrammePackagePageState
       debugPrint('Failed to load period parents: $e\n$stack');
       if (!mounted) return;
       setState(() {
-        _error = e;
+        _error = LoadFailure.capture(e, stack);
         _loading = false;
       });
     }

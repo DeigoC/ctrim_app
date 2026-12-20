@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../utility/app_context.dart';
+import '../../utility/load_error_guidance.dart';
 import '../../utility/responsive_layout.dart';
+import '../../widgets/common/load_error_report.dart';
 import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/media/cached_image_widget.dart';
 
@@ -370,9 +372,11 @@ class InfoErrorState extends StatelessWidget {
     required this.addDescription,
     required this.onRetry,
     required this.onAdd,
+    this.stackTrace,
   });
 
   final Object? error;
+  final StackTrace? stackTrace;
   final bool canManageInfo;
   final String addLabel;
   final String addDescription;
@@ -381,8 +385,9 @@ class InfoErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isPermissionError =
-        error.toString().contains('permission-denied');
+    final Object? rawError = error;
+    final bool isPermissionError = rawError != null &&
+        LoadFailure.unwrap(rawError).toString().contains('permission-denied');
 
     return Center(
       child: SingleChildScrollView(
@@ -396,7 +401,7 @@ class InfoErrorState extends StatelessWidget {
               Text(
                 isPermissionError
                     ? 'The information collection is not readable with the current backend rules.'
-                    : 'Something went wrong: $error',
+                    : 'Something went wrong: ${rawError == null ? '' : LoadFailure.unwrap(rawError)}',
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
@@ -405,6 +410,13 @@ class InfoErrorState extends StatelessWidget {
                 icon: const Icon(Icons.refresh),
                 label: const Text('Retry'),
               ),
+              if (rawError != null) ...[
+                const SizedBox(height: 8),
+                LoadErrorReport(
+                  error: rawError,
+                  stackTrace: stackTrace,
+                ),
+              ],
               if (canManageInfo) ...[
                 const SizedBox(height: 16),
                 InfoAddContentCard(
@@ -475,6 +487,7 @@ class _InfoSectionListTabState<T> extends State<InfoSectionListTab<T>> {
           if (snapshot.hasError) {
             return InfoErrorState(
               error: snapshot.error,
+              stackTrace: snapshot.stackTrace,
               canManageInfo: canManageInfo,
               addLabel: widget.addLabel,
               addDescription: widget.addDescription,

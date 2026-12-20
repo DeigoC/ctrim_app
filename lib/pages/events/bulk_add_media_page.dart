@@ -8,11 +8,13 @@ import 'package:url_launcher/url_launcher_string.dart';
 import '../../firebase/db_managers/shared_media_folders_db_manager.dart';
 import '../../models/shared_media_folders.dart';
 import '../../utility/dialog_manager.dart';
+import '../../utility/load_error_guidance.dart';
 import '../../utility/drive_folder_listing.dart';
 import '../../utility/event_context.dart';
 import '../../utility/network_image_helper.dart';
 import '../../utility/responsive_layout.dart';
 import '../../widgets/common/app_dialog.dart';
+import '../../widgets/common/load_error_report.dart';
 import 'add_media_drive_helpers.dart';
 
 /// Which add-media method [BulkAddMediaPage] opens on.
@@ -70,9 +72,11 @@ class _BulkAddMediaPageState extends State<BulkAddMediaPage>
   SharedMediaFolderKind _kind = SharedMediaFolderKind.service;
   bool _loadingSettings = false;
   String? _settingsError;
+  Object? _settingsFailure;
   bool _showingPrevious = false;
   bool _loadingMonth = false;
   String? _monthError;
+  Object? _monthFailure;
   List<DriveFolderEntry> _monthEntries = const [];
   final Set<String> _selectedMonthIds = {};
   int _monthListGeneration = 0;
@@ -143,17 +147,19 @@ class _BulkAddMediaPageState extends State<BulkAddMediaPage>
       setState(() {
         _loadingSettings = true;
         _settingsError = null;
+        _settingsFailure = null;
       });
       try {
         final load = widget.loadFolders ?? SharedMediaFoldersDBManager().fetch;
         final folders = await load();
         if (!mounted) return;
         _folders = folders;
-      } catch (e) {
+      } catch (e, st) {
         if (!mounted) return;
         setState(() {
           _loadingSettings = false;
           _settingsError = 'Could not load the shared folder.';
+          _settingsFailure = LoadFailure.capture(e, st);
         });
         return;
       }
@@ -173,6 +179,7 @@ class _BulkAddMediaPageState extends State<BulkAddMediaPage>
     setState(() {
       _loadingMonth = true;
       _monthError = null;
+      _monthFailure = null;
       _monthEntries = const [];
       _selectedMonthIds.clear();
     });
@@ -184,16 +191,18 @@ class _BulkAddMediaPageState extends State<BulkAddMediaPage>
         _monthEntries = entries;
         _loadingMonth = false;
       });
-    } on DriveFolderListingException catch (e) {
+    } on DriveFolderListingException catch (e, st) {
       if (!mounted || generation != _monthListGeneration) return;
       setState(() {
         _monthError = e.message;
+        _monthFailure = LoadFailure.capture(e, st);
         _loadingMonth = false;
       });
-    } catch (e) {
+    } catch (e, st) {
       if (!mounted || generation != _monthListGeneration) return;
       setState(() {
         _monthError = 'Could not read the folder: $e';
+        _monthFailure = LoadFailure.capture(e, st);
         _loadingMonth = false;
       });
     }
@@ -222,6 +231,7 @@ class _BulkAddMediaPageState extends State<BulkAddMediaPage>
         _monthEntries = const [];
         _selectedMonthIds.clear();
         _monthError = null;
+        _monthFailure = null;
         _loadingMonth = false;
       });
       return;
@@ -755,6 +765,11 @@ class _BulkAddMediaPageState extends State<BulkAddMediaPage>
                     child: const Text('Retry'),
                   ),
                 ),
+                if (_settingsFailure != null)
+                  LoadErrorReport(
+                    error: _settingsFailure!,
+                    compact: true,
+                  ),
               ] else if (active == null) ...[
                 const SizedBox(height: 16),
                 Text(
@@ -790,6 +805,11 @@ class _BulkAddMediaPageState extends State<BulkAddMediaPage>
                     child: const Text('Retry'),
                   ),
                 ),
+                if (_monthFailure != null)
+                  LoadErrorReport(
+                    error: _monthFailure!,
+                    compact: true,
+                  ),
               ] else if (mediaEntries.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 _buildMediaChoices(mediaEntries, _selectedMonthIds),

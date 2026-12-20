@@ -19,6 +19,7 @@ import '../../widgets/information/info_section_card.dart';
 import '../../widgets/responsive_content.dart';
 import '../personal/select_users_page.dart';
 import 'select_survey_posts_page.dart';
+import '../../utility/load_error_guidance.dart';
 
 class EditCellGroupSurveyPage extends StatefulWidget {
   const EditCellGroupSurveyPage({
@@ -113,9 +114,9 @@ class _EditCellGroupSurveyPageState extends State<EditCellGroupSurveyPage> {
         _ready = true;
         _initialSignature = _signature();
       });
-    } catch (error) {
+    } catch (error, stack) {
       if (!mounted) return;
-      setState(() => _loadError = error);
+      setState(() => _loadError = LoadFailure.capture(error, stack));
     }
   }
 

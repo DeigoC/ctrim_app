@@ -116,6 +116,7 @@ class _SelectUsersPageState extends State<SelectUsersPage> {
   late String _locationFilter;
   bool _placeholdersOnly = false;
   late bool _servingOnly;
+  bool _selectedOnly = false;
 
   bool _isSearching = false;
   String _searchQuery = '';
@@ -200,8 +201,9 @@ class _SelectUsersPageState extends State<SelectUsersPage> {
     return Consumer<AppContext>(builder: (context, appContext, _) {
       final filteredUsers = _filteredUsers(appContext);
       final unfilteredSearchMatches = _unfilteredSearchMatches(appContext);
-      final showingUnfilteredSearchFallback =
-          filteredUsers.isEmpty && unfilteredSearchMatches.isNotEmpty;
+      final showingUnfilteredSearchFallback = !_selectedOnly &&
+          filteredUsers.isEmpty &&
+          unfilteredSearchMatches.isNotEmpty;
       final listUsers = showingUnfilteredSearchFallback
           ? unfilteredSearchMatches
           : filteredUsers;
@@ -263,9 +265,23 @@ class _SelectUsersPageState extends State<SelectUsersPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        l10n.selectUsersSelected(_selectedUIDs.length),
-                        style: Theme.of(context).textTheme.titleSmall,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              l10n.selectUsersSelected(_selectedUIDs.length),
+                              style: Theme.of(context).textTheme.titleSmall,
+                            ),
+                          ),
+                          FilterChip(
+                            label: Text(l10n.selectUsersFilterSelected),
+                            selected: _selectedOnly,
+                            onSelected: (selected) {
+                              HapticFeedback.selectionClick();
+                              setState(() => _selectedOnly = selected);
+                            },
+                          ),
+                        ],
                       ),
                       if (widget.allowCellGroupBulkSelect) ...[
                         const SizedBox(height: 8),
@@ -738,6 +754,7 @@ class _SelectUsersPageState extends State<SelectUsersPage> {
       _locationFilter,
       _servingOnly,
       _placeholdersOnly,
+      _selectedOnly,
       _searchQuery,
       _hashIds(widget.excludedUIDs),
       _hashIds(_selectedUIDs),
@@ -762,33 +779,38 @@ class _SelectUsersPageState extends State<SelectUsersPage> {
     users = users.where((user) =>
         isSelectableVolunteerProfile(user) || _selectedUIDs.contains(user.id));
 
-    if (!widget.includePlaceholders) {
-      users = users.where(
-          (user) => !user.isPlaceholder || _selectedUIDs.contains(user.id));
-    } else if (_placeholdersOnly) {
-      users = users.where(
-          (user) => user.isPlaceholder || _selectedUIDs.contains(user.id));
-    }
+    if (_selectedOnly) {
+      // Review the current ticks, including people another refine would hide.
+      users = users.where((user) => _selectedUIDs.contains(user.id));
+    } else {
+      if (!widget.includePlaceholders) {
+        users = users.where(
+            (user) => !user.isPlaceholder || _selectedUIDs.contains(user.id));
+      } else if (_placeholdersOnly) {
+        users = users.where(
+            (user) => user.isPlaceholder || _selectedUIDs.contains(user.id));
+      }
 
-    if (_servingOnly && !_placeholdersOnly) {
-      users = users.where((user) =>
-          _selectedUIDs.contains(user.id) ||
-          (widget.includePlaceholders && user.isPlaceholder) ||
-          VolunteerRoleHelpers.userServes(
-            user: user,
-            cellGroupLeaders: cellGroupLeaders,
-          ));
-    }
+      if (_servingOnly && !_placeholdersOnly) {
+        users = users.where((user) =>
+            _selectedUIDs.contains(user.id) ||
+            (widget.includePlaceholders && user.isPlaceholder) ||
+            VolunteerRoleHelpers.userServes(
+              user: user,
+              cellGroupLeaders: cellGroupLeaders,
+            ));
+      }
 
-    if (_locationFilter != VolunteerLocations.all) {
-      users = users.where((user) => user.location == _locationFilter);
-    }
+      if (_locationFilter != VolunteerLocations.all) {
+        users = users.where((user) => user.location == _locationFilter);
+      }
 
-    if (_selectedTagIDs.isNotEmpty) {
-      users = users.where((user) => UserTagHelpers.userMatchesTagFilter(
-            user: user,
-            selectedTagIDs: _selectedTagIDs,
-          ));
+      if (_selectedTagIDs.isNotEmpty) {
+        users = users.where((user) => UserTagHelpers.userMatchesTagFilter(
+              user: user,
+              selectedTagIDs: _selectedTagIDs,
+            ));
+      }
     }
 
     if (_searchQuery.isNotEmpty) {
@@ -866,11 +888,13 @@ class _SelectUsersPageState extends State<SelectUsersPage> {
     }
     if (_servingOnly) count++;
     if (widget.includePlaceholders && _placeholdersOnly) count++;
+    if (_selectedOnly) count++;
     count += _selectedTagIDs.length;
     return count;
   }
 
   List<String> _scopeSummaryParts(AppLocalizations l10n) {
+    if (_selectedOnly) return [l10n.selectUsersFilterSelected];
     final parts = <String>[];
     if (_locationFilter != VolunteerLocations.all) {
       parts.add(_locationFilter);
@@ -888,6 +912,7 @@ class _SelectUsersPageState extends State<SelectUsersPage> {
       _locationFilter = _defaultLocationFilter(appContext);
       _servingOnly = false;
       _placeholdersOnly = false;
+      _selectedOnly = false;
       _selectedTagIDs = {};
     });
   }
@@ -954,6 +979,10 @@ class _SelectUsersPageState extends State<SelectUsersPage> {
                   servingOnly: _servingOnly,
                   placeholdersOnly: _placeholdersOnly,
                   showPlaceholdersOption: widget.includePlaceholders,
+                  showSelectedOnlyOption: true,
+                  selectedOnly: _selectedOnly,
+                  onSelectedOnlyChanged: (selected) =>
+                      refreshSheet(() => _selectedOnly = selected),
                   onShowChanged: ({
                     required bool servingOnly,
                     required bool placeholdersOnly,
@@ -987,6 +1016,7 @@ class _SelectUsersPageState extends State<SelectUsersPage> {
                     _locationFilter = _defaultLocationFilter(appContext);
                     _servingOnly = false;
                     _placeholdersOnly = false;
+                    _selectedOnly = false;
                     _selectedTagIDs = {};
                   }),
                 ),
@@ -1004,6 +1034,7 @@ class _SelectUsersPageState extends State<SelectUsersPage> {
       _locationFilter = locked.isEmpty ? VolunteerLocations.all : locked;
       _servingOnly = false;
       _placeholdersOnly = false;
+      _selectedOnly = false;
       _selectedTagIDs = {};
     });
   }
@@ -1011,6 +1042,9 @@ class _SelectUsersPageState extends State<SelectUsersPage> {
   String _emptyMessage(AppLocalizations l10n) {
     if (_searchQuery.isNotEmpty) {
       return l10n.volunteersEmptySearch(_searchQuery);
+    }
+    if (_selectedOnly) {
+      return l10n.selectUsersEmptySelected;
     }
     if (_placeholdersOnly) {
       return l10n.volunteersEmptyPlaceholders;

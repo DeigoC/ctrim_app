@@ -123,6 +123,7 @@ class _SelectMeetingTemplatePageState extends State<SelectMeetingTemplatePage> {
                 completedSteps: 0,
                 totalSteps: 1,
                 error: snapshot.error,
+                errorStackTrace: snapshot.stackTrace,
                 errorTitle: l10n.cellGroupsMeetingTemplateLoadFailed,
                 onRetry: () => setState(() {
                   _loadFuture = _loadTemplates();

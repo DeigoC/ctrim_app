@@ -37,7 +37,9 @@ import 'select_expected_attendance_preset_page.dart';
 import 'select_schedule_preset_page.dart';
 import 'send_broadcast_notification_page.dart';
 import 'view_meta_logs_page.dart';
+import '../../utility/load_error_guidance.dart';
 import '../../utility/responsive_layout.dart';
+import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/common/permalink_app_bar_leading.dart';
 import 'view_event_local_store.dart';
 import 'view_event_notify_helpers.dart';
@@ -229,35 +231,16 @@ class _ViewEventPageState extends State<ViewEventPage>
 
   Widget _buildLoadingOrErrorBody() {
     if (_loadError != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Icon(Icons.error_outline,
-                    size: 48, color: Theme.of(context).colorScheme.error),
-                const SizedBox(height: 16),
-                Text(
-                  'Something went wrong loading this post.\n\n$_loadError',
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 24),
-                FilledButton(
-                  onPressed: () => PermalinkAppBarLeading.leave(context),
-                  child: Text(
-                    PermalinkAppBarLeading.isRootPermalink(context)
-                        ? AppLocalizations.of(context)!.permalinkGoHome
-                        : 'Close Page',
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+      return LoadProgressBody(
+        message: '',
+        completedSteps: 0,
+        totalSteps: 1,
+        error: _loadError,
+        errorTitle: 'Something went wrong loading this post.',
+        errorActionLabel: PermalinkAppBarLeading.isRootPermalink(context)
+            ? AppLocalizations.of(context)!.permalinkGoHome
+            : 'Close Page',
+        onErrorAction: () => PermalinkAppBarLeading.leave(context),
       );
     }
 
@@ -352,7 +335,7 @@ class _ViewEventPageState extends State<ViewEventPage>
     } catch (e, stack) {
       debugPrint('Something went wrong loading the post: $e\n$stack');
       if (!mounted) return;
-      setState(() => _loadError = e);
+      setState(() => _loadError = LoadFailure.capture(e, stack));
     }
   }
 
@@ -1041,9 +1024,8 @@ class _ViewEventPageState extends State<ViewEventPage>
         context: context,
         title: 'Loading attendance…',
         action: () async {
-          final attendance =
-              await EventSupplementalDBManager(_eventContext.id)
-                  .fetchAttendance();
+          final attendance = await EventSupplementalDBManager(_eventContext.id)
+              .fetchAttendance();
           _eventContext.setFetchedAttendance(
             attendance,
             forceReplace: !_eventContext.isAttendanceDirty,

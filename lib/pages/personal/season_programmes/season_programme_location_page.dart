@@ -19,6 +19,7 @@ import 'season_programme_detail_page.dart';
 import 'season_programme_fields.dart';
 import 'season_programme_package_page.dart';
 import 'season_programme_wizard_page.dart';
+import '../../../utility/load_error_guidance.dart';
 
 class SeasonProgrammeLocationPage extends StatefulWidget {
   const SeasonProgrammeLocationPage({super.key, required this.location});
@@ -74,7 +75,7 @@ class _SeasonProgrammeLocationPageState
       debugPrint('Failed to load location seasons: $e\n$stack');
       if (!mounted) return;
       setState(() {
-        _error = e;
+        _error = LoadFailure.capture(e, stack);
         _loading = false;
       });
     }

@@ -58,6 +58,7 @@ class ChurchesTab extends StatelessWidget {
           if (snapshot.hasError) {
             return InfoErrorState(
               error: snapshot.error,
+              stackTrace: snapshot.stackTrace,
               canManageInfo: canManageInfo,
               addLabel: 'Add Church',
               addDescription: 'Create a new church information record.',

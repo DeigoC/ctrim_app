@@ -13,6 +13,7 @@ import '../../utility/user_activity_subjects.dart';
 import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/personal/user_activity_tile.dart';
 import '../../widgets/role_access_gate.dart';
+import '../../utility/load_error_guidance.dart';
 
 class ViewUserActivityPage extends StatefulWidget {
   const ViewUserActivityPage({super.key, required this.selectedUser});
@@ -79,7 +80,7 @@ class _ViewUserActivityPageState extends State<ViewUserActivityPage> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _loadError = e;
+        _loadError = LoadFailure.capture(e, st);
       });
     }
   }

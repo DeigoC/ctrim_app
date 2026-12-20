@@ -77,8 +77,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,9 +85,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1983,6 +1980,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Location and who is shown'**
   String get selectUsersFilterSheetSubtitle;
+
+  /// People picker filter that shows only people already ticked
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get selectUsersFilterSelected;
+
+  /// Hint under the Selected chip on the people picker refine sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Only people you have already selected.'**
+  String get selectUsersFilterSelectedHint;
+
+  /// Empty state when the people picker is filtered to the current selection and nobody is ticked
+  ///
+  /// In en, this message translates to:
+  /// **'No people selected yet'**
+  String get selectUsersEmptySelected;
 
   /// Confirm button on the volunteer picker page
   ///

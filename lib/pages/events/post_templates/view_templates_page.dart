@@ -19,6 +19,7 @@ import '../../../widgets/posts/template_category_section.dart';
 import '../../../widgets/role_access_gate.dart';
 import '../../../widgets/common/app_dialog.dart';
 import 'edit_template_page.dart';
+import '../../../utility/load_error_guidance.dart';
 
 class ViewTemplatesPage extends StatefulWidget {
   const ViewTemplatesPage({super.key});
@@ -84,7 +85,7 @@ class _ViewTemplatesPageState extends State<ViewTemplatesPage> {
       debugPrint('Error loading templates: $e\n$st');
       if (!mounted) return;
       setState(() {
-        _loadError = e;
+        _loadError = LoadFailure.capture(e, st);
         _loading = false;
       });
     }

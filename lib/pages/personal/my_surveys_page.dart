@@ -12,6 +12,7 @@ import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/responsive_content.dart';
 import '../../widgets/surveys/survey_empty_state.dart';
 import 'answer_survey_page.dart';
+import '../../utility/load_error_guidance.dart';
 
 /// Surveys assigned to the signed-in person.
 class MySurveysPage extends StatefulWidget {
@@ -61,10 +62,10 @@ class _MySurveysPageState extends State<MySurveysPage> {
         ];
         _loading = false;
       });
-    } catch (error) {
+    } catch (error, stack) {
       if (!mounted) return;
       setState(() {
-        _error = error;
+        _error = LoadFailure.capture(error, stack);
         _loading = false;
       });
     }

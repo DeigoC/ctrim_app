@@ -8,6 +8,7 @@ import '../../utility/cache/directory_cache.dart';
 import '../../utility/cache/refresh_cooldown.dart';
 import '../../utility/cell_group_roster_helpers.dart';
 import 'cell_groups_list_tab.dart';
+import '../../utility/load_error_guidance.dart';
 
 /// Groups catalogue filtered to one church / volunteer location.
 ///
@@ -78,9 +79,9 @@ class _CellGroupsAtLocationPageState extends State<CellGroupsAtLocationPage> {
       );
       if (!mounted) return;
       setState(() => _rosterUsersByGroupId = rosterUsers);
-    } catch (e) {
+    } catch (e, st) {
       if (!mounted) return;
-      setState(() => _error = e);
+      setState(() => _error = LoadFailure.capture(e, st));
     } finally {
       if (mounted) setState(() => _loading = false);
     }

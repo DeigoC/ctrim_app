@@ -8,6 +8,7 @@ import '../../utility/responsive_layout.dart';
 import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/my_avatar_stack.dart';
 import '../../widgets/posts/expected_attendance_preset_picker.dart';
+import '../../utility/load_error_guidance.dart';
 
 /// Pick an expected-attendance preset from any template that has one.
 class SelectExpectedAttendancePresetPage extends StatefulWidget {
@@ -80,10 +81,10 @@ class _SelectExpectedAttendancePresetPageState
           _expandedTemplateId = withPresets.first.id;
         }
       });
-    } catch (e) {
+    } catch (e, st) {
       if (!mounted) return;
       setState(() {
-        _loadError = e;
+        _loadError = LoadFailure.capture(e, st);
         _loading = false;
       });
     }
@@ -250,8 +251,7 @@ class _SelectExpectedAttendancePresetPageState
                                   title: Text(preset.name),
                                   subtitle: Text(
                                       expectedAttendancePresetSubtitle(preset)),
-                                  trailing:
-                                      _presetAvatars(appContext, preset),
+                                  trailing: _presetAvatars(appContext, preset),
                                   onTap: () => _onSelect(template, preset),
                                 ),
                               ),

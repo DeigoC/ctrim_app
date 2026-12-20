@@ -5,6 +5,7 @@ import '../../utility/network_image_helper.dart';
 import '../../utility/post_template_loader.dart';
 import '../../utility/responsive_layout.dart';
 import '../../widgets/common/load_progress_body.dart';
+import '../../utility/load_error_guidance.dart';
 
 /// Pick a cover image from templates that have a key-graphic (cover) pool.
 ///
@@ -79,10 +80,10 @@ class _SelectTemplateCoverPageState extends State<SelectTemplateCoverPage> {
           _expandedTemplateId = withPools.first.id;
         }
       });
-    } catch (e) {
+    } catch (e, st) {
       if (!mounted) return;
       setState(() {
-        _loadError = e;
+        _loadError = LoadFailure.capture(e, st);
         _loading = false;
       });
     }

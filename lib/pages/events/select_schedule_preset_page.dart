@@ -8,6 +8,7 @@ import '../../utility/responsive_layout.dart';
 import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/my_avatar_stack.dart';
 import '../../widgets/posts/schedule_preset_picker.dart';
+import '../../utility/load_error_guidance.dart';
 
 /// Pick a schedule preset from any template that has one.
 class SelectSchedulePresetPage extends StatefulWidget {
@@ -78,10 +79,10 @@ class _SelectSchedulePresetPageState extends State<SelectSchedulePresetPage> {
           _expandedTemplateId = withPresets.first.id;
         }
       });
-    } catch (e) {
+    } catch (e, st) {
       if (!mounted) return;
       setState(() {
-        _loadError = e;
+        _loadError = LoadFailure.capture(e, st);
         _loading = false;
       });
     }
@@ -242,7 +243,8 @@ class _SelectSchedulePresetPageState extends State<SelectSchedulePresetPage> {
                                         color: colorScheme.outlineVariant),
                                   ),
                                   title: Text(preset.name),
-                                  subtitle: Text(schedulePresetSubtitle(preset)),
+                                  subtitle:
+                                      Text(schedulePresetSubtitle(preset)),
                                   trailing: _presetAvatars(appContext, preset),
                                   onTap: () => _onSelect(template, preset),
                                 ),

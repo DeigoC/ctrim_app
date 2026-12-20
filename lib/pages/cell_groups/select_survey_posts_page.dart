@@ -14,6 +14,7 @@ import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/posts/post_head.dart';
 import '../../widgets/responsive_content.dart';
 import '../../widgets/surveys/survey_empty_state.dart';
+import '../../utility/load_error_guidance.dart';
 
 /// Multi-select of bulletin posts. A post tag narrows the list. The survey
 /// does not have to be about posts the leader wrote.
@@ -75,10 +76,10 @@ class _SelectSurveyPostsPageState extends State<SelectSurveyPostsPage> {
         _heads = byId.values.toList();
         _loading = false;
       });
-    } catch (error) {
+    } catch (error, stack) {
       if (!mounted) return;
       setState(() {
-        _error = error;
+        _error = LoadFailure.capture(error, stack);
         _loading = false;
       });
     }

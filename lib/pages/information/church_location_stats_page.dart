@@ -14,6 +14,7 @@ import '../../utility/cell_group_roster_helpers.dart';
 import '../../utility/church_location_report.dart';
 import '../../utility/church_location_stats.dart';
 import '../../utility/info_repository.dart';
+import '../../utility/load_error_guidance.dart';
 import '../../utility/cache/refresh_cooldown.dart';
 import '../../utility/responsive_layout.dart';
 import '../../widgets/common/activity_trend_section.dart';
@@ -134,14 +135,14 @@ class _ChurchLocationStatsPageState extends State<ChurchLocationStatsPage> {
         _asOf = clock;
         _statsError = null;
       });
-    } catch (e) {
+    } catch (e, st) {
       if (!mounted) return;
       setState(() {
         _loadingChurch = false;
         if (_church == null) {
-          _error = e;
+          _error = LoadFailure.capture(e, st);
         } else {
-          _statsError = e;
+          _statsError = LoadFailure.capture(e, st);
         }
       });
     }

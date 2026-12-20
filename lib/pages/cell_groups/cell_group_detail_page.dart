@@ -36,6 +36,7 @@ import '../personal/select_users_page.dart';
 import '../view_gallery_page.dart';
 import 'cell_group_surveys_page.dart';
 import 'edit_cell_group_page.dart';
+import '../../utility/load_error_guidance.dart';
 
 class CellGroupDetailPage extends StatefulWidget {
   const CellGroupDetailPage({super.key, required this.groupId});
@@ -149,10 +150,10 @@ class _CellGroupDetailPageState extends State<CellGroupDetailPage> {
         _meetingParentLookupFailed = meetingParentLookupFailed;
         _loading = false;
       });
-    } catch (e) {
+    } catch (e, st) {
       if (!mounted) return;
       setState(() {
-        _error = e;
+        _error = LoadFailure.capture(e, st);
         _loading = false;
       });
     }

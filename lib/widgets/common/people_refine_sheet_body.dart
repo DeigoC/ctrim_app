@@ -29,6 +29,9 @@ class PeopleRefineSheetBody extends StatelessWidget {
     required this.showClear,
     this.locationLocked = false,
     this.showPlaceholdersOption = true,
+    this.showSelectedOnlyOption = false,
+    this.selectedOnly = false,
+    this.onSelectedOnlyChanged,
     this.sortMode,
     this.onSortChanged,
     this.selectedRoles,
@@ -48,6 +51,11 @@ class PeopleRefineSheetBody extends StatelessWidget {
   final bool showPlaceholdersOption;
   final void Function({required bool servingOnly, required bool placeholdersOnly})
       onShowChanged;
+
+  /// People picker only: list the people already ticked.
+  final bool showSelectedOnlyOption;
+  final bool selectedOnly;
+  final ValueChanged<bool>? onSelectedOnlyChanged;
 
   final PeopleRefineSortMode? sortMode;
   final ValueChanged<PeopleRefineSortMode>? onSortChanged;
@@ -97,6 +105,9 @@ class PeopleRefineSheetBody extends StatelessWidget {
           placeholdersOnly: placeholdersOnly,
           showPlaceholdersOption: showPlaceholdersOption,
           onShowChanged: onShowChanged,
+          showSelectedOnlyOption: showSelectedOnlyOption,
+          selectedOnly: selectedOnly,
+          onSelectedOnlyChanged: onSelectedOnlyChanged,
         ),
         if (sortMode != null && onSortChanged != null) ...[
           RefineSheetSectionLabel(l10n.volunteersSortLabel),
@@ -223,6 +234,9 @@ class _ShowFilterControls extends StatelessWidget {
     required this.placeholdersOnly,
     required this.showPlaceholdersOption,
     required this.onShowChanged,
+    required this.showSelectedOnlyOption,
+    required this.selectedOnly,
+    required this.onSelectedOnlyChanged,
   });
 
   final bool servingOnly;
@@ -230,8 +244,12 @@ class _ShowFilterControls extends StatelessWidget {
   final bool showPlaceholdersOption;
   final void Function({required bool servingOnly, required bool placeholdersOnly})
       onShowChanged;
+  final bool showSelectedOnlyOption;
+  final bool selectedOnly;
+  final ValueChanged<bool>? onSelectedOnlyChanged;
 
   String _hint(AppLocalizations l10n) {
+    if (selectedOnly) return l10n.selectUsersFilterSelectedHint;
     if (servingOnly && placeholdersOnly) {
       return l10n.volunteersFilterAudienceHintBoth;
     }
@@ -284,6 +302,15 @@ class _ShowFilterControls extends StatelessWidget {
                       servingOnly: servingOnly,
                       placeholdersOnly: selected,
                     );
+                  },
+                ),
+              if (showSelectedOnlyOption && onSelectedOnlyChanged != null)
+                FilterChip(
+                  label: Text(l10n.selectUsersFilterSelected),
+                  selected: selectedOnly,
+                  onSelected: (selected) {
+                    HapticFeedback.selectionClick();
+                    onSelectedOnlyChanged!(selected);
                   },
                 ),
             ],

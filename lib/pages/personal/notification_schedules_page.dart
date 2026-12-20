@@ -18,6 +18,7 @@ import '../../utility/notifications/notification_topics.dart';
 import '../../widgets/common/action_sheet.dart';
 import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/responsive_content.dart';
+import '../../utility/load_error_guidance.dart';
 
 /// Area-admin list of repeating reminders. Not a permalink.
 class NotificationSchedulesPage extends StatefulWidget {
@@ -83,7 +84,7 @@ class _NotificationSchedulesPageState extends State<NotificationSchedulesPage> {
       debugPrint('Failed to load notification schedules: $e\n$st');
       if (!mounted) return;
       setState(() {
-        _error = e;
+        _error = LoadFailure.capture(e, st);
         _loading = false;
       });
     }
@@ -195,9 +196,8 @@ class _NotificationSchedulesPageState extends State<NotificationSchedulesPage> {
       final ok = result.hasSuccess || result.successCount > 0;
       DialogManager.showSnackBar(
         context: context,
-        message: ok
-            ? l10n.notificationSchedulesTestSent
-            : result.feedbackMessage,
+        message:
+            ok ? l10n.notificationSchedulesTestSent : result.feedbackMessage,
         isError: !ok,
       );
     } catch (e, st) {
@@ -320,9 +320,7 @@ class _NotificationSchedulesPageState extends State<NotificationSchedulesPage> {
           testing: _testingScheduleId == schedule.id,
           onEdit: () => _openEditor(existing: schedule),
           onEnabled: (enabled) => _setEnabled(schedule, enabled),
-          onTest: preview == null
-              ? null
-              : () => _sendTest(schedule, preview),
+          onTest: preview == null ? null : () => _sendTest(schedule, preview),
           onDelete: () => _delete(schedule),
         );
       },

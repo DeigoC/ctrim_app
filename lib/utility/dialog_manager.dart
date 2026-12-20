@@ -5,7 +5,9 @@ import '../models/user.dart';
 import 'app_context.dart';
 import 'catalog/user_tag_helpers.dart';
 import '../widgets/common/app_dialog.dart';
+import '../widgets/common/load_error_report.dart';
 import '../widgets/common/load_progress_body.dart';
+import 'load_error_guidance.dart';
 import '../widgets/user_avatar.dart';
 import '../widgets/catalog/user_tag_chip.dart';
 import 'responsive_layout.dart';
@@ -663,12 +665,14 @@ class _ProgressErrorBody extends StatelessWidget {
   const _ProgressErrorBody({
     required this.title,
     required this.description,
+    required this.error,
     required this.closeLabel,
     required this.onClose,
   });
 
   final String title;
   final String description;
+  final Object error;
   final String closeLabel;
   final VoidCallback onClose;
 
@@ -682,6 +686,10 @@ class _ProgressErrorBody extends StatelessWidget {
       actions: AppDialogActions(
         onConfirm: onClose,
         confirmLabel: closeLabel,
+      ),
+      child: LoadErrorReport(
+        error: error,
+        compact: true,
       ),
     );
   }
@@ -744,7 +752,7 @@ class _ProgressTaskDialogState extends State<_ProgressTaskDialog> {
     } catch (e, st) {
       debugPrint('runWithProgressDialog failed: $e\n$st');
       if (!mounted) return;
-      setState(() => _error = e);
+      setState(() => _error = LoadFailure.capture(e, st));
     }
   }
 
@@ -754,7 +762,8 @@ class _ProgressTaskDialogState extends State<_ProgressTaskDialog> {
     if (error != null) {
       return _ProgressErrorBody(
         title: widget.errorTitle,
-        description: widget.errorDescription(error),
+        description: widget.errorDescription(LoadFailure.unwrap(error)),
+        error: error,
         closeLabel: widget.closeLabel,
         onClose: () => Navigator.of(context).pop(false),
       );

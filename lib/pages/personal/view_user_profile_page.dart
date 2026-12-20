@@ -11,6 +11,7 @@ import '../../models/user_activity_record.dart';
 import '../../models/user_role_assignment.dart';
 import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
+import '../../utility/load_error_guidance.dart';
 import '../../utility/gallery_viewer.dart';
 import '../../utility/placeholder_user_permissions.dart';
 import '../../utility/responsive_layout.dart';
@@ -23,6 +24,7 @@ import '../../utility/user_activity_lookups.dart';
 import '../../utility/user_activity_subjects.dart';
 import '../../utility/user_cell_group_attendance.dart';
 import '../../utility/volunteer_role_helpers.dart';
+import '../../widgets/common/load_error_report.dart';
 import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../widgets/my_avatar_stack.dart';
@@ -157,7 +159,7 @@ class _ViewUserProfilePageState extends State<ViewUserProfilePage> {
           _user.setPosts(await _scheduleService.fetchPosts(_user.id));
         } catch (e, st) {
           debugPrint('Error fetching contributor posts: $e\n$st');
-          _postsError = e;
+          _postsError = LoadFailure.capture(e, st);
         }
       }
       if (!mounted) return;
@@ -187,7 +189,7 @@ class _ViewUserProfilePageState extends State<ViewUserProfilePage> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _loadError = e;
+        _loadError = LoadFailure.capture(e, st);
       });
     }
   }
@@ -411,6 +413,11 @@ class _ViewUserProfilePageState extends State<ViewUserProfilePage> {
                       : l10n.myPostsLoadError,
                   onPostUpdated: () => setState(() {}),
                 ),
+                if (_postsError != null)
+                  LoadErrorReport(
+                    error: _postsError!,
+                    compact: true,
+                  ),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
                   onPressed: _onViewPosts,

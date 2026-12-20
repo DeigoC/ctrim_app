@@ -8,6 +8,7 @@ import '../../src/localization/app_localizations.dart';
 import '../../utility/app_links.dart';
 import '../../utility/app_context.dart';
 import '../../utility/personal_cell_group_meetings.dart';
+import '../common/load_error_report.dart';
 import '../user_avatar.dart';
 import 'personal_hub_panel.dart';
 
@@ -81,6 +82,11 @@ class _PersonalCellGroupsPreviewCardState
                 onPressed: _reload,
                 icon: const Icon(Icons.refresh),
                 label: Text(l10n.cellGroupsActivityRetry),
+              ),
+              LoadErrorReport(
+                error: snapshot.error!,
+                stackTrace: snapshot.stackTrace,
+                compact: true,
               ),
             ],
           );

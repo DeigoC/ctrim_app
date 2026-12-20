@@ -1171,6 +1171,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectUsersFilterSheetSubtitle => 'Location and who is shown';
 
   @override
+  String get selectUsersFilterSelected => 'Selected';
+
+  @override
+  String get selectUsersFilterSelectedHint =>
+      'Only people you have already selected.';
+
+  @override
+  String get selectUsersEmptySelected => 'No people selected yet';
+
+  @override
   String get selectUsersDone => 'Done';
 
   @override

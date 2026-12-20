@@ -7,6 +7,7 @@ import '../../utility/responsive_layout.dart';
 import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/role_access_gate.dart';
 import 'add_media_drive_helpers.dart';
+import '../../utility/load_error_guidance.dart';
 
 /// Area-admin editor for the Services and Cell Groups shared Drive folders.
 class EditSharedMediaFoldersPage extends StatefulWidget {
@@ -90,11 +91,11 @@ class _EditSharedMediaFoldersPageState
       if (!mounted) return;
       _applyFolders(folders);
       setState(() => _loading = false);
-    } catch (error) {
+    } catch (error, stack) {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _loadError = error;
+        _loadError = LoadFailure.capture(error, stack);
       });
     }
   }

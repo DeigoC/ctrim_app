@@ -9,6 +9,7 @@ import '../../utility/cache/refresh_cooldown.dart';
 import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/common/permalink_app_bar_leading.dart';
 import 'info_detail_body.dart';
+import '../../utility/load_error_guidance.dart';
 
 /// Shared detail layout for church / testimonial / CTRIM info pages.
 class InfoDetailPageScaffold extends StatelessWidget {
@@ -203,11 +204,11 @@ class _InfoDetailLoaderState<T> extends State<InfoDetailLoader<T>> {
           _info = info;
         }
       });
-    } catch (error) {
+    } catch (error, stack) {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        if (_info == null) _error = error;
+        if (_info == null) _error = LoadFailure.capture(error, stack);
       });
     }
   }

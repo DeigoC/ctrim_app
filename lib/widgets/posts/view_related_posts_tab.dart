@@ -17,6 +17,7 @@ import '../common/load_progress_body.dart';
 import '../common/showing_filter_banner.dart';
 import '../two_column_masonry.dart';
 import 'post_head.dart';
+import '../../utility/load_error_guidance.dart';
 
 class ViewRelatedPostsTab extends StatefulWidget {
   const ViewRelatedPostsTab({super.key, required this.eventContext});
@@ -106,7 +107,7 @@ class _ViewRelatedPostsTabState extends State<ViewRelatedPostsTab> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _loadError = e;
+        _loadError = LoadFailure.capture(e, st);
       });
     }
   }
@@ -163,9 +164,8 @@ class _ViewRelatedPostsTabState extends State<ViewRelatedPostsTab> {
 
     if (_loading || _loadError != null || !_loaded) {
       return LoadProgressBody(
-        message: _statusMessage.isEmpty
-            ? l10n.relatedPostsLoading
-            : _statusMessage,
+        message:
+            _statusMessage.isEmpty ? l10n.relatedPostsLoading : _statusMessage,
         completedSteps: _completedSteps,
         totalSteps: _totalSteps,
         error: _loadError,
@@ -494,8 +494,7 @@ class _ViewRelatedPostsTabState extends State<ViewRelatedPostsTab> {
           locationOptions: const [VolunteerLocations.all],
           selectedLocation: VolunteerLocations.all,
           onSortChanged: (sort) => setState(() => _sort = sort),
-          onTimeFilterChanged: (filter) =>
-              setState(() => _timeFilter = filter),
+          onTimeFilterChanged: (filter) => setState(() => _timeFilter = filter),
           onBookmarksOnlyChanged: (_) {},
           onLocationChanged: (_) {},
           onTagSelectionChanged: (_) {},

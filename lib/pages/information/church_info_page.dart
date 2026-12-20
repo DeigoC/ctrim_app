@@ -12,6 +12,7 @@ import '../../utility/app_links.dart';
 import '../../utility/church_hierarchy.dart';
 import '../../utility/church_location_stats.dart';
 import '../../utility/info_repository.dart';
+import '../../utility/load_error_guidance.dart';
 import '../../utility/cache/directory_cache.dart';
 import '../../utility/cache/refresh_cooldown.dart';
 import '../../utility/responsive_layout.dart';
@@ -161,14 +162,14 @@ class _ChurchInfoPageState extends State<ChurchInfoPage> {
       if (resolved.hasLocation) {
         try {
           stats = await _loadStats(resolved, appContext);
-        } catch (e) {
-          statsError = e;
+        } catch (e, st) {
+          statsError = LoadFailure.capture(e, st);
         }
       }
       try {
         pages = await pagesFuture;
-      } catch (e) {
-        pagesError = e;
+      } catch (e, st) {
+        pagesError = LoadFailure.capture(e, st);
       }
 
       if (!mounted) return;
@@ -190,10 +191,10 @@ class _ChurchInfoPageState extends State<ChurchInfoPage> {
         }
         _detailsReady = true;
       });
-    } catch (e) {
+    } catch (e, st) {
       if (!mounted) return;
       setState(() {
-        _error = e;
+        _error = LoadFailure.capture(e, st);
         _loading = false;
       });
     }

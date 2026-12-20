@@ -11,6 +11,7 @@ import '../../utility/cell_group_roster_helpers.dart';
 import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/common/permalink_app_bar_leading.dart';
 import 'view_user_profile_page.dart';
+import '../../utility/load_error_guidance.dart';
 
 /// Resolves a person id from the route then shows [ViewUserProfilePage].
 ///
@@ -85,11 +86,11 @@ class _OpenPersonPageState extends State<OpenPersonPage> {
           appContext.addOrUpdateUser(resolved);
         }
       }
-    } catch (e) {
+    } catch (e, st) {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = e;
+        _error = LoadFailure.capture(e, st);
       });
       return;
     }

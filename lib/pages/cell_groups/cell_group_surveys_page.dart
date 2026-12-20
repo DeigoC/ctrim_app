@@ -16,6 +16,7 @@ import '../../widgets/responsive_content.dart';
 import '../../widgets/surveys/survey_empty_state.dart';
 import 'edit_cell_group_survey_page.dart';
 import 'review_cell_group_survey_page.dart';
+import '../../utility/load_error_guidance.dart';
 
 /// Surveys for one cell group. Leaders and area admins manage them. Other
 /// Leaders see only the ones whose answers are shared.
@@ -62,10 +63,10 @@ class _CellGroupSurveysPageState extends State<CellGroupSurveysPage> {
       if (widget.canManage) {
         await _refreshDenorm(surveys, token);
       }
-    } catch (error) {
+    } catch (error, stack) {
       if (!mounted || token != _token) return;
       setState(() {
-        _error = error;
+        _error = LoadFailure.capture(error, stack);
         _loading = false;
       });
     }

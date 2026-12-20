@@ -19,6 +19,7 @@ import '../../widgets/information/info_section_card.dart';
 import '../../widgets/responsive_content.dart';
 import '../../widgets/user_avatar.dart';
 import 'edit_cell_group_survey_page.dart';
+import '../../utility/load_error_guidance.dart';
 
 class ReviewCellGroupSurveyPage extends StatefulWidget {
   const ReviewCellGroupSurveyPage({
@@ -105,10 +106,10 @@ class _ReviewCellGroupSurveyPageState extends State<ReviewCellGroupSurveyPage> {
         _rows = rows;
         _loading = false;
       });
-    } catch (error) {
+    } catch (error, stack) {
       if (!mounted) return;
       setState(() {
-        _error = error;
+        _error = LoadFailure.capture(error, stack);
         _loading = false;
       });
     }

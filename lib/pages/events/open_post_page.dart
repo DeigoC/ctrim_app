@@ -8,6 +8,7 @@ import '../../utility/app_context.dart';
 import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/common/permalink_app_bar_leading.dart';
 import 'view_event_page.dart';
+import '../../utility/load_error_guidance.dart';
 
 /// Resolves a post id from the route (session, extra, or fetch) then shows
 /// [ViewEventPage]. In-app opens should pass the session [EventHead] as extra
@@ -87,11 +88,11 @@ class _OpenPostPageState extends State<OpenPostPage> {
         _head = fetched;
         _loading = false;
       });
-    } catch (e) {
+    } catch (e, st) {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = e;
+        _error = LoadFailure.capture(e, st);
       });
     }
   }

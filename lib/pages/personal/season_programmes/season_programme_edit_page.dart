@@ -15,6 +15,7 @@ import '../../../utility/season_programme_wiring.dart';
 import '../../../widgets/common/load_progress_body.dart';
 import '../../../widgets/responsive_content.dart';
 import 'season_programme_fields.dart';
+import '../../../utility/load_error_guidance.dart';
 
 /// Power-user edit of one season's posts, year, and dates.
 ///
@@ -100,7 +101,7 @@ class _SeasonProgrammeEditPageState extends State<SeasonProgrammeEditPage> {
       debugPrint('Failed to load season wiring: $e\n$stack');
       if (!mounted) return;
       setState(() {
-        _error = e;
+        _error = LoadFailure.capture(e, stack);
         _loading = false;
       });
     }
@@ -280,9 +281,8 @@ class _SeasonProgrammeEditPageState extends State<SeasonProgrammeEditPage> {
     final saved = await DialogManager.runWithProgressDialog(
       context: context,
       title: l10n.seasonProgrammesSaving,
-      errorDescription: (error) => error is StateError
-          ? error.message
-          : l10n.seasonProgrammesSaveFailed,
+      errorDescription: (error) =>
+          error is StateError ? error.message : l10n.seasonProgrammesSaveFailed,
       action: () => _write(appContext, l10n),
     );
     if (saved && mounted) _pop(true);

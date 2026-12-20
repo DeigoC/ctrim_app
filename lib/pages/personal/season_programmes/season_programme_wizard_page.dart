@@ -19,6 +19,7 @@ import '../../../widgets/common/load_progress_body.dart';
 import '../../../widgets/responsive_content.dart';
 import 'season_programme_fields.dart';
 import 'season_programme_line_page.dart';
+import '../../../utility/load_error_guidance.dart';
 
 class SeasonProgrammeWizardPage extends StatefulWidget {
   const SeasonProgrammeWizardPage({
@@ -95,7 +96,7 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
       debugPrint('Failed to load year posts: $e\n$stack');
       if (!mounted) return;
       setState(() {
-        _error = e;
+        _error = LoadFailure.capture(e, stack);
         _loading = false;
       });
     }

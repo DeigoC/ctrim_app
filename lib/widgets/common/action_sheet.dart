@@ -108,14 +108,15 @@ class ActionSheetShell extends StatelessWidget {
 
     if (!decorateSurface) return content;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(28),
-          topRight: Radius.circular(28),
-        ),
+    // ListTile paints ink on the nearest Material. Keep the sheet fill here
+    // so Flutter 3.44+ debug checks stay quiet.
+    return Material(
+      color: colorScheme.surface,
+      borderRadius: const BorderRadius.only(
+        topLeft: Radius.circular(28),
+        topRight: Radius.circular(28),
       ),
+      clipBehavior: Clip.antiAlias,
       child: SafeArea(child: content),
     );
   }
@@ -184,16 +185,17 @@ class ActionSheetOption extends StatelessWidget {
       }
     }
 
-    return Container(
-      decoration: BoxDecoration(
-        color: selected ? colorScheme.primaryContainer : Colors.transparent,
+    return Material(
+      color: selected ? colorScheme.primaryContainer : Colors.transparent,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
+        side: BorderSide(
           color: selected
               ? colorScheme.primary.withValues(alpha: 0.3)
               : colorScheme.outline.withValues(alpha: 0.12),
         ),
       ),
+      clipBehavior: Clip.antiAlias,
       child: ListTile(
         onTap: onTap,
         selected: selected,

@@ -27,6 +27,7 @@ import '../../widgets/personal/team_rota_post_card.dart';
 import '../../widgets/user_avatar.dart';
 import 'team_rota_role_actions.dart';
 import 'view_team_rota_schedule_page.dart';
+import '../../utility/load_error_guidance.dart';
 
 enum _MinistryScope { mine, all }
 
@@ -116,7 +117,7 @@ class _ViewTeamRotaPageState extends State<ViewTeamRotaPage> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = e;
+        _error = LoadFailure.capture(e, st);
       });
     }
   }
@@ -373,8 +374,8 @@ class _ViewTeamRotaPageState extends State<ViewTeamRotaPage> {
                     selectedIds: _selectedTagIDs,
                   ),
                 RefineMoreFilters(
-                  initiallyExpanded: _selectedTagIDs.isNotEmpty ||
-                      _showSharedResponsibilities,
+                  initiallyExpanded:
+                      _selectedTagIDs.isNotEmpty || _showSharedResponsibilities,
                   children: [
                     if (tags.isNotEmpty) ...[
                       RefineSheetSectionLabel(l10n.teamRotaFilterTeams),

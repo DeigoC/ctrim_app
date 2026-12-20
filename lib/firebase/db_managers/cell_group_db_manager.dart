@@ -5,6 +5,7 @@ import '../../models/cell_group_roster.dart';
 import '../../models/event/event_head.dart';
 import '../../utility/cache/directory_catalog_store.dart';
 import '../../utility/cell_group_activity_stats.dart';
+import '../../utility/cell_group_meeting_trail.dart';
 import 'id_tracker.dart';
 
 class CellGroupDBManager {
@@ -119,6 +120,11 @@ class CellGroupDBManager {
   }
 
   /// Recent bulletin heads linked to this CG (`CellGroupIDs` array-contains).
+  ///
+  /// Newest [EventHead.eventDate] first. Composite index: `CellGroupIDs` +
+  /// `EventDate`. An unordered `arrayContains` + `limit` follows document id
+  /// order, and post ids are sequential strings, so older meetings crowd out
+  /// the latest ones.
   Future<List<EventHead>> fetchMeetingTrail({
     required String cellGroupId,
     int limit = 4,
@@ -126,18 +132,17 @@ class CellGroupDBManager {
     final snapshot = await FirebaseFirestore.instance
         .collection('events')
         .where('CellGroupIDs', arrayContains: cellGroupId)
-        .limit(limit * 3)
+        .orderBy('EventDate', descending: true)
+        .limit(limit)
         .get();
     final heads = snapshot.docs
         .map((doc) => EventHead.fromMap(doc.id, doc.data()))
         .toList();
-    heads.sort((a, b) {
-      final aDate = a.eventDate ?? a.recentDate;
-      final bDate = b.eventDate ?? b.recentDate;
-      return bDate.compareTo(aDate);
-    });
-    if (heads.length <= limit) return heads;
-    return heads.sublist(0, limit);
+    return CellGroupMeetingTrail.pickRecent(
+      heads: heads,
+      cellGroupId: cellGroupId,
+      limit: limit,
+    );
   }
 
   /// CG-linked bulletin heads with [EventHead.eventDate] in the rolling past

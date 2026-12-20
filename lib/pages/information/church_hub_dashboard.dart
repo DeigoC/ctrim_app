@@ -17,6 +17,7 @@ import '../../utility/map_area.dart';
 import '../../widgets/common/activity_trend_section.dart';
 import '../../widgets/maps/area_map.dart';
 import '../../widgets/information/info_image_carousel.dart';
+import '../../widgets/common/load_error_report.dart';
 import '../../widgets/information/info_section_card.dart';
 import '../../widgets/paired_row_list.dart';
 import '../../widgets/two_column_masonry.dart';
@@ -564,6 +565,10 @@ class _PagesCard extends StatelessWidget {
             onPressed: onRetry,
             child: Text(l10n.churchHubPagesRetry),
           ),
+          LoadErrorReport(
+            error: pagesError!,
+            compact: true,
+          ),
         ],
       );
     } else {
@@ -656,6 +661,10 @@ class _SnapshotCard extends StatelessWidget {
           TextButton(
             onPressed: onRetryStats,
             child: Text(l10n.churchHubStatsRetry),
+          ),
+          LoadErrorReport(
+            error: statsError!,
+            compact: true,
           ),
         ],
       );

@@ -10,7 +10,9 @@ import '../../utility/app_links.dart';
 import '../../utility/catalog/user_tag_helpers.dart';
 import '../../utility/ministry_schedule_preview.dart';
 import '../../utility/team_rota.dart';
+import '../common/load_error_report.dart';
 import 'personal_hub_panel.dart';
+import '../../utility/load_error_guidance.dart';
 
 /// Personal home card: one square per ministry, across the dashboard width.
 ///
@@ -67,7 +69,7 @@ class _PersonalMinistrySchedulePreviewCardState
       if (silent && _snapshot != null) return;
       setState(() {
         _loading = false;
-        _error = e;
+        _error = LoadFailure.capture(e, st);
       });
     }
   }
@@ -150,6 +152,10 @@ class _PersonalMinistrySchedulePreviewCardState
             onPressed: _load,
             icon: const Icon(Icons.refresh),
             label: Text(l10n.personalMinistryScheduleRetry),
+          ),
+          LoadErrorReport(
+            error: _error!,
+            compact: true,
           ),
         ],
       );
