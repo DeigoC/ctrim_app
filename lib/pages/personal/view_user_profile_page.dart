@@ -24,7 +24,7 @@ import '../../utility/user_activity_lookups.dart';
 import '../../utility/user_activity_subjects.dart';
 import '../../utility/user_cell_group_attendance.dart';
 import '../../utility/volunteer_role_helpers.dart';
-import '../../widgets/common/load_error_report.dart';
+import '../../widgets/common/load_error_inline.dart';
 import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../widgets/my_avatar_stack.dart';
@@ -155,12 +155,7 @@ class _ViewUserProfilePageState extends State<ViewUserProfilePage> {
       });
 
       if (widget.showPostsLink && _user.posts == null) {
-        try {
-          _user.setPosts(await _scheduleService.fetchPosts(_user.id));
-        } catch (e, st) {
-          debugPrint('Error fetching contributor posts: $e\n$st');
-          _postsError = LoadFailure.capture(e, st);
-        }
+        await _fetchContributorPosts();
       }
       if (!mounted) return;
 
@@ -192,6 +187,22 @@ class _ViewUserProfilePageState extends State<ViewUserProfilePage> {
         _loadError = LoadFailure.capture(e, st);
       });
     }
+  }
+
+  Future<void> _fetchContributorPosts() async {
+    try {
+      _user.setPosts(await _scheduleService.fetchPosts(_user.id));
+      _postsError = null;
+    } catch (e, st) {
+      debugPrint('Error fetching contributor posts: $e\n$st');
+      _postsError = LoadFailure.capture(e, st);
+    }
+  }
+
+  Future<void> _retryContributorPosts() async {
+    await _fetchContributorPosts();
+    if (!mounted) return;
+    setState(() {});
   }
 
   Future<List<CellGroup>> _loadCellGroups() async {
@@ -401,22 +412,20 @@ class _ViewUserProfilePageState extends State<ViewUserProfilePage> {
                     style: theme.textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
-                UserContributorPostsPreview(
-                  heads: _postsError == null
-                      ? UserScheduleService.recentContributorPosts(
-                          user: _user,
-                          eventHeads: _appContext.eventHeads,
-                        )
-                      : const [],
-                  emptyMessage: _postsError == null
-                      ? l10n.userProfileNoContributorPosts
-                      : l10n.myPostsLoadError,
-                  onPostUpdated: () => setState(() {}),
-                ),
                 if (_postsError != null)
-                  LoadErrorReport(
+                  LoadErrorInline(
+                    message: l10n.myPostsLoadError,
                     error: _postsError!,
-                    compact: true,
+                    onRetry: _retryContributorPosts,
+                  )
+                else
+                  UserContributorPostsPreview(
+                    heads: UserScheduleService.recentContributorPosts(
+                      user: _user,
+                      eventHeads: _appContext.eventHeads,
+                    ),
+                    emptyMessage: l10n.userProfileNoContributorPosts,
+                    onPostUpdated: () => setState(() {}),
                   ),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(

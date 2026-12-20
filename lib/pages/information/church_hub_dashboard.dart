@@ -17,7 +17,7 @@ import '../../utility/map_area.dart';
 import '../../widgets/common/activity_trend_section.dart';
 import '../../widgets/maps/area_map.dart';
 import '../../widgets/information/info_image_carousel.dart';
-import '../../widgets/common/load_error_report.dart';
+import '../../widgets/common/load_error_inline.dart';
 import '../../widgets/information/info_section_card.dart';
 import '../../widgets/paired_row_list.dart';
 import '../../widgets/two_column_masonry.dart';
@@ -552,24 +552,11 @@ class _PagesCard extends StatelessWidget {
 
     Widget content;
     if (pagesError != null && pages.isEmpty) {
-      content = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.churchHubPagesError,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: colorScheme.error,
-            ),
-          ),
-          TextButton(
-            onPressed: onRetry,
-            child: Text(l10n.churchHubPagesRetry),
-          ),
-          LoadErrorReport(
-            error: pagesError!,
-            compact: true,
-          ),
-        ],
+      content = LoadErrorInline(
+        message: l10n.churchHubPagesError,
+        error: pagesError!,
+        onRetry: onRetry,
+        retryLabel: l10n.churchHubPagesRetry,
       );
     } else {
       content = Column(
@@ -649,24 +636,11 @@ class _SnapshotCard extends StatelessWidget {
         ),
       );
     } else if (statsError != null && stats == null) {
-      content = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.churchHubStatsError,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: colorScheme.error,
-            ),
-          ),
-          TextButton(
-            onPressed: onRetryStats,
-            child: Text(l10n.churchHubStatsRetry),
-          ),
-          LoadErrorReport(
-            error: statsError!,
-            compact: true,
-          ),
-        ],
+      content = LoadErrorInline(
+        message: l10n.churchHubStatsError,
+        error: statsError!,
+        onRetry: onRetryStats,
+        retryLabel: l10n.churchHubStatsRetry,
       );
     } else if (stats == null) {
       content = const Padding(

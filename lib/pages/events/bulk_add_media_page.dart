@@ -14,7 +14,7 @@ import '../../utility/event_context.dart';
 import '../../utility/network_image_helper.dart';
 import '../../utility/responsive_layout.dart';
 import '../../widgets/common/app_dialog.dart';
-import '../../widgets/common/load_error_report.dart';
+import '../../widgets/common/load_error_inline.dart';
 import 'add_media_drive_helpers.dart';
 
 /// Which add-media method [BulkAddMediaPage] opens on.
@@ -751,25 +751,11 @@ class _BulkAddMediaPageState extends State<BulkAddMediaPage>
                 const Center(child: CircularProgressIndicator()),
               ] else if (_settingsError != null) ...[
                 const SizedBox(height: 16),
-                Text(
-                  _settingsError!,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.error,
-                  ),
+                LoadErrorInline(
+                  message: _settingsError!,
+                  error: _settingsFailure ?? _settingsError!,
+                  onRetry: _bootstrapMonthFolder,
                 ),
-                const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: FilledButton.tonal(
-                    onPressed: _bootstrapMonthFolder,
-                    child: const Text('Retry'),
-                  ),
-                ),
-                if (_settingsFailure != null)
-                  LoadErrorReport(
-                    error: _settingsFailure!,
-                    compact: true,
-                  ),
               ] else if (active == null) ...[
                 const SizedBox(height: 16),
                 Text(
@@ -787,29 +773,15 @@ class _BulkAddMediaPageState extends State<BulkAddMediaPage>
                 const Center(child: CircularProgressIndicator()),
               ] else if (_monthError != null) ...[
                 const SizedBox(height: 16),
-                Text(
-                  _monthError!,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.error,
-                  ),
+                LoadErrorInline(
+                  message: _monthError!,
+                  error: _monthFailure ?? _monthError!,
+                  onRetry: () {
+                    final folder = _activeMonthFolder;
+                    if (folder == null) return;
+                    unawaited(_listMonthFolder(folder.folderId));
+                  },
                 ),
-                const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: FilledButton.tonal(
-                    onPressed: () {
-                      final folder = _activeMonthFolder;
-                      if (folder == null) return;
-                      unawaited(_listMonthFolder(folder.folderId));
-                    },
-                    child: const Text('Retry'),
-                  ),
-                ),
-                if (_monthFailure != null)
-                  LoadErrorReport(
-                    error: _monthFailure!,
-                    compact: true,
-                  ),
               ] else if (mediaEntries.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 _buildMediaChoices(mediaEntries, _selectedMonthIds),

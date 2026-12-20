@@ -16,7 +16,7 @@ import '../../utility/personal_cell_group_meetings.dart';
 import '../../utility/responsive_layout.dart';
 import '../../utility/volunteer_role_helpers.dart';
 import '../../widgets/common/activity_trend_section.dart';
-import '../../widgets/common/load_error_report.dart';
+import '../../widgets/common/load_error_inline.dart';
 import '../../widgets/information/hub_intro_panel.dart';
 import '../../widgets/information/info_section_card.dart';
 import '../../widgets/media/cached_image_widget.dart';
@@ -445,24 +445,12 @@ class _CellGroupsOverviewTabState extends State<CellGroupsOverviewTab> {
     }
 
     if (_statsError != null && _stats == null) {
-      return Column(
-        children: [
-          Text(
-            l10n.cellGroupsActivityLoadError,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-          const SizedBox(height: 12),
-          TextButton.icon(
-            onPressed: () => _loadMembership(force: true),
-            icon: const Icon(Icons.refresh),
-            label: Text(l10n.cellGroupsActivityRetry),
-          ),
-          LoadErrorReport(
-            error: _statsError!,
-            compact: true,
-          ),
-        ],
+      return LoadErrorInline(
+        message: l10n.cellGroupsActivityLoadError,
+        error: _statsError!,
+        onRetry: () => _loadMembership(force: true),
+        retryLabel: l10n.cellGroupsActivityRetry,
+        centered: true,
       );
     }
 

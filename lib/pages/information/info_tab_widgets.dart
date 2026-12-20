@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import '../../utility/app_context.dart';
 import '../../utility/load_error_guidance.dart';
 import '../../utility/responsive_layout.dart';
-import '../../widgets/common/load_error_report.dart';
 import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/media/cached_image_widget.dart';
 
@@ -389,46 +388,32 @@ class InfoErrorState extends StatelessWidget {
     final bool isPermissionError = rawError != null &&
         LoadFailure.unwrap(rawError).toString().contains('permission-denied');
 
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: ConstrainedBox(
-          constraints:
-              const BoxConstraints(maxWidth: ResponsiveLayout.dialogMaxWidth),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                isPermissionError
-                    ? 'The information collection is not readable with the current backend rules.'
-                    : 'Something went wrong: ${rawError == null ? '' : LoadFailure.unwrap(rawError)}',
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: onRetry,
-                icon: const Icon(Icons.refresh),
-                label: const Text('Retry'),
-              ),
-              if (rawError != null) ...[
-                const SizedBox(height: 8),
-                LoadErrorReport(
-                  error: rawError,
-                  stackTrace: stackTrace,
-                ),
-              ],
-              if (canManageInfo) ...[
-                const SizedBox(height: 16),
-                InfoAddContentCard(
-                  label: addLabel,
-                  description: addDescription,
-                  onTap: onAdd,
-                ),
-              ],
-            ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: LoadProgressBody(
+            message: '',
+            completedSteps: 0,
+            totalSteps: 1,
+            error: rawError ?? 'Something went wrong',
+            errorStackTrace: stackTrace,
+            errorTitle: isPermissionError
+                ? 'The information collection is not readable with the current backend rules.'
+                : 'Something went wrong',
+            onRetry: onRetry,
           ),
         ),
-      ),
+        if (canManageInfo)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+            child: InfoAddContentCard(
+              label: addLabel,
+              description: addDescription,
+              onTap: onAdd,
+            ),
+          ),
+      ],
     );
   }
 }

@@ -8,7 +8,7 @@ import '../../src/localization/app_localizations.dart';
 import '../../utility/app_links.dart';
 import '../../utility/app_context.dart';
 import '../../utility/personal_cell_group_meetings.dart';
-import '../common/load_error_report.dart';
+import '../common/load_error_inline.dart';
 import '../user_avatar.dart';
 import 'personal_hub_panel.dart';
 
@@ -68,27 +68,12 @@ class _PersonalCellGroupsPreviewCardState
             child: Center(child: CircularProgressIndicator()),
           );
         } else if (snapshot.hasError) {
-          body = Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l10n.cellGroupsActivityLoadError,
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-              ),
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                onPressed: _reload,
-                icon: const Icon(Icons.refresh),
-                label: Text(l10n.cellGroupsActivityRetry),
-              ),
-              LoadErrorReport(
-                error: snapshot.error!,
-                stackTrace: snapshot.stackTrace,
-                compact: true,
-              ),
-            ],
+          body = LoadErrorInline(
+            message: l10n.cellGroupsActivityLoadError,
+            error: snapshot.error!,
+            stackTrace: snapshot.stackTrace,
+            onRetry: _reload,
+            retryLabel: l10n.cellGroupsActivityRetry,
           );
         } else {
           final data = snapshot.data!;

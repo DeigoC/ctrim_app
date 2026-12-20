@@ -6175,7 +6175,7 @@ abstract class AppLocalizations {
   /// **'Hide technical details'**
   String get loadErrorHideDetails;
 
-  /// Copies the page URL and raw error for sharing with developers
+  /// Copies the page URL, raw error, and stack trace when available
   ///
   /// In en, this message translates to:
   /// **'Copy error details'**

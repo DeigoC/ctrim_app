@@ -10,7 +10,7 @@ import '../../utility/app_links.dart';
 import '../../utility/catalog/user_tag_helpers.dart';
 import '../../utility/ministry_schedule_preview.dart';
 import '../../utility/team_rota.dart';
-import '../common/load_error_report.dart';
+import '../common/load_error_inline.dart';
 import 'personal_hub_panel.dart';
 import '../../utility/load_error_guidance.dart';
 
@@ -138,26 +138,11 @@ class _PersonalMinistrySchedulePreviewCardState
       );
     }
     if (_error != null) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.teamRotaCouldNotLoad,
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: Theme.of(context).colorScheme.error,
-                ),
-          ),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: _load,
-            icon: const Icon(Icons.refresh),
-            label: Text(l10n.personalMinistryScheduleRetry),
-          ),
-          LoadErrorReport(
-            error: _error!,
-            compact: true,
-          ),
-        ],
+      return LoadErrorInline(
+        message: l10n.teamRotaCouldNotLoad,
+        error: _error!,
+        onRetry: _load,
+        retryLabel: l10n.personalMinistryScheduleRetry,
       );
     }
     final snapshot = _snapshot;

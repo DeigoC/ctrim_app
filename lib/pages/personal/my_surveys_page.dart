@@ -119,13 +119,15 @@ class _MySurveysPageState extends State<MySurveysPage> {
                 ),
               )
             else if (_rows.isEmpty)
-              SliverFillRemaining(
-                hasScrollBody: false,
+              SliverToBoxAdapter(
                 child: ResponsiveContent(
-                  child: SurveyEmptyState(
-                    icon: Icons.edit_note_rounded,
-                    title: l10n.surveysInboxEmptyTitle,
-                    body: l10n.surveysInboxEmptyBody,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                    child: SurveyEmptyState(
+                      icon: Icons.edit_note_rounded,
+                      title: l10n.surveysInboxEmptyTitle,
+                      body: l10n.surveysInboxEmptyBody,
+                    ),
                   ),
                 ),
               )
