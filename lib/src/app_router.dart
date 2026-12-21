@@ -20,8 +20,10 @@ import '../pages/information/ctrim_info_page.dart';
 import '../pages/information/testimonial_info_page.dart';
 import '../pages/personal/manage_post_tags_page.dart';
 import '../pages/personal/manage_user_tags_page.dart';
+import '../pages/personal/my_surveys_page.dart';
 import '../pages/personal/notification_management_page.dart';
 import '../pages/personal/open_person_page.dart';
+import '../pages/personal/personal_settings_page.dart';
 import '../pages/personal/share_web_app_page.dart';
 import '../pages/personal/view_all_users_page.dart';
 import '../pages/personal/view_my_posts_page.dart';
@@ -272,6 +274,20 @@ GoRouter createAppRouter({int Function()? preferredHomeTab}) {
           GoRoute(
             path: 'personal/share',
             builder: (context, state) => const ShareWebAppPage(),
+          ),
+          GoRoute(
+            path: 'personal/settings',
+            builder: (context, state) => const PersonalSettingsPage(),
+          ),
+          GoRoute(
+            path: 'personal/surveys',
+            builder: (context, state) {
+              final l10n = AppLocalizations.of(context)!;
+              return SignedInPermalinkGate(
+                pageTitle: l10n.surveysYourSurveys,
+                builder: (_) => const MySurveysPage(),
+              );
+            },
           ),
           // Last so record routes win. One route keeps a stable page key
           // (`/:homeTab`) across Bulletin, CTRIM, Cell Groups, Personal, and

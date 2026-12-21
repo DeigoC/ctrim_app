@@ -36,6 +36,7 @@ class PersonalActionSection extends StatelessWidget {
     required this.layout,
     this.gridColumns = 2,
     this.titleIcon,
+    this.showTitle = true,
   });
 
   final String title;
@@ -43,6 +44,7 @@ class PersonalActionSection extends StatelessWidget {
   final PersonalActionLayout layout;
   final int gridColumns;
   final IconData? titleIcon;
+  final bool showTitle;
 
   @override
   Widget build(BuildContext context) {
@@ -54,25 +56,27 @@ class PersonalActionSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          child: Row(
-            children: [
-              if (titleIcon != null) ...[
-                Icon(titleIcon, size: 20, color: colorScheme.primary),
-                const SizedBox(width: 8),
-              ],
-              Text(
-                title,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: colorScheme.onSurface,
+        if (showTitle) ...[
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            child: Row(
+              children: [
+                if (titleIcon != null) ...[
+                  Icon(titleIcon, size: 20, color: colorScheme.primary),
+                  const SizedBox(width: 8),
+                ],
+                Text(
+                  title,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: colorScheme.onSurface,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 8),
+          const SizedBox(height: 8),
+        ],
         if (layout == PersonalActionLayout.iconGrid)
           _buildActionGrid(actions, theme, colorScheme, columns: gridColumns)
         else

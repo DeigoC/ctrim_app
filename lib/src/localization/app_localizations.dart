@@ -235,6 +235,90 @@ abstract class AppLocalizations {
   /// **'People & Teams'**
   String get peopleAndTeamsSectionTitle;
 
+  /// Personal home section for everyday shortcuts
+  ///
+  /// In en, this message translates to:
+  /// **'For You'**
+  String get personalForYouSectionTitle;
+
+  /// Personal home section that opens surveys assigned to the signed-in person
+  ///
+  /// In en, this message translates to:
+  /// **'Surveys'**
+  String get personalSurveysSectionTitle;
+
+  /// Personal Settings page title and hub entry
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get personalSettingsPageTitle;
+
+  /// Personal hub subtitle for opening the Settings page
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance, notifications, share, and account'**
+  String get personalSettingsEntrySubtitle;
+
+  /// Settings row that opens the profile picture editor
+  ///
+  /// In en, this message translates to:
+  /// **'Profile Picture'**
+  String get personalSettingsProfilePictureTitle;
+
+  /// Settings subtitle for changing the profile picture
+  ///
+  /// In en, this message translates to:
+  /// **'Update your photo URL'**
+  String get personalSettingsProfilePictureSubtitle;
+
+  /// Settings row that opens share and add-to-home-screen
+  ///
+  /// In en, this message translates to:
+  /// **'Share Web App'**
+  String get personalSettingsShareTitle;
+
+  /// Settings subtitle for sharing the web app
+  ///
+  /// In en, this message translates to:
+  /// **'Share link or add to home screen'**
+  String get personalSettingsShareSubtitle;
+
+  /// Personal For You shortcut to the stakeholder product guide
+  ///
+  /// In en, this message translates to:
+  /// **'Product Guide'**
+  String get personalProductGuideTitle;
+
+  /// Product Guide subtitle for guests
+  ///
+  /// In en, this message translates to:
+  /// **'How the app works — open to everyone'**
+  String get personalProductGuideGuestSubtitle;
+
+  /// Product Guide subtitle for signed-in people
+  ///
+  /// In en, this message translates to:
+  /// **'A short start if you serve or lead'**
+  String get personalProductGuideSignedInSubtitle;
+
+  /// Guest For You shortcut to sign in or register
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In or Create Account'**
+  String get personalSignInTitle;
+
+  /// Guest For You subtitle for sign in or register
+  ///
+  /// In en, this message translates to:
+  /// **'Access your account or register'**
+  String get personalSignInSubtitle;
+
+  /// For You subtitle for My Posts
+  ///
+  /// In en, this message translates to:
+  /// **'View your created posts'**
+  String get personalMyPostsSubtitle;
+
   /// Personal home menu item for the current user's schedule
   ///
   /// In en, this message translates to:

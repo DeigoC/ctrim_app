@@ -13,11 +13,12 @@ Personal uses a warmer, calmer look than a typical form screen: soft bordered pa
 | Section | What it holds |
 |---------|----------------|
 | **Profile** (or guest welcome) | Greeting, location, and photo — the visual “you are here” for signed-in people |
-| **Dashboard cards** *(signed in)* | **My Schedule** (up to three upcoming posts), **Cell Groups** (your groups and upcoming meetings in the next eight weeks), and **Ministry Schedule** (a square for each of your ministries) |
-| **For You** | Everyday shortcuts: **Your surveys** (signed in, with a community profile), my posts, **Post Tags**, **Profile Picture**, **Share Web App**, and the **Product Guide** (create account when browsing as a guest; share and the guide stay available). **Donations** has its own main menu section. Guests open this site’s home for the Product Guide. Signed-in people open [For servers & leaders](servers-and-leaders.md) |
+| **Surveys** *(signed in, with a community profile)* | **Your surveys** — questions a cell group has asked you |
+| **For You** | Everyday shortcuts: **My Posts**, **Post Tags**, and the **Product Guide**. Guests see sign-in and the Product Guide. **Donations** has its own main menu section. Guests open this site’s home for the Product Guide. Signed-in people open [For servers & leaders](servers-and-leaders.md) |
 | **People & Teams** | **Who's Who**, **Ministry Schedule**, and **View Ministries**. View Ministries stays available to guests; the directory and Ministry Schedule are for signed-in people |
+| **Dashboard cards** *(signed in)* | **My Schedule** (up to three upcoming posts), **Cell Groups** (your groups and upcoming meetings in the next eight weeks), and **Ministry Schedule** (a square for each of your ministries). These sit below the shortcuts |
 | **Admin / Leader tools** | Post templates and locations — only when your role allows. Post Tags are browsed from **For You**. Ministries are edited from **People & Teams** |
-| **Settings** | Appearance, startup tab (signed in), **full surname for guests** (signed in), **push notifications**, slide deck utils, privacy/terms, account deletion |
+| **Settings** | One row that opens the Settings page: appearance, startup tab (signed in), **full surname for guests** (signed in), **profile picture**, **push notifications**, **Share Web App**, slide deck utils, privacy/terms, account deletion |
 | **Sign out** | Leave the signed-in session |
 
 ## Guests vs signed-in
@@ -36,7 +37,7 @@ Personal uses a warmer, calmer look than a typical form screen: soft bordered pa
 | Donations | Yes (For You, and About on the CTRIM tab) | Yes |
 | Full surname on public pages | Sees a first name and surname initial, unless that person has chosen otherwise | Chooses this for their own name under Settings |
 | Create account / Sign in | Offered under **For You** | Profile header and account options |
-| Shared Personal links | Opening a My Schedule, Ministry Schedule, My Posts, Who's Who, notifications, or Post Tags link asks guests to sign in; members open the page. **Share Web App** works for everyone | Same links work while signed in |
+| Shared Personal links | Opening a My Schedule, Ministry Schedule, My Posts, Who's Who, notifications, Post Tags, or Your surveys link asks guests to sign in; members open the page. **Share Web App** and **Settings** work for everyone | Same links work while signed in |
 
 Signed-in Personal shortcuts also update the address bar (for example My Schedule under `/personal/schedule`), so a member can bookmark or share that page.
 
@@ -50,22 +51,24 @@ Creating an account does **not** automatically grant Leader or Area admin tools,
 
 ## Profile
 
-Signed-in people see a profile header (including profile picture where set). From **For You** they can change their profile picture. From **Settings** they can also:
+Signed-in people see a profile header (including profile picture where set). From **Settings** they can:
 
+- Change their profile picture  
 - Request account deletion *(web)*  
 - Choose which main tab opens on startup (the plain site address). A link to a section, such as Personal or the bulletin, still opens that section  
 - Change appearance (light / dark / match device)  
-- Manage **push notifications** for this device and each location
+- Manage **push notifications** for this device and each location  
+- Share the web app or add it to the home screen
 
 ## Your surveys
 
-When a cell group asks you for written answers, **Your surveys** under **For You** lists them. Open one to read what it is about, see which posts it points at, and see who can read your answers before you submit. You can save a draft. **Submit** locks the answers. You can still send them after the due date. A placeholder name on the group cannot sign in, so that person stays waiting until an account is linked.
+When a cell group asks you for written answers, **Your surveys** on Personal lists them. Open one to read what it is about, see which posts it points at, and see who can read your answers before you submit. You can save a draft. **Submit** locks the answers. You can still send them after the due date. A placeholder name on the group cannot sign in, so that person stays waiting until an account is linked.
 
 Cell-group leaders start these from the group page. Personal is where you answer, not where you create one.
 
 ## My Schedule
 
-Signed-in people see a **My Schedule** card at the top of Personal — a quick preview of up to three upcoming posts where you have programme roles or are listed as an **expected attendee**. Tap **View Full Schedule** (or **View All … Upcoming**) to open the full list.
+Signed-in people see a **My Schedule** card on Personal, below the shortcut sections — a quick preview of up to three upcoming posts where you have programme roles or are listed as an **expected attendee**. Tap **View Full Schedule** (or **View All … Upcoming**) to open the full list.
 
 That full schedule is the practical “what am I down for?” view across all your assignments on event posts.
 
@@ -119,7 +122,7 @@ More detail: [Notifications](notifications.md). The **web app** is the current f
 
 ## Share & add to home screen
 
-**For You → Share Web App** helps you:
+**Settings → Share Web App** helps you:
 
 - Share or copy the web app link  
 - **Install** or **Add to Home Screen** so the app opens like an icon on your phone or computer  

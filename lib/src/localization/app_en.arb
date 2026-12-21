@@ -120,6 +120,62 @@
   "@peopleAndTeamsSectionTitle": {
     "description": "Personal home section for Who's Who, team rota, and ministries"
   },
+  "personalForYouSectionTitle": "For You",
+  "@personalForYouSectionTitle": {
+    "description": "Personal home section for everyday shortcuts"
+  },
+  "personalSurveysSectionTitle": "Surveys",
+  "@personalSurveysSectionTitle": {
+    "description": "Personal home section that opens surveys assigned to the signed-in person"
+  },
+  "personalSettingsPageTitle": "Settings",
+  "@personalSettingsPageTitle": {
+    "description": "Personal Settings page title and hub entry"
+  },
+  "personalSettingsEntrySubtitle": "Appearance, notifications, share, and account",
+  "@personalSettingsEntrySubtitle": {
+    "description": "Personal hub subtitle for opening the Settings page"
+  },
+  "personalSettingsProfilePictureTitle": "Profile Picture",
+  "@personalSettingsProfilePictureTitle": {
+    "description": "Settings row that opens the profile picture editor"
+  },
+  "personalSettingsProfilePictureSubtitle": "Update your photo URL",
+  "@personalSettingsProfilePictureSubtitle": {
+    "description": "Settings subtitle for changing the profile picture"
+  },
+  "personalSettingsShareTitle": "Share Web App",
+  "@personalSettingsShareTitle": {
+    "description": "Settings row that opens share and add-to-home-screen"
+  },
+  "personalSettingsShareSubtitle": "Share link or add to home screen",
+  "@personalSettingsShareSubtitle": {
+    "description": "Settings subtitle for sharing the web app"
+  },
+  "personalProductGuideTitle": "Product Guide",
+  "@personalProductGuideTitle": {
+    "description": "Personal For You shortcut to the stakeholder product guide"
+  },
+  "personalProductGuideGuestSubtitle": "How the app works — open to everyone",
+  "@personalProductGuideGuestSubtitle": {
+    "description": "Product Guide subtitle for guests"
+  },
+  "personalProductGuideSignedInSubtitle": "A short start if you serve or lead",
+  "@personalProductGuideSignedInSubtitle": {
+    "description": "Product Guide subtitle for signed-in people"
+  },
+  "personalSignInTitle": "Sign In or Create Account",
+  "@personalSignInTitle": {
+    "description": "Guest For You shortcut to sign in or register"
+  },
+  "personalSignInSubtitle": "Access your account or register",
+  "@personalSignInSubtitle": {
+    "description": "Guest For You subtitle for sign in or register"
+  },
+  "personalMyPostsSubtitle": "View your created posts",
+  "@personalMyPostsSubtitle": {
+    "description": "For You subtitle for My Posts"
+  },
   "mySchedule": "My Schedule",
   "@mySchedule": {
     "description": "Personal home menu item for the current user's schedule"

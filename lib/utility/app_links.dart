@@ -125,6 +125,12 @@ class AppLinks {
   /// Share / add-to-home-screen — guests and members.
   static const String personalSharePath = '/personal/share';
 
+  /// Appearance, notifications, share, and legal links — guests and members.
+  static const String personalSettingsPath = '/personal/settings';
+
+  /// Surveys assigned to the signed-in person (answer inbox until P2).
+  static const String personalSurveysPath = '/personal/surveys';
+
   /// Keeps a stored startup-tab index inside the shell tabs.
   static int clampHomeTab(int index) {
     if (index < 0 || index >= homeTabSegments.length) return ctrimTab;
@@ -231,6 +237,10 @@ class AppLinks {
       '$webOrigin${personalPostTagPath(id)}';
 
   static String personalShareUrl() => '$webOrigin$personalSharePath';
+
+  static String personalSettingsUrl() => '$webOrigin$personalSettingsPath';
+
+  static String personalSurveysUrl() => '$webOrigin$personalSurveysPath';
 
   /// Maps legacy JSON asset paths (and current document ids) to `/info/:id`.
   static String infoDocumentIdFromPayload(String rawValue) {
@@ -422,5 +432,17 @@ class AppLinks {
 
   static Future<T?> openPersonalShare<T extends Object?>(BuildContext context) {
     return context.push<T>(personalSharePath);
+  }
+
+  static Future<T?> openPersonalSettings<T extends Object?>(
+    BuildContext context,
+  ) {
+    return context.push<T>(personalSettingsPath);
+  }
+
+  static Future<T?> openPersonalSurveys<T extends Object?>(
+    BuildContext context,
+  ) {
+    return context.push<T>(personalSurveysPath);
   }
 }

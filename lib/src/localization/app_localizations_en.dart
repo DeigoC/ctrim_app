@@ -98,6 +98,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get peopleAndTeamsSectionTitle => 'People & Teams';
 
   @override
+  String get personalForYouSectionTitle => 'For You';
+
+  @override
+  String get personalSurveysSectionTitle => 'Surveys';
+
+  @override
+  String get personalSettingsPageTitle => 'Settings';
+
+  @override
+  String get personalSettingsEntrySubtitle =>
+      'Appearance, notifications, share, and account';
+
+  @override
+  String get personalSettingsProfilePictureTitle => 'Profile Picture';
+
+  @override
+  String get personalSettingsProfilePictureSubtitle => 'Update your photo URL';
+
+  @override
+  String get personalSettingsShareTitle => 'Share Web App';
+
+  @override
+  String get personalSettingsShareSubtitle =>
+      'Share link or add to home screen';
+
+  @override
+  String get personalProductGuideTitle => 'Product Guide';
+
+  @override
+  String get personalProductGuideGuestSubtitle =>
+      'How the app works — open to everyone';
+
+  @override
+  String get personalProductGuideSignedInSubtitle =>
+      'A short start if you serve or lead';
+
+  @override
+  String get personalSignInTitle => 'Sign In or Create Account';
+
+  @override
+  String get personalSignInSubtitle => 'Access your account or register';
+
+  @override
+  String get personalMyPostsSubtitle => 'View your created posts';
+
+  @override
   String get mySchedule => 'My Schedule';
 
   @override

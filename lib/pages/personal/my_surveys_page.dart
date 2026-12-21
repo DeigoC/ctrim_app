@@ -9,6 +9,7 @@ import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
 import '../../widgets/catalog/colored_chip.dart';
 import '../../widgets/common/load_progress_body.dart';
+import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../widgets/responsive_content.dart';
 import '../../widgets/surveys/survey_empty_state.dart';
 import 'answer_survey_page.dart';
@@ -96,6 +97,7 @@ class _MySurveysPageState extends State<MySurveysPage> {
             SliverAppBar.large(
               backgroundColor: colorScheme.surface,
               surfaceTintColor: colorScheme.surfaceTint,
+              leading: PermalinkAppBarLeading.homeOrNull(context),
               title: Text(l10n.surveysYourSurveys),
             ),
             if (_loading)

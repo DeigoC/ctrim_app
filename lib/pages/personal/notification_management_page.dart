@@ -441,7 +441,7 @@ class _NotificationManagementPageState
             Expanded(
               child: Text(
                 'Push notifications are not ready on this device yet. '
-                'Use Re-register above, or Personal → Enable Notifications.',
+                'Use Re-register above, or Personal → Settings → Enable Notifications.',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onErrorContainer,
                   height: 1.35,

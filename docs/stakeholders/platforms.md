@@ -14,7 +14,7 @@ Web is where most current development and testing effort goes.
 
 ## Share & add to home screen
 
-From Personal → **For You → Share Web App** you can:
+From Personal → **Settings → Share Web App** you can:
 
 1. **Share** or **copy** the web app link for someone else  
 2. **Install** the app when your browser offers it, or follow **Add to Home Screen** steps (especially on iPhone Safari: Share → Add to Home Screen)  

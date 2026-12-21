@@ -1,42 +1,36 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 
 import '../../firebase/auth_manager.dart';
 import '../../firebase/db_managers/everyone_db_manager.dart';
 import '../../models/event/event_head.dart';
 import '../../models/user_role_assignment.dart';
-import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
-import '../../utility/app_links.dart';
 import '../../utility/user_schedule_service.dart';
-import '../../utility/notifications/notification_permission_prompt.dart';
-import '../../utility/notifications/notification_subscription_service.dart';
-import '../../utility/dialog_manager.dart';
 import '../../utility/notifications/web_notification_lifecycle.dart';
 import '../../utility/pwa_install_service.dart';
+import '../../utility/dialog_manager.dart';
+import '../../utility/personal_hub_layout.dart';
+import '../../utility/responsive_layout.dart';
+import '../../utility/schedule_heads.dart';
 import '../../widgets/personal/add_to_home_screen_dialog.dart';
 import '../../widgets/personal/personal_action_section.dart';
 import '../../widgets/personal/personal_admin_section.dart';
+import '../../widgets/personal/personal_for_you_section.dart';
 import '../../widgets/personal/personal_logout_section.dart';
+import '../../widgets/personal/personal_people_section.dart';
 import '../../widgets/personal/personal_profile_card.dart';
-import '../../widgets/personal/personal_cell_groups_preview_card.dart';
-import '../../widgets/personal/personal_ministry_schedule_preview_card.dart';
-import '../../widgets/personal/personal_schedule_preview_card.dart';
-import '../../widgets/personal/personal_settings_section.dart';
-import '../../widgets/two_column_masonry.dart';
+import '../../widgets/personal/personal_schedule_panels.dart';
+import '../../widgets/personal/personal_settings_entry.dart';
+import '../../widgets/personal/personal_surveys_section.dart';
 import '../events/edit_shared_media_folders_page.dart';
 import '../events/post_templates/view_templates_page.dart';
 import 'guest_registration_page.dart';
-import 'edit_profile_picture_page.dart';
 import 'login_page.dart';
 import 'manage_user_locations_page.dart';
-import 'my_surveys_page.dart';
 import 'notification_schedules_page.dart';
 import 'season_programmes/season_programmes_page.dart';
-import '../../utility/responsive_layout.dart';
-import '../../utility/schedule_heads.dart';
 
 class PersonalHome extends StatefulWidget {
   const PersonalHome({
@@ -140,9 +134,7 @@ class _PersonalHomeState extends State<PersonalHome> {
                   alignment: Alignment.topCenter,
                   child: ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: maxWidth),
-                    child: isWideScreen
-                        ? _buildWideBody(appContext, colorScheme)
-                        : _buildNarrowBody(appContext, colorScheme),
+                    child: _buildBody(appContext, wide: isWideScreen),
                   ),
                 ),
               ),
@@ -153,295 +145,91 @@ class _PersonalHomeState extends State<PersonalHome> {
     );
   }
 
-  Widget _buildNarrowBody(AppContext appContext, ColorScheme colorScheme) {
-    final showAdmin = appContext.currentUser.canManagePostTemplates ||
-        appContext.currentUser.canManageVolunteers;
+  Widget _buildBody(AppContext appContext, {required bool wide}) {
+    final sections = PersonalHubLayout.sections(
+      guest: appContext.isCurrentUserGuest,
+      wide: wide,
+    );
+    final gap = wide ? 28.0 : 24.0;
+    final children = <Widget>[];
+
+    for (final section in sections) {
+      final child = _sectionWidget(section, appContext, wide: wide);
+      if (child == null) continue;
+      if (children.isNotEmpty) {
+        children.add(SizedBox(height: gap));
+      }
+      children.add(child);
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        PersonalProfileCard(appContext: appContext, wide: false),
-        if (!appContext.isCurrentUserGuest) ...[
-          const SizedBox(height: 24),
-          _buildDashboardCards(appContext, wide: false),
-        ],
-        const SizedBox(height: 24),
-        PersonalActionSection(
-          title: 'For You',
-          actions: _forYouActions(appContext, colorScheme),
-          layout: PersonalActionLayout.groupedList,
-        ),
-        const SizedBox(height: 24),
-        PersonalActionSection(
-          title: AppLocalizations.of(context)!.peopleAndTeamsSectionTitle,
-          actions: _peopleAndTeamsActions(appContext, colorScheme),
-          layout: PersonalActionLayout.groupedList,
-        ),
-        if (showAdmin) ...[
-          const SizedBox(height: 24),
-          PersonalAdminSection(
-            appContext: appContext,
-            onViewTemplates: _openViewTemplatesClick,
-            onManageUserLocations: _openManageUserLocationsClick,
-            onNotificationSchedules: _openNotificationSchedulesClick,
-            onSeasonProgrammes: _openSeasonProgrammesClick,
-            onSharedMediaFolders: _openSharedMediaFoldersClick,
-          ),
-        ],
-        const SizedBox(height: 24),
-        PersonalSettingsSection(
-          appContext: appContext,
-          onPushNotifications: appContext.isCurrentUserGuest
-              ? null
-              : _onNotificationManagerClick,
-          onEnableNotifications: _enableNotificationsAction(appContext),
-        ),
-        const SizedBox(height: 24),
-        PersonalLogoutSection(onLogout: _onLogoutClick),
-      ],
+      children: children,
     );
   }
 
-  Widget _buildWideBody(AppContext appContext, ColorScheme colorScheme) {
-    final showAdmin = appContext.currentUser.canManagePostTemplates ||
-        appContext.currentUser.canManageVolunteers;
+  Widget? _sectionWidget(
+    PersonalHubSection section,
+    AppContext appContext, {
+    required bool wide,
+  }) {
+    final actionLayout = wide
+        ? PersonalActionLayout.iconGrid
+        : PersonalActionLayout.groupedList;
     final actionColumns =
         MediaQuery.sizeOf(context).width >= ResponsiveLayout.desktop ? 3 : 2;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        PersonalProfileCard(appContext: appContext, wide: true),
-        if (!appContext.isCurrentUserGuest) ...[
-          const SizedBox(height: 28),
-          _buildDashboardCards(appContext, wide: true),
-        ],
-        const SizedBox(height: 28),
-        PersonalActionSection(
-          title: 'For You',
-          actions: _forYouActions(appContext, colorScheme),
-          layout: PersonalActionLayout.iconGrid,
+    switch (section) {
+      case PersonalHubSection.profile:
+        return PersonalProfileCard(appContext: appContext, wide: wide);
+      case PersonalHubSection.surveys:
+        if (!PersonalHubLayout.showSurveys(
+          guest: appContext.isCurrentUserGuest,
+          profileActive: appContext.currentUser.isProfileActive,
+          placeholder: appContext.currentUser.isPlaceholder,
+        )) {
+          return null;
+        }
+        return const PersonalSurveysSection();
+      case PersonalHubSection.forYou:
+        return PersonalForYouSection(
+          appContext: appContext,
+          layout: actionLayout,
           gridColumns: actionColumns,
-        ),
-        const SizedBox(height: 28),
-        PersonalActionSection(
-          title: AppLocalizations.of(context)!.peopleAndTeamsSectionTitle,
-          actions: _peopleAndTeamsActions(appContext, colorScheme),
-          layout: PersonalActionLayout.iconGrid,
+          onSignIn: _onRegisterAccountClick,
+        );
+      case PersonalHubSection.peopleAndTeams:
+        return PersonalPeopleSection(
+          appContext: appContext,
+          layout: actionLayout,
           gridColumns: actionColumns,
-        ),
-        const SizedBox(height: 28),
-        if (showAdmin)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: PersonalAdminSection(
-                  appContext: appContext,
-                  onViewTemplates: _openViewTemplatesClick,
-                  onManageUserLocations: _openManageUserLocationsClick,
-                  onNotificationSchedules: _openNotificationSchedulesClick,
-                  onSeasonProgrammes: _openSeasonProgrammesClick,
-                  onSharedMediaFolders: _openSharedMediaFoldersClick,
-                ),
-              ),
-              const SizedBox(width: 20),
-              Expanded(
-                child: PersonalSettingsSection(
-                  appContext: appContext,
-                  onPushNotifications: appContext.isCurrentUserGuest
-                      ? null
-                      : _onNotificationManagerClick,
-                  onEnableNotifications: _enableNotificationsAction(appContext),
-                ),
-              ),
-            ],
-          )
-        else
-          PersonalSettingsSection(
-            appContext: appContext,
-            onPushNotifications: appContext.isCurrentUserGuest
-                ? null
-                : _onNotificationManagerClick,
-            onEnableNotifications: _enableNotificationsAction(appContext),
-          ),
-        const SizedBox(height: 28),
-        PersonalLogoutSection(onLogout: _onLogoutClick),
-      ],
-    );
-  }
-
-  Widget _buildDashboardCards(AppContext appContext, {required bool wide}) {
-    final scheduleCard = PersonalSchedulePreviewCard(
-      appContext: appContext,
-      extraHeads: _scheduleExtraHeads,
-    );
-    final cellGroupsCard = PersonalCellGroupsPreviewCard(
-      appContext: appContext,
-      onBrowseCellGroups: widget.onBrowseCellGroups,
-    );
-    final ministryCard = PersonalMinistrySchedulePreviewCard(
-      appContext: appContext,
-    );
-
-    if (wide) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TwoColumnMasonry(
-            children: [scheduleCard, cellGroupsCard],
-          ),
-          const SizedBox(height: 16),
-          ministryCard,
-        ],
-      );
+        );
+      case PersonalHubSection.schedules:
+        return PersonalSchedulePanels(
+          appContext: appContext,
+          extraHeads: _scheduleExtraHeads,
+          wide: wide,
+          onBrowseCellGroups: widget.onBrowseCellGroups,
+        );
+      case PersonalHubSection.adminTools:
+        final showAdmin = appContext.currentUser.canManagePostTemplates ||
+            appContext.currentUser.canManageVolunteers;
+        if (!showAdmin) return null;
+        return PersonalAdminSection(
+          appContext: appContext,
+          onViewTemplates: _openViewTemplatesClick,
+          onManageUserLocations: _openManageUserLocationsClick,
+          onNotificationSchedules: _openNotificationSchedulesClick,
+          onSeasonProgrammes: _openSeasonProgrammesClick,
+          onSharedMediaFolders: _openSharedMediaFoldersClick,
+        );
+      case PersonalHubSection.settings:
+        return const PersonalSettingsEntry();
+      case PersonalHubSection.signOut:
+        return PersonalLogoutSection(onLogout: _onLogoutClick);
     }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        scheduleCard,
-        const SizedBox(height: 16),
-        cellGroupsCard,
-        const SizedBox(height: 16),
-        ministryCard,
-      ],
-    );
   }
 
-  List<PersonalAction> _forYouActions(
-      AppContext appContext, ColorScheme colorScheme) {
-    final l10n = AppLocalizations.of(context)!;
-    final actions = <PersonalAction>[];
-    final shareAndGuide = [
-      PersonalAction(
-        icon: Icons.share_rounded,
-        title: 'Share Web App',
-        subtitle: 'Share link or add to home screen',
-        onTap: _openShareWebAppClick,
-        iconColor: colorScheme.tertiary,
-      ),
-      PersonalAction(
-        icon: Icons.menu_book_rounded,
-        title: 'Product Guide',
-        subtitle: appContext.isCurrentUserGuest
-            ? 'How the app works — open to everyone'
-            : 'A short start if you serve or lead',
-        onTap: () => launchUrlString(
-          PersonalSettingsSection.productGuideUrlFor(
-            signedIn: !appContext.isCurrentUserGuest,
-          ),
-        ),
-        iconColor: colorScheme.primary,
-      ),
-    ];
-
-    if (appContext.isCurrentUserGuest) {
-      actions.add(
-        PersonalAction(
-          icon: Icons.login_rounded,
-          title: 'Sign In or Create Account',
-          subtitle: 'Access your account or register',
-          onTap: _onRegisterAccountClick,
-          iconColor: colorScheme.primary,
-        ),
-      );
-      actions.addAll(shareAndGuide);
-      return actions;
-    }
-
-    actions.addAll([
-      if (appContext.currentUser.isProfileActive &&
-          !appContext.currentUser.isPlaceholder)
-        PersonalAction(
-          icon: Icons.edit_note_rounded,
-          title: l10n.surveysYourSurveys,
-          subtitle: l10n.surveysYourSurveysSubtitle,
-          onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const MySurveysPage(),
-              ),
-            );
-          },
-          iconColor: colorScheme.primary,
-        ),
-      PersonalAction(
-        icon: Icons.article_rounded,
-        title: 'My Posts',
-        subtitle: 'View your created posts',
-        onTap: _onOpenPostsClick,
-        iconColor: colorScheme.primary,
-      ),
-      PersonalAction(
-        icon: Icons.style_rounded,
-        title: l10n.managePostTagsMenuTitle,
-        subtitle: l10n.managePostTagsMenuSubtitle,
-        onTap: _openManagePostTagsClick,
-        iconColor: colorScheme.primary,
-      ),
-      PersonalAction(
-        icon: Icons.account_circle_outlined,
-        title: 'Profile Picture',
-        subtitle: 'Update your photo URL',
-        onTap: _onUserProfileClick,
-        iconColor: colorScheme.primary,
-      ),
-      ...shareAndGuide,
-    ]);
-
-    return actions;
-  }
-
-  List<PersonalAction> _peopleAndTeamsActions(
-      AppContext appContext, ColorScheme colorScheme) {
-    final l10n = AppLocalizations.of(context)!;
-    final actions = <PersonalAction>[];
-
-    if (!appContext.isCurrentUserGuest) {
-      actions.add(
-        PersonalAction(
-          icon: Icons.people_rounded,
-          title: l10n.volunteersMenuTitle,
-          subtitle: l10n.volunteersMenuSubtitle,
-          onTap: () => AppLinks.openPersonalPeople(context),
-          iconColor: colorScheme.secondary,
-        ),
-      );
-      actions.add(
-        PersonalAction(
-          icon: Icons.groups_rounded,
-          title: l10n.teamRota,
-          subtitle: l10n.teamRotaSubtitle,
-          onTap: _onOpenTeamRotaClick,
-          iconColor: colorScheme.tertiary,
-        ),
-      );
-    }
-
-    actions.add(
-      PersonalAction(
-        icon: Icons.label_rounded,
-        title: l10n.manageUserTagsMenuTitle,
-        subtitle: l10n.userTagsBrowseSubtitle,
-        onTap: _openManageUserTagsClick,
-        iconColor: colorScheme.primary,
-      ),
-    );
-
-    return actions;
-  }
-
-  VoidCallback? _enableNotificationsAction(AppContext appContext) {
-    if (appContext.isCurrentUserGuest) return null;
-    if (appContext.sharedPref.isFirstOpen ||
-        appContext.sharedPref.fcmToken.isNotEmpty) {
-      return null;
-    }
-    return () => _onEnableNotificationsClick(appContext);
-  }
-
-  // * Logic
   void _showAddToHomeScreenDialog() {
     showDialog(
       context: context,
@@ -550,30 +338,6 @@ class _PersonalHomeState extends State<PersonalHome> {
     }
   }
 
-  void _onNotificationManagerClick() {
-    AppLinks.openPersonalNotifications(context);
-  }
-
-  void _onUserProfileClick() {
-    Navigator.push(context,
-            MaterialPageRoute(builder: (_) => const EditProfilePicturePage()))
-        .then((_) {
-      if (mounted) setState(() {});
-    });
-  }
-
-  void _onOpenPostsClick() {
-    AppLinks.openPersonalPosts(context);
-  }
-
-  void _onOpenTeamRotaClick() {
-    AppLinks.openPersonalMinistrySchedule(context);
-  }
-
-  void _openShareWebAppClick() {
-    AppLinks.openPersonalShare(context);
-  }
-
   void _openViewTemplatesClick() {
     Navigator.push(
         context, MaterialPageRoute(builder: (_) => const ViewTemplatesPage()));
@@ -586,10 +350,6 @@ class _PersonalHomeState extends State<PersonalHome> {
         builder: (_) => const EditSharedMediaFoldersPage(),
       ),
     );
-  }
-
-  void _openManageUserTagsClick() {
-    AppLinks.openMinistries(context);
   }
 
   void _openManageUserLocationsClick() {
@@ -611,10 +371,6 @@ class _PersonalHomeState extends State<PersonalHome> {
     );
   }
 
-  void _openManagePostTagsClick() {
-    AppLinks.openPersonalPostTags(context);
-  }
-
   void _onRegisterAccountClick() {
     Navigator.push(
       context,
@@ -622,65 +378,9 @@ class _PersonalHomeState extends State<PersonalHome> {
         builder: (_) => const GuestRegistrationPage(),
       ),
     ).then((_) {
-      // Refresh the page in case user registered
       if (mounted) {
         setState(() {});
       }
     });
-  }
-
-  Future<void> _onEnableNotificationsClick(AppContext appContext) async {
-    final authId = AuthManager().currentAuthUID;
-    final pwa = PwaInstallService.instance;
-
-    final result = await NotificationPermissionPrompt.promptAndRegister(
-      context: context,
-      prefs: appContext.sharedPref,
-      authId: authId,
-      isGuest: appContext.isCurrentUserGuest,
-    );
-
-    appContext.analytics.logNotifPermission(granted: result.isEnabled);
-
-    if (result.isEnabled) {
-      appContext.sharedPref.setSubscribedToBelfast(true);
-
-      final webAuthId =
-          kIsWeb && !appContext.isCurrentUserGuest ? authId : null;
-      final reconcile = await NotificationSubscriptionService().reconcile(
-        prefs: appContext.sharedPref,
-        webAuthId: webAuthId,
-      );
-
-      if (!mounted) return;
-      final ok = reconcile.failed == 0;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            ok
-                ? '✓ Notifications enabled (${reconcile.succeeded} topics).'
-                : 'Token saved, but ${reconcile.failed} topic(s) failed. '
-                    'Open Push Notifications → This device to repair.',
-          ),
-          backgroundColor: ok ? Colors.green : Colors.orange.shade800,
-          duration: const Duration(seconds: 3),
-        ),
-      );
-      setState(() {});
-      return;
-    }
-
-    if (!mounted) return;
-    if (result.outcome == NotificationPromptOutcome.declined ||
-        result.outcome == NotificationPromptOutcome.blockedByPwa) {
-      return;
-    }
-
-    final hint = kIsWeb && pwa.isIosBrowser && !pwa.isInstalled
-        ? 'On iPhone/iPad, open CTRIM from the Home Screen app and try again.'
-        : 'Could not enable notifications. Check permission and try again.';
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(hint), duration: const Duration(seconds: 4)),
-    );
   }
 }

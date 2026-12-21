@@ -18,6 +18,9 @@ class PersonalSettingsSection extends StatefulWidget {
     required this.appContext,
     this.onPushNotifications,
     this.onEnableNotifications,
+    this.onProfilePicture,
+    this.onShareWebApp,
+    this.showTitle = true,
   });
 
   static const String productGuideUrl = 'https://deigoc.github.io/ctrim_app/';
@@ -33,6 +36,9 @@ class PersonalSettingsSection extends StatefulWidget {
   final AppContext appContext;
   final VoidCallback? onPushNotifications;
   final VoidCallback? onEnableNotifications;
+  final VoidCallback? onProfilePicture;
+  final VoidCallback? onShareWebApp;
+  final bool showTitle;
 
   @override
   State<PersonalSettingsSection> createState() =>
@@ -45,11 +51,13 @@ class _PersonalSettingsSectionState extends State<PersonalSettingsSection> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return PersonalActionSection(
-      title: 'Settings',
+      title: l10n.personalSettingsPageTitle,
       titleIcon: Icons.settings_outlined,
       actions: _settingsActions(context),
       layout: PersonalActionLayout.groupedList,
+      showTitle: widget.showTitle,
     );
   }
 
@@ -113,6 +121,20 @@ class _PersonalSettingsSectionState extends State<PersonalSettingsSection> {
       );
     }
 
+    if (!widget.appContext.isCurrentUserGuest &&
+        widget.onProfilePicture != null) {
+      final l10n = AppLocalizations.of(context)!;
+      actions.add(
+        PersonalAction(
+          icon: Icons.account_circle_outlined,
+          title: l10n.personalSettingsProfilePictureTitle,
+          subtitle: l10n.personalSettingsProfilePictureSubtitle,
+          onTap: widget.onProfilePicture!,
+          iconColor: colorScheme.primary,
+        ),
+      );
+    }
+
     if (widget.onPushNotifications != null) {
       actions.add(
         PersonalAction(
@@ -124,13 +146,27 @@ class _PersonalSettingsSectionState extends State<PersonalSettingsSection> {
         ),
       );
     }
-    if (widget.onEnableNotifications != null) {
+    final enableNotifications = _enableNotificationsTap();
+    if (enableNotifications != null) {
       actions.add(
         PersonalAction(
           icon: Icons.notifications_none_rounded,
           title: 'Enable Notifications',
           subtitle: 'Get updates from CTRIM',
-          onTap: widget.onEnableNotifications!,
+          onTap: enableNotifications,
+          iconColor: colorScheme.tertiary,
+        ),
+      );
+    }
+
+    if (widget.onShareWebApp != null) {
+      final l10n = AppLocalizations.of(context)!;
+      actions.add(
+        PersonalAction(
+          icon: Icons.share_rounded,
+          title: l10n.personalSettingsShareTitle,
+          subtitle: l10n.personalSettingsShareSubtitle,
+          onTap: widget.onShareWebApp!,
           iconColor: colorScheme.tertiary,
         ),
       );
@@ -175,6 +211,16 @@ class _PersonalSettingsSectionState extends State<PersonalSettingsSection> {
     }
 
     return actions;
+  }
+
+  VoidCallback? _enableNotificationsTap() {
+    if (widget.onEnableNotifications == null) return null;
+    if (widget.appContext.isCurrentUserGuest) return null;
+    if (widget.appContext.sharedPref.isFirstOpen ||
+        widget.appContext.sharedPref.fcmToken.isNotEmpty) {
+      return null;
+    }
+    return widget.onEnableNotifications;
   }
 
   void _showStartupTabDialog() {

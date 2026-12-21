@@ -45,6 +45,8 @@ void main() {
       expect(AppLinks.personalPostTagsPath, '/personal/post-tags');
       expect(AppLinks.personalPostTagPath('youth'), '/personal/post-tags/youth');
       expect(AppLinks.personalSharePath, '/personal/share');
+      expect(AppLinks.personalSettingsPath, '/personal/settings');
+      expect(AppLinks.personalSurveysPath, '/personal/surveys');
     });
 
     test('uses the public web origin', () {
@@ -201,6 +203,8 @@ void main() {
       expect(AppLinks.upPath('/personal/notifications'), '/personal');
       expect(AppLinks.upPath('/personal/post-tags'), '/personal');
       expect(AppLinks.upPath('/personal/share'), '/personal');
+      expect(AppLinks.upPath('/personal/settings'), '/personal');
+      expect(AppLinks.upPath('/personal/surveys'), '/personal');
     });
 
     test('steps a nested ministry page up to View Ministries', () {
