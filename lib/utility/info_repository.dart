@@ -7,6 +7,7 @@ import '../models/info/ctrim_info.dart';
 import '../models/info/testimonial_info.dart';
 import 'cache/directory_cache.dart';
 import 'cache/directory_load_plan.dart';
+import 'cache/hive_cache_io.dart';
 import 'cache/local_data_manager.dart';
 
 class InfoRepository {
@@ -84,10 +85,16 @@ class InfoRepository {
     bool forceRefresh = false,
   }) async {
     final String sectionKey = LocalDataManager.churchPagesSectionKey(churchId);
-    final List<ChurchPage> cachedRecords =
-        await _localDataManager.readChurchPages(churchId);
-    final int localLastUpdate =
-        await _localDataManager.readInfoCollectionLastUpdate(sectionKey);
+    final List<ChurchPage> cachedRecords = await HiveCacheIo.readOr(
+      () => _localDataManager.readChurchPages(churchId),
+      <ChurchPage>[],
+      label: 'InfoRepository: church pages cache read failed',
+    );
+    final int localLastUpdate = await HiveCacheIo.readOr(
+      () => _localDataManager.readInfoCollectionLastUpdate(sectionKey),
+      0,
+      label: 'InfoRepository: church pages lastUpdate cache read failed',
+    );
     final plan = planDirectoryLoad(
       forceRefresh: forceRefresh,
       hasCachedRecords: cachedRecords.isNotEmpty || localLastUpdate > 0,
@@ -112,7 +119,13 @@ class InfoRepository {
     if (!forceRefresh) {
       await _coordinator.revalidateChurchPages(churchId);
       if (_coordinator.isPagesChecked(churchId)) {
-        return sort(await _localDataManager.readChurchPages(churchId));
+        return sort(
+          await HiveCacheIo.readOr(
+            () => _localDataManager.readChurchPages(churchId),
+            cachedRecords,
+            label: 'InfoRepository: church pages cache reread failed',
+          ),
+        );
       }
     }
 
@@ -123,10 +136,6 @@ class InfoRepository {
       if (cachedRecords.isNotEmpty) return sort(cachedRecords);
       rethrow;
     }
-    await _localDataManager.clearChurchPages(churchId);
-    for (final record in remoteRecords) {
-      await _localDataManager.writeChurchPageData(record);
-    }
     var stamp = 0;
     try {
       stamp = await _churchPageDBManager.fetchLastUpdate(churchId);
@@ -134,8 +143,19 @@ class InfoRepository {
       stamp = 0;
     }
     if (stamp <= 0) stamp = DateTime.now().millisecondsSinceEpoch;
-    await _localDataManager.writeInfoCollectionLastUpdate(sectionKey, stamp);
-    _coordinator.markPagesChecked(churchId);
+    final wrote = await HiveCacheIo.writeBestEffort(
+      () async {
+        await _localDataManager.clearChurchPages(churchId);
+        for (final record in remoteRecords) {
+          await _localDataManager.writeChurchPageData(record);
+        }
+        await _localDataManager.writeInfoCollectionLastUpdate(sectionKey, stamp);
+      },
+      label: 'InfoRepository: church pages cache write failed',
+    );
+    if (wrote) {
+      _coordinator.markPagesChecked(churchId);
+    }
     _coordinator.notifyInfoChanged();
     return sort(remoteRecords);
   }
@@ -262,9 +282,16 @@ class InfoRepository {
     required Future<int> Function() fetchRemoteLastUpdate,
     required List<T> Function(List<T>) sortRecords,
   }) async {
-    final List<T> cachedRecords = await readLocal();
-    final int localLastUpdate =
-        await _localDataManager.readInfoCollectionLastUpdate(sectionKey);
+    final List<T> cachedRecords = await HiveCacheIo.readOr(
+      readLocal,
+      <T>[],
+      label: 'InfoRepository: $sectionKey cache read failed',
+    );
+    final int localLastUpdate = await HiveCacheIo.readOr(
+      () => _localDataManager.readInfoCollectionLastUpdate(sectionKey),
+      0,
+      label: 'InfoRepository: $sectionKey lastUpdate cache read failed',
+    );
     final plan = planDirectoryLoad(
       forceRefresh: forceRefresh,
       hasCachedRecords: cachedRecords.isNotEmpty || localLastUpdate > 0,
@@ -282,7 +309,11 @@ class InfoRepository {
     if (!forceRefresh) {
       await _coordinator.revalidate(ignoreCooldown: true);
       if (_coordinator.isValidated(sectionKey)) {
-        final List<T> refreshed = await readLocal();
+        final List<T> refreshed = await HiveCacheIo.readOr(
+          readLocal,
+          cachedRecords,
+          label: 'InfoRepository: $sectionKey cache reread failed',
+        );
         return sortRecords(refreshed);
       }
     }
@@ -323,12 +354,19 @@ class InfoRepository {
       }
       rethrow;
     }
-    await writeLocal(remoteRecords);
     final int stamp = remoteLastUpdate > 0
         ? remoteLastUpdate
         : DateTime.now().millisecondsSinceEpoch;
-    await _localDataManager.writeInfoCollectionLastUpdate(sectionKey, stamp);
-    _coordinator.markValidated(sectionKey);
+    final wrote = await HiveCacheIo.writeBestEffort(
+      () async {
+        await writeLocal(remoteRecords);
+        await _localDataManager.writeInfoCollectionLastUpdate(sectionKey, stamp);
+      },
+      label: 'InfoRepository: $sectionKey cache write failed',
+    );
+    if (wrote) {
+      _coordinator.markValidated(sectionKey);
+    }
     _coordinator.notifyInfoChanged();
     return sortRecords(remoteRecords);
   }

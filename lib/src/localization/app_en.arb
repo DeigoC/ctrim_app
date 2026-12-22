@@ -134,7 +134,11 @@
   },
   "personalSettingsEntrySubtitle": "Appearance, notifications, share, and account",
   "@personalSettingsEntrySubtitle": {
-    "description": "Personal hub subtitle for opening the Settings page"
+    "description": "Personal hub subtitle for opening the Settings page when signed in"
+  },
+  "personalSettingsEntryGuestSubtitle": "Appearance, share, Slide Deck, and legal",
+  "@personalSettingsEntryGuestSubtitle": {
+    "description": "Personal hub subtitle for opening the Settings page as a guest"
   },
   "personalSettingsProfilePictureTitle": "Profile Picture",
   "@personalSettingsProfilePictureTitle": {

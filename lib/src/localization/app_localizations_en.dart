@@ -111,6 +111,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Appearance, notifications, share, and account';
 
   @override
+  String get personalSettingsEntryGuestSubtitle =>
+      'Appearance, share, Slide Deck, and legal';
+
+  @override
   String get personalSettingsProfilePictureTitle => 'Profile Picture';
 
   @override

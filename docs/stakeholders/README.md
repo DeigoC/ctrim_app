@@ -62,7 +62,7 @@ Keep stakeholder copy non-technical. Put agent/dev handoffs in `docs/` (parent o
 
 ### Keep in sync with the app
 
-Major **user-facing** product changes should update the matching page here in the same work (steering: always-on `maintain-agent-docs` rule + skill). Skip for internal-only refactors. Map of areas → files is in `.cursor/skills/maintain-agent-docs/SKILL.md`.
+Major **user-facing** product changes should update the matching page here in the **implementation** chat that ships them (steering: always-on `maintain-agent-docs` rule + skill). Research leaves these pages on the live app; review reports stale copy. Skip for internal-only refactors. Map of areas → files is in `.cursor/skills/maintain-agent-docs/SKILL.md`.
 
 ### First-time GitHub Pages setup
 

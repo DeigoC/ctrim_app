@@ -4,6 +4,7 @@ import '../firebase/db_managers/event_db_manager.dart';
 import '../firebase/db_managers/id_tracker.dart';
 import '../models/event/event_head.dart';
 import 'cache/collection_cache_policy.dart';
+import 'cache/hive_cache_io.dart';
 import 'cache/local_data_manager.dart';
 
 /// Loads bulletin event heads from Hive when `id_tracker/events.lastUpdate` matches.
@@ -37,7 +38,13 @@ class EventHeadsRepository {
       rethrow;
     }
 
-    final localLastUpdate = await _localDataManager.readCollectionLastUpdate('events');
+    var localLastUpdate = 0;
+    try {
+      localLastUpdate =
+          await _localDataManager.readCollectionLastUpdate('events');
+    } catch (e) {
+      debugPrint('EventHeadsRepository: local lastUpdate read failed: $e');
+    }
     if (shouldUseLocalCollectionCache(
       forceRefresh: forceRefresh,
       hasCachedRecords: cached.isNotEmpty,
@@ -58,7 +65,10 @@ class EventHeadsRepository {
           lastUpdate = DateTime.now().millisecondsSinceEpoch;
         }
       }
-      await persistEventHeadsLocalCache(heads, lastUpdate: lastUpdate);
+      await HiveCacheIo.writeBestEffort(
+        () => persistEventHeadsLocalCache(heads, lastUpdate: lastUpdate),
+        label: 'EventHeadsRepository: local cache write failed',
+      );
       return heads;
     } catch (e) {
       debugPrint('EventHeadsRepository: remote fetch failed: $e');
@@ -70,18 +80,23 @@ class EventHeadsRepository {
   }
 
   Future<List<EventHead>> _readCachedHeads() async {
-    final maps = await _localDataManager.readEventHeads();
-    final heads = <EventHead>[];
-    for (final map in maps) {
-      try {
-        final id = (map['id'] ?? map['ID'] ?? '').toString();
-        if (id.isEmpty) continue;
-        heads.add(EventHead.fromMap(id, map));
-      } catch (e) {
-        debugPrint('EventHeadsRepository: skipping cached head: $e');
+    try {
+      final maps = await _localDataManager.readEventHeads();
+      final heads = <EventHead>[];
+      for (final map in maps) {
+        try {
+          final id = (map['id'] ?? map['ID'] ?? '').toString();
+          if (id.isEmpty) continue;
+          heads.add(EventHead.fromMap(id, map));
+        } catch (e) {
+          debugPrint('EventHeadsRepository: skipping cached head: $e');
+        }
       }
+      return heads;
+    } catch (e) {
+      debugPrint('EventHeadsRepository: local heads cache read failed: $e');
+      return <EventHead>[];
     }
-    return heads;
   }
 }
 

@@ -12,8 +12,10 @@
         "localhost",
         "--web-port",
         "7357",
-        "--dart-define=DRIVE_UPLOAD_URL=",
-        "--dart-define=DRIVE_UPLOAD_SECRET="
+        // Paste the Apps Script web app URL after the =. It must end in /exec.
+        "--dart-define=DRIVE_UPLOAD_URL=https://script.google.com/macros/s/AKfycbyJkEpkw-OYW8EXLlp7bBvLzOVQG8z4qPgPUIsOxjHQmgbNRXaHE-3a9c93JCqRgFew/exec",
+        // Paste the same UPLOAD_SECRET from Apps Script Script properties.
+        "--dart-define=DRIVE_UPLOAD_SECRET=ctrim-drive-8f3k2m9q7w4n6p1r5t"
       ],
       "cwd": "${workspaceFolder}"
     },
@@ -28,8 +30,10 @@
         "localhost",
         "--web-port",
         "7357",
-        "--dart-define=DRIVE_UPLOAD_URL=",
-        "--dart-define=DRIVE_UPLOAD_SECRET="
+        // Paste the Apps Script web app URL after the =. It must end in /exec.
+        "--dart-define=DRIVE_UPLOAD_URL=https://script.google.com/macros/s/AKfycbyJkEpkw-OYW8EXLlp7bBvLzOVQG8z4qPgPUIsOxjHQmgbNRXaHE-3a9c93JCqRgFew/exec",
+        // Paste the same UPLOAD_SECRET from Apps Script Script properties.
+        "--dart-define=DRIVE_UPLOAD_SECRET=ctrim-drive-8f3k2m9q7w4n6p1r5t"
       ],
       "cwd": "${workspaceFolder}"
     }

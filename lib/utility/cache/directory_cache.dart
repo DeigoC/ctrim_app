@@ -9,9 +9,14 @@ import '../../firebase/db_managers/info_db_manager.dart';
 import '../../firebase/db_managers/post_tag_db_manager.dart';
 import '../../firebase/db_managers/user_location_db_manager.dart';
 import '../../firebase/db_managers/user_tag_db_manager.dart';
+import '../../models/cell_group.dart';
+import '../../models/post_tag.dart';
+import '../../models/user_location.dart';
+import '../../models/user_tag.dart';
 import '../app_context.dart';
 import 'collection_cache_policy.dart';
 import 'directory_catalog_store.dart';
+import 'hive_cache_io.dart';
 import 'local_data_manager.dart';
 import 'refresh_cooldown.dart';
 
@@ -104,10 +109,26 @@ class DirectoryCacheCoordinator extends ChangeNotifier {
   /// background; false means cold / empty Hive (await network).
   Future<bool> hydrateCatalogs(final AppContext app) async {
     _app = app;
-    final postTagsFuture = _store.readPostTags();
-    final locationsFuture = _store.readUserLocations();
-    final userTagsFuture = _store.readUserTags();
-    final groupsFuture = _store.readCellGroups();
+    final postTagsFuture = HiveCacheIo.readOr(
+      _store.readPostTags,
+      <PostTag>[],
+      label: 'DirectoryCache: post tags cache read failed',
+    );
+    final locationsFuture = HiveCacheIo.readOr(
+      _store.readUserLocations,
+      <UserLocation>[],
+      label: 'DirectoryCache: locations cache read failed',
+    );
+    final userTagsFuture = HiveCacheIo.readOr(
+      _store.readUserTags,
+      <UserTag>[],
+      label: 'DirectoryCache: user tags cache read failed',
+    );
+    final groupsFuture = HiveCacheIo.readOr(
+      _store.readCellGroups,
+      <CellGroup>[],
+      label: 'DirectoryCache: cell groups cache read failed',
+    );
     final postTags = await postTagsFuture;
     final locations = await locationsFuture;
     final userTags = await userTagsFuture;
@@ -241,7 +262,11 @@ class DirectoryCacheCoordinator extends ChangeNotifier {
           field: IDTrackerDBManager.postTagsField,
           remote: watermarks.valueOf(IDTrackerDBManager.postTagsField),
           hasSnapshot: () async {
-            final rows = await _store.readPostTags();
+            final rows = await HiveCacheIo.readOr(
+              _store.readPostTags,
+              <PostTag>[],
+              label: 'DirectoryCache: post tags snapshot read failed',
+            );
             return rows.isNotEmpty;
           },
           download: () => _downloadPostTags(app),
@@ -253,7 +278,11 @@ class DirectoryCacheCoordinator extends ChangeNotifier {
           field: IDTrackerDBManager.userLocationsField,
           remote: watermarks.valueOf(IDTrackerDBManager.userLocationsField),
           hasSnapshot: () async {
-            final rows = await _store.readUserLocations();
+            final rows = await HiveCacheIo.readOr(
+              _store.readUserLocations,
+              <UserLocation>[],
+              label: 'DirectoryCache: locations snapshot read failed',
+            );
             return rows.isNotEmpty;
           },
           download: () => _downloadLocations(app),
@@ -265,7 +294,11 @@ class DirectoryCacheCoordinator extends ChangeNotifier {
           field: IDTrackerDBManager.userTagsField,
           remote: watermarks.valueOf(IDTrackerDBManager.userTagsField),
           hasSnapshot: () async {
-            final rows = await _store.readUserTags();
+            final rows = await HiveCacheIo.readOr(
+              _store.readUserTags,
+              <UserTag>[],
+              label: 'DirectoryCache: user tags snapshot read failed',
+            );
             return rows.isNotEmpty;
           },
           download: () => _downloadUserTags(app),
@@ -277,7 +310,11 @@ class DirectoryCacheCoordinator extends ChangeNotifier {
           field: IDTrackerDBManager.cellGroupsField,
           remote: watermarks.valueOf(IDTrackerDBManager.cellGroupsField),
           hasSnapshot: () async {
-            final rows = await _store.readCellGroups();
+            final rows = await HiveCacheIo.readOr(
+              _store.readCellGroups,
+              <CellGroup>[],
+              label: 'DirectoryCache: cell groups snapshot read failed',
+            );
             return rows.isNotEmpty;
           },
           download: () => _downloadCellGroups(app),
@@ -300,7 +337,11 @@ class DirectoryCacheCoordinator extends ChangeNotifier {
     required Future<bool> Function() hasSnapshot,
     required Future<void> Function() download,
   }) async {
-    final local = await _local.readCollectionLastUpdate(field);
+    final local = await HiveCacheIo.readOr(
+      () => _local.readCollectionLastUpdate(field),
+      0,
+      label: 'DirectoryCache: $field lastUpdate cache read failed',
+    );
     final hasCache = await hasSnapshot() || local > 0;
     if (shouldUseLocalCollectionCache(
       forceRefresh: false,
@@ -336,7 +377,11 @@ class DirectoryCacheCoordinator extends ChangeNotifier {
 
   /// Returns true when Hive was replaced.
   Future<bool> _refreshInfo(final String field, final int remote) async {
-    final local = await _local.readCollectionLastUpdate(field);
+    final local = await HiveCacheIo.readOr(
+      () => _local.readCollectionLastUpdate(field),
+      0,
+      label: 'DirectoryCache: $field lastUpdate cache read failed',
+    );
     final hasCache = await _infoHasRows(field) || local > 0;
     if (shouldUseLocalCollectionCache(
       forceRefresh: false,
@@ -347,9 +392,11 @@ class DirectoryCacheCoordinator extends ChangeNotifier {
       _validated.add(field);
       return false;
     }
-    await _downloadInfo(field);
-    _validated.add(field);
-    return true;
+    final wrote = await _downloadInfo(field);
+    if (wrote) {
+      _validated.add(field);
+    }
+    return wrote;
   }
 
   Future<int> _legacyInfoStamp(final String field) {
@@ -366,37 +413,67 @@ class DirectoryCacheCoordinator extends ChangeNotifier {
   Future<bool> _infoHasRows(final String field) async {
     switch (field) {
       case IDTrackerDBManager.testimonialsField:
-        return (await _local.readAllTestimonialInfo()).isNotEmpty;
+        return (await HiveCacheIo.readOr(
+          _local.readAllTestimonialInfo,
+          const [],
+          label: 'DirectoryCache: testimonials cache read failed',
+        ))
+            .isNotEmpty;
       case IDTrackerDBManager.ctrimInfoField:
-        return (await _local.readAllCtrimInfo()).isNotEmpty;
+        return (await HiveCacheIo.readOr(
+          _local.readAllCtrimInfo,
+          const [],
+          label: 'DirectoryCache: ctrim info cache read failed',
+        ))
+            .isNotEmpty;
       default:
-        return (await _local.readAllChurchInfo()).isNotEmpty;
+        return (await HiveCacheIo.readOr(
+          _local.readAllChurchInfo,
+          const [],
+          label: 'DirectoryCache: churches cache read failed',
+        ))
+            .isNotEmpty;
     }
   }
 
-  Future<void> _downloadInfo(final String field) async {
+  Future<bool> _downloadInfo(final String field) async {
     switch (field) {
       case IDTrackerDBManager.testimonialsField:
         final records = await _testimonials.fetchAll();
-        await _local.clearTestimonialInfo();
-        for (final record in records) {
-          await _local.writeTestimonialInfoData(record);
-        }
-        await _writeStamp(field, await _testimonials.fetchLastUpdate());
+        return HiveCacheIo.writeBestEffort(
+          () async {
+            await _local.clearTestimonialInfo();
+            for (final record in records) {
+              await _local.writeTestimonialInfoData(record);
+            }
+            await _writeStamp(field, await _testimonials.fetchLastUpdate());
+          },
+          label: 'DirectoryCache: testimonials cache write failed',
+        );
       case IDTrackerDBManager.ctrimInfoField:
         final records = await _ctrimInfo.fetchAll();
-        await _local.clearCtrimInfo();
-        for (final record in records) {
-          await _local.writeCtrimInfoData(record);
-        }
-        await _writeStamp(field, await _ctrimInfo.fetchLastUpdate());
+        return HiveCacheIo.writeBestEffort(
+          () async {
+            await _local.clearCtrimInfo();
+            for (final record in records) {
+              await _local.writeCtrimInfoData(record);
+            }
+            await _writeStamp(field, await _ctrimInfo.fetchLastUpdate());
+          },
+          label: 'DirectoryCache: ctrim info cache write failed',
+        );
       default:
         final records = await _churches.fetchAll();
-        await _local.clearChurchInfo();
-        for (final record in records) {
-          await _local.writeChurchInfoData(record);
-        }
-        await _writeStamp(field, await _churches.fetchLastUpdate());
+        return HiveCacheIo.writeBestEffort(
+          () async {
+            await _local.clearChurchInfo();
+            for (final record in records) {
+              await _local.writeChurchInfoData(record);
+            }
+            await _writeStamp(field, await _churches.fetchLastUpdate());
+          },
+          label: 'DirectoryCache: churches cache write failed',
+        );
     }
   }
 
@@ -404,7 +481,10 @@ class DirectoryCacheCoordinator extends ChangeNotifier {
     final tags = await _postTags.fetchAllTags();
     final remote = (await _tracker.fetchDirectoryWatermarks())
         .valueOf(IDTrackerDBManager.postTagsField);
-    await _store.replacePostTags(tags, remoteLastUpdate: remote);
+    await HiveCacheIo.writeBestEffort(
+      () => _store.replacePostTags(tags, remoteLastUpdate: remote),
+      label: 'DirectoryCache: post tags cache write failed',
+    );
     app.setAllPostTags(tags);
   }
 
@@ -412,7 +492,10 @@ class DirectoryCacheCoordinator extends ChangeNotifier {
     final locations = await _locations.fetchAllLocations();
     final remote = (await _tracker.fetchDirectoryWatermarks())
         .valueOf(IDTrackerDBManager.userLocationsField);
-    await _store.replaceUserLocations(locations, remoteLastUpdate: remote);
+    await HiveCacheIo.writeBestEffort(
+      () => _store.replaceUserLocations(locations, remoteLastUpdate: remote),
+      label: 'DirectoryCache: locations cache write failed',
+    );
     app.setAllLocations(locations);
   }
 
@@ -420,7 +503,10 @@ class DirectoryCacheCoordinator extends ChangeNotifier {
     final tags = await _userTags.fetchAllTags();
     final remote = (await _tracker.fetchDirectoryWatermarks())
         .valueOf(IDTrackerDBManager.userTagsField);
-    await _store.replaceUserTags(tags, remoteLastUpdate: remote);
+    await HiveCacheIo.writeBestEffort(
+      () => _store.replaceUserTags(tags, remoteLastUpdate: remote),
+      label: 'DirectoryCache: user tags cache write failed',
+    );
     app.setAllTags(tags);
   }
 
@@ -428,7 +514,10 @@ class DirectoryCacheCoordinator extends ChangeNotifier {
     final groups = await _cellGroups.fetchAllGroups();
     final remote = (await _tracker.fetchDirectoryWatermarks())
         .valueOf(IDTrackerDBManager.cellGroupsField);
-    await _store.replaceCellGroups(groups, remoteLastUpdate: remote);
+    await HiveCacheIo.writeBestEffort(
+      () => _store.replaceCellGroups(groups, remoteLastUpdate: remote),
+      label: 'DirectoryCache: cell groups cache write failed',
+    );
     app.setAllCellGroups(groups);
   }
 

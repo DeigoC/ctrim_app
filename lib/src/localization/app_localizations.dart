@@ -253,11 +253,17 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get personalSettingsPageTitle;
 
-  /// Personal hub subtitle for opening the Settings page
+  /// Personal hub subtitle for opening the Settings page when signed in
   ///
   /// In en, this message translates to:
   /// **'Appearance, notifications, share, and account'**
   String get personalSettingsEntrySubtitle;
+
+  /// Personal hub subtitle for opening the Settings page as a guest
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance, share, Slide Deck, and legal'**
+  String get personalSettingsEntryGuestSubtitle;
 
   /// Settings row that opens the profile picture editor
   ///

@@ -18,7 +18,7 @@ Personal uses a warmer, calmer look than a typical form screen: soft bordered pa
 | **People & Teams** | **Who's Who**, **Ministry Schedule**, and **View Ministries**. View Ministries stays available to guests; the directory and Ministry Schedule are for signed-in people |
 | **Dashboard cards** *(signed in)* | **My Schedule** (up to three upcoming posts), **Cell Groups** (your groups and upcoming meetings in the next eight weeks), and **Ministry Schedule** (a square for each of your ministries). These sit below the shortcuts |
 | **Admin / Leader tools** | Post templates and locations — only when your role allows. Post Tags are browsed from **For You**. Ministries are edited from **People & Teams** |
-| **Settings** | One row that opens the Settings page: appearance, startup tab (signed in), **full surname for guests** (signed in), **profile picture**, **push notifications**, **Share Web App**, slide deck utils, privacy/terms, account deletion |
+| **Settings** | One row that opens the Settings page. Signed-in people see appearance, startup tab, **full surname for guests**, **profile picture**, **push notifications**, **Share Web App**, slide deck utils, privacy/terms, and account deletion. Guests see appearance, Share Web App, slide deck utils, and the legal rows |
 | **Sign out** | Leave the signed-in session |
 
 ## Guests vs signed-in
@@ -32,9 +32,9 @@ Personal uses a warmer, calmer look than a typical form screen: soft bordered pa
 | Post Tags | No | Yes |
 | Who's Who / Ministry Schedule | No | Yes (when they have a community profile) |
 | View Ministries | Yes (People & Teams) | Yes |
-| Notification preferences | Can enable notifications | Full preference page |
+| Notification preferences | Sign in first | Full preference page under Settings |
 | Product Guide | Yes (For You) — this site’s home | Yes — [For servers & leaders](servers-and-leaders.md) |
-| Donations | Yes (For You, and About on the CTRIM tab) | Yes |
+| Donations | Yes (main menu, and About on the CTRIM tab) | Yes |
 | Full surname on public pages | Sees a first name and surname initial, unless that person has chosen otherwise | Chooses this for their own name under Settings |
 | Create account / Sign in | Offered under **For You** | Profile header and account options |
 | Shared Personal links | Opening a My Schedule, Ministry Schedule, My Posts, Who's Who, notifications, Post Tags, or Your surveys link asks guests to sign in; members open the page. **Share Web App** and **Settings** work for everyone | Same links work while signed in |

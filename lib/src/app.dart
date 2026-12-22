@@ -1,8 +1,12 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:go_router/go_router.dart';
 
+import '../utility/cache/local_data_manager.dart';
 import '../utility/responsive_layout.dart';
 import '../utility/startup_load.dart';
 import '../widgets/startup_screen.dart';
@@ -27,10 +31,37 @@ class MyApp extends StatefulWidget {
   State<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends State<MyApp> {
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   late final GoRouter _router = createAppRouter(
     preferredHomeTab: widget.preferredHomeTab,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_recoverHiveAfterForeground());
+    }
+  }
+
+  Future<void> _recoverHiveAfterForeground() async {
+    try {
+      await LocalDataManager.recoverAfterForeground();
+    } catch (e) {
+      debugPrint('Hive recover after foreground failed: $e');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

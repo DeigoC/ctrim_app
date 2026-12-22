@@ -5,6 +5,7 @@ import '../firebase/db_managers/id_tracker.dart';
 import '../firebase/db_managers/user_db_manager.dart';
 import '../models/user.dart';
 import 'cache/collection_cache_policy.dart';
+import 'cache/hive_cache_io.dart';
 import 'cache/local_data_manager.dart';
 import 'cache/persist_users_local_cache.dart';
 import 'cache/users_local_cache.dart';
@@ -60,8 +61,13 @@ class UsersRepository {
       rethrow;
     }
 
-    final localLastUpdate =
-        await _localDataManager.readCollectionLastUpdate('users');
+    var localLastUpdate = 0;
+    try {
+      localLastUpdate =
+          await _localDataManager.readCollectionLastUpdate('users');
+    } catch (e) {
+      debugPrint('UsersRepository: local lastUpdate read failed: $e');
+    }
     if (shouldUseLocalCollectionCache(
       forceRefresh: forceRefresh,
       hasCachedRecords: cached.users.isNotEmpty,
@@ -85,7 +91,10 @@ class UsersRepository {
           lastUpdate = DateTime.now().millisecondsSinceEpoch;
         }
       }
-      await persistUsersLocalCache(allUsers, lastUpdate: lastUpdate);
+      await HiveCacheIo.writeBestEffort(
+        () => persistUsersLocalCache(allUsers, lastUpdate: lastUpdate),
+        label: 'UsersRepository: local cache write failed',
+      );
       return UsersLoadResult(users: allUsers, fromCache: false);
     } catch (e) {
       debugPrint('UsersRepository: remote fetch failed: $e');
@@ -97,21 +106,26 @@ class UsersRepository {
   }
 
   Future<({List<User> users, String appVersion})> _readCachedUsers() async {
-    final usersData = await _localDataManager.readUsers();
-    if (usersData.isEmpty) {
+    try {
+      final usersData = await _localDataManager.readUsers();
+      if (usersData.isEmpty) {
+        return (users: <User>[], appVersion: '');
+      }
+      final header = usersData.first.split('-');
+      if (header.length != 2) {
+        return (users: <User>[], appVersion: '');
+      }
+      final decoded = UsersLocalCache.decodeBody(usersData.sublist(1));
+      if (decoded == null) {
+        debugPrint(
+          'UsersRepository: discarding local users cache (unreadable or scrambled)',
+        );
+        return (users: <User>[], appVersion: header[1]);
+      }
+      return (users: decoded, appVersion: header[1]);
+    } catch (e) {
+      debugPrint('UsersRepository: local users cache read failed: $e');
       return (users: <User>[], appVersion: '');
     }
-    final header = usersData.first.split('-');
-    if (header.length != 2) {
-      return (users: <User>[], appVersion: '');
-    }
-    final decoded = UsersLocalCache.decodeBody(usersData.sublist(1));
-    if (decoded == null) {
-      debugPrint(
-        'UsersRepository: discarding local users cache (unreadable or scrambled)',
-      );
-      return (users: <User>[], appVersion: header[1]);
-    }
-    return (users: decoded, appVersion: header[1]);
   }
 }
