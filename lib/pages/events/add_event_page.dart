@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../firebase/db_managers/event_db_manager.dart';
@@ -9,6 +10,7 @@ import '../../firebase/db_managers/user_db_manager.dart';
 import '../../firebase/functions_manager.dart';
 import '../../models/event/event_head.dart';
 import '../../utility/app_context.dart';
+import '../../utility/app_links.dart';
 import '../../utility/notifications/broadcast_audience.dart';
 import '../../utility/dialog_manager.dart';
 import '../../utility/event_context.dart';
@@ -18,6 +20,7 @@ import '../../utility/post_draft_review.dart';
 import '../../utility/post_title_attendees.dart';
 import '../../utility/responsive_layout.dart';
 import '../../widgets/common/action_sheet.dart';
+import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../widgets/posts/add_header_meta_tab_body.dart';
 import '../../widgets/posts/post_save_review_sheet.dart';
 import '../../widgets/posts/view_all_programs.dart';
@@ -35,9 +38,9 @@ class AddEventPage extends StatefulWidget {
   });
   final EventContext eventContext;
 
-  /// Also closes the route under this page after a successful save.
-  /// The template picker relies on that. A direct open, such as Add meeting
-  /// on a cell group, sets this false so the group page stays open.
+  /// Also closes the route under this page after a successful save when the
+  /// new post is opened by popping. Permalink create sets this false and
+  /// opens `/post/:id` instead.
   final bool popParentRouteOnSave;
 
   @override
@@ -58,6 +61,7 @@ class _AddEventPageState extends State<AddEventPage>
 
   bool _canSave = false;
   bool _allowPop = false;
+  String? _createdPostId;
 
   void _popRouteAfterAllowing() {
     setState(() => _allowPop = true);
@@ -133,6 +137,10 @@ class _AddEventPageState extends State<AddEventPage>
 
     return [
       SliverAppBar(
+        leading: PermalinkAppBarLeading.homeOrNull(
+          context,
+          onLeave: _confirmLeaveToHome,
+        ),
         expandedHeight: MediaQuery.of(context).size.height * 0.33,
         flexibleSpace: FlexibleSpaceBar(background: _buildAppBarBackground()),
         actions: [
@@ -263,10 +271,20 @@ class _AddEventPageState extends State<AddEventPage>
       action: (onProgress) => _savePost(onProgress),
     );
     if (!mounted || !saved) return;
+    final createdId = _createdPostId;
+    if (createdId != null && GoRouter.maybeOf(context) != null) {
+      AppLinks.openCreatedPost(context, createdId);
+      return;
+    }
     Navigator.of(context).pop();
     if (widget.popParentRouteOnSave) {
       Navigator.of(context).pop();
     }
+  }
+
+  Future<bool> _confirmLeaveToHome() async {
+    if (_allowPop) return true;
+    return _onWillPop();
   }
 
   Future<bool> _confirmSave(String title) async {
@@ -305,6 +323,7 @@ class _AddEventPageState extends State<AddEventPage>
             uid: _appContext.currentUser.id,
             location: widget.eventContext.head.location)
         .then((newID) async {
+      _createdPostId = newID;
       _updateParentMetadata(newID);
       final newHead = await _headDBManager.fetchHead(newID);
       _appContext.addNewPostHead(newHead);

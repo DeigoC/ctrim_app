@@ -7,6 +7,58 @@ void main() {
       expect(AppLinks.postPath('post-42'), '/post/post-42');
       expect(AppLinks.postPath('a b'), '/post/a%20b');
     });
+
+    test('builds the edit path next to the view permalink', () {
+      expect(AppLinks.postEditPath('post-42'), '/post/post-42/edit');
+      expect(AppLinks.postEditPath('a b'), '/post/a%20b/edit');
+      expect(
+        AppLinks.postEditUrl('post-42'),
+        'https://ctrim.org/post/post-42/edit',
+      );
+    });
+  });
+
+  group('AppLinks create-post paths', () {
+    test('builds a template create path and optional seeds', () {
+      expect(
+        AppLinks.newPostPath(templateId: 'sunday'),
+        '/posts/new?template=sunday',
+      );
+      expect(
+        AppLinks.newPostPath(templateId: 'a b'),
+        '/posts/new?template=a+b',
+      );
+      expect(
+        AppLinks.newPostPath(
+          templateId: 'sunday',
+          cellGroupId: 'cg-1',
+          parentId: 'parent-1',
+        ),
+        '/posts/new?template=sunday&cellGroup=cg-1&parent=parent-1',
+      );
+    });
+
+    test('builds a cell-group meeting create path', () {
+      expect(
+        AppLinks.newCellGroupMeetingPath('cg-1'),
+        '/cell-groups/cg-1/meetings/new',
+      );
+      expect(
+        AppLinks.newCellGroupMeetingPath('a b'),
+        '/cell-groups/a%20b/meetings/new',
+      );
+    });
+
+    test('uses the public web origin for create links', () {
+      expect(
+        AppLinks.newPostUrl(templateId: 'sunday'),
+        'https://ctrim.org/posts/new?template=sunday',
+      );
+      expect(
+        AppLinks.newCellGroupMeetingUrl('cg-1'),
+        'https://ctrim.org/cell-groups/cg-1/meetings/new',
+      );
+    });
   });
 
   group('AppLinks paths', () {
@@ -43,7 +95,8 @@ void main() {
       expect(AppLinks.personalPeoplePath, '/personal/people');
       expect(AppLinks.personalNotificationsPath, '/personal/notifications');
       expect(AppLinks.personalPostTagsPath, '/personal/post-tags');
-      expect(AppLinks.personalPostTagPath('youth'), '/personal/post-tags/youth');
+      expect(
+          AppLinks.personalPostTagPath('youth'), '/personal/post-tags/youth');
       expect(AppLinks.personalSharePath, '/personal/share');
       expect(AppLinks.personalSettingsPath, '/personal/settings');
       expect(AppLinks.personalSurveysPath, '/personal/surveys');
@@ -157,6 +210,12 @@ void main() {
       );
       expect(AppLinks.homeTabIndexForPath('/cell-groups/cg-1'), isNull);
       expect(AppLinks.homeTabIndexForPath('/post/post-42'), isNull);
+      expect(AppLinks.homeTabIndexForPath('/post/post-42/edit'), isNull);
+      expect(AppLinks.homeTabIndexForPath('/posts/new'), isNull);
+      expect(
+        AppLinks.homeTabIndexForPath('/cell-groups/cg-1/meetings/new'),
+        isNull,
+      );
       expect(AppLinks.homeTabIndexForPath('/'), isNull);
     });
 
@@ -189,7 +248,19 @@ void main() {
 
     test('steps a root permalink up to its section', () {
       expect(AppLinks.upPath('/post/post-42'), '/bulletin');
+      expect(AppLinks.upPath('/post/post-42/edit'), '/post/post-42');
+      expect(AppLinks.upPath('/post/a%20b/edit'), '/post/a%20b');
+      expect(AppLinks.upPath('/posts/new'), '/bulletin');
+      expect(AppLinks.upPath('/posts/new?template=sunday'), '/bulletin');
       expect(AppLinks.upPath('/cell-groups/cg-1'), '/cell-groups');
+      expect(
+        AppLinks.upPath('/cell-groups/cg-1/meetings/new'),
+        '/cell-groups/cg-1',
+      );
+      expect(
+        AppLinks.upPath('/cell-groups/a%20b/meetings/new'),
+        '/cell-groups/a%20b',
+      );
       expect(AppLinks.upPath('/churches/belfast'), '/ctrim');
       expect(AppLinks.upPath('/info/core_values'), '/ctrim');
       expect(AppLinks.upPath('/testimonials/t-1'), '/ctrim');

@@ -4,15 +4,14 @@ import 'package:provider/provider.dart';
 import '../../firebase/auth_manager.dart';
 import '../../firebase/db_managers/cell_group_db_manager.dart';
 import '../../firebase/db_managers/event_db_manager.dart';
-import '../../firebase/db_managers/post_template_db_manager.dart';
 import '../../firebase/db_managers/user_db_manager.dart';
 import '../../models/cell_group.dart';
 import '../../models/cell_group_roster.dart';
 import '../../models/event/event_head.dart';
-import '../../models/post_template.dart';
 import '../../models/user.dart';
 import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
+import '../../utility/app_links.dart';
 import '../../utility/cell_group_meeting_setup.dart';
 import '../../utility/dialog_manager.dart';
 import '../../utility/gallery_viewer.dart';
@@ -25,13 +24,13 @@ import '../../utility/user_activity_recorder.dart';
 import '../../utility/cell_group_roster_cache.dart';
 import '../../widgets/cell_groups/cell_group_activity_panel.dart';
 import '../../widgets/maps/area_map.dart';
+import '../../widgets/common/copy_permalink_button.dart';
 import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../widgets/media/cached_image_widget.dart';
 import '../../widgets/posts/post_head.dart';
 import '../../widgets/responsive_content.dart';
 import '../../widgets/user_avatar.dart';
-import '../events/post_templates/start_post_from_template.dart';
 import '../personal/select_users_page.dart';
 import '../view_gallery_page.dart';
 import 'cell_group_surveys_page.dart';
@@ -491,59 +490,25 @@ class _CellGroupDetailPageState extends State<CellGroupDetailPage> {
     final templateId = group.meetingTemplateId;
     if (parentId == null || templateId == null) return;
 
+    // Page load already checked the parent. The create route re-fetches
+    // parent and template, so this click only opens that URL.
+    final knownIssue = _meetingParentIssue;
+    if (knownIssue != null) {
+      await DialogManager.showAlertDialog(
+        context: context,
+        title: l10n.cellGroupsMeetingParentInvalidTitle,
+        content: knownIssue == CellGroupMeetingParentIssue.notPeriodParent
+            ? l10n.cellGroupsMeetingParentNotPeriod
+            : l10n.cellGroupsMeetingParentMissing,
+        isError: true,
+      );
+      return;
+    }
+
     setState(() => _addingMeeting = true);
     try {
-      EventHead? head;
-      PostTemplate? template;
-      final checked = await DialogManager.runWithProgressDialog(
-        context: context,
-        title: l10n.cellGroupsAddMeetingChecking,
-        action: () async {
-          head = await EventHeadDBManager().fetchHeadIfExists(parentId);
-          template = await PostTemplateDBManager().fetchTemplate(templateId);
-        },
-      );
-      if (!mounted || !checked) return;
-
-      final issue = CellGroupMeetingSetup.parentIssue(
-        exists: head != null,
-        isPeriodParent: head?.isPeriodParent ?? false,
-      );
-      setState(() {
-        _meetingParentIssue = issue;
-        _meetingParentLookupFailed = false;
-        _meetingParentTitle = issue == null ? head!.title : null;
-      });
-      if (issue != null) {
-        await DialogManager.showAlertDialog(
-          context: context,
-          title: l10n.cellGroupsMeetingParentInvalidTitle,
-          content: issue == CellGroupMeetingParentIssue.notPeriodParent
-              ? l10n.cellGroupsMeetingParentNotPeriod
-              : l10n.cellGroupsMeetingParentMissing,
-          isError: true,
-        );
-        return;
-      }
-      if (!mounted) return;
-      final resolvedTemplate = template;
-      if (resolvedTemplate == null) {
-        await DialogManager.showAlertDialog(
-          context: context,
-          title: l10n.cellGroupsMeetingTemplateInvalidTitle,
-          content: l10n.cellGroupsMeetingTemplateMissing,
-          isError: true,
-        );
-        return;
-      }
-      final opened = await startPostFromTemplate(
-        context: context,
-        template: resolvedTemplate,
-        parentID: parentId,
-        ensureCellGroupIDs: [group.id],
-        popParentRouteOnSave: false,
-      );
-      if (opened && mounted) await _refreshMeetingTrail(group.id);
+      await AppLinks.openNewCellGroupMeeting(context, id: group.id);
+      if (mounted) await _refreshMeetingTrail(group.id);
     } finally {
       if (mounted) setState(() => _addingMeeting = false);
     }
@@ -587,12 +552,17 @@ class _CellGroupDetailPageState extends State<CellGroupDetailPage> {
                     ?.copyWith(fontWeight: FontWeight.w600),
               ),
             ),
-            if (canAddMeeting)
+            if (canAddMeeting) ...[
+              CopyPermalinkButton(
+                url: AppLinks.newCellGroupMeetingUrl(group.id),
+                iconOnly: true,
+              ),
               TextButton.icon(
                 onPressed: _addingMeeting ? null : () => _addMeeting(group),
                 icon: const Icon(Icons.add, size: 18),
                 label: Text(l10n.cellGroupsAddMeeting),
               ),
+            ],
           ],
         ),
         if (canSetupMeetings)

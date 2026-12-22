@@ -3,18 +3,19 @@ import 'package:intl/intl.dart';
 
 import '../../../models/post_template.dart';
 import '../../../utility/app_context.dart';
+import '../../../utility/app_links.dart';
+import '../../../utility/blank_post_template.dart';
 import '../../../utility/event_context.dart';
-import '../../../utility/notifications/notification_topics.dart';
 import '../../../utility/post_template_loader.dart';
 import '../../../utility/responsive_layout.dart';
 import '../../../widgets/app_search_bar.dart';
 import '../../../widgets/common/load_progress_body.dart';
 import '../../../widgets/paired_row_list.dart';
 import '../../../widgets/posts/template_category_section.dart';
+import '../../../widgets/common/copy_permalink_button.dart';
 import '../../../widgets/responsive_content.dart';
 import '../../../widgets/role_access_gate.dart';
 import '../bulk_create_posts_page.dart';
-import 'start_post_from_template.dart';
 import '../../../utility/load_error_guidance.dart';
 
 class SelectPostTemplatePage extends StatefulWidget {
@@ -96,7 +97,7 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
 
       templates.sort((a, b) => a.title.compareTo(b.title));
       if (!widget.bulkMode) {
-        templates.add(_createBlankSlate());
+        templates.add(BlankPostTemplate.create());
       }
 
       setState(() {
@@ -287,34 +288,6 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
         ),
       ),
     );
-  }
-
-  PostTemplate _createBlankSlate() {
-    final Map<String, dynamic> templateData = {
-      'Title': 'Blank Template',
-      'Description': "A clean slate. Edit to your heart's content!",
-      'HeadTitle': 'Blank Template',
-      'Body': r'[{"insert":"Hello, time to start writing!\n"}]',
-      'Location': 'Belfast',
-      'Category': PostTemplateCategory.service.firestoreValue,
-      'Topics': [NotificationTopics.locationUmbrella('Belfast')],
-      'TagIDs': <String>[],
-      'CellGroupIDs': <String>[],
-      'ExpectedAttendeeUserIDs': <String>[],
-      'Contributors': [],
-      'LeadSpeakerUID': null,
-      'AllDay': false,
-      'Online': false,
-      'Address': '',
-      'MapLink': '',
-      'StartTime': null,
-      'FinishTime': null,
-      'Media': [],
-      'HeadMedia': List<Map<String, dynamic>>.empty(),
-      'Roles': List<Map<String, dynamic>>.empty(),
-    };
-
-    return PostTemplate.fromMap(true, 'blank', templateData);
   }
 
   Widget _buildBodyWithData(final List<PostTemplate> templates) {
@@ -575,6 +548,14 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
                       ),
                     ),
                   ),
+                  if (!widget.bulkMode)
+                    CopyPermalinkButton(
+                      url: AppLinks.newPostUrl(
+                        templateId: template.id,
+                        parentId: widget.eventContext.metadata.parentID,
+                      ),
+                      iconOnly: true,
+                    ),
                 ],
               ),
             ],
@@ -764,10 +745,10 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
   }
 
   Future<void> _onAddPostTap(final PostTemplate postTemplate) async {
-    await startPostFromTemplate(
-      context: context,
-      template: postTemplate,
-      parentID: widget.eventContext.metadata.parentID,
+    await AppLinks.openNewPost(
+      context,
+      templateId: postTemplate.id,
+      parentId: widget.eventContext.metadata.parentID,
     );
   }
 }

@@ -7362,6 +7362,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This survey is not assigned to you.'**
   String get surveysNotAssigned;
+
+  /// Title when a signed-in person opens a permalink they are not allowed to use
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot open this page'**
+  String get permalinkRoleDeniedTitle;
+
+  /// Denied copy when a signed-in non-leader opens a create-post permalink
+  ///
+  /// In en, this message translates to:
+  /// **'Only leaders can create posts from this link.'**
+  String get permalinkCreatePostDenied;
+
+  /// Control that copies a create-post or edit-post permalink
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get permalinkCopyLink;
+
+  /// Snack bar after copying a create-post or edit-post permalink
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get permalinkLinkCopied;
+
+  /// Denied copy when a signed-in person who cannot edit opens a post edit permalink
+  ///
+  /// In en, this message translates to:
+  /// **'Only the author or a contributor can edit this post.'**
+  String get permalinkEditPostDenied;
+
+  /// App bar title while opening a post edit permalink
+  ///
+  /// In en, this message translates to:
+  /// **'Edit post'**
+  String get editPostPageTitle;
+
+  /// App bar title while starting a post from a template permalink
+  ///
+  /// In en, this message translates to:
+  /// **'New post'**
+  String get createPostPageTitle;
+
+  /// App bar title while starting a cell-group meeting from a permalink
+  ///
+  /// In en, this message translates to:
+  /// **'Add meeting'**
+  String get createMeetingPageTitle;
+
+  /// Progress message while a create-post permalink loads its template
+  ///
+  /// In en, this message translates to:
+  /// **'Starting the new post…'**
+  String get createPostLoading;
+
+  /// Shown when /posts/new is opened without a template query
+  ///
+  /// In en, this message translates to:
+  /// **'This link needs a template before a post can be created.'**
+  String get createPostMissingTemplate;
+
+  /// Shown when a create-post permalink names a template that does not exist
+  ///
+  /// In en, this message translates to:
+  /// **'This template could not be found.'**
+  String get createPostTemplateMissing;
+
+  /// Shown when /posts/new names a cellGroup that does not exist
+  ///
+  /// In en, this message translates to:
+  /// **'This cell group could not be found.'**
+  String get createPostCellGroupMissing;
+
+  /// Shown when /posts/new names a parent post that does not exist
+  ///
+  /// In en, this message translates to:
+  /// **'This parent post could not be found.'**
+  String get createPostParentMissing;
+
+  /// Error title when a create-post permalink fails to load
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start this post'**
+  String get createPostLoadErrorTitle;
+
+  /// Shown when a meeting permalink names a group that does not exist
+  ///
+  /// In en, this message translates to:
+  /// **'This cell group could not be found.'**
+  String get createMeetingGroupMissing;
+
+  /// Shown when a meeting permalink is opened before parent and template are set
+  ///
+  /// In en, this message translates to:
+  /// **'This group is not set up for meeting posts yet.'**
+  String get createMeetingSetupMissing;
 }
 
 class _AppLocalizationsDelegate

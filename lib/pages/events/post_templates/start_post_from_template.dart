@@ -5,24 +5,23 @@ import '../../../models/post_template.dart';
 import '../../../utility/app_context.dart';
 import '../../../utility/bulk_post_dates.dart';
 import '../../../utility/cell_group_meeting_setup.dart';
+import '../../../utility/event_context.dart';
 import '../../../utility/post_template_mapper.dart';
 import '../../../widgets/posts/expected_attendance_preset_picker.dart';
 import '../../../widgets/posts/schedule_preset_picker.dart';
-import '../add_event_page.dart';
 
-/// Date (when the template is dated), optional schedule preset, then [AddEventPage].
+/// Date (when the template is dated), optional schedule preset, then a draft
+/// [EventContext] ready for [AddEventPage].
 ///
-/// Returns true when the new-post page was opened. [parentID] is the new post's
-/// parent. [ensureCellGroupIDs] are merged onto the template's cell groups so a
-/// meeting started from a group page still appears in that group's trail.
-/// [popParentRouteOnSave] closes the route under the new-post page after save
-/// (the template picker). Direct opens pass false.
-Future<bool> startPostFromTemplate({
+/// Returns null when the leader cancels a picker. [parentID] is the new
+/// post's parent. [ensureCellGroupIDs] are merged onto the template's cell
+/// groups so a meeting started from a group page still appears in that
+/// group's trail.
+Future<EventContext?> preparePostFromTemplate({
   required BuildContext context,
   required PostTemplate template,
   String? parentID,
   Iterable<String> ensureCellGroupIDs = const [],
-  bool popParentRouteOnSave = true,
 }) async {
   final appContext = Provider.of<AppContext>(context, listen: false);
 
@@ -35,7 +34,7 @@ Future<bool> startPostFromTemplate({
       context,
       preferredDaysOfWeek: template.defaultDaysOfWeek,
     );
-    if (selectedDate == null || !context.mounted) return false;
+    if (selectedDate == null || !context.mounted) return null;
   }
 
   SchedulePreset? schedulePreset;
@@ -46,7 +45,7 @@ Future<bool> startPostFromTemplate({
       title: 'Schedule preset',
       subtitle: 'Choose the running order for this post',
     );
-    if (schedulePreset == null || !context.mounted) return false;
+    if (schedulePreset == null || !context.mounted) return null;
   }
 
   ExpectedAttendancePreset? expectedAttendancePreset;
@@ -57,7 +56,7 @@ Future<bool> startPostFromTemplate({
       title: 'Expected attendance preset',
       subtitle: 'Choose the expected-member list for this post',
     );
-    if (expectedAttendancePreset == null || !context.mounted) return false;
+    if (expectedAttendancePreset == null || !context.mounted) return null;
   }
 
   final eventContext = PostTemplateMapper.mapTemplateToEventContext(
@@ -78,16 +77,8 @@ Future<bool> startPostFromTemplate({
   if (selectedDate != null) {
     PostTemplateMapper.adjustEventProgramToDate(eventContext, selectedDate);
   }
-  if (!context.mounted) return false;
-  await Navigator.of(context).push(
-    MaterialPageRoute(
-      builder: (_) => AddEventPage(
-        eventContext: eventContext,
-        popParentRouteOnSave: popParentRouteOnSave,
-      ),
-    ),
-  );
-  return true;
+  if (!context.mounted) return null;
+  return eventContext;
 }
 
 Future<DateTime?> _selectDate(

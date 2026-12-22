@@ -12,10 +12,12 @@ import '../../models/event/lead_speaker.dart';
 import '../../models/post_template.dart';
 import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
+import '../../utility/app_links.dart';
 import '../../utility/dialog_manager.dart';
 import '../../utility/event_context.dart';
 import '../../utility/notifications/notification_topics.dart';
 import '../../utility/post_template_mapper.dart';
+import '../../utility/related_post_create_return.dart';
 import '../../widgets/media/cached_image_widget.dart';
 import '../../widgets/posts/event_log_dialog.dart';
 import '../../widgets/posts/lead_speaker_field.dart';
@@ -39,8 +41,10 @@ import 'send_broadcast_notification_page.dart';
 import 'view_meta_logs_page.dart';
 import '../../utility/load_error_guidance.dart';
 import '../../utility/responsive_layout.dart';
+import '../../widgets/common/copy_permalink_button.dart';
 import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/common/permalink_app_bar_leading.dart';
+import '../../widgets/common/permalink_role_gate.dart';
 import 'view_event_local_store.dart';
 import 'view_event_notify_helpers.dart';
 import 'view_event_remote_load.dart';
@@ -50,11 +54,16 @@ class ViewEventPage extends StatefulWidget {
     super.key,
     required this.eventHead,
     required this.analyticsSource,
+    this.editPermalink = false,
   });
   final EventHead eventHead;
 
   /// `in_app` when the route extra was an [EventHead]; otherwise `link`.
   final String analyticsSource;
+
+  /// True on `/post/:id/edit`. After load, only the author or a contributor
+  /// stays. Save returns to `/post/:id`.
+  final bool editPermalink;
 
   @override
   State<ViewEventPage> createState() => _ViewEventPageState();
@@ -78,6 +87,8 @@ class _ViewEventPageState extends State<ViewEventPage>
   ];
 
   bool _haveFetchedPost = false;
+  bool _editDenied = false;
+  bool _openedEditSheet = false;
 
   /// NestedScrollView lays its header out too late for the push flight.
   /// Keep a plain scroll view until that animation has finished.
@@ -193,6 +204,15 @@ class _ViewEventPageState extends State<ViewEventPage>
 
   @override
   Widget build(BuildContext context) {
+    if (_editDenied) {
+      final l10n = AppLocalizations.of(context)!;
+      return PermalinkRoleGate(
+        pageTitle: l10n.editPostPageTitle,
+        allow: (_) => false,
+        deniedMessage: l10n.permalinkEditPostDenied,
+        builder: (_) => const SizedBox.shrink(),
+      );
+    }
     return PopScope(
       canPop: _allowPop || !_canSaveEditing,
       onPopInvokedWithResult: (didPop, result) async {
@@ -314,6 +334,7 @@ class _ViewEventPageState extends State<ViewEventPage>
             .setMetadata(_eventContext.id, _eventContext.metadata);
         _checkToUnbookForContributor();
         setState(() => _haveFetchedPost = true);
+        _onPostReadyForEditPermalink();
         // Empty LOGS in Hive (deferred fetch failed / raced) — pull from DB.
         if (needLogs) {
           _startDeferredLogFetch();
@@ -331,6 +352,7 @@ class _ViewEventPageState extends State<ViewEventPage>
       _figureOutTabs();
       _checkToUnbookForContributor();
       setState(() => _haveFetchedPost = true);
+      _onPostReadyForEditPermalink();
       unawaited(_cachePostWhenLogsReady());
     } catch (e, stack) {
       debugPrint('Something went wrong loading the post: $e\n$stack');
@@ -443,8 +465,7 @@ class _ViewEventPageState extends State<ViewEventPage>
       ),
     ];
 
-    if (!_eventContext.isUserAuthor(_currentUID) &&
-        !_eventContext.isUserContributor(_currentUID)) {
+    if (!_canEditPost) {
       metaChildren.insert(0, _buildBookmarkButton());
     }
 
@@ -548,10 +569,7 @@ class _ViewEventPageState extends State<ViewEventPage>
     final colorScheme = theme.colorScheme;
 
     return InkWell(
-        onTap: (_eventContext.isUserAuthor(_currentUID) ||
-                _eventContext.isUserContributor(_currentUID))
-            ? _onTitleTap
-            : null,
+        onTap: _canEditPost ? _onTitleTap : null,
         child: Text(widget.eventHead.title,
             style: theme.textTheme.headlineMedium?.copyWith(
               fontWeight: FontWeight.bold,
@@ -615,8 +633,6 @@ class _ViewEventPageState extends State<ViewEventPage>
 
   List<Widget> _buildAppBarActions() {
     final l10n = AppLocalizations.of(context)!;
-    final bool canEdit = _eventContext.isUserAuthor(_currentUID) ||
-        _eventContext.isUserContributor(_currentUID);
     final colorScheme = Theme.of(context).colorScheme;
     final actions = <Widget>[
       IconButton.filledTonal(
@@ -631,10 +647,17 @@ class _ViewEventPageState extends State<ViewEventPage>
       ),
     ];
 
-    if (!canEdit) {
+    if (!_canEditPost) {
       actions.add(const SizedBox(width: 4));
       return actions;
     }
+
+    actions.add(
+      CopyPermalinkButton(
+        url: AppLinks.postEditUrl(widget.eventHead.id),
+        iconOnly: true,
+      ),
+    );
 
     if (_canSaveEditing) {
       actions.add(
@@ -655,7 +678,7 @@ class _ViewEventPageState extends State<ViewEventPage>
 
     actions.addAll([
       FilledButton.tonalIcon(
-        onPressed: _showSettings,
+        onPressed: _onEditPressed,
         icon: const Icon(Icons.edit, size: 18),
         label: const Text('Edit'),
         style: FilledButton.styleFrom(
@@ -809,7 +832,7 @@ class _ViewEventPageState extends State<ViewEventPage>
   Future<void> _updateClick() async {
     await _ensureLogsLoaded();
     if (!mounted) return;
-    showDialog(
+    await showDialog(
         context: context,
         barrierDismissible: false,
         builder: (_) => EventLogDialog(
@@ -821,6 +844,10 @@ class _ViewEventPageState extends State<ViewEventPage>
               _captureOriginalHeadState();
               setState(() {});
             }));
+    if (!mounted) return;
+    if (widget.editPermalink && !_canSaveEditing) {
+      AppLinks.returnToPost(context, widget.eventHead.id);
+    }
   }
 
   void _showShareSheet() {
@@ -834,6 +861,31 @@ class _ViewEventPageState extends State<ViewEventPage>
       eventContext: _eventContext,
       sharePositionOrigin: origin,
     );
+  }
+
+  void _onEditPressed() {
+    if (!widget.editPermalink) {
+      AppLinks.openPostEdit(
+        context,
+        id: widget.eventHead.id,
+        extra: widget.eventHead,
+      );
+      return;
+    }
+    _showSettings();
+  }
+
+  void _onPostReadyForEditPermalink() {
+    if (!widget.editPermalink) return;
+    if (!_canEditPost) {
+      setState(() => _editDenied = true);
+      return;
+    }
+    if (_openedEditSheet) return;
+    _openedEditSheet = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_editDenied) _showSettings();
+    });
   }
 
   void _showSettings() {
@@ -1083,22 +1135,25 @@ class _ViewEventPageState extends State<ViewEventPage>
                             .currentUser
                             .id,
                     parentID: parentID)))).then((_) {
-      // A later Save writes the whole metadata doc, so pick up the new child
-      // first or it would overwrite ChildrenIDs without it.
-      _syncChildrenMetadataFromAppContext();
-      setState(() {});
+      // Save opens `/post/:newId` with `context.go`, which can dispose this
+      // page. When it is still open, pick up the new child before a later
+      // Save rewrites the whole metadata doc.
+      _refreshAfterRelatedCreate();
     });
   }
 
-  void _syncChildrenMetadataFromAppContext() {
+  void _refreshAfterRelatedCreate() {
+    if (!mounted) return;
     final cached = Provider.of<AppContext>(context, listen: false)
         .getMetadata(_eventContext.id);
-    if (cached == null) return;
-    for (final childId in cached.childrenPostIDs) {
-      if (!_eventContext.metadata.childrenPostIDs.contains(childId)) {
-        _eventContext.metadata.childrenPostIDs.add(childId);
-      }
+    if (!RelatedPostCreateReturn.syncChildrenIfMounted(
+      mounted: mounted,
+      page: _eventContext.metadata,
+      cached: cached,
+    )) {
+      return;
     }
+    setState(() {});
   }
 
   void _onBulkCreateRelatedPosts() {
@@ -1117,12 +1172,16 @@ class _ViewEventPageState extends State<ViewEventPage>
                 sourcePostId: _eventContext.id,
                 sourcePostParentId: _eventContext.metadata.parentID,
                 sourcePostEventDate: _eventContext.head.eventDate))).then((_) {
-      _syncChildrenMetadataFromAppContext();
-      setState(() {});
+      _refreshAfterRelatedCreate();
     });
   }
 
   String get _topic => NotificationTopics.postTopic(_eventContext.id);
+
+  bool get _canEditPost =>
+      _haveFetchedPost &&
+      (_eventContext.isUserAuthor(_currentUID) ||
+          _eventContext.isUserContributor(_currentUID));
 
   bool get _canSaveEditing =>
       _haveFetchedPost && _eventContext.canSaveTheEditing;

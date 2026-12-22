@@ -40,6 +40,11 @@ typedef StartupBackgroundScheduler = void Function(
 );
 
 /// Counts finished opening tasks and reports a determinate bar.
+///
+/// The cover names remaining work. Phase A slices start together, so among
+/// those still running the label prefers catalogues, then the bulletin, then
+/// people. Cold people often finish first; the cover then names catalogues or
+/// the bulletin while those slices still hold the gate.
 class StartupLoadProgress {
   StartupLoadProgress({
     required this.totalSteps,
@@ -50,9 +55,23 @@ class StartupLoadProgress {
   final StartupProgressReporter _onProgress;
 
   int completedSteps = 0;
+  final Set<StartupLoadStep> _unfinished = <StartupLoadStep>{};
 
   /// Bulletin data is three steps. Stored credentials add sign-in.
   static int totalFor({required bool willSignIn}) => willSignIn ? 4 : 3;
+
+  /// Catalogues before the bulletin before people: that is the remaining-work
+  /// order when several Phase A slices are still running.
+  static const List<StartupLoadStep> _unfinishedLabelOrder = [
+    StartupLoadStep.catalogs,
+    StartupLoadStep.posts,
+    StartupLoadStep.people,
+    StartupLoadStep.signingIn,
+  ];
+
+  void startSteps(Iterable<StartupLoadStep> steps) {
+    _unfinished.addAll(steps);
+  }
 
   void report(StartupLoadStep step) {
     _onProgress(
@@ -66,13 +85,22 @@ class StartupLoadProgress {
     if (completedSteps < totalSteps) {
       completedSteps++;
     }
-    report(step);
+    _unfinished.remove(step);
+    report(slowestUnfinished() ?? step);
+  }
+
+  /// Remaining slice to name on the cover, or null when nothing is in flight.
+  StartupLoadStep? slowestUnfinished() {
+    for (final step in _unfinishedLabelOrder) {
+      if (_unfinished.contains(step)) return step;
+    }
+    return null;
   }
 }
 
 /// Loads churches/groups, the bulletin, and people together, then optional
-/// sign-in. Each slice reports when it finishes so the bar can move while the
-/// others are still running. A failed slice still counts, and the shell opens
+/// sign-in. Each slice bumps the bar when it finishes; the label names work
+/// that is still running. A failed slice still counts, and the shell opens
 /// afterwards.
 class EssentialStartupLoader {
   EssentialStartupLoader({
@@ -101,6 +129,11 @@ class EssentialStartupLoader {
       totalSteps: StartupLoadProgress.totalFor(willSignIn: willSignIn),
       onProgress: onProgress,
     );
+    progress.startSteps(const [
+      StartupLoadStep.catalogs,
+      StartupLoadStep.posts,
+      StartupLoadStep.people,
+    ]);
     progress.report(StartupLoadStep.opening);
 
     final signIn = this.signIn;
@@ -110,7 +143,8 @@ class EssentialStartupLoader {
             try {
               await signIn();
             } catch (e) {
-              debugPrint('Startup step ${StartupLoadStep.signingIn} failed: $e');
+              debugPrint(
+                  'Startup step ${StartupLoadStep.signingIn} failed: $e');
             }
           }();
 
@@ -122,6 +156,7 @@ class EssentialStartupLoader {
     onPhaseAComplete?.call();
 
     if (signInInflight != null) {
+      progress.startSteps(const [StartupLoadStep.signingIn]);
       progress.report(StartupLoadStep.signingIn);
       await signInInflight;
       progress.finishStep(StartupLoadStep.signingIn);
@@ -180,24 +215,24 @@ Future<void> loadEssentialAppData({
 
   return EssentialStartupLoader(
     loadCatalogs: () => _loadCatalogsPaintFirst(
-          app: app,
-          directories: directoryCache,
-          runBackground: runBackground,
-        ),
+      app: app,
+      directories: directoryCache,
+      runBackground: runBackground,
+    ),
     loadPosts: () => _loadPostsPaintFirst(
-          app: app,
-          heads: heads,
-          headsRepository: headsRepository,
-          runBackground: runBackground,
-        ),
+      app: app,
+      heads: heads,
+      headsRepository: headsRepository,
+      runBackground: runBackground,
+    ),
     loadPeople: () => _loadPeoplePaintFirst(
-          app: app,
-          preferences: preferences,
-          allUsers: allUsers,
-          peopleRepository: peopleRepository,
-          runBackground: runBackground,
-          peopleReady: peopleReady,
-        ),
+      app: app,
+      preferences: preferences,
+      allUsers: allUsers,
+      peopleRepository: peopleRepository,
+      runBackground: runBackground,
+      peopleReady: peopleReady,
+    ),
     signIn: willSignIn
         ? () => _signInFromStoredCredentials(
               app: app,

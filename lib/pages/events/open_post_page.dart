@@ -12,16 +12,21 @@ import '../../utility/load_error_guidance.dart';
 
 /// Resolves a post id from the route (session, extra, or fetch) then shows
 /// [ViewEventPage]. In-app opens should pass the session [EventHead] as extra
-/// so discard-on-exit still mutates the shared instance.
+/// so discard-on-exit still mutates the shared instance. [forEdit] keeps the
+/// page on `/post/:id/edit` after that load.
 class OpenPostPage extends StatefulWidget {
   const OpenPostPage({
     super.key,
     required this.postId,
     this.initialHead,
+    this.forEdit = false,
   });
 
   final String postId;
   final EventHead? initialHead;
+
+  /// When true, [ViewEventPage] stays on the edit permalink after load.
+  final bool forEdit;
 
   @override
   State<OpenPostPage> createState() => _OpenPostPageState();
@@ -106,6 +111,7 @@ class _OpenPostPageState extends State<OpenPostPage> {
       return ViewEventPage(
         eventHead: head,
         analyticsSource: openedInApp ? 'in_app' : 'link',
+        editPermalink: widget.forEdit,
       );
     }
 
@@ -126,7 +132,9 @@ class _OpenPostPageState extends State<OpenPostPage> {
     return Scaffold(
       appBar: AppBar(
         leading: PermalinkAppBarLeading.homeOrNull(context),
-        title: Text(l10n.openPostPageTitle),
+        title: Text(
+          widget.forEdit ? l10n.editPostPageTitle : l10n.openPostPageTitle,
+        ),
       ),
       body: LoadProgressBody(
         message: l10n.openPostLoading,

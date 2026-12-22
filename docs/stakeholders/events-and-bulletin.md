@@ -117,7 +117,7 @@ Changing the **date** still moves the schedule onto that day at the same times o
 
 ## What organisers can do
 
-People with **Leader** access can create posts (usually by picking a **template** first). Leaders can also register / add people they need for their work — see [People & roles](people-and-roles.md).
+People with **Leader** access can create posts (usually by picking a **template** first). Leaders can also register / add people they need for their work — see [People & roles](people-and-roles.md). A leader can copy a template’s **create link** from the template picker or from **Post Templates**, then paste it to start that same new post later. After the post is saved, the new post opens. Guests who open a create link are asked to sign in; signed-in people who are not leaders cannot use it.
 
 The **author** of a post, plus anyone listed as a **contributor** on that post, can edit it — for example:
 
@@ -128,7 +128,9 @@ The **author** of a post, plus anyone listed as a **contributor** on that post, 
 - Who is attending / who is expected (including **Fill from cell group** when the post is linked to a cell group)  
 - Related people on the post  
 - Links to **related** posts and **period parents** (term / season containers)  
-- Sending a **broadcast** notification about the post to people who opted into **All {location} updates** for that post’s location  
+- Sending a **broadcast** notification about the post to people who opted into **All {location} updates** for that post’s location
+
+The author or a contributor can **Copy link** on the open post and paste that edit link later. Guests who open an edit link are asked to sign in. Signed-in people who are not the author or a contributor cannot use it; they can still open the post itself. After a save from the edit link, the post opens for viewing.  
 
 ### Update logs & change history
 

@@ -20,7 +20,9 @@ Creating a post usually starts from a **template**, then fills in the date and d
 3. Set the **date** (and any other fields the template asks for).  
 4. Review the draft details (title, location, roles, media pool). If the date is **already in the past**, the Header tab shows **Who attended** instead of expected people — use **Select who attended** to record who was there before you save. On a cell group post, if that title is still the template’s title, saving adds those shortened names to it (for example `w/ John D., Mary S.`). Change the title first if you want to keep your own wording.  
 5. **Create** the post (or use **bulk create** if you are generating several dates from one template — see note below).  
-6. Open the new post and check it looks right on the bulletin.  
+6. The new post opens so you can check it looks right on the bulletin.
+
+Leaders can also copy a template’s create link from the picker or from **Post Templates**, and open that link later. After the post is saved, the new post opens.  
 
 !!! tip "Bulk create"
     For a recurring series, bulk create can make many dated posts from one template without sending a push for every date. Choose one or more days of the week (for example Tuesday and Thursday) and a number of weeks — up to 30 posts in one go. Cover that in a separate short guide when you have screenshots.

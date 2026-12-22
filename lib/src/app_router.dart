@@ -10,6 +10,8 @@ import '../models/info/testimonial_info.dart';
 import '../models/user.dart';
 import '../models/user_tag.dart';
 import '../pages/cell_groups/cell_group_detail_page.dart';
+import '../pages/events/create_post_permalink_page.dart';
+import '../pages/events/open_post_edit_page.dart';
 import '../pages/events/open_post_page.dart';
 import '../pages/home_page.dart';
 import '../pages/information/church_info_page.dart';
@@ -67,6 +69,15 @@ GoRouter createAppRouter({int Function()? preferredHomeTab}) {
         },
         routes: [
           GoRoute(
+            path: 'post/:id/edit',
+            builder: (context, state) {
+              final id = _routeId(state);
+              final extra = state.extra;
+              final head = extra is EventHead && extra.id == id ? extra : null;
+              return OpenPostEditPage(postId: id, initialHead: head);
+            },
+          ),
+          GoRoute(
             path: 'post/:id',
             builder: (context, state) {
               final id = _routeId(state);
@@ -76,9 +87,26 @@ GoRouter createAppRouter({int Function()? preferredHomeTab}) {
             },
           ),
           GoRoute(
+            // Sibling of `/post/:id` so `posts` is not treated as a shell tab.
+            path: 'posts/new',
+            builder: (context, state) {
+              return CreatePostPermalinkPage.forTemplate(
+                templateId: state.uri.queryParameters['template'],
+                cellGroupId: state.uri.queryParameters['cellGroup'],
+                parentId: state.uri.queryParameters['parent'],
+              );
+            },
+          ),
+          GoRoute(
             path: 'cell-groups/:id',
             builder: (context, state) =>
                 CellGroupDetailPage(groupId: _routeId(state)),
+          ),
+          GoRoute(
+            path: 'cell-groups/:id/meetings/new',
+            builder: (context, state) => CreatePostPermalinkPage.forMeeting(
+              groupId: _routeId(state),
+            ),
           ),
           GoRoute(
             path: 'churches/:id',

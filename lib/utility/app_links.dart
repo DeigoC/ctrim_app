@@ -35,8 +35,10 @@ class OpenPostTagArgs {
 /// Public permalinks and in-app navigation for shareable records.
 ///
 /// Path URLs are the shareable form. Legacy `?postId=` / `?infoPage=` query
-/// params still redirect here. Editors, pickers, and admin catalogues stay on
-/// [Navigator.push]. Member Personal screens use `/personal/...` paths.
+/// params still redirect here. Create-post screens use `/posts/new` and
+/// `/cell-groups/:id/meetings/new`. Post edit uses `/post/:id/edit`. Other
+/// editors, pickers, and admin catalogues stay on [Navigator.push]. Member
+/// Personal screens use `/personal/...` paths.
 class AppLinks {
   AppLinks._();
 
@@ -74,7 +76,27 @@ class AppLinks {
 
   static String postPath(String id) => '/post/${_seg(id)}';
 
+  /// Author or contributor edit URL for an existing post.
+  static String postEditPath(String id) => '${postPath(id)}/edit';
+
+  /// New post from a template. [templateId] is required on the live route.
+  static String newPostPath({
+    required String templateId,
+    String? cellGroupId,
+    String? parentId,
+  }) {
+    final params = <String, String>{'template': templateId};
+    final cellGroup = cellGroupId?.trim() ?? '';
+    if (cellGroup.isNotEmpty) params['cellGroup'] = cellGroup;
+    final parent = parentId?.trim() ?? '';
+    if (parent.isNotEmpty) params['parent'] = parent;
+    return Uri(path: '/posts/new', queryParameters: params).toString();
+  }
+
   static String cellGroupPath(String id) => '/cell-groups/${_seg(id)}';
+
+  static String newCellGroupMeetingPath(String id) =>
+      '${cellGroupPath(id)}/meetings/new';
 
   static String churchPath(String id) => '/churches/${_seg(id)}';
 
@@ -147,7 +169,9 @@ class AppLinks {
   /// opens Personal. A ministry detail steps up to `/ministries`. Nested
   /// Personal pages step up to `/personal` (a post-tag detail steps to the
   /// post-tags list). A nested church page (pastors, statistics, or an extra
-  /// page) steps up to that church. The shell itself is already home.
+  /// page) steps up to that church. A new cell-group meeting steps up to
+  /// that group. A new post from a template steps up to the bulletin. A
+  /// post edit steps up to that post. The shell itself is already home.
   static String upPath(String path) {
     final uri = Uri.parse(path);
     final segments = uri.pathSegments.where((segment) => segment.isNotEmpty);
@@ -155,8 +179,16 @@ class AppLinks {
     if (parts.isEmpty) return homeTabPath(ctrimTab);
     switch (parts.first) {
       case 'post':
+        if (parts.length >= 3 && parts[2] == 'edit') {
+          return postPath(parts[1]);
+        }
+        return homeTabPath(bulletinTab);
+      case 'posts':
         return homeTabPath(bulletinTab);
       case 'cell-groups':
+        if (parts.length >= 4 && parts[2] == 'meetings' && parts[3] == 'new') {
+          return cellGroupPath(parts[1]);
+        }
         return parts.length >= 2
             ? homeTabPath(cellGroupsTab)
             : homeTabPath(ctrimTab);
@@ -169,9 +201,7 @@ class AppLinks {
         if (parts.length >= 2) return homeTabPath(personalTab);
         return homeTabPath(personalTab);
       case 'ministries':
-        return parts.length >= 2
-            ? ministriesPath
-            : homeTabPath(personalTab);
+        return parts.length >= 2 ? ministriesPath : homeTabPath(personalTab);
       case 'churches':
         if (parts.length >= 3) return churchPath(parts[1]);
         return homeTabPath(ctrimTab);
@@ -200,9 +230,41 @@ class AppLinks {
     return homeTabIndexForSegment(uri.pathSegments.first);
   }
 
+  /// Opens the new post after create.
+  ///
+  /// In-app template start leaves a pageless picker under the create route.
+  /// [GoRouter.go] replaces GoRouter pages and can leave that picker covering
+  /// the post, so the create page and any pageless routes are popped first.
+  static void openCreatedPost(BuildContext context, String id) {
+    final router = GoRouter.of(context);
+    final navigator = Navigator.of(context);
+    final current = ModalRoute.of(context);
+    if (current != null && !current.isFirst && navigator.canPop()) {
+      navigator.pop();
+    }
+    navigator.popUntil((route) => route.settings is Page || route.isFirst);
+    router.go(postPath(id));
+  }
+
   static String postUrl(String id) => '$webOrigin${postPath(id)}';
 
+  static String postEditUrl(String id) => '$webOrigin${postEditPath(id)}';
+
+  static String newPostUrl({
+    required String templateId,
+    String? cellGroupId,
+    String? parentId,
+  }) =>
+      '$webOrigin${newPostPath(
+        templateId: templateId,
+        cellGroupId: cellGroupId,
+        parentId: parentId,
+      )}';
+
   static String cellGroupUrl(String id) => '$webOrigin${cellGroupPath(id)}';
+
+  static String newCellGroupMeetingUrl(String id) =>
+      '$webOrigin${newCellGroupMeetingPath(id)}';
 
   static String churchUrl(String id) => '$webOrigin${churchPath(id)}';
 
@@ -290,11 +352,46 @@ class AppLinks {
     return context.push<T>(postPath(id), extra: extra);
   }
 
+  static Future<T?> openPostEdit<T extends Object?>(
+    BuildContext context, {
+    required String id,
+    EventHead? extra,
+  }) {
+    return context.push<T>(postEditPath(id), extra: extra);
+  }
+
+  /// Opens the view permalink after an edit save.
+  static void returnToPost(BuildContext context, String id) {
+    context.go(postPath(id));
+  }
+
+  static Future<T?> openNewPost<T extends Object?>(
+    BuildContext context, {
+    required String templateId,
+    String? cellGroupId,
+    String? parentId,
+  }) {
+    return context.push<T>(
+      newPostPath(
+        templateId: templateId,
+        cellGroupId: cellGroupId,
+        parentId: parentId,
+      ),
+    );
+  }
+
   static Future<T?> openCellGroup<T extends Object?>(
     BuildContext context, {
     required String id,
   }) {
     return context.push<T>(cellGroupPath(id));
+  }
+
+  static Future<T?> openNewCellGroupMeeting<T extends Object?>(
+    BuildContext context, {
+    required String id,
+  }) {
+    return context.push<T>(newCellGroupMeetingPath(id));
   }
 
   static Future<T?> openChurch<T extends Object?>(
@@ -405,7 +502,8 @@ class AppLinks {
     return context.push<T>(personalPostsPath);
   }
 
-  static Future<T?> openPersonalPeople<T extends Object?>(BuildContext context) {
+  static Future<T?> openPersonalPeople<T extends Object?>(
+      BuildContext context) {
     return context.push<T>(personalPeoplePath);
   }
 

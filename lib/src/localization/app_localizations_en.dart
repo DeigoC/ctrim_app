@@ -4207,4 +4207,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get surveysNotAssigned => 'This survey is not assigned to you.';
+
+  @override
+  String get permalinkRoleDeniedTitle => 'You cannot open this page';
+
+  @override
+  String get permalinkCreatePostDenied =>
+      'Only leaders can create posts from this link.';
+
+  @override
+  String get permalinkCopyLink => 'Copy link';
+
+  @override
+  String get permalinkLinkCopied => 'Link copied';
+
+  @override
+  String get permalinkEditPostDenied =>
+      'Only the author or a contributor can edit this post.';
+
+  @override
+  String get editPostPageTitle => 'Edit post';
+
+  @override
+  String get createPostPageTitle => 'New post';
+
+  @override
+  String get createMeetingPageTitle => 'Add meeting';
+
+  @override
+  String get createPostLoading => 'Starting the new post…';
+
+  @override
+  String get createPostMissingTemplate =>
+      'This link needs a template before a post can be created.';
+
+  @override
+  String get createPostTemplateMissing => 'This template could not be found.';
+
+  @override
+  String get createPostCellGroupMissing =>
+      'This cell group could not be found.';
+
+  @override
+  String get createPostParentMissing => 'This parent post could not be found.';
+
+  @override
+  String get createPostLoadErrorTitle => 'Could not start this post';
+
+  @override
+  String get createMeetingGroupMissing => 'This cell group could not be found.';
+
+  @override
+  String get createMeetingSetupMissing =>
+      'This group is not set up for meeting posts yet.';
 }

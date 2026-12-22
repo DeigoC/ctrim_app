@@ -5368,5 +5368,69 @@
   "surveysNotAssigned": "This survey is not assigned to you.",
   "@surveysNotAssigned": {
     "description": "Shown when the signed-in person is not a recipient"
+  },
+  "permalinkRoleDeniedTitle": "You cannot open this page",
+  "@permalinkRoleDeniedTitle": {
+    "description": "Title when a signed-in person opens a permalink they are not allowed to use"
+  },
+  "permalinkCreatePostDenied": "Only leaders can create posts from this link.",
+  "@permalinkCreatePostDenied": {
+    "description": "Denied copy when a signed-in non-leader opens a create-post permalink"
+  },
+  "permalinkCopyLink": "Copy link",
+  "@permalinkCopyLink": {
+    "description": "Control that copies a create-post or edit-post permalink"
+  },
+  "permalinkLinkCopied": "Link copied",
+  "@permalinkLinkCopied": {
+    "description": "Snack bar after copying a create-post or edit-post permalink"
+  },
+  "permalinkEditPostDenied": "Only the author or a contributor can edit this post.",
+  "@permalinkEditPostDenied": {
+    "description": "Denied copy when a signed-in person who cannot edit opens a post edit permalink"
+  },
+  "editPostPageTitle": "Edit post",
+  "@editPostPageTitle": {
+    "description": "App bar title while opening a post edit permalink"
+  },
+  "createPostPageTitle": "New post",
+  "@createPostPageTitle": {
+    "description": "App bar title while starting a post from a template permalink"
+  },
+  "createMeetingPageTitle": "Add meeting",
+  "@createMeetingPageTitle": {
+    "description": "App bar title while starting a cell-group meeting from a permalink"
+  },
+  "createPostLoading": "Starting the new post…",
+  "@createPostLoading": {
+    "description": "Progress message while a create-post permalink loads its template"
+  },
+  "createPostMissingTemplate": "This link needs a template before a post can be created.",
+  "@createPostMissingTemplate": {
+    "description": "Shown when /posts/new is opened without a template query"
+  },
+  "createPostTemplateMissing": "This template could not be found.",
+  "@createPostTemplateMissing": {
+    "description": "Shown when a create-post permalink names a template that does not exist"
+  },
+  "createPostCellGroupMissing": "This cell group could not be found.",
+  "@createPostCellGroupMissing": {
+    "description": "Shown when /posts/new names a cellGroup that does not exist"
+  },
+  "createPostParentMissing": "This parent post could not be found.",
+  "@createPostParentMissing": {
+    "description": "Shown when /posts/new names a parent post that does not exist"
+  },
+  "createPostLoadErrorTitle": "Could not start this post",
+  "@createPostLoadErrorTitle": {
+    "description": "Error title when a create-post permalink fails to load"
+  },
+  "createMeetingGroupMissing": "This cell group could not be found.",
+  "@createMeetingGroupMissing": {
+    "description": "Shown when a meeting permalink names a group that does not exist"
+  },
+  "createMeetingSetupMissing": "This group is not set up for meeting posts yet.",
+  "@createMeetingSetupMissing": {
+    "description": "Shown when a meeting permalink is opened before parent and template are set"
   }
 }

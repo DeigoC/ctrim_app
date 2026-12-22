@@ -3,7 +3,10 @@ import 'package:provider/provider.dart';
 
 import '../../../firebase/db_managers/post_template_db_manager.dart';
 import '../../../models/post_template.dart';
+import '../../../src/localization/app_localizations.dart';
 import '../../../utility/app_context.dart';
+import '../../../utility/app_links.dart';
+import '../../../utility/copy_permalink.dart';
 import '../../../utility/dialog_manager.dart';
 import '../../../utility/event_context.dart';
 import '../../../utility/cache/local_data_manager.dart';
@@ -332,26 +335,42 @@ class _ViewTemplatesPageState extends State<ViewTemplatesPage> {
                       _openEditTemplate(template);
                     case _TemplateAction.duplicate:
                       _onDuplicateTemplateTap(template);
+                    case _TemplateAction.copyLink:
+                      copyPermalinkToClipboard(
+                        context,
+                        AppLinks.newPostUrl(templateId: template.id),
+                      );
                   }
                 },
-                itemBuilder: (_) => const [
-                  PopupMenuItem(
-                    value: _TemplateAction.edit,
-                    child: ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.edit_outlined),
-                      title: Text('Edit'),
+                itemBuilder: (_) {
+                  final l10n = AppLocalizations.of(context)!;
+                  return [
+                    const PopupMenuItem(
+                      value: _TemplateAction.edit,
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(Icons.edit_outlined),
+                        title: Text('Edit'),
+                      ),
                     ),
-                  ),
-                  PopupMenuItem(
-                    value: _TemplateAction.duplicate,
-                    child: ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.copy_outlined),
-                      title: Text('Duplicate'),
+                    const PopupMenuItem(
+                      value: _TemplateAction.duplicate,
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(Icons.copy_outlined),
+                        title: Text('Duplicate'),
+                      ),
                     ),
-                  ),
-                ],
+                    PopupMenuItem(
+                      value: _TemplateAction.copyLink,
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.link),
+                        title: Text(l10n.permalinkCopyLink),
+                      ),
+                    ),
+                  ];
+                },
               ),
             ],
           ),
@@ -572,7 +591,7 @@ class _ViewTemplatesPageState extends State<ViewTemplatesPage> {
   }
 }
 
-enum _TemplateAction { edit, duplicate }
+enum _TemplateAction { edit, duplicate, copyLink }
 
 class _NewTemplateDetails {
   const _NewTemplateDetails({

@@ -206,7 +206,7 @@ A slot that does not need a named person stays off the list until **Shared respo
 
 When the running order itself needs to change — a new item, a different time, who is on one event — that lives on the **post**. Open the post from the bulletin or from Ministry Schedule.
 
-**Leaders** can create posts and edit them. The person who created a post, and anyone listed as a contributor, can edit that post too.
+**Leaders** can create posts. They can copy a template’s create link, or a cell group’s **Add meeting** link, and paste it later. The person who created a post, and anyone listed as a contributor, can edit that post. They can copy the post’s **edit link** and paste it later. After a save from that link, the post opens for viewing. A leader who did not write the post and is not a contributor cannot edit it.
 
 <div class="ctrim-ui-preview">
   <ul class="ctrim-path">

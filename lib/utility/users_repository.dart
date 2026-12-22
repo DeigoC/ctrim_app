@@ -9,6 +9,7 @@ import 'cache/hive_cache_io.dart';
 import 'cache/local_data_manager.dart';
 import 'cache/persist_users_local_cache.dart';
 import 'cache/users_local_cache.dart';
+import 'inflight_share.dart';
 
 class UsersLoadResult {
   const UsersLoadResult({required this.users, required this.fromCache});
@@ -31,6 +32,14 @@ class UsersRepository {
   final UserDBManager _userDBManager;
   final IDTrackerDBManager _idTracker;
 
+  /// Shared across [UsersRepository] instances so startup, Who's Who, and
+  /// registration do not start a second full `users` download.
+  static final InflightShare<UsersLoadResult> _fetchInflight =
+      InflightShare<UsersLoadResult>();
+
+  @visibleForTesting
+  static void resetFetchInflight() => _fetchInflight.reset();
+
   Future<List<User>> fetchUsers({bool forceRefresh = false}) async {
     final result = await fetchUsersWithMeta(forceRefresh: forceRefresh);
     return result.users;
@@ -42,7 +51,14 @@ class UsersRepository {
     return cached.users;
   }
 
-  Future<UsersLoadResult> fetchUsersWithMeta(
+  Future<UsersLoadResult> fetchUsersWithMeta({bool forceRefresh = false}) {
+    return _fetchInflight.share(
+      forceRefresh: forceRefresh,
+      start: () => _fetchUsersWithMetaBody(forceRefresh: forceRefresh),
+    );
+  }
+
+  Future<UsersLoadResult> _fetchUsersWithMetaBody(
       {bool forceRefresh = false}) async {
     final packageInfo = await PackageInfo.fromPlatform();
     final currentVersion = packageInfo.version;

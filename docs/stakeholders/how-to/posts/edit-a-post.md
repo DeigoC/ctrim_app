@@ -15,7 +15,7 @@ A post has several parts. You usually edit one area at a time (title & details, 
 
 1. Find the post on the **bulletin** (or via **My Posts** if you use that).  
 2. Open the post.  
-3. Use the edit / actions menu for the part you want to change.  
+3. Use the edit / actions menu for the part you want to change. The author or a contributor can also **Copy link** on the open post and paste that edit link later. After a save from that link, the post opens for viewing.  
 
 <!-- Screenshot: post actions menu -->
 

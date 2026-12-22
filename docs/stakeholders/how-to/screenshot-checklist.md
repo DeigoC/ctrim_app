@@ -40,7 +40,8 @@ Save under `assets/images/`.
 
 | Done | Filename | What to show |
 |------|----------|--------------|
-| [ ] | `create-post-01-templates.png` | Template picker with Cell Groups and Services closed, then one kind open |
+| [ ] | `create-post-01-templates.png` | Template picker with Cell Groups and Services closed, then one kind open, including **Copy link** on a template |
+| [ ] | `create-post-copy-link.png` *(optional)* | **Post Templates**: Copy link on a template a Leader can start from |
 | [ ] | `create-post-02-date-confirm.png` | Date (and other template fields) plus create confirm |
 | [ ] | `create-post-flow.gif` *(optional)* | Pick template → set date → create |
 
@@ -53,6 +54,7 @@ Save under `assets/images/`.
 | Done | Filename | What to show |
 |------|----------|--------------|
 | [ ] | `edit-post-00-actions.png` | Post actions / edit menu (first page) |
+| [ ] | `edit-post-copy-link.png` *(optional)* | Open post: **Copy link** beside **Edit** for the author or a contributor |
 | [ ] | `edit-post-00b-schedule.png` | Edit menu → Schedule |
 | [ ] | `edit-post-00c-related.png` | Edit menu → Related posts (leader) |
 | [ ] | `edit-post-01-title-details.png` | Title & details editor, including **Add who attended** when the post has an attended list |
@@ -110,7 +112,7 @@ Save under `assets/images/`. Skip a row if a **Home** shot already covers it.
 | [ ] | `personal-post-tag.png` | A post tag: past totals, weekly chart, a location row, and recent posts | Personal |
 | [ ] | `personal-season-programmes.png` | Admin Tools → Season programmes: a location’s services and an open season | Personal |
 | [ ] | `notifications-settings.png` | Push Notifications: This device + a location switch | Notifications |
-| [ ] | `cell-groups-add-meeting.png` *(optional)* | Group page: Add meeting beside Recent meetings, with the parent post title underneath | Cell Groups |
+| [ ] | `cell-groups-add-meeting.png` *(optional)* | Group page: Add meeting and Copy link beside Recent meetings, with the parent post title underneath | Cell Groups |
 | [ ] | `cell-groups-survey.png` | A cell group’s Surveys card, or the replies list with who has submitted | Cell Groups |
 | [ ] | `personal-survey.png` | Personal → Your surveys, or an open survey showing who can read the answers | Personal |
 | [ ] | `donations-bank-transfer.png` | Donations page: bank details and notes | Information |
