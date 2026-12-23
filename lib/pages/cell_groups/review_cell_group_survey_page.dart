@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../firebase/auth_manager.dart';
 import '../../firebase/db_managers/survey_request_db_manager.dart';
+import '../../firebase/functions_manager.dart';
 import '../../models/cell_group.dart';
 import '../../models/survey_request.dart';
 import '../../models/user.dart';
@@ -15,6 +16,7 @@ import '../../utility/survey_recipients.dart';
 import '../../utility/survey_user_lookup.dart';
 import '../../widgets/catalog/colored_chip.dart';
 import '../../widgets/common/load_progress_body.dart';
+import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../widgets/information/info_section_card.dart';
 import '../../widgets/responsive_content.dart';
 import '../../widgets/user_avatar.dart';
@@ -145,6 +147,45 @@ class _ReviewCellGroupSurveyPageState extends State<ReviewCellGroupSurveyPage> {
     if (ok) _load();
   }
 
+  Future<void> _remind() async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await DialogManager.showConfirmationDialog(
+      context: context,
+      title: l10n.surveysRemindConfirmTitle,
+      content: l10n.surveysRemindConfirmBody,
+      confirmText: l10n.surveysRemind,
+    );
+    if (!confirmed || !mounted) return;
+    Map<String, dynamic>? result;
+    final ok = await DialogManager.runWithProgressDialog(
+      context: context,
+      title: l10n.surveysRemindSending,
+      errorTitle: l10n.surveysRemindFailed,
+      action: () async {
+        result = await CloudFunctionManager().remindSurveyUnsubmitted(
+          surveyId: _survey.id,
+        );
+      },
+    );
+    if (!ok || !mounted) return;
+    final reached = _asInt(result?['reached']);
+    final unreachable = _asInt(result?['unreachable']);
+    final message = reached == 0 && unreachable == 0
+        ? l10n.surveysRemindNone
+        : l10n.surveysRemindResult(reached, unreachable);
+    await DialogManager.showAlertDialog(
+      context: context,
+      title: l10n.surveysRemind,
+      content: message,
+    );
+  }
+
+  int _asInt(dynamic value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse(value?.toString() ?? '') ?? 0;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -181,6 +222,7 @@ class _ReviewCellGroupSurveyPageState extends State<ReviewCellGroupSurveyPage> {
               pinned: true,
               backgroundColor: colorScheme.surface,
               surfaceTintColor: colorScheme.surfaceTint,
+              leading: PermalinkAppBarLeading.homeOrNull(context),
               title: Text(_survey.title),
               actions: [
                 if (widget.canManage)
@@ -244,6 +286,14 @@ class _ReviewCellGroupSurveyPageState extends State<ReviewCellGroupSurveyPage> {
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                             ),
+                          ),
+                        ],
+                        if (widget.canManage) ...[
+                          const SizedBox(height: 12),
+                          FilledButton.tonalIcon(
+                            onPressed: _remind,
+                            icon: const Icon(Icons.notifications_outlined),
+                            label: Text(l10n.surveysRemind),
                           ),
                         ],
                         const SizedBox(height: 12),

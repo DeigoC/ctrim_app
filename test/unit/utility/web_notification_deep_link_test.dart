@@ -77,6 +77,10 @@ void main() {
         WebNotificationDeepLink.openActionKind({'InfoPage': 'core_values'}),
         WebNotificationDeepLink.openKindInfo,
       );
+      expect(
+        WebNotificationDeepLink.openActionKind({'SurveyID': 's-1'}),
+        WebNotificationDeepLink.openKindSurvey,
+      );
       expect(WebNotificationDeepLink.openActionKind({}), isNull);
     });
   });
@@ -96,6 +100,10 @@ void main() {
           'InfoPage': 'assets/info/ctrim_info/core_values.json',
         }),
         '/info/core_values',
+      );
+      expect(
+        WebNotificationDeepLink.pathFromData({'SurveyID': 's-1'}),
+        '/personal/surveys/s-1',
       );
     });
 

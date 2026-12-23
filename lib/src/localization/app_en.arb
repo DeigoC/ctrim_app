@@ -3594,6 +3594,10 @@
   "@notificationViewPage": {
     "description": "Opens the related info page from a push notification dialog"
   },
+  "notificationViewSurvey": "View survey",
+  "@notificationViewSurvey": {
+    "description": "Opens the related survey from a push notification dialog"
+  },
   "notificationDismiss": "Ok",
   "@notificationDismiss": {
     "description": "Closes the in-app push notification dialog"
@@ -5368,6 +5372,42 @@
   "surveysNotAssigned": "This survey is not assigned to you.",
   "@surveysNotAssigned": {
     "description": "Shown when the signed-in person is not a recipient"
+  },
+  "surveysCannotOpen": "This survey is not available.",
+  "@surveysCannotOpen": {
+    "description": "Shown when a signed-in person opens a survey they cannot answer or review"
+  },
+  "surveysRemind": "Remind people who have not submitted",
+  "@surveysRemind": {
+    "description": "Review-page button that push-reminds unsubmitted recipients"
+  },
+  "surveysRemindConfirmTitle": "Remind people who have not submitted?",
+  "@surveysRemindConfirmTitle": {
+    "description": "Confirm title before sending a survey reminder push"
+  },
+  "surveysRemindConfirmBody": "People who have not submitted get a notification. Placeholders and people without notifications cannot be reached.",
+  "@surveysRemindConfirmBody": {
+    "description": "Confirm body before sending a survey reminder push"
+  },
+  "surveysRemindSending": "Sending reminders…",
+  "@surveysRemindSending": {
+    "description": "Progress title while a survey reminder is sending"
+  },
+  "surveysRemindFailed": "The reminder could not be sent.",
+  "@surveysRemindFailed": {
+    "description": "Error when a survey reminder push fails"
+  },
+  "surveysRemindNone": "Everyone who can answer has already submitted.",
+  "@surveysRemindNone": {
+    "description": "Shown when a reminder finds no unsubmitted linked recipients"
+  },
+  "surveysRemindResult": "Reminded {reached, plural, =0{nobody} =1{1 person} other{{reached} people}}. {unreachable, plural, =0{Everyone who still needs to answer could be reached.} =1{1 person could not be reached.} other{{unreachable} people could not be reached.}}",
+  "@surveysRemindResult": {
+    "description": "Result after a survey reminder, including people who could not be reached",
+    "placeholders": {
+      "reached": { "type": "int" },
+      "unreachable": { "type": "int" }
+    }
   },
   "permalinkRoleDeniedTitle": "You cannot open this page",
   "@permalinkRoleDeniedTitle": {

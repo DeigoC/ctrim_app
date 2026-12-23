@@ -65,6 +65,11 @@ class ViewEventPage extends StatefulWidget {
   /// stays. Save returns to `/post/:id`.
   final bool editPermalink;
 
+  /// When true, Save skips the network dialog and treats the edit as saved.
+  /// Widget tests use this to cover after-save navigation.
+  @visibleForTesting
+  static bool debugCompleteSaveWithoutNetwork = false;
+
   @override
   State<ViewEventPage> createState() => _ViewEventPageState();
 }
@@ -832,18 +837,24 @@ class _ViewEventPageState extends State<ViewEventPage>
   Future<void> _updateClick() async {
     await _ensureLogsLoaded();
     if (!mounted) return;
-    await showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => EventLogDialog(
-            eventContext: _eventContext,
-            originalTitle: _originalTitle,
-            topic: _topic,
-            updatePage: () {
-              // Baseline for discard-on-exit must match what was just written to Firebase.
-              _captureOriginalHeadState();
-              setState(() {});
-            }));
+    if (ViewEventPage.debugCompleteSaveWithoutNetwork) {
+      _eventContext.resetSavingOfTheEdit();
+      _captureOriginalHeadState();
+      setState(() {});
+    } else {
+      await showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => EventLogDialog(
+              eventContext: _eventContext,
+              originalTitle: _originalTitle,
+              topic: _topic,
+              updatePage: () {
+                // Baseline for discard-on-exit must match what was just written to Firebase.
+                _captureOriginalHeadState();
+                setState(() {});
+              }));
+    }
     if (!mounted) return;
     if (widget.editPermalink && !_canSaveEditing) {
       AppLinks.returnToPost(context, widget.eventHead.id);

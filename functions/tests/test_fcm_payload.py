@@ -58,6 +58,10 @@ class FcmPayloadTests(unittest.TestCase):
             ),
             'https://ctrim.org/info/core_values',
         )
+        self.assertEqual(
+            web_click_link({'SurveyID': 'survey 1'}),
+            'https://ctrim.org/personal/surveys/survey%201',
+        )
         self.assertEqual(web_click_link({}), 'https://ctrim.org/')
         self.assertEqual(web_click_link(None), 'https://ctrim.org/')
 

@@ -12,8 +12,9 @@ import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../widgets/responsive_content.dart';
 import '../../widgets/surveys/survey_empty_state.dart';
-import 'answer_survey_page.dart';
+import '../../utility/app_links.dart';
 import '../../utility/load_error_guidance.dart';
+import '../../utility/survey_todo_cache.dart';
 
 /// Surveys assigned to the signed-in person.
 class MySurveysPage extends StatefulWidget {
@@ -63,6 +64,7 @@ class _MySurveysPageState extends State<MySurveysPage> {
         ];
         _loading = false;
       });
+      SurveyTodoCache.instance.refresh(authId: authId, userId: userId);
     } catch (error, stack) {
       if (!mounted) return;
       setState(() {
@@ -73,11 +75,7 @@ class _MySurveysPageState extends State<MySurveysPage> {
   }
 
   Future<void> _open(SurveyRequest survey) async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => AnswerSurveyPage(surveyId: survey.id),
-      ),
-    );
+    await AppLinks.openPersonalSurvey(context, id: survey.id);
     if (mounted) _load();
   }
 

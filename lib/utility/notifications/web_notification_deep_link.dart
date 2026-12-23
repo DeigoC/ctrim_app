@@ -7,6 +7,7 @@ class WebNotificationDeepLink {
 
   static const String openKindPost = 'post';
   static const String openKindInfo = 'info';
+  static const String openKindSurvey = 'survey';
 
   static bool _nonEmpty(Map<String, dynamic> data, String key) {
     final value = data[key]?.toString() ?? '';
@@ -20,18 +21,21 @@ class WebNotificationDeepLink {
   }
 
   static bool hasNavigableTarget(Map<String, dynamic> data) {
-    return _nonEmpty(data, 'PostID') || _nonEmpty(data, 'InfoPage');
+    return _nonEmpty(data, 'PostID') ||
+        _nonEmpty(data, 'InfoPage') ||
+        _nonEmpty(data, 'SurveyID');
   }
 
-  /// `post`, `info`, or null when the payload has no page to open.
+  /// `post`, `info`, `survey`, or null when the payload has no page to open.
   static String? openActionKind(Map<String, dynamic> data) {
     if (_nonEmpty(data, 'PostID')) return openKindPost;
     if (_nonEmpty(data, 'InfoPage')) return openKindInfo;
+    if (_nonEmpty(data, 'SurveyID')) return openKindSurvey;
     return null;
   }
 
-  /// Unwraps FCM's `FCM_MSG` envelope so `PostID` / `InfoPage` sit at the top
-  /// level. Native `RemoteMessage.data` is already flat.
+  /// Unwraps FCM's `FCM_MSG` envelope so `PostID` / `InfoPage` / `SurveyID`
+  /// sit at the top level. Native `RemoteMessage.data` is already flat.
   static Map<String, dynamic> extractAppData(Map<dynamic, dynamic>? raw) {
     if (raw == null || raw.isEmpty) return const {};
 
@@ -77,6 +81,10 @@ class WebNotificationDeepLink {
     final infoPage = appData['InfoPage']?.toString() ?? '';
     if (infoPage.isNotEmpty) {
       return AppLinks.infoPath(AppLinks.infoDocumentIdFromPayload(infoPage));
+    }
+    final surveyId = appData['SurveyID']?.toString() ?? '';
+    if (surveyId.isNotEmpty) {
+      return AppLinks.personalSurveyPath(surveyId);
     }
     return '/';
   }

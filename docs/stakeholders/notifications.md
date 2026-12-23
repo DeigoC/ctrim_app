@@ -56,7 +56,9 @@ The list shows the next matching post, when it will send, and whether the last s
 
 The **web app** is the current focus, so getting notifications working reliably in the browser (“This device”) matters most right now. See [Platforms](platforms.md).
 
-When a notification arrives on this device, tapping it (or **View post** / **View page** in the in-app banner) opens the related post or teaching page. Those links work for guests as well as signed-in members.
+When a notification arrives on this device, tapping it (or **View post** / **View page** / **View survey** in the in-app banner) opens the related post, teaching page, or survey. Post and teaching-page links work for guests as well as signed-in members. A survey notification asks a guest to sign in, then opens that survey.
+
+A cell-group leader can notify the people on a survey when it is saved, and can remind those who have not submitted. The notification shows the survey title, not anyone’s answers. See [Cell groups](cell-groups.md) and [Personal](personal.md).
 
 After sign-in or creating an account on the web, the app shows a short in-app explanation (**Stay in the loop**) before the browser’s Allow prompt, and points people to **Personal → Settings → Push Notifications** to fine-tune later. Choosing **Not now** skips the browser prompt for that session pattern until they enable from Personal.
 

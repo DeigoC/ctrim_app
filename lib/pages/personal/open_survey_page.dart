@@ -1,0 +1,155 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../firebase/auth_manager.dart';
+import '../../firebase/db_managers/cell_group_db_manager.dart';
+import '../../firebase/db_managers/survey_request_db_manager.dart';
+import '../../models/cell_group.dart';
+import '../../models/survey_request.dart';
+import '../../src/localization/app_localizations.dart';
+import '../../utility/app_context.dart';
+import '../../utility/load_error_guidance.dart';
+import '../../utility/survey_access.dart';
+import '../../widgets/common/load_progress_body.dart';
+import '../../widgets/common/permalink_app_bar_leading.dart';
+import '../cell_groups/review_cell_group_survey_page.dart';
+import 'answer_survey_page.dart';
+
+/// Permalink target for one survey.
+///
+/// A recipient opens the answer page. A manager who is not a recipient
+/// opens review.
+class OpenSurveyPage extends StatefulWidget {
+  const OpenSurveyPage({super.key, required this.surveyId});
+
+  final String surveyId;
+
+  @override
+  State<OpenSurveyPage> createState() => _OpenSurveyPageState();
+}
+
+class _OpenSurveyPageState extends State<OpenSurveyPage> {
+  final SurveyRequestDBManager _db = SurveyRequestDBManager();
+  SurveyRequest? _survey;
+  CellGroup? _group;
+  bool _answer = false;
+  bool _review = false;
+  bool _canManage = false;
+  bool _loading = true;
+  Object? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final survey = await _db.fetchById(widget.surveyId);
+      if (survey == null) {
+        throw StateError('missing');
+      }
+      if (!mounted) return;
+      final appContext = Provider.of<AppContext>(context, listen: false);
+      final authId = AuthManager().currentAuthUIDOrNull ?? '';
+      final assigned = SurveyAccess.canAnswer(
+        actor: appContext.currentUser,
+        isGuest: appContext.isCurrentUserGuest,
+        recipientIds: survey.recipientIds.toList(),
+      );
+      if (assigned) {
+        setState(() {
+          _survey = survey;
+          _answer = true;
+          _review = false;
+          _loading = false;
+        });
+        return;
+      }
+
+      CellGroup? group = appContext.cellGroupById(survey.cellGroupId);
+      group ??= await CellGroupDBManager().fetchGroup(survey.cellGroupId);
+      if (!mounted) return;
+      if (group == null) {
+        throw StateError('missing');
+      }
+      final canManage = SurveyAccess.managesCellGroupSurvey(
+        actor: appContext.currentUser,
+        group: group,
+        isGuest: appContext.isCurrentUserGuest,
+        authId: authId,
+      );
+      final canRead = SurveyAccess.canReadReplies(
+        actor: appContext.currentUser,
+        group: group,
+        shareReplies: survey.shareReplies,
+        isGuest: appContext.isCurrentUserGuest,
+        authId: authId,
+      );
+      setState(() {
+        _survey = survey;
+        _group = group;
+        _answer = false;
+        _review = canManage || canRead;
+        _canManage = canManage;
+        _loading = false;
+      });
+    } catch (error, stack) {
+      if (!mounted) return;
+      setState(() {
+        _error = LoadFailure.capture(error, stack);
+        _loading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final survey = _survey;
+    if (!_loading && _error == null && survey != null) {
+      if (_answer) {
+        return AnswerSurveyPage(surveyId: survey.id);
+      }
+      final group = _group;
+      if (_review && group != null) {
+        return ReviewCellGroupSurveyPage(
+          group: group,
+          survey: survey,
+          canManage: _canManage,
+        );
+      }
+    }
+
+    final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
+    return Scaffold(
+      backgroundColor: colorScheme.surface,
+      appBar: AppBar(
+        backgroundColor: colorScheme.surface,
+        surfaceTintColor: colorScheme.surfaceTint,
+        leading: PermalinkAppBarLeading.homeOrNull(context),
+        title: Text(l10n.surveysYourSurveys),
+      ),
+      body: _loading
+          ? LoadProgressBody(
+              message: l10n.surveysLoading,
+              completedSteps: 0,
+              totalSteps: 1,
+            )
+          : _error != null
+              ? LoadProgressBody(
+                  message: l10n.surveysLoading,
+                  completedSteps: 0,
+                  totalSteps: 1,
+                  error: _error,
+                  onRetry: _load,
+                )
+              : Center(child: Text(l10n.surveysCannotOpen)),
+    );
+  }
+}

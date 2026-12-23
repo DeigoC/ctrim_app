@@ -14,6 +14,7 @@ import '../../utility/dialog_manager.dart';
 import '../../utility/personal_hub_layout.dart';
 import '../../utility/responsive_layout.dart';
 import '../../utility/schedule_heads.dart';
+import '../../utility/survey_todo_cache.dart';
 import '../../widgets/personal/add_to_home_screen_dialog.dart';
 import '../../widgets/personal/personal_action_section.dart';
 import '../../widgets/personal/personal_admin_section.dart';
@@ -57,6 +58,7 @@ class _PersonalHomeState extends State<PersonalHome> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _ensureCurrentUserScheduleRolesLoaded();
+      _refreshSurveyTodo();
       if (!kIsWeb) return;
       if (PwaInstallService.instance.isInstalled) return;
       if (widget.appContext.sharedPref.hasSeenPwaHomeScreenPrompt) return;
@@ -173,9 +175,8 @@ class _PersonalHomeState extends State<PersonalHome> {
     AppContext appContext, {
     required bool wide,
   }) {
-    final actionLayout = wide
-        ? PersonalActionLayout.iconGrid
-        : PersonalActionLayout.groupedList;
+    final actionLayout =
+        wide ? PersonalActionLayout.iconGrid : PersonalActionLayout.groupedList;
     final actionColumns =
         MediaQuery.sizeOf(context).width >= ResponsiveLayout.desktop ? 3 : 2;
 
@@ -230,6 +231,18 @@ class _PersonalHomeState extends State<PersonalHome> {
     }
   }
 
+  void _refreshSurveyTodo() {
+    if (widget.appContext.isCurrentUserGuest) {
+      SurveyTodoCache.instance.clear();
+      return;
+    }
+    final authId = AuthManager().currentAuthUIDOrNull ?? '';
+    SurveyTodoCache.instance.refresh(
+      authId: authId,
+      userId: widget.appContext.currentUser.id,
+    );
+  }
+
   void _showAddToHomeScreenDialog() {
     showDialog(
       context: context,
@@ -265,6 +278,7 @@ class _PersonalHomeState extends State<PersonalHome> {
         },
       );
       if (!mounted || !signedOut) return;
+      SurveyTodoCache.instance.clear();
       Navigator.of(context)
           .push(MaterialPageRoute(builder: (_) => const LoginPage()))
           .then((_) {

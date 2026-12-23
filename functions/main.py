@@ -29,6 +29,10 @@ from placeholder_users import (
     update_placeholder_names_impl,
 )
 from merge_placeholder_user import merge_placeholder_into_user_impl
+from survey_notify import (
+    notify_survey_on_write_impl,
+    remind_survey_unsubmitted_from_request,
+)
 
 initialize_app()
 options.set_global_options(max_instances=10, region='europe-west1')
@@ -333,6 +337,37 @@ def update_placeholder_names(req: https_fn.CallableRequest) -> any:
     db = firestore.client()
     result = update_placeholder_names_impl(db, req)
     print(f'update_placeholder_names user={result.get("Id")}')
+    return result
+
+
+@firestore_fn.on_document_written(
+    document='survey_requests/{surveyId}',
+    region='europe-west1',
+)
+def notify_survey_on_write(event: firestore_fn.Event[firestore_fn.Change | None]) -> None:
+    """Notify linked recipients when a survey is created or a manager save lands."""
+    if event.data is None:
+        return
+
+    survey_id = event.params['surveyId']
+    before = None
+    after = None
+    if event.data.before is not None and event.data.before.exists:
+        before = event.data.before.to_dict()
+    if event.data.after is not None and event.data.after.exists:
+        after = event.data.after.to_dict()
+
+    notify_survey_on_write_impl(firestore.client(), survey_id, before, after)
+
+
+@https_fn.on_call(region='europe-west1')
+def remind_survey_unsubmitted(req: https_fn.CallableRequest) -> any:
+    """Listed managers and area admins: push people who have not submitted."""
+    result = remind_survey_unsubmitted_from_request(req)
+    print(
+        'remind_survey_unsubmitted '
+        f"reached={result.get('reached')} unreachable={result.get('unreachable')}"
+    )
     return result
 
 

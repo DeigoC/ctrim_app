@@ -23,6 +23,7 @@ import '../utility/notifications/web_notification_lifecycle.dart';
 import '../utility/notifications/notification_subscription_service.dart';
 import '../utility/app_links.dart';
 import '../utility/notifications/web_notification_deep_link.dart';
+import '../utility/survey_todo_cache.dart';
 import '../src/localization/app_localizations.dart';
 import '../src/theme/app_theme.dart';
 import '../widgets/common/app_dialog.dart';
@@ -103,6 +104,7 @@ class _HomePageState extends State<HomePage>
     // Show first-open welcome dialog before any web token registration.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkIfFirstOpen();
+      _refreshSurveyTodo();
     });
 
     // * periodic and non-periodic local maintenance
@@ -554,6 +556,14 @@ class _HomePageState extends State<HomePage>
       if (infoPage.isEmpty) return;
       if (!mounted) return;
       AppLinks.openInfo(context, id: infoPage);
+      return;
+    }
+
+    if (appData.containsKey('SurveyID')) {
+      final surveyId = appData['SurveyID']?.toString() ?? '';
+      if (surveyId.isEmpty) return;
+      if (!mounted) return;
+      AppLinks.openPersonalSurvey(context, id: surveyId);
     }
   }
 
@@ -576,6 +586,11 @@ class _HomePageState extends State<HomePage>
       if (head != null) _updateUserRoles();
     } else if (appData.containsKey('InfoPage') && openPage) {
       AppLinks.openInfo(context, id: appData['InfoPage'].toString());
+    } else if (appData.containsKey('SurveyID') && openPage) {
+      final surveyId = appData['SurveyID']?.toString() ?? '';
+      if (surveyId.isNotEmpty && mounted) {
+        AppLinks.openPersonalSurvey(context, id: surveyId);
+      }
     }
   }
 
@@ -611,6 +626,7 @@ class _HomePageState extends State<HomePage>
     final String? openLabel = switch (kind) {
       WebNotificationDeepLink.openKindPost => l10n.notificationViewPost,
       WebNotificationDeepLink.openKindInfo => l10n.notificationViewPage,
+      WebNotificationDeepLink.openKindSurvey => l10n.notificationViewSurvey,
       _ => null,
     };
 
@@ -669,6 +685,16 @@ class _HomePageState extends State<HomePage>
     final UserDBManager userDBManager = UserDBManager();
     _appContext.setCurrentUserRoles(
         await userDBManager.fetchUserRoles(_appContext.currentUser.id));
+  }
+
+  void _refreshSurveyTodo() {
+    if (_appContext.isCurrentUserGuest) {
+      SurveyTodoCache.instance.clear();
+      return;
+    }
+    final authId = AuthManager().currentAuthUIDOrNull ?? '';
+    final userId = _appContext.currentUser.id;
+    SurveyTodoCache.instance.refresh(authId: authId, userId: userId);
   }
 
   // * maintenance work
@@ -924,11 +950,9 @@ class _DonationsRailCta extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final gold =
-        theme.extension<CtrimColors>()?.gold ?? CtrimPalette.gold;
-    final borderColor = selected
-        ? gold.withValues(alpha: 0.55)
-        : colorScheme.outlineVariant;
+    final gold = theme.extension<CtrimColors>()?.gold ?? CtrimPalette.gold;
+    final borderColor =
+        selected ? gold.withValues(alpha: 0.55) : colorScheme.outlineVariant;
     final fill = selected
         ? colorScheme.secondaryContainer
         : colorScheme.surfaceContainerLow.withValues(alpha: 0.85);
@@ -1012,9 +1036,7 @@ class _DonationsRailCta extends StatelessWidget {
         showLabel ? 12 : 8,
         12,
       ),
-      child: showLabel
-          ? button
-          : Tooltip(message: label, child: button),
+      child: showLabel ? button : Tooltip(message: label, child: button),
     );
   }
 }
@@ -1124,23 +1146,73 @@ class _AddPostFab extends StatelessWidget {
   }
 }
 
-class _PersonalNavIcon extends StatelessWidget {
+class _PersonalNavIcon extends StatefulWidget {
   const _PersonalNavIcon({required this.icon});
 
   final IconData icon;
 
   @override
-  Widget build(BuildContext context) {
-    context.select((AppContext c) => (c.sessionEpoch, c.headsEpoch));
+  State<_PersonalNavIcon> createState() => _PersonalNavIconState();
+}
+
+class _PersonalNavIconState extends State<_PersonalNavIcon> {
+  int? _sessionEpoch;
+
+  @override
+  void initState() {
+    super.initState();
+    SurveyTodoCache.instance.addListener(_onTodoChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _refreshTodo();
+    });
+  }
+
+  @override
+  void dispose() {
+    SurveyTodoCache.instance.removeListener(_onTodoChanged);
+    super.dispose();
+  }
+
+  void _onTodoChanged() {
+    if (mounted) setState(() {});
+  }
+
+  void _refreshTodo() {
     final appContext = context.read<AppContext>();
-    if (appContext.isCurrentUserGuest) return Icon(icon);
-    final user = appContext.currentUser;
-    if (user.roles == null) return Icon(icon);
-    final count = UserScheduleService.upcomingPostCount(
-      user: user,
-      eventHeads: appContext.eventHeads,
+    if (appContext.isCurrentUserGuest) {
+      SurveyTodoCache.instance.clear();
+      return;
+    }
+    final authId = AuthManager().currentAuthUIDOrNull ?? '';
+    SurveyTodoCache.instance.refresh(
+      authId: authId,
+      userId: appContext.currentUser.id,
     );
-    final child = Icon(icon);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final session = context.select(
+      (AppContext c) => (c.sessionEpoch, c.headsEpoch),
+    );
+    if (_sessionEpoch != session.$1) {
+      _sessionEpoch = session.$1;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _refreshTodo();
+      });
+    }
+    final appContext = context.read<AppContext>();
+    if (appContext.isCurrentUserGuest) return Icon(widget.icon);
+    final user = appContext.currentUser;
+    final scheduleCount = user.roles == null
+        ? 0
+        : UserScheduleService.upcomingPostCount(
+            user: user,
+            eventHeads: appContext.eventHeads,
+          );
+    final count = scheduleCount + SurveyTodoCache.instance.count;
+    final child = Icon(widget.icon);
     if (count == 0) return child;
     return Badge(
       label: Text('$count'),

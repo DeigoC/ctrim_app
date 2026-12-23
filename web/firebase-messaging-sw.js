@@ -13,7 +13,7 @@ firebase.initializeApp({
 });
 
 function hasNavigableTarget(data) {
-  return !!(data && (data.PostID || data.InfoPage));
+  return !!(data && (data.PostID || data.InfoPage || data.SurveyID));
 }
 
 // FCM auto-displayed (notification+data) clicks wrap custom keys under FCM_MSG.
@@ -43,6 +43,9 @@ function targetUrlFromData(data) {
   }
   if (data.InfoPage) {
     return `${origin}/info/${encodeURIComponent(data.InfoPage)}`;
+  }
+  if (data.SurveyID) {
+    return `${origin}/personal/surveys/${encodeURIComponent(data.SurveyID)}`;
   }
   return `${origin}/`;
 }
@@ -89,7 +92,7 @@ function buildNotificationOptions(payload) {
     icon: '/icons/Icon-192.png',
     badge: '/icons/Icon-192.png',
     data: appData,
-    tag: appData.PostID || appData.InfoPage || appData.TestNotif || 'ctrim-notification',
+    tag: appData.PostID || appData.InfoPage || appData.SurveyID || appData.TestNotif || 'ctrim-notification',
     requireInteraction: false,
     vibrate: [200, 100, 200],
   };
@@ -102,6 +105,11 @@ function buildNotificationOptions(payload) {
   } else if (appData.InfoPage) {
     options.actions = [
       { action: 'open', title: 'View page' },
+      { action: 'close', title: 'Dismiss' },
+    ];
+  } else if (appData.SurveyID) {
+    options.actions = [
+      { action: 'open', title: 'View survey' },
       { action: 'close', title: 'Dismiss' },
     ];
   }

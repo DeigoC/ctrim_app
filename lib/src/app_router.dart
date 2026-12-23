@@ -23,6 +23,7 @@ import '../pages/information/testimonial_info_page.dart';
 import '../pages/personal/manage_post_tags_page.dart';
 import '../pages/personal/manage_user_tags_page.dart';
 import '../pages/personal/my_surveys_page.dart';
+import '../pages/personal/open_survey_page.dart';
 import '../pages/personal/notification_management_page.dart';
 import '../pages/personal/open_person_page.dart';
 import '../pages/personal/personal_settings_page.dart';
@@ -314,6 +315,16 @@ GoRouter createAppRouter({int Function()? preferredHomeTab}) {
               return SignedInPermalinkGate(
                 pageTitle: l10n.surveysYourSurveys,
                 builder: (_) => const MySurveysPage(),
+              );
+            },
+          ),
+          GoRoute(
+            path: 'personal/surveys/:id',
+            builder: (context, state) {
+              final l10n = AppLocalizations.of(context)!;
+              return SignedInPermalinkGate(
+                pageTitle: l10n.surveysYourSurveys,
+                builder: (_) => OpenSurveyPage(surveyId: _routeId(state)),
               );
             },
           ),

@@ -92,4 +92,7 @@ def web_click_link(data_dict: dict | None) -> str:
     if info_page:
         info_id = _info_document_id(info_page)
         return f'{_WEB_APP_ORIGIN}/info/{quote(info_id, safe="")}'
+    survey_id = str(data.get('SurveyID', '')).strip()
+    if survey_id:
+        return f'{_WEB_APP_ORIGIN}/personal/surveys/{quote(survey_id, safe="")}'
     return f'{_WEB_APP_ORIGIN}/'

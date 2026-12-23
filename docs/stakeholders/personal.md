@@ -13,7 +13,7 @@ Personal uses a warmer, calmer look than a typical form screen: soft bordered pa
 | Section | What it holds |
 |---------|----------------|
 | **Profile** (or guest welcome) | Greeting, location, and photo — the visual “you are here” for signed-in people |
-| **Surveys** *(signed in, with a community profile)* | **Your surveys** — questions a cell group has asked you |
+| **Surveys** *(signed in, with a community profile)* | **Your surveys** — questions a cell group has asked you. A count shows how many you still need to submit |
 | **For You** | Everyday shortcuts: **My Posts**, **Post Tags**, and the **Product Guide**. Guests see sign-in and the Product Guide. **Donations** has its own main menu section. Guests open this site’s home for the Product Guide. Signed-in people open [For servers & leaders](servers-and-leaders.md) |
 | **People & Teams** | **Who's Who**, **Ministry Schedule**, and **View Ministries**. View Ministries stays available to guests; the directory and Ministry Schedule are for signed-in people |
 | **Dashboard cards** *(signed in)* | **My Schedule** (up to three upcoming posts), **Cell Groups** (your groups and upcoming meetings in the next eight weeks), and **Ministry Schedule** (a square for each of your ministries). These sit below the shortcuts |
@@ -37,7 +37,7 @@ Personal uses a warmer, calmer look than a typical form screen: soft bordered pa
 | Donations | Yes (main menu, and About on the CTRIM tab) | Yes |
 | Full surname on public pages | Sees a first name and surname initial, unless that person has chosen otherwise | Chooses this for their own name under Settings |
 | Create account / Sign in | Offered under **For You** | Profile header and account options |
-| Shared Personal links | Opening a My Schedule, Ministry Schedule, My Posts, Who's Who, notifications, Post Tags, or Your surveys link asks guests to sign in; members open the page. **Share Web App** and **Settings** work for everyone | Same links work while signed in |
+| Shared Personal links | Opening a My Schedule, Ministry Schedule, My Posts, Who's Who, notifications, Post Tags, Your surveys, or one survey link asks guests to sign in; members open the page. **Share Web App** and **Settings** work for everyone | Same links work while signed in |
 
 Signed-in Personal shortcuts also update the address bar (for example My Schedule under `/personal/schedule`), so a member can bookmark or share that page.
 
@@ -62,7 +62,9 @@ Signed-in people see a profile header (including profile picture where set). Fro
 
 ## Your surveys
 
-When a cell group asks you for written answers, **Your surveys** on Personal lists them. Open one to read what it is about, see which posts it points at, and see who can read your answers before you submit. You can save a draft. **Submit** locks the answers. You can still send them after the due date. A placeholder name on the group cannot sign in, so that person stays waiting until an account is linked.
+When a cell group asks you for written answers, **Your surveys** on Personal lists them. A count on that row, and on the Personal tab together with upcoming schedule posts, shows how many you still need to submit. A draft and a past-due survey still count. Open one to read what it is about, see which posts it points at, and see who can read your answers before you submit. You can save a draft. **Submit** locks the answers. You can still send them after the due date. A placeholder name on the group cannot sign in, so that person stays waiting until an account is linked.
+
+When a leader saves a new survey, or saves changes to one you are on, you can get a notification. Tapping it opens that survey. People who have notifications off still see the count on Personal.
 
 Cell-group leaders start these from the group page. Personal is where you answer, not where you create one.
 

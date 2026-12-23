@@ -1,7 +1,15 @@
+import 'package:flutter/foundation.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../utility/event_context.dart';
 import '../../utility/cache/local_data_manager.dart';
+
+/// Test seam so widget tests can load a post without Hive or Firestore.
+@visibleForTesting
+Future<List<String>> Function({
+  required String postId,
+  required DateTime recentDate,
+})? debugReadCachedPostDataIfCurrent;
 
 /// First line of a cached post txt file: `{recentDateMs}-{appVersion}`.
 bool cachedPostDataIsCurrent({
@@ -20,6 +28,11 @@ Future<List<String>> readCachedPostDataIfCurrent({
   required String postId,
   required DateTime recentDate,
 }) async {
+  final override = debugReadCachedPostDataIfCurrent;
+  if (override != null) {
+    return override(postId: postId, recentDate: recentDate);
+  }
+
   final localDataManager = LocalDataManager();
   final packageInfo = await PackageInfo.fromPlatform();
   final content = await localDataManager.readPostData(postId);

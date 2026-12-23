@@ -38,6 +38,8 @@ A listed leader of a cell group (including a co-leader) can ask the group for wr
 
 People answer from **Personal → Your surveys**. They can save a draft, then submit. After submit, the answers stay as they were. A due date does not stop a late reply. Before they submit, they can see who will be able to read the answers.
 
+When a leader saves a new survey, or saves changes (including turning sharing on or off), the people on it who have an account can get a notification. On the replies page, **Remind people who have not submitted** sends another notification to those who still need to answer, including people who have only saved a draft. The leader is told how many could not be reached — names still waiting for an account, and people with notifications off.
+
 While sharing is off, the group’s own leaders read who has replied and the answers. An area admin can turn sharing on, and can see who has replied, but does not open the written answers until sharing is on — unless they are also a listed leader of that group. When sharing is on, every **Leader** can read the answers, at any location.
 
 More than one group can ask about the same post. Each survey has its own questions.

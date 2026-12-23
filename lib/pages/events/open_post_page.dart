@@ -33,7 +33,9 @@ class OpenPostPage extends StatefulWidget {
 }
 
 class _OpenPostPageState extends State<OpenPostPage> {
-  final EventHeadDBManager _headDb = EventHeadDBManager();
+  EventHeadDBManager? _headDb;
+
+  EventHeadDBManager get _heads => _headDb ??= EventHeadDBManager();
 
   EventHead? _head;
   Object? _error;
@@ -79,7 +81,7 @@ class _OpenPostPageState extends State<OpenPostPage> {
     }
 
     try {
-      final fetched = await _headDb.fetchHeadIfExists(widget.postId);
+      final fetched = await _heads.fetchHeadIfExists(widget.postId);
       if (!mounted) return;
       if (fetched == null) {
         setState(() {

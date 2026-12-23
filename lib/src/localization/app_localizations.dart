@@ -4885,6 +4885,12 @@ abstract class AppLocalizations {
   /// **'View page'**
   String get notificationViewPage;
 
+  /// Opens the related survey from a push notification dialog
+  ///
+  /// In en, this message translates to:
+  /// **'View survey'**
+  String get notificationViewSurvey;
+
   /// Closes the in-app push notification dialog
   ///
   /// In en, this message translates to:
@@ -7362,6 +7368,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This survey is not assigned to you.'**
   String get surveysNotAssigned;
+
+  /// Shown when a signed-in person opens a survey they cannot answer or review
+  ///
+  /// In en, this message translates to:
+  /// **'This survey is not available.'**
+  String get surveysCannotOpen;
+
+  /// Review-page button that push-reminds unsubmitted recipients
+  ///
+  /// In en, this message translates to:
+  /// **'Remind people who have not submitted'**
+  String get surveysRemind;
+
+  /// Confirm title before sending a survey reminder push
+  ///
+  /// In en, this message translates to:
+  /// **'Remind people who have not submitted?'**
+  String get surveysRemindConfirmTitle;
+
+  /// Confirm body before sending a survey reminder push
+  ///
+  /// In en, this message translates to:
+  /// **'People who have not submitted get a notification. Placeholders and people without notifications cannot be reached.'**
+  String get surveysRemindConfirmBody;
+
+  /// Progress title while a survey reminder is sending
+  ///
+  /// In en, this message translates to:
+  /// **'Sending reminders…'**
+  String get surveysRemindSending;
+
+  /// Error when a survey reminder push fails
+  ///
+  /// In en, this message translates to:
+  /// **'The reminder could not be sent.'**
+  String get surveysRemindFailed;
+
+  /// Shown when a reminder finds no unsubmitted linked recipients
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone who can answer has already submitted.'**
+  String get surveysRemindNone;
+
+  /// Result after a survey reminder, including people who could not be reached
+  ///
+  /// In en, this message translates to:
+  /// **'Reminded {reached, plural, =0{nobody} =1{1 person} other{{reached} people}}. {unreachable, plural, =0{Everyone who still needs to answer could be reached.} =1{1 person could not be reached.} other{{unreachable} people could not be reached.}}'**
+  String surveysRemindResult(int reached, int unreachable);
 
   /// Title when a signed-in person opens a permalink they are not allowed to use
   ///

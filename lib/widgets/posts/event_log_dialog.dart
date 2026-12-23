@@ -34,8 +34,13 @@ class EventLogDialog extends StatefulWidget {
 class _EventLogDialogState extends State<EventLogDialog> {
   late final AppContext _appContext;
   late final String _currentUserName, _currentUID;
-  final CloudFunctionManager _cloudFunctionManager = CloudFunctionManager();
-  final NotificationTokenResolver _tokenResolver = NotificationTokenResolver();
+  CloudFunctionManager? _cloudFunctionManagerInstance;
+  NotificationTokenResolver? _tokenResolverInstance;
+
+  CloudFunctionManager get _cloudFunctionManager =>
+      _cloudFunctionManagerInstance ??= CloudFunctionManager();
+  NotificationTokenResolver get _tokenResolver =>
+      _tokenResolverInstance ??= NotificationTokenResolver();
 
   @override
   void initState() {
@@ -132,8 +137,7 @@ class _EventLogDialogState extends State<EventLogDialog> {
       await Future.wait(tasks);
       _sendPostNotification(log);
     } catch (e, stack) {
-      debugPrint(
-          'Post saved but follow-up notifications failed: $e\n$stack');
+      debugPrint('Post saved but follow-up notifications failed: $e\n$stack');
     }
   }
 

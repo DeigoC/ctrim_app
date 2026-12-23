@@ -312,6 +312,21 @@ class CloudFunctionManager {
     throw StateError('fill_season_programme_now returned no data');
   }
 
+  /// Listed survey managers and area admins: remind people who have not submitted.
+  Future<Map<String, dynamic>> remindSurveyUnsubmitted({
+    required String surveyId,
+  }) async {
+    final callable = _inst.httpsCallable('remind_survey_unsubmitted');
+    final result = await callable.call({
+      'SurveyID': surveyId.trim(),
+    });
+    final data = result.data;
+    if (data is Map) {
+      return Map<String, dynamic>.from(data);
+    }
+    throw StateError('remind_survey_unsubmitted returned no data');
+  }
+
   /// Area admin: forward a placeholder onto an existing non-placeholder profile.
   ///
   /// Rewrites volunteer IDs across posts, attendance, cell groups, templates,

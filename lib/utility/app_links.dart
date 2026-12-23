@@ -153,6 +153,10 @@ class AppLinks {
   /// Surveys assigned to the signed-in person (answer inbox until P2).
   static const String personalSurveysPath = '/personal/surveys';
 
+  /// One assigned survey, or review when the viewer manages it and is not a recipient.
+  static String personalSurveyPath(String id) =>
+      '$personalSurveysPath/${_seg(id)}';
+
   /// Keeps a stored startup-tab index inside the shell tabs.
   static int clampHomeTab(int index) {
     if (index < 0 || index >= homeTabSegments.length) return ctrimTab;
@@ -197,6 +201,9 @@ class AppLinks {
       case 'personal':
         if (parts.length >= 3 && parts[1] == 'post-tags') {
           return personalPostTagsPath;
+        }
+        if (parts.length >= 3 && parts[1] == 'surveys') {
+          return personalSurveysPath;
         }
         if (parts.length >= 2) return homeTabPath(personalTab);
         return homeTabPath(personalTab);
@@ -303,6 +310,9 @@ class AppLinks {
   static String personalSettingsUrl() => '$webOrigin$personalSettingsPath';
 
   static String personalSurveysUrl() => '$webOrigin$personalSurveysPath';
+
+  static String personalSurveyUrl(String id) =>
+      '$webOrigin${personalSurveyPath(id)}';
 
   /// Maps legacy JSON asset paths (and current document ids) to `/info/:id`.
   static String infoDocumentIdFromPayload(String rawValue) {
@@ -542,5 +552,12 @@ class AppLinks {
     BuildContext context,
   ) {
     return context.push<T>(personalSurveysPath);
+  }
+
+  static Future<T?> openPersonalSurvey<T extends Object?>(
+    BuildContext context, {
+    required String id,
+  }) {
+    return context.push<T>(personalSurveyPath(id));
   }
 }

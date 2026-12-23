@@ -16,6 +16,9 @@ import '../../widgets/information/info_section_card.dart';
 import '../../widgets/posts/post_head.dart';
 import '../../widgets/responsive_content.dart';
 import '../../utility/load_error_guidance.dart';
+import '../../utility/survey_todo_cache.dart';
+import '../../widgets/common/permalink_app_bar_leading.dart';
+import '../../firebase/auth_manager.dart';
 
 class AnswerSurveyPage extends StatefulWidget {
   const AnswerSurveyPage({super.key, required this.surveyId});
@@ -204,6 +207,11 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
       _submitted = true;
       _initialSignature = _signature();
     });
+    final authId = AuthManager().currentAuthUIDOrNull ?? '';
+    SurveyTodoCache.instance.refresh(
+      authId: authId,
+      userId: appContext.currentUser.id,
+    );
   }
 
   void _leave() {
@@ -250,10 +258,17 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
                 backgroundColor: colorScheme.surface,
                 surfaceTintColor: colorScheme.surfaceTint,
                 title: Text(survey?.title ?? l10n.surveysYourSurveys),
-                leading: IconButton(
-                  icon: const Icon(Icons.arrow_back),
-                  onPressed: _maybePop,
-                ),
+                leading: PermalinkAppBarLeading.homeOrNull(
+                      context,
+                      onLeave: () async {
+                        if (!_isDirty) return true;
+                        return DialogManager.discardChanges(context: context);
+                      },
+                    ) ??
+                    IconButton(
+                      icon: const Icon(Icons.arrow_back),
+                      onPressed: _maybePop,
+                    ),
               ),
               if (_loading)
                 SliverFillRemaining(

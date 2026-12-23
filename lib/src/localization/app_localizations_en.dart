@@ -2783,6 +2783,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationViewPage => 'View page';
 
   @override
+  String get notificationViewSurvey => 'View survey';
+
+  @override
   String get notificationDismiss => 'Ok';
 
   @override
@@ -4207,6 +4210,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get surveysNotAssigned => 'This survey is not assigned to you.';
+
+  @override
+  String get surveysCannotOpen => 'This survey is not available.';
+
+  @override
+  String get surveysRemind => 'Remind people who have not submitted';
+
+  @override
+  String get surveysRemindConfirmTitle =>
+      'Remind people who have not submitted?';
+
+  @override
+  String get surveysRemindConfirmBody =>
+      'People who have not submitted get a notification. Placeholders and people without notifications cannot be reached.';
+
+  @override
+  String get surveysRemindSending => 'Sending reminders…';
+
+  @override
+  String get surveysRemindFailed => 'The reminder could not be sent.';
+
+  @override
+  String get surveysRemindNone =>
+      'Everyone who can answer has already submitted.';
+
+  @override
+  String surveysRemindResult(int reached, int unreachable) {
+    String _temp0 = intl.Intl.pluralLogic(
+      reached,
+      locale: localeName,
+      other: '$reached people',
+      one: '1 person',
+      zero: 'nobody',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      unreachable,
+      locale: localeName,
+      other: '$unreachable people could not be reached.',
+      one: '1 person could not be reached.',
+      zero: 'Everyone who still needs to answer could be reached.',
+    );
+    return 'Reminded $_temp0. $_temp1';
+  }
 
   @override
   String get permalinkRoleDeniedTitle => 'You cannot open this page';

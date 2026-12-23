@@ -30,7 +30,7 @@ These are not five separate “apps” — they stack:
 3. A **community profile** is the person record organisers assign to programmes, attendance, and cell groups. Signing in creates that profile; it does **not** mean they serve. The People directory opens with **Everyone** at your location. **Serving** narrows that list to Leader/Admin, a ministry, or cell-group leadership.  
 4. **Placeholder** profiles fill the gap when someone needs to be listed **before** they create an account — same kind of directory entry, without a sign-in yet.  
 5. **Leader** is an elevated flag on a community profile. **Area admin** is a step above Leader — every area admin is a Leader, but not every Leader is an area admin.  
-6. Separately, the **author** of a post (and anyone listed as a **contributor**) can edit **that** post even if they are not a global admin.
+6. Separately, the **author** of a post (and anyone listed as a **contributor**) can edit **that** post even if they are not a global admin. They can **Copy link** on the open post and paste that edit link later. Guests who open the link are asked to sign in. Signed-in people who are not the author or a contributor can still open the post itself.
 
 ## What each tier can access
 
@@ -45,7 +45,7 @@ These are not five separate “apps” — they stack:
 | Recent activity on a profile (last few lines) | — | Yes* | Yes | Yes | Yes |
 | Full activity list for a person | — | — | — | — | Yes |
 | Create posts / use post templates | — | — | — | Yes | Yes |
-| Edit **this** post (if author or contributor) | — | If listed | If listed | If listed | If listed |
+| Edit **this** post and copy its edit link (if author or contributor) | — | If listed | If listed | If listed | If listed |
 | Register / add people (incl. placeholders) | — | — | — | Yes | Yes |
 | Edit Information (church overview, testimonials, CTRIM pages) | — | — | — | Yes | Yes |
 | Extra pages on a church hub | — | — | — | — | Yes |
@@ -69,7 +69,7 @@ Leaders should be able to:
 
 They are not a catch-all for every admin control; area-scoped settings (tags, locations, cell-group catalogue admin, and similar) stay with **Area admin** / **Site admin**.
 
-A **cell group leader** can also ask that group for written answers (a **survey**), including people who do not have an account yet. They read who has replied and the answers for their own group. A **Leader** who does not lead that group reads those answers only when the group has chosen to share them.
+A **cell group leader** can also ask that group for written answers (a **survey**), including people who do not have an account yet. Saving the survey notifies people who have an account. On the replies page the leader can remind anyone who has not submitted. They read who has replied and the answers for their own group. A **Leader** who does not lead that group reads those answers only when the group has chosen to share them.
 
 ## Area admin
 
