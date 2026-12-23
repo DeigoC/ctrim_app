@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ctrim_app/models/cell_group.dart';
 import 'package:ctrim_app/models/cell_group_roster.dart';
+import 'package:ctrim_app/models/survey_request.dart';
 import 'package:ctrim_app/models/user.dart';
 import 'package:ctrim_app/utility/survey_access.dart';
 import 'package:ctrim_app/utility/survey_recipients.dart';
@@ -228,6 +229,156 @@ void main() {
           actor: _user(id: 'hid', status: UserStatus.hidden),
           isGuest: false,
           recipientIds: ['hid'],
+        ),
+        isFalse,
+      );
+    });
+
+    test(
+        'person answers open only after start, and only when replies are readable',
+        () {
+      final started = SurveyProgress(
+        userId: 'u1',
+        updatedAt: DateTime(2026, 12, 23),
+      );
+      final person = _user(id: 'u1');
+      final placeholder = _user(id: 'ph', isPlaceholder: true, authID: '');
+
+      expect(
+        SurveyAccess.canOpenPersonAnswers(
+          canReadReplies: true,
+          person: person,
+          progress: started,
+        ),
+        isTrue,
+      );
+      expect(
+        SurveyAccess.canOpenPersonAnswers(
+          canReadReplies: true,
+          person: person,
+          progress: null,
+        ),
+        isFalse,
+      );
+      expect(
+        SurveyAccess.canOpenPersonAnswers(
+          canReadReplies: false,
+          person: person,
+          progress: started,
+        ),
+        isFalse,
+      );
+      expect(
+        SurveyAccess.canOpenPersonAnswers(
+          canReadReplies: true,
+          person: placeholder,
+          progress: started,
+        ),
+        isFalse,
+      );
+    });
+
+    test('create groups are listed leaders and area admins', () {
+      final leader = _user(id: 'lead', authID: 'auth-lead');
+      final member = _user(id: 'mem', authID: 'auth-mem');
+      final admin = _user(id: 'admin', isAreaAdmin: true, authID: 'auth-admin');
+      final own = _group(leaderUserIds: ['lead'], leaderAuthIds: ['auth-lead']);
+      final other = CellGroup(id: 'cg-2', name: 'Thursday');
+
+      expect(
+        SurveyAccess.groupsForSurveyCreate(
+          actor: leader,
+          groups: [own, other],
+          isGuest: false,
+          authId: 'auth-lead',
+        ).map((g) => g.id),
+        ['cg'],
+      );
+      expect(
+        SurveyAccess.canCreateSurvey(
+          actor: member,
+          groups: [own, other],
+          isGuest: false,
+          authId: 'auth-mem',
+        ),
+        isFalse,
+      );
+      expect(
+        SurveyAccess.groupsForSurveyCreate(
+          actor: admin,
+          groups: [own, other],
+          isGuest: false,
+          authId: 'auth-admin',
+        ).map((g) => g.id),
+        ['cg', 'cg-2'],
+      );
+      expect(
+        SurveyAccess.showsSurveyManageLists(
+          actor: _user(id: 'other', isLeader: true, authID: 'auth-other'),
+          groups: [own],
+          isGuest: false,
+          authId: 'auth-other',
+        ),
+        isTrue,
+      );
+    });
+
+    test('reviewers and managers may preview the answer form', () {
+      final leader = _user(id: 'lead', authID: 'auth-lead');
+      final admin = _user(id: 'admin', isAreaAdmin: true, authID: 'auth-admin');
+      final outsider = _user(id: 'other', isLeader: true, authID: 'auth-other');
+      final group = _group(
+        leaderUserIds: ['lead'],
+        leaderAuthIds: ['auth-lead'],
+      );
+
+      expect(
+        SurveyAccess.canPreviewAnswerForm(
+          actor: leader,
+          group: group,
+          shareReplies: false,
+          isGuest: false,
+          authId: 'auth-lead',
+        ),
+        isTrue,
+      );
+      expect(
+        SurveyAccess.canPreviewAnswerForm(
+          actor: admin,
+          group: group,
+          shareReplies: false,
+          isGuest: false,
+          authId: 'auth-admin',
+        ),
+        isTrue,
+      );
+      expect(
+        SurveyAccess.canPreviewAnswerForm(
+          actor: outsider,
+          group: group,
+          shareReplies: false,
+          isGuest: false,
+          authId: 'auth-other',
+        ),
+        isFalse,
+      );
+      expect(
+        SurveyAccess.canPreviewAnswerForm(
+          actor: outsider,
+          group: group,
+          shareReplies: true,
+          isGuest: false,
+          authId: 'auth-other',
+        ),
+        isTrue,
+      );
+      expect(
+        SurveyAccess.canPreviewAnswerForm(
+          actor: leader,
+          group: group,
+          shareReplies: false,
+          isGuest: true,
+          authId: 'auth-lead',
         ),
         isFalse,
       );

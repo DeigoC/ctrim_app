@@ -1,11 +1,62 @@
 import 'dart:async';
 
+import 'package:ctrim_app/src/settings/settings_controller.dart';
+import 'package:ctrim_app/src/settings/settings_service.dart';
 import 'package:ctrim_app/utility/startup_load.dart';
 import 'package:ctrim_app/widgets/startup_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  testWidgets('holding cover prepares the app without fetch labels',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    final settingsController = SettingsController(SettingsService(preferences));
+    await settingsController.loadSettings();
+
+    await tester.pumpWidget(
+      StartupHoldingApp(settingsController: settingsController),
+    );
+    await tester.pump();
+
+    expect(find.text('CTRIM'), findsOneWidget);
+    expect(find.text('Getting the app ready…'), findsOneWidget);
+    expect(find.text('Loading people…'), findsNothing);
+    expect(find.text('Loading the bulletin…'), findsNothing);
+    expect(find.text('Opening CTRIM…'), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(
+      tester
+          .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
+          .value,
+      isNull,
+    );
+  });
+
+  testWidgets('holding cover stays on a bootstrap error', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    final settingsController = SettingsController(SettingsService(preferences));
+    await settingsController.loadSettings();
+
+    await tester.pumpWidget(
+      StartupHoldingApp(
+        settingsController: settingsController,
+        error: StateError('bootstrap failed'),
+        onRetry: () {},
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('CTRIM'), findsOneWidget);
+    expect(find.text('Getting the app ready…'), findsNothing);
+    expect(find.text('Copy error details'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Loading people…'), findsNothing);
+  });
+
   testWidgets('covers the shell with a stepped bar, then reveals it',
       (tester) async {
     final release = Completer<void>();

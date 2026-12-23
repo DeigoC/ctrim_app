@@ -313,7 +313,7 @@ GoRouter createAppRouter({int Function()? preferredHomeTab}) {
             builder: (context, state) {
               final l10n = AppLocalizations.of(context)!;
               return SignedInPermalinkGate(
-                pageTitle: l10n.surveysYourSurveys,
+                pageTitle: l10n.surveysTitle,
                 builder: (_) => const MySurveysPage(),
               );
             },
@@ -323,8 +323,11 @@ GoRouter createAppRouter({int Function()? preferredHomeTab}) {
             builder: (context, state) {
               final l10n = AppLocalizations.of(context)!;
               return SignedInPermalinkGate(
-                pageTitle: l10n.surveysYourSurveys,
-                builder: (_) => OpenSurveyPage(surveyId: _routeId(state)),
+                pageTitle: l10n.surveysTitle,
+                builder: (_) => OpenSurveyPage(
+                  surveyId: _routeId(state),
+                  preferReview: state.uri.queryParameters['review'] == '1',
+                ),
               );
             },
           ),

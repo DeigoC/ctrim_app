@@ -94,5 +94,9 @@ def web_click_link(data_dict: dict | None) -> str:
         return f'{_WEB_APP_ORIGIN}/info/{quote(info_id, safe="")}'
     survey_id = str(data.get('SurveyID', '')).strip()
     if survey_id:
-        return f'{_WEB_APP_ORIGIN}/personal/surveys/{quote(survey_id, safe="")}'
+        path = f'{_WEB_APP_ORIGIN}/personal/surveys/{quote(survey_id, safe="")}'
+        review = str(data.get('SurveyReview', '')).strip().lower()
+        if review in ('1', 'true'):
+            return f'{path}?review=1'
+        return path
     return f'{_WEB_APP_ORIGIN}/'

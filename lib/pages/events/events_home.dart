@@ -14,6 +14,7 @@ import '../../widgets/two_column_masonry.dart';
 import '../../widgets/bulletin/bulletin_first_time_dialog.dart';
 import '../../widgets/bulletin/bulletin_setting_sheet.dart';
 import '../../widgets/common/app_empty_state.dart';
+import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/common/filter_app_bar_button.dart';
 import '../../widgets/common/showing_filter_banner.dart';
 import '../../widgets/posts/post_head.dart';
@@ -129,6 +130,13 @@ class _ViewEventsHomeState extends State<ViewEventsHome> {
       query: query,
     );
     final int itemCount = heads.length;
+    if (appContext.eventHeadsSettled &&
+        !_undatedSnippetLoaded &&
+        !_undatedSnippetLoading) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _maybeTopUpUndated();
+      });
+    }
 
     return RefreshIndicator(
       edgeOffset: kToolbarHeight + 20,
@@ -258,6 +266,7 @@ class _ViewEventsHomeState extends State<ViewEventsHome> {
                     isWideScreen: isWideScreen,
                     itemCount: itemCount,
                     heads: heads,
+                    headsSettled: appContext.eventHeadsSettled,
                     colorScheme: colorScheme,
                     theme: theme,
                     l10n: l10n,
@@ -276,10 +285,21 @@ class _ViewEventsHomeState extends State<ViewEventsHome> {
     required bool isWideScreen,
     required int itemCount,
     required List<EventHead> heads,
+    required bool headsSettled,
     required ColorScheme colorScheme,
     required ThemeData theme,
     required AppLocalizations l10n,
   }) {
+    if (!headsSettled) {
+      return SliverFillRemaining(
+        hasScrollBody: false,
+        child: LoadProgressBody(
+          message: l10n.startupPosts,
+          completedSteps: 0,
+          totalSteps: 0,
+        ),
+      );
+    }
     if (itemCount == 0) {
       return _undatedSnippetLoading
           ? _buildTopUpPlaceholder(colorScheme)
@@ -308,8 +328,7 @@ class _ViewEventsHomeState extends State<ViewEventsHome> {
       spacing: 16,
       runSpacing: 16,
       children: [
-        for (final head in heads)
-          _buildPostCard(head, verticalMargin: 0),
+        for (final head in heads) _buildPostCard(head, verticalMargin: 0),
       ],
     );
   }
@@ -550,6 +569,7 @@ class _ViewEventsHomeState extends State<ViewEventsHome> {
   }
 
   void _maybeTopUpUndated() {
+    if (!_appContext.eventHeadsSettled) return;
     final query = _listingQuery();
     final visible = BulletinListing.apply(
       heads: _appContext.eventHeads,

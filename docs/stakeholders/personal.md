@@ -13,7 +13,7 @@ Personal uses a warmer, calmer look than a typical form screen: soft bordered pa
 | Section | What it holds |
 |---------|----------------|
 | **Profile** (or guest welcome) | Greeting, location, and photo — the visual “you are here” for signed-in people |
-| **Surveys** *(signed in, with a community profile)* | **Your surveys** — questions a cell group has asked you. A count shows how many you still need to submit |
+| **Surveys** *(signed in, with a community profile)* | **Surveys** — questions asked of you, and surveys you run. A count shows how many you still need to submit |
 | **For You** | Everyday shortcuts: **My Posts**, **Post Tags**, and the **Product Guide**. Guests see sign-in and the Product Guide. **Donations** has its own main menu section. Guests open this site’s home for the Product Guide. Signed-in people open [For servers & leaders](servers-and-leaders.md) |
 | **People & Teams** | **Who's Who**, **Ministry Schedule**, and **View Ministries**. View Ministries stays available to guests; the directory and Ministry Schedule are for signed-in people |
 | **Dashboard cards** *(signed in)* | **My Schedule** (up to three upcoming posts), **Cell Groups** (your groups and upcoming meetings in the next eight weeks), and **Ministry Schedule** (a square for each of your ministries). These sit below the shortcuts |
@@ -28,7 +28,7 @@ Personal uses a warmer, calmer look than a typical form screen: soft bordered pa
 | Browse bulletin & information | Yes | Yes |
 | Mark interest (“follow updates”) | No (prompted to sign in) | Yes |
 | My Schedule / My Posts | No | Yes (when they have a community profile) |
-| Your surveys | No | Yes (when a cell group has asked them, and they have an active profile) |
+| Surveys | No | Yes (when they have an active profile) |
 | Post Tags | No | Yes |
 | Who's Who / Ministry Schedule | No | Yes (when they have a community profile) |
 | View Ministries | Yes (People & Teams) | Yes |
@@ -37,7 +37,7 @@ Personal uses a warmer, calmer look than a typical form screen: soft bordered pa
 | Donations | Yes (main menu, and About on the CTRIM tab) | Yes |
 | Full surname on public pages | Sees a first name and surname initial, unless that person has chosen otherwise | Chooses this for their own name under Settings |
 | Create account / Sign in | Offered under **For You** | Profile header and account options |
-| Shared Personal links | Opening a My Schedule, Ministry Schedule, My Posts, Who's Who, notifications, Post Tags, Your surveys, or one survey link asks guests to sign in; members open the page. **Share Web App** and **Settings** work for everyone | Same links work while signed in |
+| Shared Personal links | Opening a My Schedule, Ministry Schedule, My Posts, Who's Who, notifications, Post Tags, Surveys, or one survey link asks guests to sign in; members open the page. **Share Web App** and **Settings** work for everyone | Same links work while signed in |
 
 Signed-in Personal shortcuts also update the address bar (for example My Schedule under `/personal/schedule`), so a member can bookmark or share that page.
 
@@ -60,13 +60,15 @@ Signed-in people see a profile header (including profile picture where set). Fro
 - Manage **push notifications** for this device and each location  
 - Share the web app or add it to the home screen
 
-## Your surveys
+## Surveys
 
-When a cell group asks you for written answers, **Your surveys** on Personal lists them. A count on that row, and on the Personal tab together with upcoming schedule posts, shows how many you still need to submit. A draft and a past-due survey still count. Open one to read what it is about, see which posts it points at, and see who can read your answers before you submit. You can save a draft. **Submit** locks the answers. You can still send them after the due date. A placeholder name on the group cannot sign in, so that person stays waiting until an account is linked.
+When a cell group asks you for written answers, **Surveys** on Personal lists them under **To answer**. A count on that row, and on the Personal tab together with upcoming schedule posts, shows how many you still need to submit. A draft and a past-due survey still count. Open one to read what it is about, see which posts it points at, and see who can read your answers before you submit. You can save a draft. **Submit** locks the answers. You can still send them after the due date. A placeholder name on the group cannot sign in, so that person stays waiting until an account is linked.
+
+A cell-group leader, including a co-leader, also sees **Surveys you run** on that same page, and can start a new survey after picking the group. An area admin sees the surveys they look after. A **Leader** who does not run that group sees **Shared with Leaders** when the group has chosen to share the answers. Regular members still only answer. The cell group page still has its own Surveys card.
 
 When a leader saves a new survey, or saves changes to one you are on, you can get a notification. Tapping it opens that survey. People who have notifications off still see the count on Personal.
 
-Cell-group leaders start these from the group page. Personal is where you answer, not where you create one.
+When someone submits a survey you run, you can get a notification with their name and the survey title. Tapping it opens the replies page. If you are also answering that survey, this notice still opens the replies, not your own form. The replies page lists who has started or submitted. Tap a person to read their answers. **Preview** shows the form they fill in.
 
 ## My Schedule
 

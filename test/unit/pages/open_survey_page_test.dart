@@ -54,7 +54,16 @@ void main() {
     debugOpenSurveyReviewPage = null;
   });
 
-  Future<void> pumpOpen(WidgetTester tester, {required User user}) async {
+  Future<void> pumpOpen(
+    WidgetTester tester, {
+    required User user,
+    bool preferReview = false,
+    SurveyRequest? openedSurvey,
+  }) async {
+    final current = openedSurvey ?? survey;
+    if (openedSurvey != null) {
+      debugFetchSurveyById = (id) async => id == current.id ? current : null;
+    }
     final appContext = AppContext(
       prefInstance: prefs,
       cacheDir: null,
@@ -65,10 +74,13 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider<AppContext>.value(
         value: appContext,
-        child: const MaterialApp(
+        child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: OpenSurveyPage(surveyId: 'survey-1'),
+          home: OpenSurveyPage(
+            surveyId: current.id,
+            preferReview: preferReview,
+          ),
         ),
       ),
     );
@@ -120,4 +132,51 @@ void main() {
     expect(find.text('This survey is not available.'), findsOneWidget);
     expect(find.textContaining('answer:'), findsNothing);
   });
+
+  testWidgets(
+    'a review tap opens review even when the manager is a recipient',
+    (tester) async {
+      final both = SurveyRequest(
+        id: 'survey-1',
+        cellGroupId: 'cg-1',
+        title: 'Cell night',
+        recipientIds: const ['lead-1'],
+        recipientAuthIds: const ['auth-lead'],
+        managerAuthIds: const ['auth-lead'],
+      );
+      await pumpOpen(
+        tester,
+        preferReview: true,
+        openedSurvey: both,
+        user: User(
+          id: 'lead-1',
+          forname: 'Lee',
+          surname: 'Leader',
+          authID: 'auth-lead',
+        ),
+      );
+
+      expect(find.text('review:survey-1:true'), findsOneWidget);
+      expect(find.textContaining('answer:'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'a review tap still opens the answer page for a recipient who cannot review',
+    (tester) async {
+      await pumpOpen(
+        tester,
+        preferReview: true,
+        user: User(
+          id: 'member-1',
+          forname: 'Mel',
+          surname: 'Member',
+          authID: 'auth-member',
+        ),
+      );
+
+      expect(find.text('answer:survey-1'), findsOneWidget);
+      expect(find.textContaining('review:'), findsNothing);
+    },
+  );
 }

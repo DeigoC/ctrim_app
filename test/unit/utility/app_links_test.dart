@@ -102,6 +102,10 @@ void main() {
       expect(AppLinks.personalSurveysPath, '/personal/surveys');
       expect(AppLinks.personalSurveyPath('s-1'), '/personal/surveys/s-1');
       expect(AppLinks.personalSurveyPath('a b'), '/personal/surveys/a%20b');
+      expect(
+        AppLinks.personalSurveyPath('s-1', review: true),
+        '/personal/surveys/s-1?review=1',
+      );
     });
 
     test('uses the public web origin', () {

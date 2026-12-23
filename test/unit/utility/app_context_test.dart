@@ -41,6 +41,34 @@ void main() {
   EventHead head(String id) => EventHead(id: id, title: id);
 
   group('AppContext', () {
+    test('empty session heads start unsettled until the window lands', () {
+      final ctx = context();
+      expect(ctx.eventHeadsSettled, isFalse);
+
+      ctx.addOrUpdatePostHead(head('h1'));
+      expect(ctx.eventHeads, hasLength(1));
+      expect(ctx.eventHeadsSettled, isFalse);
+
+      ctx.markEventHeadsSettled();
+      expect(ctx.eventHeadsSettled, isTrue);
+    });
+
+    test('constructed heads are already settled', () {
+      final ctx = context(heads: [head('h1')]);
+      expect(ctx.eventHeadsSettled, isTrue);
+    });
+
+    test('upgrade with empty heads leaves an unsettled window open', () {
+      final ctx = context();
+      final signedIn = user(id: 'me', forname: 'Pat');
+      ctx.upgradeToAuthenticatedUser(
+        user: signedIn,
+        heads: const [],
+        allUsers: [signedIn],
+      );
+      expect(ctx.eventHeadsSettled, isFalse);
+    });
+
     test('instances do not share user or head lists', () {
       final first = context();
       final second = context();

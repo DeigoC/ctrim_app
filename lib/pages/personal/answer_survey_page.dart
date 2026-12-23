@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -20,10 +21,26 @@ import '../../utility/survey_todo_cache.dart';
 import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../firebase/auth_manager.dart';
 
+@visibleForTesting
+Future<SurveyRequest?> Function(String id)? debugAnswerFetchSurveyById;
+
+@visibleForTesting
+Future<SurveyResponse?> Function({
+  required String surveyId,
+  required String userId,
+})? debugAnswerFetchResponse;
+
 class AnswerSurveyPage extends StatefulWidget {
-  const AnswerSurveyPage({super.key, required this.surveyId});
+  const AnswerSurveyPage({
+    super.key,
+    required this.surveyId,
+    this.preview = false,
+  });
 
   final String surveyId;
+
+  /// Read-only form for a manager. No draft, submit, progress, or response write.
+  final bool preview;
 
   @override
   State<AnswerSurveyPage> createState() => _AnswerSurveyPageState();
@@ -64,14 +81,23 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
     }
     try {
       final appContext = Provider.of<AppContext>(context, listen: false);
-      final survey = await _db.fetchById(widget.surveyId);
+      final survey = debugAnswerFetchSurveyById != null
+          ? await debugAnswerFetchSurveyById!(widget.surveyId)
+          : await _db.fetchById(widget.surveyId);
       if (survey == null) {
         throw StateError('missing');
       }
-      final response = await _db.fetchResponse(
-        surveyId: survey.id,
-        userId: appContext.currentUser.id,
-      );
+      final response = widget.preview
+          ? null
+          : debugAnswerFetchResponse != null
+              ? await debugAnswerFetchResponse!(
+                  surveyId: survey.id,
+                  userId: appContext.currentUser.id,
+                )
+              : await _db.fetchResponse(
+                  surveyId: survey.id,
+                  userId: appContext.currentUser.id,
+                );
       final posts = survey.postIds.isEmpty
           ? const <EventHead>[]
           : await EventHeadDBManager()
@@ -106,11 +132,14 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
             if (byId[id] != null) byId[id]!,
         ];
         _submitted = submitted;
-        _assigned = SurveyAccess.canAnswer(
-          actor: appContext.currentUser,
-          isGuest: appContext.isCurrentUserGuest,
-          recipientIds: survey.recipientIds.toList(),
-        );
+        _assigned = widget.preview
+            ? !appContext.isCurrentUserGuest &&
+                appContext.currentUser.isProfileActive
+            : SurveyAccess.canAnswer(
+                actor: appContext.currentUser,
+                isGuest: appContext.isCurrentUserGuest,
+                recipientIds: survey.recipientIds.toList(),
+              );
         _loading = false;
         if (!keepText) _initialSignature = _signature();
       });
@@ -133,7 +162,10 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
   }
 
   bool get _isDirty =>
-      !_submitted && _survey != null && _signature() != _initialSignature;
+      !widget.preview &&
+      !_submitted &&
+      _survey != null &&
+      _signature() != _initialSignature;
 
   List<SurveyAnswer> _currentAnswers() {
     final survey = _survey;
@@ -145,6 +177,7 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
   }
 
   Future<void> _saveDraft() async {
+    if (widget.preview) return;
     final l10n = AppLocalizations.of(context)!;
     final appContext = Provider.of<AppContext>(context, listen: false);
     final survey = _survey;
@@ -167,6 +200,7 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
   }
 
   Future<void> _submit() async {
+    if (widget.preview) return;
     final l10n = AppLocalizations.of(context)!;
     final survey = _survey;
     final appContext = Provider.of<AppContext>(context, listen: false);
@@ -241,7 +275,7 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
     final survey = _survey;
 
     return PopScope(
-      canPop: _allowPop,
+      canPop: widget.preview || _allowPop,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         _maybePop();
@@ -257,7 +291,11 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
                 pinned: true,
                 backgroundColor: colorScheme.surface,
                 surfaceTintColor: colorScheme.surfaceTint,
-                title: Text(survey?.title ?? l10n.surveysYourSurveys),
+                title: Text(
+                  widget.preview
+                      ? l10n.surveysPreview
+                      : (survey?.title ?? l10n.surveysYourSurveys),
+                ),
                 leading: PermalinkAppBarLeading.homeOrNull(
                       context,
                       onLeave: () async {
@@ -265,10 +303,12 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
                         return DialogManager.discardChanges(context: context);
                       },
                     ) ??
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back),
-                      onPressed: _maybePop,
-                    ),
+                    (widget.preview
+                        ? null
+                        : IconButton(
+                            icon: const Icon(Icons.arrow_back),
+                            onPressed: _maybePop,
+                          )),
               ),
               if (_loading)
                 SliverFillRemaining(
@@ -303,6 +343,15 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          if (widget.preview) ...[
+                            InfoSectionCard(
+                              icon: Icons.preview_outlined,
+                              title: l10n.surveysPreview,
+                              subtitle: survey.title,
+                              content: Text(l10n.surveysPreviewBanner),
+                            ),
+                            const SizedBox(height: 12),
+                          ],
                           InfoSectionCard(
                             icon: survey.shareReplies
                                 ? Icons.groups_outlined
@@ -385,7 +434,7 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
                               ),
                             ),
                             const SizedBox(height: 8),
-                            if (_submitted)
+                            if (_submitted && !widget.preview)
                               Text(
                                 _answers[question.id]?.text.trim().isNotEmpty ==
                                         true
@@ -404,6 +453,8 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
                             else
                               TextField(
                                 controller: _answers[question.id],
+                                readOnly: widget.preview,
+                                enableInteractiveSelection: !widget.preview,
                                 textCapitalization:
                                     TextCapitalization.sentences,
                                 minLines: 3,
@@ -420,7 +471,7 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
                               ),
                             const SizedBox(height: 16),
                           ],
-                          if (!_submitted) ...[
+                          if (!_submitted && !widget.preview) ...[
                             FilledButton(
                               onPressed: _submit,
                               child: Text(l10n.surveysSubmit),

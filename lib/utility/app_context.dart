@@ -41,6 +41,11 @@ class AppContext extends ChangeNotifier {
 
   bool _useCurrentUserSrc = false;
 
+  /// False until the bulletin window has painted, fetched, or failed.
+  ///
+  /// A single permalink head from [addOrUpdatePostHead] does not settle this.
+  bool _eventHeadsSettled = false;
+
   int _sessionEpoch = 0;
   int _usersEpoch = 0;
   int _headsEpoch = 0;
@@ -77,6 +82,7 @@ class AppContext extends ChangeNotifier {
       List<CellGroup>? allCellGroups,
       User? user})
       : _eventHeads = List<EventHead>.from(heads ?? const []),
+        _eventHeadsSettled = (heads ?? const []).isNotEmpty,
         _allUsers = List<User>.from(allUsers ?? const []),
         _allTags = List<UserTag>.from(allTags ?? const []),
         _allPostTags = List<PostTag>.from(allPostTags ?? const []),
@@ -101,6 +107,9 @@ class AppContext extends ChangeNotifier {
   // * event head related
   List<EventHead> get eventHeads => UnmodifiableListView(_eventHeads);
 
+  /// True after startup (or a later refresh) has finished the session window.
+  bool get eventHeadsSettled => _eventHeadsSettled;
+
   EventHead? headById(final String id) => _headsById[id];
 
   void addNewPostHead(final EventHead newHead) => addOrUpdatePostHead(newHead);
@@ -116,7 +125,15 @@ class AppContext extends ChangeNotifier {
     _eventHeads
       ..clear()
       ..addAll(heads);
+    _eventHeadsSettled = true;
     _reindexHeads();
+    _notify(heads: true);
+  }
+
+  /// Marks the bulletin window finished even when the fetch left it empty.
+  void markEventHeadsSettled() {
+    if (_eventHeadsSettled) return;
+    _eventHeadsSettled = true;
     _notify(heads: true);
   }
 
@@ -379,6 +396,9 @@ class AppContext extends ChangeNotifier {
     _eventHeads
       ..clear()
       ..addAll(heads);
+    if (heads.isNotEmpty) {
+      _eventHeadsSettled = true;
+    }
     _allUsers
       ..clear()
       ..addAll(allUsers);

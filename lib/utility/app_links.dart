@@ -150,12 +150,16 @@ class AppLinks {
   /// Appearance, notifications, share, and legal links — guests and members.
   static const String personalSettingsPath = '/personal/settings';
 
-  /// Surveys assigned to the signed-in person (answer inbox until P2).
+  /// Personal Surveys home: assigned answers, and surveys this person runs.
   static const String personalSurveysPath = '/personal/surveys';
 
   /// One assigned survey, or review when the viewer manages it and is not a recipient.
-  static String personalSurveyPath(String id) =>
-      '$personalSurveysPath/${_seg(id)}';
+  ///
+  /// [review] opens the replies page even when that manager is also a recipient.
+  static String personalSurveyPath(String id, {bool review = false}) {
+    final path = '$personalSurveysPath/${_seg(id)}';
+    return review ? '$path?review=1' : path;
+  }
 
   /// Keeps a stored startup-tab index inside the shell tabs.
   static int clampHomeTab(int index) {
@@ -557,7 +561,8 @@ class AppLinks {
   static Future<T?> openPersonalSurvey<T extends Object?>(
     BuildContext context, {
     required String id,
+    bool review = false,
   }) {
-    return context.push<T>(personalSurveyPath(id));
+    return context.push<T>(personalSurveyPath(id, review: review));
   }
 }

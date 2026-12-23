@@ -29,11 +29,25 @@ void main() {
   });
 
   Future<void> pumpHub(WidgetTester tester) async {
+    final appContext = AppContext(
+      prefInstance: prefs,
+      cacheDir: null,
+      appDir: null,
+      user: User(
+        id: 'pat',
+        forname: 'Pat',
+        surname: 'Lee',
+        authID: 'auth-pat',
+      ),
+    );
     await tester.pumpWidget(
-      const MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: PersonalSurveysSection()),
+      ChangeNotifierProvider<AppContext>.value(
+        value: appContext,
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: PersonalSurveysSection()),
+        ),
       ),
     );
     await tester.pump();
@@ -70,7 +84,7 @@ void main() {
     SurveyTodoCache.instance.debugSetCount(0);
     await pumpHub(tester);
 
-    expect(find.text('Your surveys'), findsOneWidget);
+    expect(find.text('Surveys'), findsWidgets);
     expect(find.byType(Badge), findsNothing);
   });
 

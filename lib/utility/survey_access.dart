@@ -1,4 +1,5 @@
 import '../models/cell_group.dart';
+import '../models/survey_request.dart';
 import '../models/user.dart';
 
 /// Who may create, review, and answer a cell-group survey.
@@ -43,5 +44,93 @@ class SurveyAccess {
     if (isGuest || !actor.isProfileActive || actor.isPlaceholder) return false;
     if (actor.authID.trim().isEmpty) return false;
     return recipientIds.contains(actor.id);
+  }
+
+  /// Review may open that person's answers after they have started.
+  /// Placeholders stay on the list. A viewer who cannot read replies sees
+  /// status only.
+  static bool canOpenPersonAnswers({
+    required bool canReadReplies,
+    required User? person,
+    required SurveyProgress? progress,
+  }) {
+    if (!canReadReplies) return false;
+    if (person?.isPlaceholder == true) return false;
+    return progress?.hasStarted == true;
+  }
+
+  /// Active groups this person may start a survey for.
+  static List<CellGroup> groupsForSurveyCreate({
+    required User actor,
+    required Iterable<CellGroup> groups,
+    required bool isGuest,
+    String authId = '',
+  }) {
+    if (isGuest || !actor.isProfileActive) return const [];
+    return [
+      for (final group in groups)
+        if (!group.isArchived &&
+            managesCellGroupSurvey(
+              actor: actor,
+              group: group,
+              isGuest: isGuest,
+              authId: authId,
+            ))
+          group,
+    ];
+  }
+
+  static bool canCreateSurvey({
+    required User actor,
+    required Iterable<CellGroup> groups,
+    required bool isGuest,
+    String authId = '',
+  }) {
+    return groupsForSurveyCreate(
+      actor: actor,
+      groups: groups,
+      isGuest: isGuest,
+      authId: authId,
+    ).isNotEmpty;
+  }
+
+  /// Personal Surveys shows manage and/or shared review lists.
+  static bool showsSurveyManageLists({
+    required User actor,
+    required Iterable<CellGroup> groups,
+    required bool isGuest,
+    String authId = '',
+  }) {
+    if (isGuest || !actor.isProfileActive) return false;
+    if (actor.isAreaAdmin || actor.isLeader) return true;
+    return canCreateSurvey(
+      actor: actor,
+      groups: groups,
+      isGuest: isGuest,
+      authId: authId,
+    );
+  }
+
+  /// Anyone who can open review may preview the assigned person's form.
+  static bool canPreviewAnswerForm({
+    required User actor,
+    required CellGroup group,
+    required bool shareReplies,
+    required bool isGuest,
+    String authId = '',
+  }) {
+    return managesCellGroupSurvey(
+          actor: actor,
+          group: group,
+          isGuest: isGuest,
+          authId: authId,
+        ) ||
+        canReadReplies(
+          actor: actor,
+          group: group,
+          shareReplies: shareReplies,
+          isGuest: isGuest,
+          authId: authId,
+        );
   }
 }

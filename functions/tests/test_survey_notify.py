@@ -27,12 +27,17 @@ if 'firebase_functions' not in sys.modules:
 
 from survey_notify import (  # noqa: E402
     caller_can_manage_survey,
+    manager_submit_audience,
+    notify_survey_on_submit_impl,
+    progress_became_submitted,
     remind_audience,
     remind_reached_after_send,
     remind_survey_unsubmitted_impl,
     survey_change_kind,
     survey_notification_copy,
+    survey_submit_copy,
     tokens_from_device_doc,
+    user_display_name,
     web_tokens_for_auth,
 )
 
@@ -193,6 +198,15 @@ class SurveyNotifyTests(unittest.TestCase):
             survey_notification_copy('remind', ''),
             ('Survey reminder', 'Survey'),
         )
+        self.assertEqual(
+            survey_submit_copy('Mel Member', 'Cell night'),
+            ('Survey submitted', 'Mel Member submitted Cell night'),
+        )
+        self.assertEqual(
+            survey_submit_copy('', ''),
+            ('Survey submitted', 'Someone submitted Survey'),
+        )
+        self.assertNotIn('answer', survey_submit_copy('Mel', 'Ask')[1].lower())
 
     def test_token_helpers(self):
         self.assertEqual(
@@ -274,6 +288,130 @@ class SurveyNotifyTests(unittest.TestCase):
         self.assertEqual(result['success_count'], 1)
         self.assertNotIn('successful_tokens', result)
         self.assertNotIn('tokens', result)
+
+    def test_draft_progress_does_not_count_as_submit(self):
+        self.assertFalse(progress_became_submitted(None, {'UpdatedAt': 'now'}))
+        self.assertFalse(
+            progress_became_submitted(
+                {'SubmittedAt': 'then'},
+                {'SubmittedAt': 'then', 'UpdatedAt': 'now'},
+            )
+        )
+        self.assertTrue(progress_became_submitted(None, {'SubmittedAt': 'now'}))
+        self.assertTrue(
+            progress_became_submitted(
+                {'StartedAt': 'then'},
+                {'SubmittedAt': 'now'},
+            )
+        )
+        self.assertTrue(
+            progress_became_submitted(
+                {'SubmittedAt': 'then'},
+                {'SubmittedAt': 'again'},
+            )
+        )
+
+    def test_submit_audience_skips_the_submitter_and_unlisted_admins(self):
+        survey = {'ManagerAuthIds': ['lead-1', 'co-1']}
+        self.assertEqual(
+            manager_submit_audience(survey, 'lead-1'),
+            ['co-1'],
+        )
+        self.assertEqual(
+            manager_submit_audience(survey, 'member-1'),
+            ['lead-1', 'co-1'],
+        )
+        self.assertEqual(manager_submit_audience(survey, ''), ['lead-1', 'co-1'])
+        self.assertNotIn('admin-1', manager_submit_audience(survey, 'member-1'))
+
+    def test_submit_notifies_listed_managers_and_opens_review(self):
+        docs = _survey_docs()
+        docs['users/reachable'] = {
+            'AuthID': 'auth-ok',
+            'IsPlaceholder': False,
+            'Forename': 'Mel',
+            'Surname': 'Member',
+        }
+        docs['everyone/lead-1/supplemental/device_tokens'] = {
+            'device_tokens': {'tok-lead': 'ios'},
+        }
+        docs['everyone/co-1/supplemental/device_tokens'] = {
+            'device_tokens': {'tok-co': 'ios'},
+        }
+        docs['survey_requests/s1']['ManagerAuthIds'] = ['lead-1', 'co-1']
+        db = _Db(docs)
+        sent = {}
+
+        def send_multicast(message):
+            sent['data'] = dict(getattr(message, 'data', {}) or {})
+            sent['title'] = message.notification.title
+            sent['body'] = message.notification.body
+            tokens = list(getattr(message, 'tokens', []) or [])
+            return _MulticastResponse([True] * len(tokens))
+
+        skipped = notify_survey_on_submit_impl(
+            db,
+            's1',
+            'reachable',
+            None,
+            {'UpdatedAt': 'now'},
+            send_multicast=send_multicast,
+        )
+        self.assertTrue(skipped.get('skipped'))
+        self.assertEqual(sent, {})
+
+        result = notify_survey_on_submit_impl(
+            db,
+            's1',
+            'reachable',
+            {'StartedAt': 'then'},
+            {'SubmittedAt': 'now'},
+            send_multicast=send_multicast,
+        )
+        self.assertEqual(result['kind'], 'submitted')
+        self.assertEqual(result['manager_auth_count'], 2)
+        self.assertEqual(sorted(sent['data'].keys()), ['SurveyID', 'SurveyReview'])
+        self.assertEqual(sent['data']['SurveyID'], 's1')
+        self.assertEqual(sent['data']['SurveyReview'], '1')
+        self.assertEqual(sent['title'], 'Survey submitted')
+        self.assertEqual(sent['body'], 'Mel Member submitted Cell night')
+        self.assertNotIn('Answers', sent['body'])
+
+    def test_submitter_who_is_a_manager_is_not_notified(self):
+        docs = _survey_docs()
+        docs['users/reachable'] = {
+            'AuthID': 'lead-1',
+            'Forename': 'Lee',
+            'Surname': 'Leader',
+        }
+        docs['everyone/lead-1/supplemental/device_tokens'] = {
+            'device_tokens': {'tok-lead': 'ios'},
+        }
+        db = _Db(docs)
+        sent_tokens = []
+
+        def send_multicast(message):
+            sent_tokens.extend(list(getattr(message, 'tokens', []) or []))
+            return _MulticastResponse([True] * len(sent_tokens))
+
+        result = notify_survey_on_submit_impl(
+            db,
+            's1',
+            'reachable',
+            None,
+            {'SubmittedAt': 'now'},
+            send_multicast=send_multicast,
+        )
+        self.assertEqual(result['manager_auth_count'], 0)
+        self.assertEqual(result['token_count'], 0)
+        self.assertEqual(sent_tokens, [])
+
+    def test_user_display_name(self):
+        self.assertEqual(
+            user_display_name({'Forename': 'Mel', 'Surname': 'Member'}),
+            'Mel Member',
+        )
+        self.assertEqual(user_display_name({}), 'Someone')
 
 
 if __name__ == '__main__':

@@ -30,6 +30,7 @@ from placeholder_users import (
 )
 from merge_placeholder_user import merge_placeholder_into_user_impl
 from survey_notify import (
+    notify_survey_on_submit_impl,
     notify_survey_on_write_impl,
     remind_survey_unsubmitted_from_request,
 )
@@ -358,6 +359,31 @@ def notify_survey_on_write(event: firestore_fn.Event[firestore_fn.Change | None]
         after = event.data.after.to_dict()
 
     notify_survey_on_write_impl(firestore.client(), survey_id, before, after)
+
+
+@firestore_fn.on_document_written(
+    document='survey_requests/{surveyId}/progress/{userId}',
+    region='europe-west1',
+)
+def notify_survey_on_submit(event: firestore_fn.Event[firestore_fn.Change | None]) -> None:
+    """Notify listed managers when a recipient submits."""
+    if event.data is None:
+        return
+
+    before = None
+    after = None
+    if event.data.before is not None and event.data.before.exists:
+        before = event.data.before.to_dict()
+    if event.data.after is not None and event.data.after.exists:
+        after = event.data.after.to_dict()
+
+    notify_survey_on_submit_impl(
+        firestore.client(),
+        event.params['surveyId'],
+        event.params['userId'],
+        before,
+        after,
+    )
 
 
 @https_fn.on_call(region='europe-west1')

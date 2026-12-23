@@ -113,10 +113,10 @@ Save under `assets/images/`. Skip a row if a **Home** shot already covers it.
 | [ ] | `personal-season-programmes.png` | Admin Tools → Season programmes: a location’s services and an open season | Personal |
 | [ ] | `notifications-settings.png` | Push Notifications: This device + a location switch | Notifications |
 | [ ] | `cell-groups-add-meeting.png` *(optional)* | Group page: Add meeting and Copy link beside Recent meetings, with the parent post title underneath | Cell Groups |
-| [ ] | `cell-groups-survey.png` | A cell group’s Surveys card, or the replies list with who has submitted | Cell Groups |
-| [ ] | `personal-survey.png` | Personal → Your surveys, or an open survey showing who can read the answers | Personal |
+| [ ] | `cell-groups-survey.png` | A cell group’s Surveys card, the replies list with who has submitted, one person’s answers, or Preview of the answer form | Cell Groups |
+| [ ] | `personal-survey.png` | Personal → Surveys (to answer, surveys you run, or shared with Leaders), or an open survey showing who can read the answers | Personal |
 | [ ] | `donations-bank-transfer.png` | Donations page: bank details and notes | Information |
-| [ ] | `startup-progress.png` | Opening screen: logo, progress bar, and a step such as “Loading the bulletin…” | Platforms |
+| [ ] | `startup-progress.png` | Opening screen: logo, progress bar, and a step such as “Getting the app ready…” or “Loading the bulletin…” | Platforms |
 
 ---
 

@@ -105,6 +105,13 @@ void main() {
         WebNotificationDeepLink.pathFromData({'SurveyID': 's-1'}),
         '/personal/surveys/s-1',
       );
+      expect(
+        WebNotificationDeepLink.pathFromData({
+          'SurveyID': 's-1',
+          'SurveyReview': '1',
+        }),
+        '/personal/surveys/s-1?review=1',
+      );
     });
 
     test('unwraps FCM_MSG before building the path', () {

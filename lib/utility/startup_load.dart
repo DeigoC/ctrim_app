@@ -9,6 +9,7 @@ import '../firebase/db_managers/user_db_manager.dart';
 import '../models/event/event_head.dart';
 import '../models/user.dart';
 import 'app_context.dart';
+import 'app_links.dart';
 import 'cache/directory_cache.dart';
 import 'event_heads_repository.dart';
 import 'placeholder_user_permissions.dart';
@@ -178,13 +179,73 @@ class EssentialStartupLoader {
   }
 }
 
+/// Directory passed into stored-credential upgrade.
+///
+/// Uses whatever Phase A painted. Cold people may still be empty; [currentUser]
+/// from `fetchUserByAuthID` is always included. Does not wait for the
+/// background people download or start another full `users` fetch.
+List<User> usersForStoredCredentialUpgrade({
+  required List<User> paintedUsers,
+  required User currentUser,
+}) {
+  return [
+    for (final user in paintedUsers)
+      if (user.id != currentUser.id) user,
+    currentUser,
+  ];
+}
+
+/// Writes a people paint into the startup list and [AppContext].
+///
+/// After a stored-credential upgrade the signed-in profile already has roles.
+/// Keep that row so a later directory paint does not drop them.
+void applyStartupPeopleDirectory({
+  required AppContext app,
+  required List<User> allUsers,
+  required List<User> value,
+}) {
+  final current = app.currentUser;
+  final painted = !app.isCurrentUserGuest
+      ? usersForStoredCredentialUpgrade(
+          paintedUsers: value,
+          currentUser: current,
+        )
+      : value;
+  allUsers
+    ..clear()
+    ..addAll(painted);
+  app.setAllUsers(painted);
+}
+
+/// True when the opening route is the bulletin tab.
+///
+/// `/` uses [preferredStartupTab]. Record links such as `/post/:id` do not
+/// need the bulletin window on the gate.
+bool startupRouteNeedsBulletin({
+  required String landingPath,
+  required int preferredStartupTab,
+}) {
+  final path = landingPath.isEmpty ? '/' : landingPath;
+  final uri = Uri(path: path.startsWith('/') ? path : '/$path');
+  final redirected = AppLinks.redirectLocation(
+        uri,
+        preferredHomeTab: preferredStartupTab,
+      ) ??
+      uri.path;
+  return AppLinks.homeTabIndexForPath(redirected) == AppLinks.bulletinTab;
+}
+
 /// Guest-first open: catalogues, posts, and people, then stored credentials.
 ///
 /// Catalogues, posts, and people paint from Hive when a local snapshot exists,
 /// then revalidate in the background without holding [StartupGate]. Cold /
-/// empty Hive still awaits the network for catalogues and posts. Cold people
-/// are deferred off the gate (priority 8) so first open is not held by the
-/// full `users` fetch — directory still lands in RAM via background apply.
+/// empty Hive still awaits the network for catalogues. Cold posts await only
+/// when the landing route is the bulletin tab (Q3-C); otherwise they use the
+/// people deferral pattern. Cold people are deferred off the gate (priority 8)
+/// so first open is not held by the full `users` fetch — directory still
+/// lands in RAM via background apply. Stored-credential upgrade uses
+/// `fetchUserByAuthID` and does not wait on that background people fetch
+/// (Q3-B).
 ///
 /// The app is already on screen. Call this from [StartupGate] so the bar can
 /// follow [onProgress]. Failures stay on the guest session.
@@ -199,6 +260,8 @@ Future<void> loadEssentialAppData({
   UsersRepository? usersRepository,
   DirectoryCacheCoordinator? directories,
   StartupBackgroundScheduler? scheduleBackground,
+  String landingPath = '/',
+  int preferredStartupTab = 1,
 }) {
   final headsRepository = eventHeadsRepository ?? EventHeadsRepository();
   final peopleRepository = usersRepository ?? UsersRepository();
@@ -210,8 +273,11 @@ Future<void> loadEssentialAppData({
   final List<User> allUsers = <User>[];
   final bool willSignIn =
       email != null && email != '' && password != null && password != '';
+  final bool deferColdPosts = !startupRouteNeedsBulletin(
+    landingPath: landingPath,
+    preferredStartupTab: preferredStartupTab,
+  );
   final phaseASettled = Completer<void>();
-  final peopleReady = Completer<void>();
 
   return EssentialStartupLoader(
     loadCatalogs: () => _loadCatalogsPaintFirst(
@@ -224,6 +290,7 @@ Future<void> loadEssentialAppData({
       heads: heads,
       headsRepository: headsRepository,
       runBackground: runBackground,
+      deferColdRemote: deferColdPosts,
     ),
     loadPeople: () => _loadPeoplePaintFirst(
       app: app,
@@ -231,7 +298,6 @@ Future<void> loadEssentialAppData({
       allUsers: allUsers,
       peopleRepository: peopleRepository,
       runBackground: runBackground,
-      peopleReady: peopleReady,
     ),
     signIn: willSignIn
         ? () => _signInFromStoredCredentials(
@@ -240,12 +306,10 @@ Future<void> loadEssentialAppData({
               email: email,
               password: password,
               heads: heads,
-              allUsers: allUsers,
               headsRepository: headsRepository,
-              peopleRepository: peopleRepository,
               directories: directoryCache,
               phaseASettled: phaseASettled.future,
-              peopleReady: peopleReady.future,
+              deferColdPosts: deferColdPosts,
             )
         : null,
   ).run(
@@ -296,8 +360,9 @@ Future<void> _loadCatalogsPaintFirst({
 /// Paint [local] when non-empty and soft-fail revalidate in the background.
 ///
 /// Empty [local] awaits [fetchRemote] by default so cold open does not flash
-/// empty data. Pass [deferColdRemote] for people (priority 8): finish the
-/// startup step immediately and apply the remote result in the background.
+/// empty data. Pass [deferColdRemote] for people (priority 8) and for cold
+/// posts unless the landing route is the bulletin (Q3-C): finish the startup
+/// step immediately and apply the remote result in the background.
 Future<void> loadPaintFirstSlice<T>({
   required List<T> local,
   required Future<List<T>> Function() fetchRemote,
@@ -336,21 +401,38 @@ Future<void> _loadPostsPaintFirst({
   required List<EventHead> heads,
   required EventHeadsRepository headsRepository,
   required StartupBackgroundScheduler runBackground,
+  required bool deferColdRemote,
 }) async {
   final local = await headsRepository.readCachedEventHeadsIfPresent();
-  await loadPaintFirstSlice<EventHead>(
-    local: local,
-    fetchRemote: headsRepository.fetchEventHeads,
-    apply: (value) {
-      heads
-        ..clear()
-        ..addAll(value);
-      app.setAllEventHeads(value);
-      debugPrint('Successfully loaded ${value.length} posts for guest user');
-    },
-    scheduleBackground: runBackground,
-    debugLabel: 'Startup posts',
-  );
+  final defer = local.isEmpty && deferColdRemote;
+  try {
+    await loadPaintFirstSlice<EventHead>(
+      local: local,
+      fetchRemote: headsRepository.fetchEventHeads,
+      apply: (value) {
+        heads
+          ..clear()
+          ..addAll(value);
+        app.setAllEventHeads(value);
+        debugPrint('Successfully loaded ${value.length} posts for guest user');
+      },
+      scheduleBackground: (task) {
+        runBackground(() async {
+          try {
+            await task();
+          } finally {
+            app.markEventHeadsSettled();
+          }
+        });
+      },
+      deferColdRemote: defer,
+      debugLabel: 'Startup posts',
+    );
+  } finally {
+    if (!defer) {
+      app.markEventHeadsSettled();
+    }
+  }
 }
 
 Future<void> _loadPeoplePaintFirst({
@@ -359,54 +441,28 @@ Future<void> _loadPeoplePaintFirst({
   required List<User> allUsers,
   required UsersRepository peopleRepository,
   required StartupBackgroundScheduler runBackground,
-  required Completer<void> peopleReady,
 }) async {
   final local = await peopleRepository.readCachedUsersIfPresent();
-  var deferredCold = false;
-  try {
-    await loadPaintFirstSlice<User>(
-      local: local,
-      fetchRemote: () async {
-        final result = await peopleRepository.fetchUsersWithMeta();
-        if (!result.fromCache) {
-          await preferences.setBool('fetchUserImages', true);
-        }
-        return result.users;
-      },
-      apply: (value) {
-        allUsers
-          ..clear()
-          ..addAll(value);
-        app.setAllUsers(value);
-      },
-      scheduleBackground: (task) {
-        if (local.isEmpty) {
-          deferredCold = true;
-          runBackground(() async {
-            try {
-              await task();
-            } finally {
-              _completeIfPending(peopleReady);
-            }
-          });
-          return;
-        }
-        runBackground(task);
-      },
-      deferColdRemote: true,
-      debugLabel: 'Startup people',
-    );
-  } finally {
-    if (!deferredCold) {
-      _completeIfPending(peopleReady);
-    }
-  }
-}
-
-void _completeIfPending(Completer<void> completer) {
-  if (!completer.isCompleted) {
-    completer.complete();
-  }
+  await loadPaintFirstSlice<User>(
+    local: local,
+    fetchRemote: () async {
+      final result = await peopleRepository.fetchUsersWithMeta();
+      if (!result.fromCache) {
+        await preferences.setBool('fetchUserImages', true);
+      }
+      return result.users;
+    },
+    apply: (value) {
+      applyStartupPeopleDirectory(
+        app: app,
+        allUsers: allUsers,
+        value: value,
+      );
+    },
+    scheduleBackground: runBackground,
+    deferColdRemote: true,
+    debugLabel: 'Startup people',
+  );
 }
 
 Future<void> _signInFromStoredCredentials({
@@ -415,12 +471,10 @@ Future<void> _signInFromStoredCredentials({
   required String email,
   required String password,
   required List<EventHead> heads,
-  required List<User> allUsers,
   required EventHeadsRepository headsRepository,
-  required UsersRepository peopleRepository,
   required DirectoryCacheCoordinator directories,
   required Future<void> phaseASettled,
-  required Future<void> peopleReady,
+  required bool deferColdPosts,
 }) async {
   debugPrint('Found stored credentials, attempting background login...');
   try {
@@ -433,31 +487,34 @@ Future<void> _signInFromStoredCredentials({
 
     currentUser.setRoles(await userDBManager.fetchUserRoles(currentUser.id));
 
-    // Auth RTTs overlap Phase A; wait for painted heads/users before upgrade.
+    // Auth RTTs overlap Phase A; wait for painted heads before upgrade.
+    // People may still be filling in the background.
     await phaseASettled;
 
-    var loadedHeads = List<EventHead>.from(heads);
-    if (loadedHeads.isEmpty) {
+    var loadedHeads = List<EventHead>.from(
+      app.eventHeads.isNotEmpty ? app.eventHeads : heads,
+    );
+    if (loadedHeads.isEmpty && !deferColdPosts) {
       loadedHeads = await headsRepository.fetchEventHeads();
     }
-    var loadedUsers = List<User>.from(allUsers);
-    if (loadedUsers.isEmpty) {
-      // Cold people may still be landing in the background (priority 8).
-      await peopleReady;
-      loadedUsers = List<User>.from(allUsers);
-    }
-    if (loadedUsers.isEmpty) {
-      loadedUsers = await peopleRepository.fetchUsers();
-    }
-
     final scheduleService = UserScheduleService(userDBManager: userDBManager);
     await scheduleService.pruneStaleRoles(
       user: currentUser,
       eventHeads: loadedHeads,
     );
+    if (app.eventHeads.isNotEmpty) {
+      loadedHeads = List<EventHead>.from(app.eventHeads);
+    }
 
-    loadedUsers.removeWhere((e) => e.id == currentUser.id);
-    loadedUsers.add(currentUser);
+    // Cold people may still be landing in the background (priority 8 / Q3-B).
+    // Upgrade with fetchUserByAuthID; do not wait for the people download or
+    // start a second full users fetch. Snapshot RAM after the last await so a
+    // directory paint that already landed is not wiped. Brief missing faces
+    // are OK until that background apply finishes.
+    final loadedUsers = usersForStoredCredentialUpgrade(
+      paintedUsers: app.allUsers,
+      currentUser: currentUser,
+    );
 
     app.upgradeToAuthenticatedUser(
       user: currentUser,

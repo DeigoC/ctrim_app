@@ -7,15 +7,28 @@
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0175C2">
+  <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1C1917" media="(prefers-color-scheme: dark)">
   <meta name="description" content="CTRIM Community: the bulletin, church information, your schedule, and cell groups.">
 
   <!-- Inline splash — paints before Flutter/JS loads -->
   <style>
+    :root {
+      --splash-canvas: #F8F7F4;
+      --splash-title: #183050;
+      --splash-status: #183050;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --splash-canvas: #1C1917;
+        --splash-title: #9BB4D0;
+        --splash-status: #9BB4D0;
+      }
+    }
     html, body {
       margin: 0;
       height: 100%;
-      background-color: #0175C2;
+      background-color: var(--splash-canvas);
     }
     #flutter-splash {
       position: fixed;
@@ -24,7 +37,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background-color: #0175C2;
+      background-color: var(--splash-canvas);
       z-index: 9999;
       transition: opacity 0.3s ease;
     }
@@ -37,9 +50,17 @@
       height: 96px;
       border-radius: 20px;
     }
-    #flutter-splash p {
+    #flutter-splash h1 {
       margin: 16px 0 0;
-      color: rgba(255, 255, 255, 0.9);
+      color: var(--splash-title);
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    #flutter-splash p {
+      margin: 8px 0 0;
+      color: var(--splash-status);
       font-family: system-ui, -apple-system, sans-serif;
       font-size: 14px;
       letter-spacing: 0.02em;
@@ -84,7 +105,8 @@
 <body>
   <div id="flutter-splash" aria-hidden="true">
     <img src="icons/Icon-192.png" alt="">
-    <p>CTRIM</p>
+    <h1>CTRIM</h1>
+    <p id="flutter-splash-status">Please wait…</p>
   </div>
 
   <script>
@@ -93,6 +115,10 @@
       if (!splash) return;
       splash.classList.add('fade-out');
       splash.addEventListener('transitionend', function () { splash.remove(); });
+    }
+    function setFlutterSplashStatus(text) {
+      var status = document.getElementById('flutter-splash-status');
+      if (status) status.textContent = text;
     }
     window.addEventListener('flutter-first-frame', removeFlutterSplash);
 
@@ -122,6 +148,7 @@
           _flutter.loader.loadEntrypoint({
             onEntrypointLoaded: function(engineInitializer) {
               console.log('🔧 Flutter entrypoint loaded');
+              setFlutterSplashStatus('Starting CTRIM…');
               engineInitializer.initializeEngine().then(function(appRunner) {
                 console.log('✨ Running Flutter app...');
                 appRunner.runApp();

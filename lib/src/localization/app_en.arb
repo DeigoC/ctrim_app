@@ -7,9 +7,21 @@
   "@startupTitle": {
     "description": "Title on the opening progress screen"
   },
+  "startupPleaseWait": "Please wait…",
+  "@startupPleaseWait": {
+    "description": "HTML splash status before the Flutter engine is ready. The web splash hardcodes the same English."
+  },
+  "startupStarting": "Starting CTRIM…",
+  "@startupStarting": {
+    "description": "HTML splash status after the Flutter entrypoint has loaded. The web splash hardcodes the same English."
+  },
+  "startupPreparing": "Getting the app ready…",
+  "@startupPreparing": {
+    "description": "First Flutter cover while Hive, Firebase, and App Check start, before fetch work"
+  },
   "startupOpening": "Opening CTRIM…",
   "@startupOpening": {
-    "description": "Status shown when the app first opens, before a load step finishes"
+    "description": "Status shown when fetch work starts, before a load step finishes"
   },
   "startupCatalogs": "Loading churches and groups…",
   "@startupCatalogs": {
@@ -126,7 +138,7 @@
   },
   "personalSurveysSectionTitle": "Surveys",
   "@personalSurveysSectionTitle": {
-    "description": "Personal home section that opens surveys assigned to the signed-in person"
+    "description": "Personal home section that opens the Personal Surveys page"
   },
   "personalSettingsPageTitle": "Settings",
   "@personalSettingsPageTitle": {
@@ -5281,6 +5293,42 @@
   "@surveysYourSurveysSubtitle": {
     "description": "Personal shortcut subtitle for surveys"
   },
+  "surveysPersonalHomeSubtitle": "Answer, and the surveys you run",
+  "@surveysPersonalHomeSubtitle": {
+    "description": "Personal shortcut subtitle when the person can also manage or review surveys"
+  },
+  "surveysAssignedTitle": "To answer",
+  "@surveysAssignedTitle": {
+    "description": "Personal Surveys section of surveys assigned to this person"
+  },
+  "surveysManagedTitle": "Surveys you run",
+  "@surveysManagedTitle": {
+    "description": "Personal Surveys section of surveys this person manages"
+  },
+  "surveysSharedReviewTitle": "Shared with Leaders",
+  "@surveysSharedReviewTitle": {
+    "description": "Personal Surveys section of shared surveys a Leader can review"
+  },
+  "surveysPersonalEmptyManageBody": "Ask a cell group for written answers. People reply from Personal.",
+  "@surveysPersonalEmptyManageBody": {
+    "description": "Empty Personal Surveys page when the person can create a survey"
+  },
+  "surveysChooseGroup": "Choose a cell group",
+  "@surveysChooseGroup": {
+    "description": "Title of the cell-group picker when starting a survey from Personal"
+  },
+  "surveysChooseGroupSearch": "Search groups",
+  "@surveysChooseGroupSearch": {
+    "description": "Search hint on the survey cell-group picker"
+  },
+  "surveysChooseGroupHint": "Pick the group this survey belongs to.",
+  "@surveysChooseGroupHint": {
+    "description": "Empty or helper copy on the survey cell-group picker"
+  },
+  "surveysNoGroupsMatch": "No groups match",
+  "@surveysNoGroupsMatch": {
+    "description": "Empty search on the survey cell-group picker"
+  },
   "surveysInboxEmptyTitle": "Nothing to answer",
   "@surveysInboxEmptyTitle": {
     "description": "Empty title when no survey is assigned"
@@ -5408,6 +5456,26 @@
       "reached": { "type": "int" },
       "unreachable": { "type": "int" }
     }
+  },
+  "surveysPreview": "Preview",
+  "@surveysPreview": {
+    "description": "Review-page button that opens the answer form read-only"
+  },
+  "surveysPreviewBanner": "This is what people see when they answer. Preview does not save a draft or submit.",
+  "@surveysPreviewBanner": {
+    "description": "Banner on the manager preview of the survey answer form"
+  },
+  "surveysViewAnswers": "View answers",
+  "@surveysViewAnswers": {
+    "description": "Tooltip and semantics for opening one person's survey answers"
+  },
+  "surveysNotStartedNoAnswers": "This person has not started, so there are no answers to open.",
+  "@surveysNotStartedNoAnswers": {
+    "description": "Shown if a person-answers page is opened before that person has started"
+  },
+  "surveysAnswersUnavailable": "These answers are not available.",
+  "@surveysAnswersUnavailable": {
+    "description": "Shown when the viewer cannot open that person's survey answers"
   },
   "permalinkRoleDeniedTitle": "You cannot open this page",
   "@permalinkRoleDeniedTitle": {

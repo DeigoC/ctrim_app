@@ -45,7 +45,9 @@ function targetUrlFromData(data) {
     return `${origin}/info/${encodeURIComponent(data.InfoPage)}`;
   }
   if (data.SurveyID) {
-    return `${origin}/personal/surveys/${encodeURIComponent(data.SurveyID)}`;
+    const path = `${origin}/personal/surveys/${encodeURIComponent(data.SurveyID)}`;
+    const review = String(data.SurveyReview || '').trim().toLowerCase();
+    return review === '1' || review === 'true' ? `${path}?review=1` : path;
   }
   return `${origin}/`;
 }

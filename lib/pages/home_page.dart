@@ -75,6 +75,7 @@ class _HomePageState extends State<HomePage>
   String? _loggedShellScreen;
 
   late final AppContext _appContext;
+  bool _localPostCleanupStarted = false;
   final ScrollController _postsScrollController = ScrollController(),
       _informationScrollController = ScrollController(),
       _cellGroupsScrollController = ScrollController();
@@ -110,7 +111,7 @@ class _HomePageState extends State<HomePage>
     // * periodic and non-periodic local maintenance
     if (_appContext.sharedPref.canRefreshUserImages) {
       _performUserImageCache();
-      _removeLocallySavedPosts();
+      _scheduleLocalPostCleanup();
       _appContext.sharedPref.setUserImageRefreshTime();
     }
 
@@ -181,8 +182,27 @@ class _HomePageState extends State<HomePage>
     }
   }
 
+  void _scheduleLocalPostCleanup() {
+    if (_localPostCleanupStarted) return;
+    if (!_appContext.eventHeadsSettled) {
+      _appContext.addListener(_onAppContextForLocalPostCleanup);
+      return;
+    }
+    _localPostCleanupStarted = true;
+    _removeLocallySavedPosts();
+  }
+
+  void _onAppContextForLocalPostCleanup() {
+    if (!_appContext.eventHeadsSettled) return;
+    _appContext.removeListener(_onAppContextForLocalPostCleanup);
+    if (!mounted || _localPostCleanupStarted) return;
+    _localPostCleanupStarted = true;
+    _removeLocallySavedPosts();
+  }
+
   @override
   void dispose() {
+    _appContext.removeListener(_onAppContextForLocalPostCleanup);
     WidgetsBinding.instance.removeObserver(this);
     _informationTabController.removeListener(_onInformationSectionChanged);
     _informationTabController.dispose();
@@ -563,7 +583,11 @@ class _HomePageState extends State<HomePage>
       final surveyId = appData['SurveyID']?.toString() ?? '';
       if (surveyId.isEmpty) return;
       if (!mounted) return;
-      AppLinks.openPersonalSurvey(context, id: surveyId);
+      AppLinks.openPersonalSurvey(
+        context,
+        id: surveyId,
+        review: WebNotificationDeepLink.wantsSurveyReview(appData),
+      );
     }
   }
 
@@ -589,7 +613,11 @@ class _HomePageState extends State<HomePage>
     } else if (appData.containsKey('SurveyID') && openPage) {
       final surveyId = appData['SurveyID']?.toString() ?? '';
       if (surveyId.isNotEmpty && mounted) {
-        AppLinks.openPersonalSurvey(context, id: surveyId);
+        AppLinks.openPersonalSurvey(
+          context,
+          id: surveyId,
+          review: WebNotificationDeepLink.wantsSurveyReview(appData),
+        );
       }
     }
   }

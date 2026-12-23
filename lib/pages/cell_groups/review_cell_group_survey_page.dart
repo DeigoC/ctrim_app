@@ -1,8 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
-import '../../firebase/auth_manager.dart';
 import '../../firebase/db_managers/survey_request_db_manager.dart';
 import '../../firebase/functions_manager.dart';
 import '../../models/cell_group.dart';
@@ -20,8 +20,19 @@ import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../widgets/information/info_section_card.dart';
 import '../../widgets/responsive_content.dart';
 import '../../widgets/user_avatar.dart';
+import '../personal/answer_survey_page.dart';
 import 'edit_cell_group_survey_page.dart';
+import 'review_survey_person_page.dart';
 import '../../utility/load_error_guidance.dart';
+
+@visibleForTesting
+Future<SurveyRequest?> Function(String id)? debugReviewFetchSurveyById;
+
+@visibleForTesting
+Future<SurveyProgress?> Function({
+  required String surveyId,
+  required String userId,
+})? debugReviewFetchProgress;
 
 class ReviewCellGroupSurveyPage extends StatefulWidget {
   const ReviewCellGroupSurveyPage({
@@ -46,7 +57,6 @@ class _ReviewRow {
   final String userId;
   User? user;
   SurveyProgress? progress;
-  SurveyResponse? response;
 }
 
 class _ReviewCellGroupSurveyPageState extends State<ReviewCellGroupSurveyPage> {
@@ -70,7 +80,17 @@ class _ReviewCellGroupSurveyPageState extends State<ReviewCellGroupSurveyPage> {
       group: widget.group,
       shareReplies: _survey.shareReplies,
       isGuest: appContext.isCurrentUserGuest,
-      authId: AuthManager().currentAuthUIDOrNull ?? '',
+      authId: appContext.currentUser.authID,
+    );
+  }
+
+  bool _canPreview(AppContext appContext) {
+    return SurveyAccess.canPreviewAnswerForm(
+      actor: appContext.currentUser,
+      group: widget.group,
+      shareReplies: _survey.shareReplies,
+      isGuest: appContext.isCurrentUserGuest,
+      authId: appContext.currentUser.authID,
     );
   }
 
@@ -80,10 +100,12 @@ class _ReviewCellGroupSurveyPageState extends State<ReviewCellGroupSurveyPage> {
       _error = null;
     });
     try {
-      final fresh = await _db.fetchById(_survey.id);
+      final fresh = debugReviewFetchSurveyById != null
+          ? await debugReviewFetchSurveyById!(_survey.id)
+          : await _db.fetchById(_survey.id);
       if (fresh != null) _survey = fresh;
+      if (!mounted) return;
       final appContext = Provider.of<AppContext>(context, listen: false);
-      final canRead = _canRead(appContext);
       final users = await lookupSurveyUsers(
         appContext: appContext,
         ids: _survey.recipientIds,
@@ -91,16 +113,15 @@ class _ReviewCellGroupSurveyPageState extends State<ReviewCellGroupSurveyPage> {
       final rows = <_ReviewRow>[];
       for (final userId in _survey.recipientIds) {
         final row = _ReviewRow(userId: userId)..user = users[userId];
-        row.progress = await _db.fetchProgress(
-          surveyId: _survey.id,
-          userId: userId,
-        );
-        if (canRead && row.user?.isPlaceholder != true) {
-          row.response = await _db.fetchResponse(
-            surveyId: _survey.id,
-            userId: userId,
-          );
-        }
+        row.progress = debugReviewFetchProgress != null
+            ? await debugReviewFetchProgress!(
+                surveyId: _survey.id,
+                userId: userId,
+              )
+            : await _db.fetchProgress(
+                surveyId: _survey.id,
+                userId: userId,
+              );
         rows.add(row);
       }
       if (!mounted) return;
@@ -127,6 +148,31 @@ class _ReviewCellGroupSurveyPageState extends State<ReviewCellGroupSurveyPage> {
       ),
     );
     if (saved == true && mounted) _load();
+  }
+
+  Future<void> _preview() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => AnswerSurveyPage(
+          surveyId: _survey.id,
+          preview: true,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openPerson(_ReviewRow row) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ReviewSurveyPersonPage(
+          group: widget.group,
+          survey: _survey,
+          userId: row.userId,
+          user: row.user,
+        ),
+      ),
+    );
+    if (mounted) _load();
   }
 
   Future<void> _setShare(bool value) async {
@@ -193,6 +239,7 @@ class _ReviewCellGroupSurveyPageState extends State<ReviewCellGroupSurveyPage> {
     final colorScheme = theme.colorScheme;
     final appContext = Provider.of<AppContext>(context, listen: false);
     final canRead = _canRead(appContext);
+    final canPreview = _canPreview(appContext);
     final tally = tallySurveySubmissions(
       recipientIds: _survey.recipientIds.toList(),
       isPlaceholder: (id) =>
@@ -288,6 +335,14 @@ class _ReviewCellGroupSurveyPageState extends State<ReviewCellGroupSurveyPage> {
                             ),
                           ),
                         ],
+                        if (canPreview) ...[
+                          const SizedBox(height: 12),
+                          FilledButton.tonalIcon(
+                            onPressed: _preview,
+                            icon: const Icon(Icons.preview_outlined),
+                            label: Text(l10n.surveysPreview),
+                          ),
+                        ],
                         if (widget.canManage) ...[
                           const SizedBox(height: 12),
                           FilledButton.tonalIcon(
@@ -331,11 +386,15 @@ class _ReviewCellGroupSurveyPageState extends State<ReviewCellGroupSurveyPage> {
                                   ),
                                 ),
                               for (var i = 0; i < _rows.length; i++) ...[
-                                if (i > 0) const SizedBox(height: 12),
-                                _PersonAnswers(
+                                if (i > 0) const Divider(height: 20),
+                                _PersonStatusRow(
                                   row: _rows[i],
-                                  questions: _survey.questions,
-                                  canRead: canRead,
+                                  canOpen: SurveyAccess.canOpenPersonAnswers(
+                                    canReadReplies: canRead,
+                                    person: _rows[i].user,
+                                    progress: _rows[i].progress,
+                                  ),
+                                  onOpen: () => _openPerson(_rows[i]),
                                 ),
                               ],
                             ],
@@ -353,16 +412,16 @@ class _ReviewCellGroupSurveyPageState extends State<ReviewCellGroupSurveyPage> {
   }
 }
 
-class _PersonAnswers extends StatelessWidget {
-  const _PersonAnswers({
+class _PersonStatusRow extends StatelessWidget {
+  const _PersonStatusRow({
     required this.row,
-    required this.questions,
-    required this.canRead,
+    required this.canOpen,
+    required this.onOpen,
   });
 
   final _ReviewRow row;
-  final List<SurveyQuestion> questions;
-  final bool canRead;
+  final bool canOpen;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -371,79 +430,53 @@ class _PersonAnswers extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final user = row.user;
     final status = _status(l10n, colorScheme);
-    final showAnswers = canRead &&
-        user?.isPlaceholder != true &&
-        (row.progress?.hasStarted == true || row.response != null);
 
-    return Padding(
-      padding: const EdgeInsets.only(top: 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    final body = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
         children: [
-          Row(
-            children: [
-              if (user != null)
-                MyUserAvatar(user, radius: 18)
-              else
-                const CircleAvatar(child: Icon(Icons.person)),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  user?.fullname ?? l10n.surveysUnknownPerson,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+          if (user != null)
+            MyUserAvatar(user, radius: 18)
+          else
+            const CircleAvatar(child: Icon(Icons.person)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              user?.fullname ?? l10n.surveysUnknownPerson,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w600,
               ),
-              ColoredChip(
-                label: status.label,
-                dense: true,
-                color: status.color,
-              ),
-            ],
+            ),
           ),
-          if (showAnswers) ...[
-            const SizedBox(height: 12),
-            for (final question in questions) ...[
-              Text(
-                question.prompt,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                _answerText(l10n, question.id),
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: _isBlank(question.id)
-                      ? colorScheme.onSurfaceVariant
-                      : colorScheme.onSurface,
-                ),
-              ),
-              const SizedBox(height: 12),
-            ],
+          ColoredChip(
+            label: status.label,
+            dense: true,
+            color: status.color,
+          ),
+          if (canOpen) ...[
+            const SizedBox(width: 4),
+            Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
           ],
         ],
       ),
     );
-  }
 
-  bool _isBlank(String questionId) {
-    final text = row.response?.textFor(questionId).trim() ?? '';
-    return text.isEmpty;
-  }
-
-  String _answerText(AppLocalizations l10n, String questionId) {
-    if (_isBlank(questionId)) return l10n.surveysNoAnswer;
-    return row.response!.textFor(questionId);
+    if (!canOpen) return body;
+    return Tooltip(
+      message: l10n.surveysViewAnswers,
+      child: InkWell(
+        onTap: onOpen,
+        borderRadius: BorderRadius.circular(12),
+        child: body,
+      ),
+    );
   }
 
   _StatusChip _status(AppLocalizations l10n, ColorScheme colorScheme) {
     if (row.user?.isPlaceholder == true) {
       return _StatusChip(l10n.surveysWaitingForAccount, colorScheme.tertiary);
     }
-    if (row.progress?.isSubmitted == true ||
-        row.response?.isSubmitted == true) {
+    if (row.progress?.isSubmitted == true) {
       return _StatusChip(l10n.surveysSubmitted, colorScheme.primary);
     }
     if (row.progress?.hasStarted == true) {

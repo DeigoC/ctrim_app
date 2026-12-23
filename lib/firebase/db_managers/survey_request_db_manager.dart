@@ -81,6 +81,30 @@ class SurveyRequestDBManager {
     return _sorted(snapshot.docs);
   }
 
+  /// Surveys this person manages in any cell group.
+  Future<List<SurveyRequest>> fetchManagedForAuth(
+    final String managerAuthId,
+  ) async {
+    if (managerAuthId.isEmpty) return const [];
+    final snapshot = await _requests
+        .where('ManagerAuthIds', arrayContains: managerAuthId)
+        .get();
+    return _sorted(snapshot.docs);
+  }
+
+  /// Area-admin read of every cell-group survey.
+  Future<List<SurveyRequest>> fetchAllCellGroupSurveys() async {
+    final snapshot = await _requests.get();
+    return _sorted(snapshot.docs);
+  }
+
+  /// Shared surveys a Leader may review across groups.
+  Future<List<SurveyRequest>> fetchAllShared() async {
+    final snapshot =
+        await _requests.where('ShareReplies', isEqualTo: true).get();
+    return _sorted(snapshot.docs);
+  }
+
   Future<SurveyRequest> create(final SurveyRequest survey) async {
     final doc = _requests.doc();
     final data = survey.toJson();

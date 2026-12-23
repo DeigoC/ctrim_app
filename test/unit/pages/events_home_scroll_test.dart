@@ -131,6 +131,73 @@ void main() {
     expect(scrollController.offset, greaterThanOrEqualTo(0));
   });
 
+  testWidgets('unsettled empty bulletin shows loading, not the empty state',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final appContext = AppContext(
+      prefInstance: prefs,
+      cacheDir: null,
+      appDir: null,
+    );
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AppContext>.value(
+        value: appContext,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ViewEventsHome(
+              scrollController: scrollController,
+              rebuildFunction: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Loading the bulletin…'), findsOneWidget);
+    expect(find.text('No Events Found'), findsNothing);
+  });
+
+  testWidgets('settled empty bulletin shows the empty state', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final appContext = AppContext(
+      prefInstance: prefs,
+      cacheDir: null,
+      appDir: null,
+    )..markEventHeadsSettled();
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AppContext>.value(
+        value: appContext,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ViewEventsHome(
+              scrollController: scrollController,
+              rebuildFunction: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('No Events Found'), findsOneWidget);
+    expect(find.text('Loading the bulletin…'), findsNothing);
+  });
+
   testWidgets('wide bulletin builds only the cards near the viewport',
       (tester) async {
     const headCount = 30;

@@ -15,6 +15,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startupTitle => 'CTRIM';
 
   @override
+  String get startupPleaseWait => 'Please wait…';
+
+  @override
+  String get startupStarting => 'Starting CTRIM…';
+
+  @override
+  String get startupPreparing => 'Getting the app ready…';
+
+  @override
   String get startupOpening => 'Opening CTRIM…';
 
   @override
@@ -4140,6 +4149,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get surveysYourSurveysSubtitle => 'Questions asked of you';
 
   @override
+  String get surveysPersonalHomeSubtitle => 'Answer, and the surveys you run';
+
+  @override
+  String get surveysAssignedTitle => 'To answer';
+
+  @override
+  String get surveysManagedTitle => 'Surveys you run';
+
+  @override
+  String get surveysSharedReviewTitle => 'Shared with Leaders';
+
+  @override
+  String get surveysPersonalEmptyManageBody =>
+      'Ask a cell group for written answers. People reply from Personal.';
+
+  @override
+  String get surveysChooseGroup => 'Choose a cell group';
+
+  @override
+  String get surveysChooseGroupSearch => 'Search groups';
+
+  @override
+  String get surveysChooseGroupHint => 'Pick the group this survey belongs to.';
+
+  @override
+  String get surveysNoGroupsMatch => 'No groups match';
+
+  @override
   String get surveysInboxEmptyTitle => 'Nothing to answer';
 
   @override
@@ -4253,6 +4290,23 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return 'Reminded $_temp0. $_temp1';
   }
+
+  @override
+  String get surveysPreview => 'Preview';
+
+  @override
+  String get surveysPreviewBanner =>
+      'This is what people see when they answer. Preview does not save a draft or submit.';
+
+  @override
+  String get surveysViewAnswers => 'View answers';
+
+  @override
+  String get surveysNotStartedNoAnswers =>
+      'This person has not started, so there are no answers to open.';
+
+  @override
+  String get surveysAnswersUnavailable => 'These answers are not available.';
 
   @override
   String get permalinkRoleDeniedTitle => 'You cannot open this page';

@@ -34,11 +34,17 @@ Widget Function({
 /// Permalink target for one survey.
 ///
 /// A recipient opens the answer page. A manager who is not a recipient
-/// opens review.
+/// opens review. [preferReview] opens review when the viewer may manage
+/// or read replies, even if they are also a recipient.
 class OpenSurveyPage extends StatefulWidget {
-  const OpenSurveyPage({super.key, required this.surveyId});
+  const OpenSurveyPage({
+    super.key,
+    required this.surveyId,
+    this.preferReview = false,
+  });
 
   final String surveyId;
+  final bool preferReview;
 
   @override
   State<OpenSurveyPage> createState() => _OpenSurveyPageState();
@@ -88,7 +94,7 @@ class _OpenSurveyPageState extends State<OpenSurveyPage> {
         isGuest: appContext.isCurrentUserGuest,
         recipientIds: survey.recipientIds.toList(),
       );
-      if (assigned) {
+      if (assigned && !widget.preferReview) {
         setState(() {
           _survey = survey;
           _answer = true;
@@ -104,6 +110,15 @@ class _OpenSurveyPageState extends State<OpenSurveyPage> {
           : await CellGroupDBManager().fetchGroup(survey.cellGroupId);
       if (!mounted) return;
       if (group == null) {
+        if (assigned) {
+          setState(() {
+            _survey = survey;
+            _answer = true;
+            _review = false;
+            _loading = false;
+          });
+          return;
+        }
         setState(() {
           _survey = null;
           _group = null;
@@ -126,11 +141,14 @@ class _OpenSurveyPageState extends State<OpenSurveyPage> {
         isGuest: appContext.isCurrentUserGuest,
         authId: authId,
       );
+      final openReview = widget.preferReview
+          ? (canManage || canRead)
+          : (!assigned && (canManage || canRead));
       setState(() {
         _survey = survey;
         _group = group;
-        _answer = false;
-        _review = canManage || canRead;
+        _answer = assigned && !openReview;
+        _review = openReview;
         _canManage = canManage;
         _loading = false;
       });

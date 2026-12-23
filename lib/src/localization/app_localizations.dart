@@ -103,7 +103,25 @@ abstract class AppLocalizations {
   /// **'CTRIM'**
   String get startupTitle;
 
-  /// Status shown when the app first opens, before a load step finishes
+  /// HTML splash status before the Flutter engine is ready. The web splash hardcodes the same English.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait…'**
+  String get startupPleaseWait;
+
+  /// HTML splash status after the Flutter entrypoint has loaded. The web splash hardcodes the same English.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting CTRIM…'**
+  String get startupStarting;
+
+  /// First Flutter cover while Hive, Firebase, and App Check start, before fetch work
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the app ready…'**
+  String get startupPreparing;
+
+  /// Status shown when fetch work starts, before a load step finishes
   ///
   /// In en, this message translates to:
   /// **'Opening CTRIM…'**
@@ -241,7 +259,7 @@ abstract class AppLocalizations {
   /// **'For You'**
   String get personalForYouSectionTitle;
 
-  /// Personal home section that opens surveys assigned to the signed-in person
+  /// Personal home section that opens the Personal Surveys page
   ///
   /// In en, this message translates to:
   /// **'Surveys'**
@@ -7231,6 +7249,60 @@ abstract class AppLocalizations {
   /// **'Questions asked of you'**
   String get surveysYourSurveysSubtitle;
 
+  /// Personal shortcut subtitle when the person can also manage or review surveys
+  ///
+  /// In en, this message translates to:
+  /// **'Answer, and the surveys you run'**
+  String get surveysPersonalHomeSubtitle;
+
+  /// Personal Surveys section of surveys assigned to this person
+  ///
+  /// In en, this message translates to:
+  /// **'To answer'**
+  String get surveysAssignedTitle;
+
+  /// Personal Surveys section of surveys this person manages
+  ///
+  /// In en, this message translates to:
+  /// **'Surveys you run'**
+  String get surveysManagedTitle;
+
+  /// Personal Surveys section of shared surveys a Leader can review
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with Leaders'**
+  String get surveysSharedReviewTitle;
+
+  /// Empty Personal Surveys page when the person can create a survey
+  ///
+  /// In en, this message translates to:
+  /// **'Ask a cell group for written answers. People reply from Personal.'**
+  String get surveysPersonalEmptyManageBody;
+
+  /// Title of the cell-group picker when starting a survey from Personal
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a cell group'**
+  String get surveysChooseGroup;
+
+  /// Search hint on the survey cell-group picker
+  ///
+  /// In en, this message translates to:
+  /// **'Search groups'**
+  String get surveysChooseGroupSearch;
+
+  /// Empty or helper copy on the survey cell-group picker
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the group this survey belongs to.'**
+  String get surveysChooseGroupHint;
+
+  /// Empty search on the survey cell-group picker
+  ///
+  /// In en, this message translates to:
+  /// **'No groups match'**
+  String get surveysNoGroupsMatch;
+
   /// Empty title when no survey is assigned
   ///
   /// In en, this message translates to:
@@ -7416,6 +7488,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reminded {reached, plural, =0{nobody} =1{1 person} other{{reached} people}}. {unreachable, plural, =0{Everyone who still needs to answer could be reached.} =1{1 person could not be reached.} other{{unreachable} people could not be reached.}}'**
   String surveysRemindResult(int reached, int unreachable);
+
+  /// Review-page button that opens the answer form read-only
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get surveysPreview;
+
+  /// Banner on the manager preview of the survey answer form
+  ///
+  /// In en, this message translates to:
+  /// **'This is what people see when they answer. Preview does not save a draft or submit.'**
+  String get surveysPreviewBanner;
+
+  /// Tooltip and semantics for opening one person's survey answers
+  ///
+  /// In en, this message translates to:
+  /// **'View answers'**
+  String get surveysViewAnswers;
+
+  /// Shown if a person-answers page is opened before that person has started
+  ///
+  /// In en, this message translates to:
+  /// **'This person has not started, so there are no answers to open.'**
+  String get surveysNotStartedNoAnswers;
+
+  /// Shown when the viewer cannot open that person's survey answers
+  ///
+  /// In en, this message translates to:
+  /// **'These answers are not available.'**
+  String get surveysAnswersUnavailable;
 
   /// Title when a signed-in person opens a permalink they are not allowed to use
   ///

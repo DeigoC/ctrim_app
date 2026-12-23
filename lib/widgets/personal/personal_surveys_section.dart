@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../src/localization/app_localizations.dart';
+import '../../utility/app_context.dart';
 import '../../utility/app_links.dart';
+import '../../utility/survey_access.dart';
 import '../../utility/survey_todo_cache.dart';
 import 'personal_action_section.dart';
 
-/// Hub entry for surveys assigned to the signed-in person.
-///
-/// P1 still opens today's answer inbox. P2 replaces that page.
+/// Hub entry for the Personal Surveys page.
 class PersonalSurveysSection extends StatelessWidget {
   const PersonalSurveysSection({super.key});
 
@@ -15,6 +16,15 @@ class PersonalSurveysSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
+    context.select((AppContext c) => c.sessionEpoch);
+    context.select((AppContext c) => c.catalogsEpoch);
+    final appContext = Provider.of<AppContext>(context, listen: false);
+    final manage = SurveyAccess.showsSurveyManageLists(
+      actor: appContext.currentUser,
+      groups: appContext.allCellGroups,
+      isGuest: appContext.isCurrentUserGuest,
+      authId: appContext.currentUser.authID,
+    );
 
     return ListenableBuilder(
       listenable: SurveyTodoCache.instance,
@@ -25,8 +35,10 @@ class PersonalSurveysSection extends StatelessWidget {
           actions: [
             PersonalAction(
               icon: Icons.edit_note_rounded,
-              title: l10n.surveysYourSurveys,
-              subtitle: l10n.surveysYourSurveysSubtitle,
+              title: l10n.surveysTitle,
+              subtitle: manage
+                  ? l10n.surveysPersonalHomeSubtitle
+                  : l10n.surveysYourSurveysSubtitle,
               onTap: () => AppLinks.openPersonalSurveys(context),
               iconColor: colorScheme.primary,
               trailing: count > 0

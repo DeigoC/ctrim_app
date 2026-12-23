@@ -7,6 +7,7 @@ Definitions for **post**, **interest**, **bookmark**, **template**, and related 
 ## What members and guests see
 
 - Scroll and open posts (title, details, media, schedule, related posts)
+- If you open the bulletin before the list has arrived, the page shows **Loading the bulletin…**
 - Bulletin cards use a light bordered panel (not a heavy raised card). The **Bulletin** heading and each post’s title use the same warmer heading style as other main section titles
 - On bulletin cards, a **tall photo** sits along the side next to the title; a **wide photo** fills the bottom of the card. When there are several photos, portraits stay on the side and the rest share a strip along the bottom
 - When a post has no photos, the card shows the **speakers** (up to three) with their photos and names. The first speaker’s photo is also the picture at the top of the post

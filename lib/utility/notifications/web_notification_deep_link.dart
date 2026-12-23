@@ -20,6 +20,11 @@ class WebNotificationDeepLink {
     };
   }
 
+  static bool wantsSurveyReview(Map<String, dynamic> data) {
+    final value = data['SurveyReview']?.toString().trim().toLowerCase() ?? '';
+    return value == '1' || value == 'true';
+  }
+
   static bool hasNavigableTarget(Map<String, dynamic> data) {
     return _nonEmpty(data, 'PostID') ||
         _nonEmpty(data, 'InfoPage') ||
@@ -84,7 +89,10 @@ class WebNotificationDeepLink {
     }
     final surveyId = appData['SurveyID']?.toString() ?? '';
     if (surveyId.isNotEmpty) {
-      return AppLinks.personalSurveyPath(surveyId);
+      return AppLinks.personalSurveyPath(
+        surveyId,
+        review: wantsSurveyReview(appData),
+      );
     }
     return '/';
   }

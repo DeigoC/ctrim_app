@@ -1,7 +1,60 @@
 import 'package:flutter/material.dart';
 
+import '../src/localization/app_localizations.dart';
+import '../src/settings/settings_controller.dart';
+import '../src/theme/app_theme.dart';
 import '../utility/startup_load.dart';
 import 'common/load_progress_body.dart';
+
+/// First Flutter frame: theme + holding cover. No router and no shell.
+///
+/// Hive, Firebase, and App Check start after this paints. A bootstrap failure
+/// stays on this cover with the usual load-error pattern.
+class StartupHoldingApp extends StatelessWidget {
+  const StartupHoldingApp({
+    super.key,
+    required this.settingsController,
+    this.error,
+    this.errorStackTrace,
+    this.onRetry,
+  });
+
+  final SettingsController settingsController;
+  final Object? error;
+  final StackTrace? errorStackTrace;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: settingsController,
+      builder: (BuildContext context, Widget? child) {
+        return MaterialApp(
+          title: 'CTRIM',
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+          themeMode: settingsController.themeMode,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (BuildContext context) {
+              final l10n = AppLocalizations.of(context)!;
+              return StartupScreen(
+                title: l10n.startupTitle,
+                message: l10n.startupPreparing,
+                completedSteps: 0,
+                totalSteps: 0,
+                error: error,
+                errorStackTrace: errorStackTrace,
+                onRetry: onRetry,
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+}
 
 /// Covers the shell until [loadStartup] finishes, then reveals [child].
 ///
@@ -89,7 +142,10 @@ class _StartupGateState extends State<StartupGate> {
   }
 }
 
-/// Logo, title, and determinate bar shown while the app opens.
+/// Logo, title, and progress shown while the app opens.
+///
+/// [totalSteps] of 0 draws an indeterminate bar (bootstrap). Fetch work uses
+/// a determinate 3- or 4-step bar.
 class StartupScreen extends StatelessWidget {
   const StartupScreen({
     super.key,
@@ -97,12 +153,18 @@ class StartupScreen extends StatelessWidget {
     required this.message,
     required this.completedSteps,
     required this.totalSteps,
+    this.error,
+    this.errorStackTrace,
+    this.onRetry,
   });
 
   final String title;
   final String message;
   final int completedSteps;
   final int totalSteps;
+  final Object? error;
+  final StackTrace? errorStackTrace;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -139,6 +201,9 @@ class StartupScreen extends StatelessWidget {
                   message: message,
                   completedSteps: completedSteps,
                   totalSteps: totalSteps,
+                  error: error,
+                  errorStackTrace: errorStackTrace,
+                  onRetry: onRetry,
                 ),
               ],
             ),

@@ -1,7 +1,11 @@
 import 'dart:async';
 
+import 'package:ctrim_app/models/user.dart';
+import 'package:ctrim_app/models/user_role_assignment.dart';
+import 'package:ctrim_app/utility/app_context.dart';
 import 'package:ctrim_app/utility/startup_load.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 typedef _Report = ({
   int completed,
@@ -198,6 +202,144 @@ void main() {
         total: 4,
         step: StartupLoadStep.signingIn,
       ));
+    });
+  });
+
+  group('usersForStoredCredentialUpgrade', () {
+    User user(String id, {String forname = 'Ann'}) {
+      return User(id: id, forname: forname, surname: 'Bee');
+    }
+
+    test('cold empty directory upgrades with the signed-in profile only', () {
+      final current = user('u1', forname: 'Cara');
+      expect(
+        usersForStoredCredentialUpgrade(
+          paintedUsers: const [],
+          currentUser: current,
+        ),
+        [current],
+      );
+    });
+
+    test('replaces a painted row with the signed-in profile', () {
+      final painted = user('u1', forname: 'Old');
+      final other = user('u2', forname: 'Pat');
+      final current = user('u1', forname: 'Cara');
+      expect(
+        usersForStoredCredentialUpgrade(
+          paintedUsers: [painted, other],
+          currentUser: current,
+        ),
+        [other, current],
+      );
+    });
+  });
+
+  group('startupRouteNeedsBulletin', () {
+    test('bulletin tab and / with bulletin startup need the window', () {
+      expect(
+        startupRouteNeedsBulletin(
+          landingPath: '/bulletin',
+          preferredStartupTab: 1,
+        ),
+        isTrue,
+      );
+      expect(
+        startupRouteNeedsBulletin(
+          landingPath: '/',
+          preferredStartupTab: 0,
+        ),
+        isTrue,
+      );
+    });
+
+    test('CTRIM, permalinks, and default / do not hold for posts', () {
+      expect(
+        startupRouteNeedsBulletin(
+          landingPath: '/',
+          preferredStartupTab: 1,
+        ),
+        isFalse,
+      );
+      expect(
+        startupRouteNeedsBulletin(
+          landingPath: '/ctrim',
+          preferredStartupTab: 0,
+        ),
+        isFalse,
+      );
+      expect(
+        startupRouteNeedsBulletin(
+          landingPath: '/post/post-42',
+          preferredStartupTab: 0,
+        ),
+        isFalse,
+      );
+    });
+  });
+
+  group('applyStartupPeopleDirectory', () {
+    late SharedPreferences prefs;
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      prefs = await SharedPreferences.getInstance();
+    });
+
+    AppContext context({User? user}) {
+      return AppContext(
+        prefInstance: prefs,
+        cacheDir: null,
+        appDir: null,
+        user: user,
+      );
+    }
+
+    test('guest paint writes the directory as fetched', () {
+      final app = context();
+      final allUsers = <User>[];
+      final fetched = [
+        User(id: 'u2', forname: 'Pat', surname: 'Bee'),
+      ];
+
+      applyStartupPeopleDirectory(
+        app: app,
+        allUsers: allUsers,
+        value: fetched,
+      );
+
+      expect(app.allUsers.map((user) => user.id), ['u2']);
+      expect(allUsers.map((user) => user.id), ['u2']);
+    });
+
+    test('signed-in paint keeps the current profile and its roles', () {
+      final current = User(id: 'u1', forname: 'Cara', surname: 'Bee')
+        ..setRoles([
+          UserRoleAssignment(
+            postID: 'p1',
+            roleID: 1,
+            start: DateTime(2026, 12, 23, 10),
+            end: DateTime(2026, 12, 23, 11),
+            title: 'Welcome',
+          ),
+        ]);
+      final app = context(user: current);
+      final allUsers = <User>[current];
+      final fetched = [
+        User(id: 'u1', forname: 'Cara', surname: 'Bee'),
+        User(id: 'u2', forname: 'Pat', surname: 'Bee'),
+      ];
+
+      applyStartupPeopleDirectory(
+        app: app,
+        allUsers: allUsers,
+        value: fetched,
+      );
+
+      expect(app.userById('u1'), same(current));
+      expect(app.userById('u1')!.roles, hasLength(1));
+      expect(app.userById('u2')?.forname, 'Pat');
+      expect(allUsers.map((user) => user.id), containsAll(['u1', 'u2']));
     });
   });
 

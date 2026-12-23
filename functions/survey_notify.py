@@ -58,6 +58,35 @@ def survey_notification_copy(kind: str, survey_title: str) -> tuple[str, str]:
     return 'Survey updated', title_text
 
 
+def user_display_name(data: dict | None) -> str:
+    forename = str((data or {}).get('Forename') or '').strip()
+    surname = str((data or {}).get('Surname') or '').strip()
+    full = f'{forename} {surname}'.strip()
+    return full or 'Someone'
+
+
+def survey_submit_copy(person_name: str, survey_title: str) -> tuple[str, str]:
+    name = str(person_name or '').strip() or 'Someone'
+    title_text = str(survey_title or '').strip() or 'Survey'
+    return 'Survey submitted', f'{name} submitted {title_text}'
+
+
+def progress_became_submitted(before: dict | None, after: dict | None) -> bool:
+    """True when this progress write newly sets or changes SubmittedAt."""
+    if after is None:
+        return False
+    after_stamp = after.get('SubmittedAt')
+    if after_stamp is None:
+        return False
+    before_stamp = None if before is None else before.get('SubmittedAt')
+    return before_stamp != after_stamp
+
+
+def wants_survey_review(data: dict | None) -> bool:
+    value = str((data or {}).get('SurveyReview') or '').strip().lower()
+    return value in ('1', 'true')
+
+
 def tokens_from_device_doc(data: dict | None) -> list[str]:
     raw = (data or {}).get('device_tokens')
     if not isinstance(raw, dict):
@@ -119,6 +148,7 @@ def send_survey_multicast(
     survey_id: str,
     db=None,
     send_multicast=None,
+    open_review: bool = False,
 ) -> dict:
     unique = [token for token in dict.fromkeys(tokens) if token]
     if not unique:
@@ -134,6 +164,8 @@ def send_survey_multicast(
         send_multicast = messaging.send_each_for_multicast
 
     data = {'SurveyID': survey_id}
+    if open_review:
+        data['SurveyReview'] = '1'
     total_success = 0
     total_failure = 0
     invalid_tokens: list[str] = []
@@ -383,3 +415,67 @@ def remind_survey_unsubmitted_impl(db, req, *, send_multicast=None) -> dict:
 def remind_survey_unsubmitted_from_request(req) -> dict:
     from firebase_admin import firestore
     return remind_survey_unsubmitted_impl(firestore.client(), req)
+
+
+def manager_submit_audience(survey: dict, submitter_auth_id: str) -> list[str]:
+    """Listed managers, minus the person who just submitted."""
+    skip = str(submitter_auth_id or '').strip()
+    return [
+        auth_id
+        for auth_id in string_list(survey.get('ManagerAuthIds'))
+        if auth_id != skip
+    ]
+
+
+def notify_survey_on_submit_impl(
+    db,
+    survey_id: str,
+    user_id: str,
+    before: dict | None,
+    after: dict | None,
+    *,
+    send_multicast=None,
+) -> dict:
+    if not progress_became_submitted(before, after):
+        return {'skipped': True}
+
+    survey_id = str(survey_id or '').strip()
+    user_id = str(user_id or '').strip()
+    if not survey_id or not user_id:
+        return {'skipped': True}
+
+    survey_snap = db.collection('survey_requests').document(survey_id).get()
+    if not getattr(survey_snap, 'exists', False):
+        return {'skipped': True, 'reason': 'missing-survey'}
+    survey = survey_snap.to_dict() or {}
+
+    user_snap = db.collection('users').document(user_id).get()
+    user = user_snap.to_dict() if getattr(user_snap, 'exists', False) else {}
+    submitter_auth = str((user or {}).get('AuthID') or '').strip()
+    auth_ids = manager_submit_audience(survey, submitter_auth)
+    tokens_by_auth = tokens_for_auth_ids(db, auth_ids)
+    tokens = [token for group in tokens_by_auth.values() for token in group]
+    title, body = survey_submit_copy(
+        user_display_name(user),
+        str(survey.get('Title') or ''),
+    )
+    send_result = send_survey_multicast(
+        tokens=tokens,
+        title=title,
+        body=body,
+        survey_id=survey_id,
+        db=db,
+        send_multicast=send_multicast,
+        open_review=True,
+    )
+    result = {
+        'kind': 'submitted',
+        'manager_auth_count': len(auth_ids),
+        'token_count': len(tokens),
+        **_client_send_result(send_result),
+    }
+    print(
+        f'notify_survey_on_submit survey={survey_id} user={user_id} '
+        f"tokens={result.get('token_count')} success={result.get('success_count')}"
+    )
+    return result
