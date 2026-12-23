@@ -18,7 +18,6 @@ import '../utility/cache/directory_cache.dart';
 import '../utility/cache/local_data_manager.dart';
 import '../utility/network_image_helper.dart';
 import '../utility/responsive_layout.dart';
-import '../utility/user_schedule_service.dart';
 import '../utility/notifications/web_notification_lifecycle.dart';
 import '../utility/notifications/notification_subscription_service.dart';
 import '../utility/app_links.dart';
@@ -27,6 +26,7 @@ import '../utility/survey_todo_cache.dart';
 import '../src/localization/app_localizations.dart';
 import '../src/theme/app_theme.dart';
 import '../widgets/common/app_dialog.dart';
+import '../widgets/personal/personal_nav_icon.dart';
 import 'events/post_templates/select_post_template_page.dart';
 import 'events/events_home.dart';
 import 'cell_groups/cell_groups_home.dart';
@@ -331,7 +331,7 @@ class _HomePageState extends State<HomePage>
           .map(
             (dest) => BottomNavigationBarItem(
               icon: dest.label == _personalLabel
-                  ? _PersonalNavIcon(icon: dest.icon)
+                  ? PersonalNavIcon(icon: dest.icon)
                   : Icon(dest.icon),
               label: dest.label,
             ),
@@ -828,7 +828,7 @@ class _ShellNavRail extends StatelessWidget {
     final dest = destinations[index];
     final selected = selectedIndex == index;
     final icon = dest.label == personalLabel
-        ? _PersonalNavIcon(icon: dest.icon)
+        ? PersonalNavIcon(icon: dest.icon)
         : Icon(dest.icon);
     final group = _groupFor(index);
     final showChildren = nestSections && group != null && selected;
@@ -1142,81 +1142,6 @@ class _AddPostFab extends StatelessWidget {
         );
       },
       label: const Text('Add Post'),
-    );
-  }
-}
-
-class _PersonalNavIcon extends StatefulWidget {
-  const _PersonalNavIcon({required this.icon});
-
-  final IconData icon;
-
-  @override
-  State<_PersonalNavIcon> createState() => _PersonalNavIconState();
-}
-
-class _PersonalNavIconState extends State<_PersonalNavIcon> {
-  int? _sessionEpoch;
-
-  @override
-  void initState() {
-    super.initState();
-    SurveyTodoCache.instance.addListener(_onTodoChanged);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _refreshTodo();
-    });
-  }
-
-  @override
-  void dispose() {
-    SurveyTodoCache.instance.removeListener(_onTodoChanged);
-    super.dispose();
-  }
-
-  void _onTodoChanged() {
-    if (mounted) setState(() {});
-  }
-
-  void _refreshTodo() {
-    final appContext = context.read<AppContext>();
-    if (appContext.isCurrentUserGuest) {
-      SurveyTodoCache.instance.clear();
-      return;
-    }
-    final authId = AuthManager().currentAuthUIDOrNull ?? '';
-    SurveyTodoCache.instance.refresh(
-      authId: authId,
-      userId: appContext.currentUser.id,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final session = context.select(
-      (AppContext c) => (c.sessionEpoch, c.headsEpoch),
-    );
-    if (_sessionEpoch != session.$1) {
-      _sessionEpoch = session.$1;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _refreshTodo();
-      });
-    }
-    final appContext = context.read<AppContext>();
-    if (appContext.isCurrentUserGuest) return Icon(widget.icon);
-    final user = appContext.currentUser;
-    final scheduleCount = user.roles == null
-        ? 0
-        : UserScheduleService.upcomingPostCount(
-            user: user,
-            eventHeads: appContext.eventHeads,
-          );
-    final count = scheduleCount + SurveyTodoCache.instance.count;
-    final child = Icon(widget.icon);
-    if (count == 0) return child;
-    return Badge(
-      label: Text('$count'),
-      child: child,
     );
   }
 }

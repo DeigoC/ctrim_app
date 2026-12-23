@@ -1,7 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../firebase/auth_manager.dart';
 import '../../firebase/db_managers/cell_group_db_manager.dart';
 import '../../firebase/db_managers/survey_request_db_manager.dart';
 import '../../models/cell_group.dart';
@@ -14,6 +14,22 @@ import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../cell_groups/review_cell_group_survey_page.dart';
 import 'answer_survey_page.dart';
+
+@visibleForTesting
+Future<SurveyRequest?> Function(String id)? debugFetchSurveyById;
+
+@visibleForTesting
+Future<CellGroup?> Function(String id)? debugFetchCellGroup;
+
+@visibleForTesting
+Widget Function(SurveyRequest survey)? debugOpenSurveyAnswerPage;
+
+@visibleForTesting
+Widget Function({
+  required CellGroup group,
+  required SurveyRequest survey,
+  required bool canManage,
+})? debugOpenSurveyReviewPage;
 
 /// Permalink target for one survey.
 ///
@@ -50,13 +66,23 @@ class _OpenSurveyPageState extends State<OpenSurveyPage> {
       _error = null;
     });
     try {
-      final survey = await _db.fetchById(widget.surveyId);
+      final survey = debugFetchSurveyById != null
+          ? await debugFetchSurveyById!(widget.surveyId)
+          : await _db.fetchById(widget.surveyId);
       if (survey == null) {
-        throw StateError('missing');
+        if (!mounted) return;
+        setState(() {
+          _survey = null;
+          _group = null;
+          _answer = false;
+          _review = false;
+          _loading = false;
+        });
+        return;
       }
       if (!mounted) return;
       final appContext = Provider.of<AppContext>(context, listen: false);
-      final authId = AuthManager().currentAuthUIDOrNull ?? '';
+      final authId = appContext.currentUser.authID;
       final assigned = SurveyAccess.canAnswer(
         actor: appContext.currentUser,
         isGuest: appContext.isCurrentUserGuest,
@@ -73,10 +99,19 @@ class _OpenSurveyPageState extends State<OpenSurveyPage> {
       }
 
       CellGroup? group = appContext.cellGroupById(survey.cellGroupId);
-      group ??= await CellGroupDBManager().fetchGroup(survey.cellGroupId);
+      group ??= debugFetchCellGroup != null
+          ? await debugFetchCellGroup!(survey.cellGroupId)
+          : await CellGroupDBManager().fetchGroup(survey.cellGroupId);
       if (!mounted) return;
       if (group == null) {
-        throw StateError('missing');
+        setState(() {
+          _survey = null;
+          _group = null;
+          _answer = false;
+          _review = false;
+          _loading = false;
+        });
+        return;
       }
       final canManage = SurveyAccess.managesCellGroupSurvey(
         actor: appContext.currentUser,
@@ -113,15 +148,21 @@ class _OpenSurveyPageState extends State<OpenSurveyPage> {
     final survey = _survey;
     if (!_loading && _error == null && survey != null) {
       if (_answer) {
-        return AnswerSurveyPage(surveyId: survey.id);
+        return debugOpenSurveyAnswerPage?.call(survey) ??
+            AnswerSurveyPage(surveyId: survey.id);
       }
       final group = _group;
       if (_review && group != null) {
-        return ReviewCellGroupSurveyPage(
-          group: group,
-          survey: survey,
-          canManage: _canManage,
-        );
+        return debugOpenSurveyReviewPage?.call(
+              group: group,
+              survey: survey,
+              canManage: _canManage,
+            ) ??
+            ReviewCellGroupSurveyPage(
+              group: group,
+              survey: survey,
+              canManage: _canManage,
+            );
       }
     }
 

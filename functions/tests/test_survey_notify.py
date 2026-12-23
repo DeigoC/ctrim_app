@@ -1,12 +1,137 @@
+import sys
+import types
 import unittest
 
-from survey_notify import (
+if 'firebase_functions' not in sys.modules:
+    firebase_functions = types.ModuleType('firebase_functions')
+    https_fn = types.ModuleType('firebase_functions.https_fn')
+
+    class _HttpsError(Exception):
+        def __init__(self, code=None, message=''):
+            super().__init__(message)
+            self.code = code
+            self.message = message
+
+    class _FunctionsErrorCode:
+        UNAUTHENTICATED = 'UNAUTHENTICATED'
+        PERMISSION_DENIED = 'PERMISSION_DENIED'
+        INVALID_ARGUMENT = 'INVALID_ARGUMENT'
+        NOT_FOUND = 'NOT_FOUND'
+
+    https_fn.HttpsError = _HttpsError
+    https_fn.FunctionsErrorCode = _FunctionsErrorCode
+    https_fn.CallableRequest = object
+    firebase_functions.https_fn = https_fn
+    sys.modules['firebase_functions'] = firebase_functions
+    sys.modules['firebase_functions.https_fn'] = https_fn
+
+from survey_notify import (  # noqa: E402
     caller_can_manage_survey,
+    remind_audience,
+    remind_reached_after_send,
+    remind_survey_unsubmitted_impl,
     survey_change_kind,
     survey_notification_copy,
     tokens_from_device_doc,
     web_tokens_for_auth,
 )
+
+
+class _Snap:
+    def __init__(self, data=None, exists=True):
+        self._data = data or {}
+        self.exists = exists
+
+    def to_dict(self):
+        return self._data
+
+
+class _Doc:
+    def __init__(self, db, path):
+        self._db = db
+        self._path = path
+
+    def get(self):
+        if self._path not in self._db.docs:
+            return _Snap({}, exists=False)
+        return _Snap(self._db.docs[self._path], exists=True)
+
+    def collection(self, name):
+        return _Collection(self._db, f'{self._path}/{name}')
+
+
+class _Collection:
+    def __init__(self, db, path):
+        self._db = db
+        self._path = path
+
+    def document(self, doc_id):
+        return _Doc(self._db, f'{self._path}/{doc_id}')
+
+
+class _Db:
+    def __init__(self, docs):
+        self.docs = docs
+
+    def collection(self, name):
+        return _Collection(self, name)
+
+
+class _SendResponse:
+    def __init__(self, success, exception=None):
+        self.success = success
+        self.exception = exception
+
+
+class _MulticastResponse:
+    def __init__(self, successes):
+        self.responses = [_SendResponse(ok) for ok in successes]
+        self.success_count = sum(1 for ok in successes if ok)
+        self.failure_count = sum(1 for ok in successes if not ok)
+
+
+class _Auth:
+    def __init__(self, uid):
+        self.uid = uid
+
+
+class _Req:
+    def __init__(self, uid, data):
+        self.auth = _Auth(uid) if uid else None
+        self.data = data
+
+
+def _survey_docs():
+    return {
+        'survey_requests/s1': {
+            'Title': 'Cell night',
+            'RecipientIds': [
+                'draft',
+                'done',
+                'placeholder',
+                'no-token',
+                'reachable',
+            ],
+            'ManagerAuthIds': ['lead-1'],
+        },
+        'users/draft': {'AuthID': 'auth-draft', 'IsPlaceholder': False},
+        'users/done': {'AuthID': 'auth-done', 'IsPlaceholder': False},
+        'users/placeholder': {'AuthID': '', 'IsPlaceholder': True},
+        'users/no-token': {'AuthID': 'auth-none', 'IsPlaceholder': False},
+        'users/reachable': {'AuthID': 'auth-ok', 'IsPlaceholder': False},
+        'survey_requests/s1/progress/draft': {'StartedAt': 'now'},
+        'survey_requests/s1/progress/done': {'SubmittedAt': 'now'},
+        'everyone/auth-draft/supplemental/device_tokens': {
+            'device_tokens': {'tok-draft': 'ios'},
+        },
+        'everyone/auth-ok/supplemental/device_tokens': {
+            'device_tokens': {'tok-ok': 'ios'},
+        },
+        'notification_tokens/web_tokens': {'entries': {}},
+        'everyone/lead-1': {'isAreaAdmin': False},
+        'everyone/admin-1': {'isAreaAdmin': True},
+        'everyone/member-1': {'isAreaAdmin': False},
+    }
 
 
 class SurveyNotifyTests(unittest.TestCase):
@@ -88,29 +213,67 @@ class SurveyNotifyTests(unittest.TestCase):
         )
 
     def test_manager_or_area_admin_may_remind(self):
-        class _Doc:
-            def __init__(self, data, exists=True):
-                self._data = data
-                self.exists = exists
-
-            def to_dict(self):
-                return self._data
-
-        class _Everyone:
-            def document(self, uid):
-                return self
-
-            def get(self):
-                return _Doc({'isAreaAdmin': True})
-
-        class _Db:
-            def collection(self, name):
-                return _Everyone()
-
+        db = _Db(_survey_docs())
         survey = {'ManagerAuthIds': ['lead-1']}
-        self.assertTrue(caller_can_manage_survey(_Db(), 'lead-1', survey))
-        self.assertTrue(caller_can_manage_survey(_Db(), 'admin-1', survey))
-        self.assertFalse(caller_can_manage_survey(_Db(), '', survey))
+        self.assertTrue(caller_can_manage_survey(db, 'lead-1', survey))
+        self.assertTrue(caller_can_manage_survey(db, 'admin-1', survey))
+        self.assertFalse(caller_can_manage_survey(db, 'member-1', survey))
+        self.assertFalse(caller_can_manage_survey(db, '', survey))
+
+    def test_remind_audience_skips_submitted_placeholder_and_missing_token(self):
+        db = _Db(_survey_docs())
+        survey = db.docs['survey_requests/s1']
+        audience = remind_audience(db, 's1', survey)
+
+        self.assertEqual(audience['submitted'], 1)
+        self.assertEqual(audience['reached'], 2)
+        self.assertEqual(audience['unreachable'], 2)
+        self.assertEqual(sorted(audience['auth_ids']), ['auth-draft', 'auth-none', 'auth-ok'])
+        self.assertEqual(sorted(audience['tokens']), ['tok-draft', 'tok-ok'])
+
+    def test_remind_reached_after_send_counts_delivery_not_token_presence(self):
+        reached, unreachable = remind_reached_after_send(
+            tokens_by_auth={
+                'auth-draft': ['tok-draft'],
+                'auth-ok': ['tok-ok', 'tok-ok-web'],
+                'auth-none': [],
+            },
+            successful_tokens=['tok-ok-web'],
+            unreachable=2,
+        )
+        self.assertEqual(reached, 1)
+        self.assertEqual(unreachable, 3)
+
+    def test_non_manager_cannot_remind(self):
+        db = _Db(_survey_docs())
+        with self.assertRaises(Exception) as raised:
+            remind_survey_unsubmitted_impl(
+                db,
+                _Req('member-1', {'SurveyID': 's1'}),
+                send_multicast=lambda _message: _MulticastResponse([True]),
+            )
+        error = raised.exception
+        self.assertEqual(getattr(error, 'code', None), 'PERMISSION_DENIED')
+
+    def test_remind_result_uses_fcm_success(self):
+        db = _Db(_survey_docs())
+
+        def send_multicast(message):
+            tokens = list(getattr(message, 'tokens', []) or [])
+            # Draft token fails; the other reachable person succeeds.
+            return _MulticastResponse([token != 'tok-draft' for token in tokens])
+
+        result = remind_survey_unsubmitted_impl(
+            db,
+            _Req('lead-1', {'SurveyID': 's1'}),
+            send_multicast=send_multicast,
+        )
+        self.assertEqual(result['reached'], 1)
+        self.assertEqual(result['unreachable'], 3)
+        self.assertEqual(result['submitted'], 1)
+        self.assertEqual(result['success_count'], 1)
+        self.assertNotIn('successful_tokens', result)
+        self.assertNotIn('tokens', result)
 
 
 if __name__ == '__main__':

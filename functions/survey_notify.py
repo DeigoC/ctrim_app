@@ -119,10 +119,15 @@ def send_survey_multicast(
     survey_id: str,
     db=None,
     send_multicast=None,
-) -> dict[str, int]:
+) -> dict:
     unique = [token for token in dict.fromkeys(tokens) if token]
     if not unique:
-        return {'success_count': 0, 'failure_count': 0, 'invalid_token_count': 0}
+        return {
+            'success_count': 0,
+            'failure_count': 0,
+            'invalid_token_count': 0,
+            'successful_tokens': [],
+        }
 
     if send_multicast is None:
         from firebase_admin import messaging
@@ -132,6 +137,7 @@ def send_survey_multicast(
     total_success = 0
     total_failure = 0
     invalid_tokens: list[str] = []
+    successful_tokens: list[str] = []
 
     for start in range(0, len(unique), _MULTICAST_BATCH_SIZE):
         batch = unique[start:start + _MULTICAST_BATCH_SIZE]
@@ -144,15 +150,24 @@ def send_survey_multicast(
             android_image='',
         )
         response = send_multicast(message)
-        total_success += int(getattr(response, 'success_count', 0) or 0)
+        batch_success = int(getattr(response, 'success_count', 0) or 0)
+        total_success += batch_success
         total_failure += int(getattr(response, 'failure_count', 0) or 0)
         responses = getattr(response, 'responses', None) or []
-        for idx, send_response in enumerate(responses):
-            if getattr(send_response, 'success', False):
-                continue
-            token = batch[idx] if idx < len(batch) else ''
-            if token and is_invalid_token_error(getattr(send_response, 'exception', None)):
-                invalid_tokens.append(token)
+        if responses:
+            for idx, send_response in enumerate(responses):
+                token = batch[idx] if idx < len(batch) else ''
+                if getattr(send_response, 'success', False):
+                    if token:
+                        successful_tokens.append(token)
+                    continue
+                if token and is_invalid_token_error(
+                    getattr(send_response, 'exception', None)
+                ):
+                    invalid_tokens.append(token)
+        elif batch_success >= len(batch) and batch:
+            # FCM omitted per-token rows; a full success still counts as delivered.
+            successful_tokens.extend(batch)
 
     pruned = 0
     if invalid_tokens and db is not None:
@@ -165,6 +180,15 @@ def send_survey_multicast(
         'success_count': total_success,
         'failure_count': total_failure,
         'invalid_token_count': pruned,
+        'successful_tokens': successful_tokens,
+    }
+
+
+def _client_send_result(send_result: dict) -> dict:
+    return {
+        'success_count': int(send_result.get('success_count') or 0),
+        'failure_count': int(send_result.get('failure_count') or 0),
+        'invalid_token_count': int(send_result.get('invalid_token_count') or 0),
     }
 
 
@@ -192,7 +216,7 @@ def notify_linked_recipients(
         'kind': kind,
         'recipient_auth_count': len(auth_ids),
         'token_count': len(tokens),
-        **send_result,
+        **_client_send_result(send_result),
     }
 
 
@@ -263,10 +287,32 @@ def remind_audience(db, survey_id: str, survey: dict) -> dict:
     return {
         'auth_ids': reachable_auth,
         'tokens': tokens,
+        'tokens_by_auth': tokens_by_auth,
         'reached': reached,
         'unreachable': unreachable,
         'submitted': submitted,
     }
+
+
+def remind_reached_after_send(
+    *,
+    tokens_by_auth: dict[str, list[str]],
+    successful_tokens: list[str] | set[str],
+    unreachable: int,
+) -> tuple[int, int]:
+    """People with at least one successful FCM send, plus those who were not."""
+    delivered = {str(token).strip() for token in successful_tokens if str(token).strip()}
+    reached = 0
+    missed = unreachable
+    for tokens in tokens_by_auth.values():
+        person_tokens = [token for token in tokens if token]
+        if not person_tokens:
+            continue
+        if any(token in delivered for token in person_tokens):
+            reached += 1
+        else:
+            missed += 1
+    return reached, missed
 
 
 def caller_can_manage_survey(db, uid: str, survey: dict) -> bool:
@@ -317,11 +363,20 @@ def remind_survey_unsubmitted_impl(db, req, *, send_multicast=None) -> dict:
         db=db,
         send_multicast=send_multicast,
     )
+    tokens_by_auth = {
+        auth_id: list((audience.get('tokens_by_auth') or {}).get(auth_id) or [])
+        for auth_id in audience.get('auth_ids') or []
+    }
+    reached, unreachable = remind_reached_after_send(
+        tokens_by_auth=tokens_by_auth,
+        successful_tokens=send_result.get('successful_tokens') or [],
+        unreachable=int(audience.get('unreachable') or 0),
+    )
     return {
-        'reached': audience['reached'],
-        'unreachable': audience['unreachable'],
+        'reached': reached,
+        'unreachable': unreachable,
         'submitted': audience['submitted'],
-        **send_result,
+        **_client_send_result(send_result),
     }
 
 

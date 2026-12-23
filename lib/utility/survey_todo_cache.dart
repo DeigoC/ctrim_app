@@ -22,6 +22,21 @@ class SurveyTodoCache extends ChangeNotifier {
 
   int get count => _count;
 
+  /// Widget tests seed a count and skip the Firestore refresh.
+  @visibleForTesting
+  static bool debugHoldCount = false;
+
+  @visibleForTesting
+  void debugSetCount(int count) {
+    _generation += 1;
+    _inflight = null;
+    _refreshAgain = false;
+    final next = count < 0 ? 0 : count;
+    if (next == _count) return;
+    _count = next;
+    notifyListeners();
+  }
+
   void clear() {
     _generation += 1;
     _inflight = null;
@@ -37,6 +52,9 @@ class SurveyTodoCache extends ChangeNotifier {
   }) {
     final trimmedAuth = authId.trim();
     final trimmedUser = userId.trim();
+    if (debugHoldCount) {
+      return Future<void>.value();
+    }
     if (trimmedAuth.isEmpty || trimmedUser.isEmpty) {
       clear();
       return Future<void>.value();
