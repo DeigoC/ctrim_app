@@ -15,6 +15,7 @@ import '../../widgets/catalog/colored_chip.dart';
 import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/information/info_section_card.dart';
 import '../../widgets/responsive_content.dart';
+import '../../widgets/surveys/survey_question_fields.dart';
 import '../../widgets/user_avatar.dart';
 
 @visibleForTesting
@@ -290,13 +291,9 @@ class _ReviewSurveyPersonPageState extends State<ReviewSurveyPersonPage> {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          Text(
-                            _answerText(l10n, question.id),
-                            style: theme.textTheme.bodyLarge?.copyWith(
-                              color: _isBlank(question.id)
-                                  ? colorScheme.onSurfaceVariant
-                                  : colorScheme.onSurface,
-                            ),
+                          SurveyAnswerView(
+                            question: question,
+                            answer: _response?.answerFor(question.id),
                           ),
                           const SizedBox(height: 16),
                         ],
@@ -309,16 +306,6 @@ class _ReviewSurveyPersonPageState extends State<ReviewSurveyPersonPage> {
         ),
       ),
     );
-  }
-
-  bool _isBlank(String questionId) {
-    final text = _response?.textFor(questionId).trim() ?? '';
-    return text.isEmpty;
-  }
-
-  String _answerText(AppLocalizations l10n, String questionId) {
-    if (_isBlank(questionId)) return l10n.surveysNoAnswer;
-    return _response!.textFor(questionId);
   }
 
   bool get _submittedNow =>

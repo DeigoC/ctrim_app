@@ -7069,6 +7069,78 @@ abstract class AppLocalizations {
   /// **'Add at least one question.'**
   String get surveysNeedQuestion;
 
+  /// Validation when a choice or ranking question is missing options
+  ///
+  /// In en, this message translates to:
+  /// **'Choice and ranking questions need at least two options, each with a label.'**
+  String get surveysNeedOptions;
+
+  /// Label for the survey question answer type
+  ///
+  /// In en, this message translates to:
+  /// **'Answer type'**
+  String get surveysQuestionTypeLabel;
+
+  /// Question type: a short written answer
+  ///
+  /// In en, this message translates to:
+  /// **'Short text'**
+  String get surveysTypeShortText;
+
+  /// Question type: a formatted longer answer
+  ///
+  /// In en, this message translates to:
+  /// **'Longer answer'**
+  String get surveysTypeLongText;
+
+  /// Question type: pick one option
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one'**
+  String get surveysTypeSingleChoice;
+
+  /// Question type: pick one or more options
+  ///
+  /// In en, this message translates to:
+  /// **'Choose several'**
+  String get surveysTypeMultiChoice;
+
+  /// Question type: reorder the options
+  ///
+  /// In en, this message translates to:
+  /// **'Rank these'**
+  String get surveysTypeRanking;
+
+  /// Label for one choice or ranking option
+  ///
+  /// In en, this message translates to:
+  /// **'Option'**
+  String get surveysOptionLabel;
+
+  /// Placeholder for a choice or ranking option
+  ///
+  /// In en, this message translates to:
+  /// **'Write the option'**
+  String get surveysOptionHint;
+
+  /// Adds another choice or ranking option
+  ///
+  /// In en, this message translates to:
+  /// **'Add option'**
+  String get surveysAddOption;
+
+  /// Removes one choice or ranking option
+  ///
+  /// In en, this message translates to:
+  /// **'Remove option'**
+  String get surveysRemoveOption;
+
+  /// Hint on a ranking question
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to put these in your order.'**
+  String get surveysRankingHint;
+
   /// Validation when every question is optional
   ///
   /// In en, this message translates to:

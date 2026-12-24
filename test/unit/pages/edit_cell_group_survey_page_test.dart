@@ -135,4 +135,49 @@ void main() {
     expect(find.text('Keep at least one question required.'), findsOneWidget);
     expect(find.text('Unlock submissions?'), findsNothing);
   });
+
+  testWidgets('question card shows answer type and starts as short text',
+      (tester) async {
+    await pumpEditor(tester);
+
+    expect(find.text('Answer type'), findsOneWidget);
+    expect(find.text('Short text'), findsOneWidget);
+  });
+
+  testWidgets('save refuses a choice question without two labelled options',
+      (tester) async {
+    await pumpEditor(
+      tester,
+      survey: SurveyRequest(
+        id: 'survey-1',
+        cellGroupId: 'cg-1',
+        title: 'Cell night',
+        questions: [
+          SurveyQuestion(
+            id: 'q1',
+            prompt: 'Which night?',
+            type: SurveyQuestionType.singleChoice,
+            options: [
+              SurveyOption(id: 'a', label: 'Tuesday'),
+              SurveyOption(id: 'b', label: ''),
+            ],
+          ),
+        ],
+        recipientIds: const ['lead-1'],
+        recipientAuthIds: const ['auth-lead'],
+        managerAuthIds: const ['auth-lead'],
+        createdByUserId: 'lead-1',
+      ),
+    );
+
+    await tapSave(tester);
+
+    expect(
+      find.text(
+        'Choice and ranking questions need at least two options, each with a label.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Unlock submissions?'), findsNothing);
+  });
 }

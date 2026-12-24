@@ -4041,6 +4041,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get surveysNeedQuestion => 'Add at least one question.';
 
   @override
+  String get surveysNeedOptions =>
+      'Choice and ranking questions need at least two options, each with a label.';
+
+  @override
+  String get surveysQuestionTypeLabel => 'Answer type';
+
+  @override
+  String get surveysTypeShortText => 'Short text';
+
+  @override
+  String get surveysTypeLongText => 'Longer answer';
+
+  @override
+  String get surveysTypeSingleChoice => 'Choose one';
+
+  @override
+  String get surveysTypeMultiChoice => 'Choose several';
+
+  @override
+  String get surveysTypeRanking => 'Rank these';
+
+  @override
+  String get surveysOptionLabel => 'Option';
+
+  @override
+  String get surveysOptionHint => 'Write the option';
+
+  @override
+  String get surveysAddOption => 'Add option';
+
+  @override
+  String get surveysRemoveOption => 'Remove option';
+
+  @override
+  String get surveysRankingHint => 'Drag to put these in your order.';
+
+  @override
   String get surveysNeedRequiredQuestion =>
       'Keep at least one question required.';
 

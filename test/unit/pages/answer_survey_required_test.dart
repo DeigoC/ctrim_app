@@ -88,4 +88,64 @@ void main() {
     );
     expect(ready.onPressed, isNotNull);
   });
+
+  testWidgets('submit stays off until a required choice is picked',
+      (tester) async {
+    final choiceSurvey = SurveyRequest(
+      id: 'survey-choice',
+      cellGroupId: 'cg-1',
+      title: 'Cell night',
+      questions: [
+        SurveyQuestion(
+          id: 'q1',
+          prompt: 'Which night?',
+          type: SurveyQuestionType.singleChoice,
+          options: [
+            SurveyOption(id: 'a', label: 'Tuesday'),
+            SurveyOption(id: 'b', label: 'Thursday'),
+          ],
+        ),
+      ],
+      recipientIds: const ['member-1'],
+      recipientAuthIds: const ['auth-member'],
+    );
+    debugAnswerFetchSurveyById =
+        (id) async => id == choiceSurvey.id ? choiceSurvey : null;
+
+    final appContext = AppContext(
+      prefInstance: prefs,
+      cacheDir: null,
+      appDir: null,
+      user: User(
+        id: 'member-1',
+        forname: 'Mel',
+        surname: 'Member',
+        authID: 'auth-member',
+      ),
+    );
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AppContext>.value(
+        value: appContext,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: AnswerSurveyPage(surveyId: choiceSurvey.id),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final submit = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Submit'),
+    );
+    expect(submit.onPressed, isNull);
+
+    await tester.tap(find.text('Tuesday'));
+    await tester.pump();
+
+    final ready = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Submit'),
+    );
+    expect(ready.onPressed, isNotNull);
+  });
 }

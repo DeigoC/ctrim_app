@@ -36,18 +36,40 @@ class EditCellGroupSurveyPage extends StatefulWidget {
       _EditCellGroupSurveyPageState();
 }
 
+class _OptionField {
+  _OptionField({required this.id, required String label})
+      : controller = TextEditingController(text: label);
+
+  final String id;
+  final TextEditingController controller;
+
+  void dispose() => controller.dispose();
+}
+
 class _QuestionField {
   _QuestionField({
     required this.id,
     required String text,
     this.required = true,
-  }) : controller = TextEditingController(text: text);
+    this.type = SurveyQuestionType.shortText,
+    List<_OptionField>? options,
+  })  : controller = TextEditingController(text: text),
+        options = options ?? [];
 
   final String id;
   final TextEditingController controller;
   bool required;
+  String type;
+  final List<_OptionField> options;
 
-  void dispose() => controller.dispose();
+  bool get needsOptions => SurveyQuestionType.needsOptions(type);
+
+  void dispose() {
+    controller.dispose();
+    for (final option in options) {
+      option.dispose();
+    }
+  }
 }
 
 class _EditCellGroupSurveyPageState extends State<EditCellGroupSurveyPage> {
@@ -83,10 +105,18 @@ class _EditCellGroupSurveyPageState extends State<EditCellGroupSurveyPage> {
           id: question.id,
           text: question.prompt,
           required: question.required,
+          type: question.type,
+          options: [
+            for (final option in question.options)
+              _OptionField(id: option.id, label: option.label),
+          ],
         ),
     ];
     if (_questions.isEmpty) {
       _questions.add(_QuestionField(id: _newQuestionId(), text: ''));
+    }
+    for (final question in _questions) {
+      if (question.needsOptions) _ensureChoiceOptions(question);
     }
     _recipientIds = existing?.recipientIds.toList() ?? [];
     _postIds = existing?.postIds.toList() ?? [];
@@ -110,6 +140,17 @@ class _EditCellGroupSurveyPageState extends State<EditCellGroupSurveyPage> {
   String _newQuestionId() {
     _questionSalt += 1;
     return 'q${DateTime.now().microsecondsSinceEpoch}_$_questionSalt';
+  }
+
+  String _newOptionId() {
+    _questionSalt += 1;
+    return 'o${DateTime.now().microsecondsSinceEpoch}_$_questionSalt';
+  }
+
+  void _ensureChoiceOptions(_QuestionField question) {
+    while (question.options.length < SurveyRequest.minOptions) {
+      question.options.add(_OptionField(id: _newOptionId(), label: ''));
+    }
   }
 
   Future<void> _prepare() async {
@@ -147,7 +188,9 @@ class _EditCellGroupSurveyPageState extends State<EditCellGroupSurveyPage> {
       _title.text.trim(),
       _description.text.trim(),
       _questions
-          .map((q) => '${q.id}:${q.required}:${q.controller.text.trim()}')
+          .map((q) =>
+              '${q.id}:${q.required}:${q.type}:${q.controller.text.trim()}:'
+              '${q.options.map((o) => '${o.id}:${o.controller.text.trim()}').join(',')}')
           .join('|'),
       _recipientIds.join(','),
       _postIds.join(','),
@@ -182,6 +225,14 @@ class _EditCellGroupSurveyPageState extends State<EditCellGroupSurveyPage> {
             id: question.id,
             prompt: question.controller.text,
             required: question.required,
+            type: question.type,
+            options: [
+              for (final option in question.options)
+                SurveyOption(
+                  id: option.id,
+                  label: option.controller.text,
+                ),
+            ],
           ),
       ],
       recipientIds: _recipientIds,
@@ -207,7 +258,9 @@ class _EditCellGroupSurveyPageState extends State<EditCellGroupSurveyPage> {
             ? l10n.surveysNeedTitle
             : problem == 'required'
                 ? l10n.surveysNeedRequiredQuestion
-                : l10n.surveysNeedQuestion;
+                : problem == 'options'
+                    ? l10n.surveysNeedOptions
+                    : l10n.surveysNeedQuestion;
       });
       return;
     }
@@ -481,6 +534,111 @@ class _EditCellGroupSurveyPageState extends State<EditCellGroupSurveyPage> {
                                         ),
                                       ),
                                     ),
+                                    const SizedBox(height: 8),
+                                    DropdownButtonFormField<String>(
+                                      key: ValueKey(
+                                        '${_questions[i].id}-${_questions[i].type}',
+                                      ),
+                                      initialValue: _questions[i].type,
+                                      decoration: _decoration(
+                                        l10n.surveysQuestionTypeLabel,
+                                      ),
+                                      items: [
+                                        for (final type
+                                            in SurveyQuestionType.all)
+                                          DropdownMenuItem(
+                                            value: type,
+                                            child: Text(
+                                              _typeLabel(l10n, type),
+                                            ),
+                                          ),
+                                      ],
+                                      onChanged: (value) {
+                                        if (value == null) return;
+                                        setState(() {
+                                          _questions[i].type = value;
+                                          if (_questions[i].needsOptions) {
+                                            _ensureChoiceOptions(
+                                              _questions[i],
+                                            );
+                                          }
+                                        });
+                                      },
+                                    ),
+                                    if (_questions[i].needsOptions) ...[
+                                      const SizedBox(height: 8),
+                                      for (var optionIndex = 0;
+                                          optionIndex <
+                                              _questions[i].options.length;
+                                          optionIndex++)
+                                        Padding(
+                                          padding:
+                                              const EdgeInsets.only(bottom: 8),
+                                          child: Row(
+                                            children: [
+                                              Expanded(
+                                                child: TextField(
+                                                  controller: _questions[i]
+                                                      .options[optionIndex]
+                                                      .controller,
+                                                  textCapitalization:
+                                                      TextCapitalization
+                                                          .sentences,
+                                                  maxLength: SurveyRequest
+                                                      .optionMaxLength,
+                                                  decoration: _decoration(
+                                                    l10n.surveysOptionLabel,
+                                                    hint:
+                                                        l10n.surveysOptionHint,
+                                                  ),
+                                                ),
+                                              ),
+                                              if (_questions[i].options.length >
+                                                  SurveyRequest.minOptions)
+                                                IconButton(
+                                                  tooltip:
+                                                      l10n.surveysRemoveOption,
+                                                  onPressed: () {
+                                                    final removed =
+                                                        _questions[i]
+                                                            .options
+                                                            .removeAt(
+                                                              optionIndex,
+                                                            );
+                                                    setState(() {});
+                                                    WidgetsBinding.instance
+                                                        .addPostFrameCallback(
+                                                      (_) => removed.dispose(),
+                                                    );
+                                                  },
+                                                  icon: const Icon(Icons.close),
+                                                ),
+                                            ],
+                                          ),
+                                        ),
+                                      Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: TextButton.icon(
+                                          onPressed: _questions[i]
+                                                      .options
+                                                      .length >=
+                                                  SurveyRequest.maxOptions
+                                              ? null
+                                              : () {
+                                                  setState(() {
+                                                    _questions[i].options.add(
+                                                          _OptionField(
+                                                            id: _newOptionId(),
+                                                            label: '',
+                                                          ),
+                                                        );
+                                                  });
+                                                },
+                                          icon: const Icon(Icons.add),
+                                          label: Text(l10n.surveysAddOption),
+                                        ),
+                                      ),
+                                    ],
                                   ],
                                 ),
                               ],
@@ -680,6 +838,21 @@ class _EditCellGroupSurveyPageState extends State<EditCellGroupSurveyPage> {
         ),
       ),
     );
+  }
+
+  String _typeLabel(AppLocalizations l10n, String type) {
+    switch (type) {
+      case SurveyQuestionType.longText:
+        return l10n.surveysTypeLongText;
+      case SurveyQuestionType.singleChoice:
+        return l10n.surveysTypeSingleChoice;
+      case SurveyQuestionType.multiChoice:
+        return l10n.surveysTypeMultiChoice;
+      case SurveyQuestionType.ranking:
+        return l10n.surveysTypeRanking;
+      default:
+        return l10n.surveysTypeShortText;
+    }
   }
 
   InputDecoration _decoration(String label, {String? hint}) {

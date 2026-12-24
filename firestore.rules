@@ -405,6 +405,44 @@ service cloud.firestore {
         && request.resource.data.SubmittedAt == request.time;
     }
 
+    // Answers stay a list of maps. Keys are QuestionId plus the fields for
+    // that question type: Text (short text or Quill JSON), OptionIds, Type.
+    function surveyAnswerItemOk(item) {
+      return item is map
+        && item.keys().hasOnly(['QuestionId', 'Text', 'OptionIds', 'Type'])
+        && item.QuestionId is string
+        && item.QuestionId.size() > 0
+        && (!('Type' in item) || item.Type is string)
+        && (!('OptionIds' in item) || (
+          item.OptionIds is list && item.OptionIds.size() <= 12
+        ))
+        && (!('Text' in item) || item.Text is string || item.Text is list);
+    }
+
+    function surveyAnswersOk() {
+      let answers = request.resource.data.Answers;
+      return (answers.size() < 1 || surveyAnswerItemOk(answers[0]))
+        && (answers.size() < 2 || surveyAnswerItemOk(answers[1]))
+        && (answers.size() < 3 || surveyAnswerItemOk(answers[2]))
+        && (answers.size() < 4 || surveyAnswerItemOk(answers[3]))
+        && (answers.size() < 5 || surveyAnswerItemOk(answers[4]))
+        && (answers.size() < 6 || surveyAnswerItemOk(answers[5]))
+        && (answers.size() < 7 || surveyAnswerItemOk(answers[6]))
+        && (answers.size() < 8 || surveyAnswerItemOk(answers[7]))
+        && (answers.size() < 9 || surveyAnswerItemOk(answers[8]))
+        && (answers.size() < 10 || surveyAnswerItemOk(answers[9]))
+        && (answers.size() < 11 || surveyAnswerItemOk(answers[10]))
+        && (answers.size() < 12 || surveyAnswerItemOk(answers[11]))
+        && (answers.size() < 13 || surveyAnswerItemOk(answers[12]))
+        && (answers.size() < 14 || surveyAnswerItemOk(answers[13]))
+        && (answers.size() < 15 || surveyAnswerItemOk(answers[14]))
+        && (answers.size() < 16 || surveyAnswerItemOk(answers[15]))
+        && (answers.size() < 17 || surveyAnswerItemOk(answers[16]))
+        && (answers.size() < 18 || surveyAnswerItemOk(answers[17]))
+        && (answers.size() < 19 || surveyAnswerItemOk(answers[18]))
+        && (answers.size() < 20 || surveyAnswerItemOk(answers[19]));
+    }
+
     function canWriteSurveyAnswer(surveyId, userId, isCreate) {
       return request.auth != null
         && activeProfileAuth(userId)
@@ -412,6 +450,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['Answers', 'UpdatedAt', 'SubmittedAt'])
         && request.resource.data.Answers is list
         && request.resource.data.Answers.size() <= 20
+        && surveyAnswersOk()
         && request.resource.data.UpdatedAt == request.time
         && surveyAnswerStampOk(surveyId)
         && (

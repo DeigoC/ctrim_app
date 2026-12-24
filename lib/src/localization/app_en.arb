@@ -5155,6 +5155,54 @@
   "@surveysNeedQuestion": {
     "description": "Validation when a question is missing or blank"
   },
+  "surveysNeedOptions": "Choice and ranking questions need at least two options, each with a label.",
+  "@surveysNeedOptions": {
+    "description": "Validation when a choice or ranking question is missing options"
+  },
+  "surveysQuestionTypeLabel": "Answer type",
+  "@surveysQuestionTypeLabel": {
+    "description": "Label for the survey question answer type"
+  },
+  "surveysTypeShortText": "Short text",
+  "@surveysTypeShortText": {
+    "description": "Question type: a short written answer"
+  },
+  "surveysTypeLongText": "Longer answer",
+  "@surveysTypeLongText": {
+    "description": "Question type: a formatted longer answer"
+  },
+  "surveysTypeSingleChoice": "Choose one",
+  "@surveysTypeSingleChoice": {
+    "description": "Question type: pick one option"
+  },
+  "surveysTypeMultiChoice": "Choose several",
+  "@surveysTypeMultiChoice": {
+    "description": "Question type: pick one or more options"
+  },
+  "surveysTypeRanking": "Rank these",
+  "@surveysTypeRanking": {
+    "description": "Question type: reorder the options"
+  },
+  "surveysOptionLabel": "Option",
+  "@surveysOptionLabel": {
+    "description": "Label for one choice or ranking option"
+  },
+  "surveysOptionHint": "Write the option",
+  "@surveysOptionHint": {
+    "description": "Placeholder for a choice or ranking option"
+  },
+  "surveysAddOption": "Add option",
+  "@surveysAddOption": {
+    "description": "Adds another choice or ranking option"
+  },
+  "surveysRemoveOption": "Remove option",
+  "@surveysRemoveOption": {
+    "description": "Removes one choice or ranking option"
+  },
+  "surveysRankingHint": "Drag to put these in your order.",
+  "@surveysRankingHint": {
+    "description": "Hint on a ranking question"
+  },
   "surveysNeedRequiredQuestion": "Keep at least one question required.",
   "@surveysNeedRequiredQuestion": {
     "description": "Validation when every question is optional"

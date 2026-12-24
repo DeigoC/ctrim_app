@@ -24,6 +24,7 @@ import '../../widgets/user_avatar.dart';
 import '../../utility/load_error_guidance.dart';
 import '../../utility/survey_todo_cache.dart';
 import '../../widgets/common/permalink_app_bar_leading.dart';
+import '../../widgets/surveys/survey_question_fields.dart';
 import '../../firebase/auth_manager.dart';
 import '../cell_groups/review_survey_person_page.dart';
 
@@ -82,7 +83,7 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
   CellGroup? _group;
   List<EventHead> _posts = const [];
   List<_PeerSubmissionRow> _peerRows = const [];
-  final Map<String, TextEditingController> _answers = {};
+  final Map<String, SurveyAnswer> _answers = {};
   bool _loading = true;
   Object? _error;
   bool _submitted = false;
@@ -100,9 +101,6 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
 
   @override
   void dispose() {
-    for (final controller in _answers.values) {
-      controller.dispose();
-    }
     super.dispose();
   }
 
@@ -154,28 +152,25 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
         hasSubmittedOnce: hasSubmittedOnce,
       );
       if (!keepText) {
-        for (final controller in _answers.values) {
-          controller.dispose();
-        }
-        _answers.clear();
-        for (final question in survey.questions) {
-          final controller = TextEditingController(
-            text: response?.textFor(question.id) ?? '',
-          );
-          controller.addListener(_onAnswerChanged);
-          _answers[question.id] = controller;
-        }
+        _answers
+          ..clear()
+          ..addAll({
+            for (final answer in survey.answersAligned(
+              response?.answers.toList() ?? const [],
+            ))
+              answer.questionId: answer,
+          });
       } else {
+        final aligned = {
+          for (final answer in survey.answersAligned(
+            response?.answers.toList() ?? const [],
+          ))
+            answer.questionId: answer,
+        };
         for (final question in survey.questions) {
           _answers.putIfAbsent(
             question.id,
-            () {
-              final controller = TextEditingController(
-                text: response?.textFor(question.id) ?? '',
-              );
-              controller.addListener(_onAnswerChanged);
-              return controller;
-            },
+            () => aligned[question.id]!,
           );
         }
       }
@@ -214,8 +209,7 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
     final survey = _survey;
     if (survey == null) return '';
     return [
-      for (final question in survey.questions)
-        _answers[question.id]?.text.trim() ?? '',
+      for (final answer in _currentAnswers()) answer.toJson().toString(),
     ].join('§');
   }
 
@@ -231,17 +225,10 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
     return survey.questionsMissingRequiredAnswers(_currentAnswers()).isEmpty;
   }
 
-  void _onAnswerChanged() {
-    if (mounted) setState(() {});
-  }
-
   List<SurveyAnswer> _currentAnswers() {
     final survey = _survey;
     if (survey == null) return const [];
-    return survey.answersAligned({
-      for (final question in survey.questions)
-        question.id: _answers[question.id]?.text ?? '',
-    });
+    return survey.answersAligned(_answers.values.toList());
   }
 
   Future<void> _saveDraft() async {
@@ -704,39 +691,26 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
                             ],
                             const SizedBox(height: 8),
                             if (!widget.preview && !_canEditAnswers)
-                              Text(
-                                _answers[question.id]?.text.trim().isNotEmpty ==
-                                        true
-                                    ? _answers[question.id]!.text.trim()
-                                    : l10n.surveysNoAnswer,
-                                style: theme.textTheme.bodyLarge?.copyWith(
-                                  color: _answers[question.id]
-                                              ?.text
-                                              .trim()
-                                              .isNotEmpty ==
-                                          true
-                                      ? colorScheme.onSurface
-                                      : colorScheme.onSurfaceVariant,
-                                ),
+                              SurveyAnswerView(
+                                question: question,
+                                answer: _answers[question.id],
                               )
                             else
-                              TextField(
-                                controller: _answers[question.id],
-                                readOnly: widget.preview,
-                                enableInteractiveSelection: !widget.preview,
-                                textCapitalization:
-                                    TextCapitalization.sentences,
-                                minLines: 3,
-                                maxLines: 8,
-                                maxLength: SurveyRequest.answerMaxLength,
-                                decoration: InputDecoration(
-                                  hintText: l10n.surveysAnswerHint,
-                                  filled: true,
-                                  alignLabelWithHint: true,
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
+                              SurveyQuestionForm(
+                                key: ValueKey(
+                                  '${question.id}-${question.type}',
                                 ),
+                                question: question,
+                                answer: _answers[question.id] ??
+                                    SurveyRequest.adaptAnswer(
+                                      question: question,
+                                    ),
+                                readOnly: widget.preview,
+                                onChanged: widget.preview
+                                    ? null
+                                    : (next) => setState(
+                                          () => _answers[question.id] = next,
+                                        ),
                               ),
                             const SizedBox(height: 16),
                           ],

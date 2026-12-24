@@ -300,4 +300,57 @@ void main() {
 
     expect(find.text('The prayer time'), findsOneWidget);
   });
+
+  testWidgets('person answers page prints chosen labels', (tester) async {
+    final choiceSurvey = SurveyRequest(
+      id: survey.id,
+      cellGroupId: survey.cellGroupId,
+      title: survey.title,
+      questions: [
+        SurveyQuestion(
+          id: 'q1',
+          prompt: 'Which night?',
+          type: SurveyQuestionType.singleChoice,
+          options: [
+            SurveyOption(id: 'a', label: 'Tuesday'),
+            SurveyOption(id: 'b', label: 'Thursday'),
+          ],
+        ),
+      ],
+      recipientIds: survey.recipientIds.toList(),
+      recipientAuthIds: survey.recipientAuthIds.toList(),
+      managerAuthIds: survey.managerAuthIds.toList(),
+    );
+    debugPersonAnswersFetchSurveyById =
+        (id) async => id == choiceSurvey.id ? choiceSurvey : null;
+    debugPersonAnswersFetchResponse = ({
+      required String surveyId,
+      required String userId,
+    }) async {
+      if (userId != started.id) return null;
+      return SurveyResponse(
+        userId: userId,
+        answers: [
+          SurveyAnswer(
+            questionId: 'q1',
+            type: SurveyQuestionType.singleChoice,
+            optionIds: const ['b'],
+          ),
+        ],
+        submittedAt: DateTime(2026, 12, 20),
+        updatedAt: DateTime(2026, 12, 20),
+      );
+    };
+
+    await pumpPerson(
+      tester,
+      viewer: leader,
+      userId: started.id,
+      person: started,
+      openSurvey: choiceSurvey,
+    );
+
+    expect(find.text('Which night?'), findsOneWidget);
+    expect(find.text('Thursday'), findsOneWidget);
+  });
 }

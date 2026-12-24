@@ -91,6 +91,45 @@ void main() {
     expect(field.readOnly, isTrue);
   });
 
+  testWidgets('preview shows choice options without submit', (tester) async {
+    final choiceSurvey = SurveyRequest(
+      id: survey.id,
+      cellGroupId: 'cg-1',
+      title: 'Cell night',
+      questions: [
+        SurveyQuestion(
+          id: 'q1',
+          prompt: 'Which night?',
+          type: SurveyQuestionType.singleChoice,
+          options: [
+            SurveyOption(id: 'a', label: 'Tuesday'),
+            SurveyOption(id: 'b', label: 'Thursday'),
+          ],
+        ),
+      ],
+      recipientIds: const ['member-1'],
+      recipientAuthIds: const ['auth-member'],
+      managerAuthIds: const ['auth-lead'],
+    );
+    debugAnswerFetchSurveyById =
+        (id) async => id == survey.id ? choiceSurvey : null;
+
+    await pumpPreview(
+      tester,
+      user: User(
+        id: 'lead-1',
+        forname: 'Lee',
+        surname: 'Leader',
+        authID: 'auth-lead',
+      ),
+    );
+
+    expect(find.text('Which night?'), findsOneWidget);
+    expect(find.text('Tuesday'), findsOneWidget);
+    expect(find.text('Thursday'), findsOneWidget);
+    expect(find.text('Submit'), findsNothing);
+  });
+
   testWidgets('a guest cannot use preview as the answer form', (tester) async {
     await pumpPreview(
       tester,

@@ -194,8 +194,130 @@ void main() {
         ]).map((q) => q.id),
         ['q2', 'q3'],
       );
-      final aligned = survey.answersAligned({'q3': 'later'});
+      final aligned = survey.answersAlignedFromText({'q3': 'later'});
       expect(aligned.map((a) => a.text), ['', '', 'later']);
+    });
+
+    test('missing Type reads as short text and choice needs two options', () {
+      final survey = SurveyRequest.fromMap('abc', {
+        'CellGroupId': 'cg',
+        'Title': 'Week',
+        'Questions': [
+          {'Id': 'q1', 'Prompt': 'Hi'},
+          {
+            'Id': 'q2',
+            'Prompt': 'Pick',
+            'Type': 'singleChoice',
+            'Options': [
+              {'Id': 'a', 'Label': 'One'},
+              {'Id': 'b', 'Label': 'Two'},
+            ],
+          },
+        ],
+      });
+      expect(survey.questions.first.type, SurveyQuestionType.shortText);
+      expect(survey.questions.last.type, SurveyQuestionType.singleChoice);
+      expect(survey.questions.last.options.map((o) => o.label), ['One', 'Two']);
+      expect(survey.validate(), isNull);
+
+      final missing = SurveyRequest(
+        id: 's',
+        cellGroupId: 'cg',
+        title: 'Week',
+        questions: [
+          SurveyQuestion(
+            id: 'q1',
+            prompt: 'Pick',
+            type: SurveyQuestionType.multiChoice,
+            options: [SurveyOption(id: 'a', label: 'Only one')],
+          ),
+        ],
+      );
+      expect(missing.validate(), 'options');
+    });
+
+    test('short text and Quill keep each other, other type changes clear', () {
+      final short = SurveyQuestion(id: 'q1', prompt: 'Hi');
+      final quill = SurveyQuestion(
+        id: 'q1',
+        prompt: 'Hi',
+        type: SurveyQuestionType.longText,
+      );
+      final choice = SurveyQuestion(
+        id: 'q1',
+        prompt: 'Hi',
+        type: SurveyQuestionType.singleChoice,
+        options: [
+          SurveyOption(id: 'a', label: 'One'),
+          SurveyOption(id: 'b', label: 'Two'),
+        ],
+      );
+
+      final fromShort = SurveyRequest.adaptAnswer(
+        question: quill,
+        stored: SurveyAnswer(questionId: 'q1', text: 'A quiet song'),
+      );
+      expect(fromShort.type, SurveyQuestionType.longText);
+      expect(SurveyRequest.quillPlainText(fromShort.quill.toList()),
+          'A quiet song');
+
+      final back = SurveyRequest.adaptAnswer(
+        question: short,
+        stored: fromShort,
+      );
+      expect(back.text, 'A quiet song');
+
+      final cleared = SurveyRequest.adaptAnswer(
+        question: choice,
+        stored: SurveyAnswer(questionId: 'q1', text: 'A quiet song'),
+      );
+      expect(cleared.optionIds, isEmpty);
+      expect(cleared.text, isEmpty);
+    });
+
+    test('choice needs a pick and ranking uses the current order', () {
+      final survey = SurveyRequest(
+        id: 's',
+        cellGroupId: 'cg',
+        title: 'Week',
+        questions: [
+          SurveyQuestion(
+            id: 'q1',
+            prompt: 'Pick',
+            type: SurveyQuestionType.singleChoice,
+            options: [
+              SurveyOption(id: 'a', label: 'One'),
+              SurveyOption(id: 'b', label: 'Two'),
+            ],
+          ),
+          SurveyQuestion(
+            id: 'q2',
+            prompt: 'Order',
+            type: SurveyQuestionType.ranking,
+            options: [
+              SurveyOption(id: 'x', label: 'First'),
+              SurveyOption(id: 'y', label: 'Second'),
+            ],
+          ),
+        ],
+      );
+
+      expect(
+        survey.questionsMissingRequiredAnswers(const []).map((q) => q.id),
+        ['q1'],
+      );
+      final aligned = survey.answersAligned(const []);
+      expect(aligned.last.optionIds, ['x', 'y']);
+      expect(
+        survey.questionsMissingRequiredAnswers([
+          SurveyAnswer(
+            questionId: 'q1',
+            type: SurveyQuestionType.singleChoice,
+            optionIds: const ['b'],
+          ),
+        ]),
+        isEmpty,
+      );
     });
 
     test('questionsMissingRequiredAnswers skips optional blanks', () {
@@ -274,6 +396,29 @@ void main() {
       );
       expect(response.isSubmitted, isFalse);
       expect(response.toJson().containsKey('SubmittedAt'), isFalse);
+    });
+
+    test('fromMap reads choice and Quill answers', () {
+      final response = SurveyResponse.fromMap('u1', {
+        'Answers': [
+          {
+            'QuestionId': 'q1',
+            'Type': 'multiChoice',
+            'OptionIds': ['a', 'b'],
+          },
+          {
+            'QuestionId': 'q2',
+            'Type': 'longText',
+            'Text': [
+              {'insert': 'Longer note\n'},
+            ],
+          },
+        ],
+      });
+      expect(response.answerFor('q1')!.optionIds, ['a', 'b']);
+      expect(response.textFor('q2'), 'Longer note');
+      expect(response.answers.first.toJson()['OptionIds'], ['a', 'b']);
+      expect(response.answers.last.toJson()['Text'], isA<List>());
     });
   });
 

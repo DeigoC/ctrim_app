@@ -114,7 +114,7 @@ Save under `assets/images/`. Skip a row if a **Home** shot already covers it.
 | [ ] | `notifications-settings.png` | Push Notifications: This device + a location switch | Notifications |
 | [ ] | `cell-groups-add-meeting.png` *(optional)* | Group page: Add meeting and Copy link beside Recent meetings, with the parent post title underneath | Cell Groups |
 | [ ] | `cell-groups-survey.png` | A cell group’s Surveys card, the replies list with who has submitted, one person’s answers, or Preview of the answer form | Cell Groups |
-| [ ] | `personal-survey.png` | Personal → Surveys (to answer, surveys you run, or shared with Leaders), or an open survey showing who can read the answers, including submitted answers from other people after you submit | Personal |
+| [ ] | `personal-survey.png` | Personal → Surveys (to answer, surveys you run, or shared with Leaders), or an open survey showing who can read the answers, including a choice or ranking question, and submitted answers from other people after you submit | Personal |
 | [ ] | `donations-bank-transfer.png` | Donations page: bank details and notes | Information |
 | [ ] | `startup-progress.png` | Opening screen: logo, progress bar, and a step such as “Getting the app ready…” or “Loading churches and groups…” | Platforms |
 
