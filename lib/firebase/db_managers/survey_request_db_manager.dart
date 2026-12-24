@@ -125,6 +125,7 @@ class SurveyRequestDBManager {
       postIds: survey.postIds.toList(),
       dueDate: survey.dueDate,
       shareReplies: survey.shareReplies,
+      shareWithMembers: survey.shareWithMembers,
       allowResubmit: survey.allowResubmit,
       unlockedAt: survey.unlockedAt,
       managerAuthIds: survey.managerAuthIds.toList(),
@@ -157,6 +158,46 @@ class SurveyRequestDBManager {
       'ShareReplies': shareReplies,
       'ManagerAuthIds': leaderAuthIds,
       'UpdatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  Future<void> setShareWithMembers({
+    required String surveyId,
+    required bool shareWithMembers,
+    required List<String> leaderAuthIds,
+  }) async {
+    await _requests.doc(surveyId).update({
+      'ShareWithMembers': shareWithMembers,
+      'ManagerAuthIds': leaderAuthIds,
+      'UpdatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  CollectionReference<Map<String, dynamic>> _submittedAuth(
+    final String surveyId,
+  ) {
+    return FirebaseFirestore.instance
+        .collection('survey_requests')
+        .doc(surveyId)
+        .collection('submitted_auth');
+  }
+
+  /// Maps this account to its user id after a submit, so rules can check that
+  /// the reader has submitted once. Unlock keeps the mark.
+  Future<void> markSubmittedAuth({
+    required String surveyId,
+    required String userId,
+    required String authId,
+  }) async {
+    final trimmedSurvey = surveyId.trim();
+    final trimmedUser = userId.trim();
+    final trimmedAuth = authId.trim();
+    if (trimmedSurvey.isEmpty || trimmedUser.isEmpty || trimmedAuth.isEmpty) {
+      return;
+    }
+    await _submittedAuth(trimmedSurvey).doc(trimmedAuth).set({
+      'UserId': trimmedUser,
+      'SubmittedAt': FieldValue.serverTimestamp(),
     });
   }
 
@@ -211,6 +252,15 @@ class SurveyRequestDBManager {
       }
       await batch.commit();
     }
+    final authIds = survey.recipientAuthIds;
+    for (var start = 0; start < authIds.length; start += 200) {
+      final batch = FirebaseFirestore.instance.batch();
+      final slice = authIds.skip(start).take(200);
+      for (final authId in slice) {
+        batch.delete(_submittedAuth(survey.id).doc(authId));
+      }
+      await batch.commit();
+    }
     await _requests.doc(survey.id).delete();
   }
 
@@ -240,6 +290,8 @@ class SurveyRequestDBManager {
     required List<SurveyAnswer> answers,
   }) async {
     final batch = FirebaseFirestore.instance.batch();
+    // Merge keeps any existing SubmittedAt. While the survey is unlocked,
+    // rules allow that unchanged stamp so a later submit can refresh it.
     batch.set(
       _responses(surveyId).doc(userId),
       {

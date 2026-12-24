@@ -14,6 +14,7 @@ import '../utility/dialog_manager.dart';
 import 'common/app_dialog.dart';
 import '../utility/event_heads_repository.dart';
 import '../utility/notifications/notification_permission_prompt.dart';
+import '../utility/users_directory.dart';
 import '../utility/users_repository.dart';
 
 class GuestRegistrationCard extends StatefulWidget {
@@ -674,7 +675,10 @@ class _GuestRegistrationCardState extends State<GuestRegistrationCard> {
       appContext.upgradeToAuthenticatedUser(
         user: currentUser,
         heads: heads,
-        allUsers: allUsers,
+        allUsers: directoryIncludingUser(
+          users: allUsers,
+          current: currentUser,
+        ),
       );
     }
   }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -23,6 +25,8 @@ import '../../utility/placeholder_user_permissions.dart';
 import '../../utility/responsive_layout.dart';
 import '../../utility/user_activity_messages.dart';
 import '../../utility/user_activity_recorder.dart';
+import '../../utility/users_directory.dart';
+import '../../utility/users_repository.dart';
 import '../catalog/colored_chip.dart';
 import '../common/load_progress_body.dart';
 import '../two_column_masonry.dart';
@@ -73,6 +77,7 @@ class _ViewAttendanceTabState extends State<ViewAttendanceTab>
   /// refetch with [forceReplace].
   Future<void> _loadAttendance({bool forceReload = false}) async {
     if (!forceReload && widget.eventContext.hasLoadedAttendance) {
+      _fillDirectoryUsers();
       setState(() {
         _loading = false;
         _loadError = null;
@@ -94,6 +99,7 @@ class _ViewAttendanceTabState extends State<ViewAttendanceTab>
         attendance,
         forceReplace: !widget.eventContext.isAttendanceDirty,
       );
+      _fillDirectoryUsers();
       setState(() => _loading = false);
       widget.onChanged();
     } catch (e, st) {
@@ -103,6 +109,20 @@ class _ViewAttendanceTabState extends State<ViewAttendanceTab>
         _loadError = LoadFailure.capture(e, st);
       });
     }
+  }
+
+  void _fillDirectoryUsers() {
+    if (!mounted) return;
+    final appContext = Provider.of<AppContext>(context, listen: false);
+    unawaited(UsersRepository().fillMissingUsers(
+      app: appContext,
+      ids: directoryUserIdsForPost(
+        head: widget.eventContext.head,
+        metadata: widget.eventContext.metadata,
+        program: widget.eventContext.program,
+        attendance: widget.eventContext.attendance,
+      ),
+    ));
   }
 
   /// Earlier attendance in this post's cell group, or its tags when it has

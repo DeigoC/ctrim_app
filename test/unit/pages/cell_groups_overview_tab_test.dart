@@ -90,8 +90,7 @@ void main() {
     expect(find.text('Meetings over time'), findsNothing);
     expect(find.text('More activity'), findsNothing);
 
-    final findIndex =
-        tester.getTopLeft(find.text('Find a group')).dy;
+    final findIndex = tester.getTopLeft(find.text('Find a group')).dy;
     final meetingLikeIndex =
         tester.getTopLeft(find.text('What a meeting is like')).dy;
     expect(findIndex < meetingLikeIndex, isTrue);
@@ -99,7 +98,8 @@ void main() {
     await tester.ensureVisible(find.text('What a meeting is like'));
     await tester.pump();
     await tester.tap(find.text('What a meeting is like'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Bible study'), findsOneWidget);
     expect(find.text('Care and prayer'), findsOneWidget);
     expect(find.text('Fellowship'), findsOneWidget);
@@ -193,7 +193,8 @@ void main() {
     await tester.ensureVisible(find.text('More activity'));
     await tester.pump();
     await tester.tap(find.text('More activity'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Meetings over time'), findsOneWidget);
     expect(find.text('Active groups'), findsOneWidget);
   });

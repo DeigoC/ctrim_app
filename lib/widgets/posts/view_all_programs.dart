@@ -95,6 +95,7 @@ class _ViewAllProgramsPageState extends State<ViewAllPrograms>
 
   @override
   Widget build(BuildContext context) {
+    context.select((AppContext c) => c.usersEpoch);
     widget.eventContext.program.orderProgramsByStartTime();
     widget.eventContext.program.ensureUniqueRoleIds();
     if (widget.eventContext.head.eventDate != null) {

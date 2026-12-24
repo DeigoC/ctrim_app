@@ -14,9 +14,10 @@ import '../firebase/messaging_manager.dart';
 import '../utility/app_context.dart';
 import '../utility/app_links.dart';
 import '../utility/dialog_manager.dart';
-import '../utility/placeholder_user_permissions.dart';
 import '../src/localization/app_localizations.dart';
 import '../utility/event_heads_repository.dart';
+import '../utility/placeholder_user_permissions.dart';
+import '../utility/users_directory.dart';
 import '../utility/responsive_layout.dart';
 import '../utility/users_repository.dart';
 import '../utility/notifications/web_notification_lifecycle.dart';
@@ -709,7 +710,12 @@ class _WelcomePageState extends State<WelcomePage>
   Future<void> _fetchEssentialData() async {
     final allUsers = await UsersRepository().fetchUsers();
     final heads = await EventHeadsRepository().fetchEventHeads();
-    _appContext.setAllUsers(allUsers);
+    final current = _appContext.currentUser;
+    _appContext.setAllUsers(
+      current.id == '0'
+          ? allUsers
+          : directoryIncludingUser(users: allUsers, current: current),
+    );
     _appContext.setAllEventHeads(heads);
   }
 

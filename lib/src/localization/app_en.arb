@@ -5285,6 +5285,42 @@
   "@surveysShareRespondentOn": {
     "description": "Share setting shown to the person answering, when sharing is on"
   },
+  "surveysShareWithMembersTitle": "Members can read submissions",
+  "@surveysShareWithMembersTitle": {
+    "description": "Switch that lets people on the survey read each other's submitted answers"
+  },
+  "surveysShareWithMembersOffDetail": "People on this survey cannot read each other's answers.",
+  "@surveysShareWithMembersOffDetail": {
+    "description": "Member-share switch off, shown to the people running the survey"
+  },
+  "surveysShareWithMembersOnDetail": "After someone submits, they can read other people's submitted answers. Drafts stay private.",
+  "@surveysShareWithMembersOnDetail": {
+    "description": "Member-share switch on, shown to the people running the survey"
+  },
+  "surveysShareWithMembersRespondentOff": "Other people on this survey cannot read your answers.",
+  "@surveysShareWithMembersRespondentOff": {
+    "description": "Member-share setting shown to the person answering, when it is off"
+  },
+  "surveysShareWithMembersRespondentOn": "After you submit, you can read other people's submitted answers. Other people who have submitted can also read yours.",
+  "@surveysShareWithMembersRespondentOn": {
+    "description": "Member-share setting shown to the person answering, when it is on"
+  },
+  "surveysShareWithMembersChip": "Members",
+  "@surveysShareWithMembersChip": {
+    "description": "Chip when people on the survey can read submitted answers"
+  },
+  "surveysPeerSubmissionsTitle": "Submitted answers",
+  "@surveysPeerSubmissionsTitle": {
+    "description": "List of other people whose submitted answers this person can read"
+  },
+  "surveysPeerSubmissionsEmpty": "No one else has submitted yet.",
+  "@surveysPeerSubmissionsEmpty": {
+    "description": "Empty peer submissions list after this person has submitted"
+  },
+  "surveysPeerSubmissionsNeedSubmit": "Submit first to read other people's answers.",
+  "@surveysPeerSubmissionsNeedSubmit": {
+    "description": "Shown when member sharing is on and this person has not submitted"
+  },
   "surveysPrivateToLeaders": "Answers stay with the group's leaders. Turn on sharing to read them.",
   "@surveysPrivateToLeaders": {
     "description": "Shown to an area admin or Leader who cannot open reply text"

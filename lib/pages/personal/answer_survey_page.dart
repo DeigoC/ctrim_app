@@ -3,23 +3,29 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../../firebase/db_managers/cell_group_db_manager.dart';
 import '../../firebase/db_managers/event_db_manager.dart';
 import '../../firebase/db_managers/survey_request_db_manager.dart';
+import '../../models/cell_group.dart';
 import '../../models/event/event_head.dart';
 import '../../models/survey_request.dart';
+import '../../models/user.dart';
 import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
 import '../../utility/dialog_manager.dart';
 import '../../utility/survey_access.dart';
+import '../../utility/survey_user_lookup.dart';
 import '../../widgets/catalog/colored_chip.dart';
 import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/information/info_section_card.dart';
 import '../../widgets/posts/post_head.dart';
 import '../../widgets/responsive_content.dart';
+import '../../widgets/user_avatar.dart';
 import '../../utility/load_error_guidance.dart';
 import '../../utility/survey_todo_cache.dart';
 import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../firebase/auth_manager.dart';
+import '../cell_groups/review_survey_person_page.dart';
 
 @visibleForTesting
 Future<SurveyRequest?> Function(String id)? debugAnswerFetchSurveyById;
@@ -29,6 +35,22 @@ Future<SurveyResponse?> Function({
   required String surveyId,
   required String userId,
 })? debugAnswerFetchResponse;
+
+@visibleForTesting
+Future<SurveyProgress?> Function({
+  required String surveyId,
+  required String userId,
+})? debugAnswerFetchProgress;
+
+@visibleForTesting
+Future<CellGroup?> Function(String id)? debugAnswerFetchCellGroup;
+
+@visibleForTesting
+Future<void> Function({
+  required String surveyId,
+  required String userId,
+  required String authId,
+})? debugAnswerMarkSubmitted;
 
 class AnswerSurveyPage extends StatefulWidget {
   const AnswerSurveyPage({
@@ -46,14 +68,25 @@ class AnswerSurveyPage extends StatefulWidget {
   State<AnswerSurveyPage> createState() => _AnswerSurveyPageState();
 }
 
+class _PeerSubmissionRow {
+  _PeerSubmissionRow({required this.userId, this.user, this.progress});
+
+  final String userId;
+  User? user;
+  SurveyProgress? progress;
+}
+
 class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
   final SurveyRequestDBManager _db = SurveyRequestDBManager();
   SurveyRequest? _survey;
+  CellGroup? _group;
   List<EventHead> _posts = const [];
+  List<_PeerSubmissionRow> _peerRows = const [];
   final Map<String, TextEditingController> _answers = {};
   bool _loading = true;
   Object? _error;
   bool _submitted = false;
+  bool _hasSubmittedOnce = false;
   bool _needsResubmit = false;
   bool _assigned = false;
   bool _allowPop = false;
@@ -106,10 +139,20 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
       final byId = {for (final head in posts) head.id: head};
       if (!mounted) return;
       final submitted = survey.submissionIsCurrent(response?.submittedAt);
+      final hasSubmittedOnce = !widget.preview && response?.isSubmitted == true;
       final needsResubmit = !widget.preview &&
           response?.isSubmitted == true &&
           survey.allowResubmit &&
           !submitted;
+      if (hasSubmittedOnce) {
+        await _markSubmitted(survey, appContext);
+      }
+      final group = await _loadGroup(appContext, survey);
+      final peerRows = await _loadPeerRows(
+        appContext: appContext,
+        survey: survey,
+        hasSubmittedOnce: hasSubmittedOnce,
+      );
       if (!keepText) {
         for (final controller in _answers.values) {
           controller.dispose();
@@ -138,11 +181,14 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
       }
       setState(() {
         _survey = survey;
+        _group = group;
+        _peerRows = peerRows;
         _posts = [
           for (final id in survey.postIds)
             if (byId[id] != null) byId[id]!,
         ];
         _submitted = submitted;
+        _hasSubmittedOnce = hasSubmittedOnce;
         _needsResubmit = needsResubmit;
         _assigned = widget.preview
             ? !appContext.isCurrentUserGuest &&
@@ -270,8 +316,11 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
       ),
     );
     if (!ok || !mounted) return;
+    await _markSubmitted(survey, appContext);
+    if (!mounted) return;
     setState(() {
       _submitted = true;
+      _hasSubmittedOnce = true;
       _needsResubmit = false;
       _initialSignature = _signature();
     });
@@ -279,6 +328,117 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
     SurveyTodoCache.instance.refresh(
       authId: authId,
       userId: appContext.currentUser.id,
+    );
+    await _load(keepText: true);
+  }
+
+  Future<void> _markSubmitted(
+    SurveyRequest survey,
+    AppContext appContext,
+  ) async {
+    final authId = appContext.currentUser.authID.trim().isNotEmpty
+        ? appContext.currentUser.authID.trim()
+        : (AuthManager().currentAuthUIDOrNull ?? '');
+    if (debugAnswerMarkSubmitted != null) {
+      await debugAnswerMarkSubmitted!(
+        surveyId: survey.id,
+        userId: appContext.currentUser.id,
+        authId: authId,
+      );
+      return;
+    }
+    if (debugAnswerFetchSurveyById != null) return;
+    try {
+      await _db.markSubmittedAuth(
+        surveyId: survey.id,
+        userId: appContext.currentUser.id,
+        authId: authId,
+      );
+    } catch (error, stack) {
+      debugPrint('Survey submitted mark failed: $error\n$stack');
+    }
+  }
+
+  Future<CellGroup?> _loadGroup(
+    AppContext appContext,
+    SurveyRequest survey,
+  ) async {
+    final local = appContext.cellGroupById(survey.cellGroupId);
+    if (local != null) return local;
+    if (debugAnswerFetchCellGroup != null) {
+      return debugAnswerFetchCellGroup!(survey.cellGroupId);
+    }
+    if (debugAnswerFetchSurveyById != null) return null;
+    return CellGroupDBManager().fetchGroup(survey.cellGroupId);
+  }
+
+  Future<List<_PeerSubmissionRow>> _loadPeerRows({
+    required AppContext appContext,
+    required SurveyRequest survey,
+    required bool hasSubmittedOnce,
+  }) async {
+    final canReadPeers = SurveyAccess.canReadPeerSubmissions(
+      actor: appContext.currentUser,
+      shareWithMembers: survey.shareWithMembers,
+      isGuest: appContext.isCurrentUserGuest,
+      recipientIds: survey.recipientIds.toList(),
+      viewerSubmittedAt: hasSubmittedOnce ? DateTime.now() : null,
+    );
+    if (widget.preview || !canReadPeers) return const [];
+    final users = await lookupSurveyUsers(
+      appContext: appContext,
+      ids: survey.recipientIds,
+    );
+    final rows = <_PeerSubmissionRow>[];
+    for (final userId in survey.recipientIds) {
+      if (userId == appContext.currentUser.id) continue;
+      SurveyProgress? progress;
+      try {
+        progress = debugAnswerFetchProgress != null
+            ? await debugAnswerFetchProgress!(
+                surveyId: survey.id,
+                userId: userId,
+              )
+            : await _db.fetchProgress(
+                surveyId: survey.id,
+                userId: userId,
+              );
+      } catch (_) {
+        continue;
+      }
+      if (!SurveyAccess.canOpenPeerPersonAnswers(
+        canReadPeerSubmissions: true,
+        person: users[userId],
+        survey: survey,
+        progress: progress,
+      )) {
+        continue;
+      }
+      rows.add(
+        _PeerSubmissionRow(
+          userId: userId,
+          user: users[userId],
+          progress: progress,
+        ),
+      );
+    }
+    return rows;
+  }
+
+  Future<void> _openPeer(_PeerSubmissionRow row) async {
+    final survey = _survey;
+    final group = _group;
+    if (survey == null || group == null) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ReviewSurveyPersonPage(
+          group: group,
+          survey: survey,
+          userId: row.userId,
+          user: row.user,
+          peerView: true,
+        ),
+      ),
     );
   }
 
@@ -397,6 +557,61 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
                                   : l10n.surveysShareRespondentOff,
                             ),
                           ),
+                          const SizedBox(height: 12),
+                          InfoSectionCard(
+                            icon: survey.shareWithMembers
+                                ? Icons.groups_outlined
+                                : Icons.lock_outline,
+                            title: l10n.surveysShareWithMembersTitle,
+                            content: Text(
+                              survey.shareWithMembers
+                                  ? l10n.surveysShareWithMembersRespondentOn
+                                  : l10n.surveysShareWithMembersRespondentOff,
+                            ),
+                          ),
+                          if (!widget.preview &&
+                              survey.shareWithMembers &&
+                              !_hasSubmittedOnce) ...[
+                            const SizedBox(height: 12),
+                            Text(
+                              l10n.surveysPeerSubmissionsNeedSubmit,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                          if (!widget.preview &&
+                              survey.shareWithMembers &&
+                              _hasSubmittedOnce) ...[
+                            const SizedBox(height: 12),
+                            InfoSectionCard(
+                              icon: Icons.forum_outlined,
+                              title: l10n.surveysPeerSubmissionsTitle,
+                              content: _peerRows.isEmpty
+                                  ? Text(
+                                      l10n.surveysPeerSubmissionsEmpty,
+                                      style:
+                                          theme.textTheme.bodyMedium?.copyWith(
+                                        color: colorScheme.onSurfaceVariant,
+                                      ),
+                                    )
+                                  : Column(
+                                      children: [
+                                        for (var i = 0;
+                                            i < _peerRows.length;
+                                            i++) ...[
+                                          if (i > 0) const Divider(height: 20),
+                                          _PeerSubmissionTile(
+                                            row: _peerRows[i],
+                                            onOpen: _group == null
+                                                ? null
+                                                : () => _openPeer(_peerRows[i]),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                            ),
+                          ],
                           if (survey.description.isNotEmpty) ...[
                             const SizedBox(height: 12),
                             Text(
@@ -553,6 +768,62 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _PeerSubmissionTile extends StatelessWidget {
+  const _PeerSubmissionTile({
+    required this.row,
+    required this.onOpen,
+  });
+
+  final _PeerSubmissionRow row;
+  final VoidCallback? onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final user = row.user;
+    final body = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          if (user != null)
+            MyUserAvatar(user, radius: 18)
+          else
+            const CircleAvatar(child: Icon(Icons.person)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              user?.fullname ?? l10n.surveysUnknownPerson,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          ColoredChip(
+            label: l10n.surveysSubmitted,
+            dense: true,
+            color: colorScheme.primary,
+          ),
+          if (onOpen != null) ...[
+            const SizedBox(width: 4),
+            Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
+          ],
+        ],
+      ),
+    );
+    if (onOpen == null) return body;
+    return Tooltip(
+      message: l10n.surveysViewAnswers,
+      child: InkWell(
+        onTap: onOpen,
+        borderRadius: BorderRadius.circular(12),
+        child: body,
       ),
     );
   }

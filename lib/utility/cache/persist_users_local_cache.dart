@@ -7,8 +7,16 @@ import 'users_local_cache.dart';
 
 /// Rewrites the on-device volunteers cache so the next cold start matches
 /// in-memory / Firestore edits (link Auth, area admin, names, etc.).
-Future<void> persistUsersLocalCache(Iterable<User> users,
-    {int? lastUpdate}) async {
+///
+/// Pass [directoryComplete] when a fetch knows whether the blob is the full
+/// directory or the guest slim list. Other writers keep the existing flag so a
+/// later profile save cannot mark a slim Hive blob as complete.
+Future<void> persistUsersLocalCache(
+  Iterable<User> users, {
+  int? lastUpdate,
+  bool? directoryComplete,
+  LocalDataManager? localDataManager,
+}) async {
   final packageInfo = await PackageInfo.fromPlatform();
   final resolvedLastUpdate = lastUpdate ??
       await IDTrackerDBManager().fetchLastUpdate(IDTrackerDBManager.usersDoc);
@@ -17,8 +25,11 @@ Future<void> persistUsersLocalCache(Iterable<User> users,
     appVersion: packageInfo.version,
     users: users,
   );
-  final dataManager = LocalDataManager();
+  final dataManager = localDataManager ?? LocalDataManager();
   await dataManager.writeUsersList(content);
   await dataManager.writeCollectionLastUpdate('users', resolvedLastUpdate);
+  final complete =
+      directoryComplete ?? await dataManager.readUsersDirectoryComplete();
+  await dataManager.writeUsersDirectoryComplete(complete);
   await dataManager.writeLastUsersFetch();
 }

@@ -163,6 +163,10 @@ class SurveyNotifyTests(unittest.TestCase):
         after_share['ShareReplies'] = True
         self.assertEqual(survey_change_kind(before, after_share), 'updated')
 
+        after_members = dict(before)
+        after_members['ShareWithMembers'] = True
+        self.assertEqual(survey_change_kind(before, after_members), 'updated')
+
         after_unlock = dict(before)
         after_unlock['AllowResubmit'] = True
         self.assertEqual(survey_change_kind(before, after_unlock), 'updated')
@@ -265,6 +269,20 @@ class SurveyNotifyTests(unittest.TestCase):
         audience = remind_audience(db, 's1', db.docs['survey_requests/s1'])
         self.assertEqual(audience['submitted'], 0)
         self.assertIn('auth-done', audience['auth_ids'])
+
+    def test_remind_audience_skips_people_who_submitted_after_unlock(self):
+        docs = _survey_docs()
+        docs['survey_requests/s1']['AllowResubmit'] = True
+        docs['survey_requests/s1']['UnlockedAt'] = 20
+        docs['survey_requests/s1/progress/done']['SubmittedAt'] = 30
+        docs['everyone/auth-done/supplemental/device_tokens'] = {
+            'device_tokens': {'tok-done': 'ios'},
+        }
+        db = _Db(docs)
+        audience = remind_audience(db, 's1', db.docs['survey_requests/s1'])
+        self.assertEqual(audience['submitted'], 1)
+        self.assertNotIn('auth-done', audience['auth_ids'])
+        self.assertNotIn('tok-done', audience['tokens'])
 
     def test_remind_reached_after_send_counts_delivery_not_token_presence(self):
         reached, unreachable = remind_reached_after_send(

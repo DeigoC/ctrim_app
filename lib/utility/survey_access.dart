@@ -59,6 +59,38 @@ class SurveyAccess {
     return progress?.hasStarted == true;
   }
 
+  /// A recipient may list other people's submitted answers after they have
+  /// submitted once. Managers still use [canReadReplies].
+  static bool canReadPeerSubmissions({
+    required User actor,
+    required bool shareWithMembers,
+    required bool isGuest,
+    required List<String> recipientIds,
+    required DateTime? viewerSubmittedAt,
+  }) {
+    if (!shareWithMembers) return false;
+    if (viewerSubmittedAt == null) return false;
+    return canAnswer(
+      actor: actor,
+      isGuest: isGuest,
+      recipientIds: recipientIds,
+    );
+  }
+
+  /// Peers open submitted answers only. Drafts stay with the writer and
+  /// managers. After an unlock, a stale submit stays hidden until they
+  /// submit again.
+  static bool canOpenPeerPersonAnswers({
+    required bool canReadPeerSubmissions,
+    required User? person,
+    required SurveyRequest survey,
+    required SurveyProgress? progress,
+  }) {
+    if (!canReadPeerSubmissions) return false;
+    if (person?.isPlaceholder == true) return false;
+    return survey.submissionIsCurrent(progress?.submittedAt);
+  }
+
   /// Active groups this person may start a survey for.
   static List<CellGroup> groupsForSurveyCreate({
     required User actor,

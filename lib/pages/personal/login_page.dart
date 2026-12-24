@@ -15,6 +15,8 @@ import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
 import '../../utility/dialog_manager.dart';
 import '../../utility/placeholder_user_permissions.dart';
+import '../../utility/users_directory.dart';
+import '../../utility/users_repository.dart';
 import '../../utility/notifications/notification_permission_prompt.dart';
 import '../../utility/responsive_layout.dart';
 import '../../utility/notifications/web_notification_lifecycle.dart';
@@ -78,7 +80,8 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
     final size = MediaQuery.of(context).size;
 
     // Responsive padding
-    final double horizontalPadding = ResponsiveLayout.horizontalGutter(size.width, narrowPadding: 24.0);
+    final double horizontalPadding =
+        ResponsiveLayout.horizontalGutter(size.width, narrowPadding: 24.0);
 
     return PopScope(
       canPop: _loggedIn,
@@ -341,7 +344,8 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
                 width: 24,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(colorScheme.onPrimary),
+                  valueColor:
+                      AlwaysStoppedAnimation<Color>(colorScheme.onPrimary),
                 ),
               )
             : Row(
@@ -390,7 +394,8 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
         onProgress(completed: 0, total: total, message: 'Signing in…');
         final authID = await _attemptToLogin();
 
-        onProgress(completed: 1, total: total, message: 'Loading your profile…');
+        onProgress(
+            completed: 1, total: total, message: 'Loading your profile…');
         await _logUserToApp(authID, onProgress: onProgress, totalSteps: total);
       },
     );
@@ -445,7 +450,8 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
       }
     } else if (!appContext.sharedPref.isFirstOpen && kIsWeb) {
       // If permission was already granted earlier, sync token without prompting.
-      final settings = await FirebaseMessaging.instance.getNotificationSettings();
+      final settings =
+          await FirebaseMessaging.instance.getNotificationSettings();
       if (settings.authorizationStatus == AuthorizationStatus.authorized ||
           settings.authorizationStatus == AuthorizationStatus.provisional) {
         await WebNotificationLifecycle().register(
@@ -460,7 +466,8 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
     final UserDBManager userDBManager = UserDBManager();
     final user = await userDBManager.fetchUserByAuthID(authID);
     if (user == null) {
-      throw Exception('No user profile found for this account. Please contact an admin.');
+      throw Exception(
+          'No user profile found for this account. Please contact an admin.');
     }
     if (!canSignInWithVolunteerProfile(user)) {
       await _authManager.signOut();
@@ -474,6 +481,15 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
     appContext.setCurrentUser(user);
     appContext.sharedPref.setLoggedOut(false);
     appContext.analytics.logLogin(loginMethod: 'in-app login page');
+    try {
+      final users = await UsersRepository().fetchUsers();
+      appContext.setAllUsers(directoryIncludingUser(
+        users: users,
+        current: user,
+      ));
+    } catch (e) {
+      debugPrint('Login directory refresh failed: $e');
+    }
   }
 
   Future<String> _attemptToLogin() async {
@@ -500,7 +516,8 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
       DialogManager.showAlertDialog(
         context: context,
         title: 'Email Required',
-        content: "Please enter your email address in the 'Email' field first, then try again.",
+        content:
+            "Please enter your email address in the 'Email' field first, then try again.",
         icon: Icons.info_outline,
       );
       return;

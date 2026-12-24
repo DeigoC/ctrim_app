@@ -400,6 +400,31 @@ void main() {
       expect(allUsers.map((user) => user.id), ['u2']);
     });
 
+    test('slim guest paint keeps on-demand fills already in RAM', () {
+      final filled = User(
+        id: 'p1',
+        forname: 'Pat',
+        surname: 'Kay',
+        isPlaceholder: true,
+      );
+      final app = context()..addOrUpdateUser(filled);
+      final allUsers = <User>[filled];
+      final fetched = [
+        User(id: 'u2', forname: 'Ada', surname: 'Bee', authID: 'auth-2'),
+      ];
+
+      applyStartupPeopleDirectory(
+        app: app,
+        allUsers: allUsers,
+        value: fetched,
+        directoryComplete: false,
+      );
+
+      expect(app.userById('u2')?.forname, 'Ada');
+      expect(app.userById('p1'), same(filled));
+      expect(allUsers.map((user) => user.id), containsAll(['u2', 'p1']));
+    });
+
     test('signed-in paint keeps the current profile and its roles', () {
       final current = User(id: 'u1', forname: 'Cara', surname: 'Bee')
         ..setRoles([

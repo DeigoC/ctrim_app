@@ -21,7 +21,8 @@ void main() {
     expect(find.text('Edit About'), findsOneWidget);
     expect(find.text('Add Schedule'), findsNothing);
     expect(find.text('Create Child Post'), findsNothing);
-    expect(find.text('Broadcast'), findsOneWidget);
+    expect(find.text('Broadcast'), findsNothing);
+    expect(find.text('More'), findsOneWidget);
 
     await tester.tap(find.text('Schedule'));
     await tester.pumpAndSettle();
@@ -38,6 +39,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Edit About'), findsOneWidget);
     expect(find.text('Add Schedule'), findsNothing);
+
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    expect(find.text('Broadcast'), findsOneWidget);
+    expect(find.text('Create related posts'), findsOneWidget);
 
     await tester.tap(find.text('Create related posts'));
     await tester.pumpAndSettle();
@@ -59,6 +65,8 @@ void main() {
       (tester) async {
     await _pump(tester, _sheet(isLeader: true, hasParent: false));
 
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Create related posts'));
     await tester.pumpAndSettle();
 
@@ -71,6 +79,14 @@ void main() {
     await _pump(tester, _sheet(isLeader: false, hasParent: true));
 
     expect(find.text('Schedule'), findsOneWidget);
+    expect(find.text('Apply expected attendance'), findsNothing);
+    expect(find.text('Create related posts'), findsNothing);
+    expect(find.text('Broadcast'), findsNothing);
+    expect(find.text('Scheduled members'), findsNothing);
+
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Apply expected attendance'), findsOneWidget);
     expect(find.text('Create related posts'), findsNothing);
     expect(find.text('Broadcast'), findsNothing);

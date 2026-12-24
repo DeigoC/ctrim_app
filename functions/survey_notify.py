@@ -20,6 +20,7 @@ _NOTIFY_FIELDS = (
     'PostIds',
     'DueDate',
     'ShareReplies',
+    'ShareWithMembers',
     'AllowResubmit',
 )
 

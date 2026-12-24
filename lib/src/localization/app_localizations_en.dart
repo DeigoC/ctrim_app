@@ -4149,6 +4149,38 @@ class AppLocalizationsEn extends AppLocalizations {
       'The leaders of this cell group can read your answers, and so can every Leader.';
 
   @override
+  String get surveysShareWithMembersTitle => 'Members can read submissions';
+
+  @override
+  String get surveysShareWithMembersOffDetail =>
+      'People on this survey cannot read each other\'s answers.';
+
+  @override
+  String get surveysShareWithMembersOnDetail =>
+      'After someone submits, they can read other people\'s submitted answers. Drafts stay private.';
+
+  @override
+  String get surveysShareWithMembersRespondentOff =>
+      'Other people on this survey cannot read your answers.';
+
+  @override
+  String get surveysShareWithMembersRespondentOn =>
+      'After you submit, you can read other people\'s submitted answers. Other people who have submitted can also read yours.';
+
+  @override
+  String get surveysShareWithMembersChip => 'Members';
+
+  @override
+  String get surveysPeerSubmissionsTitle => 'Submitted answers';
+
+  @override
+  String get surveysPeerSubmissionsEmpty => 'No one else has submitted yet.';
+
+  @override
+  String get surveysPeerSubmissionsNeedSubmit =>
+      'Submit first to read other people\'s answers.';
+
+  @override
   String get surveysPrivateToLeaders =>
       'Answers stay with the group\'s leaders. Turn on sharing to read them.';
 

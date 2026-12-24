@@ -323,6 +323,78 @@ void main() {
       );
     });
 
+    test('a submitted recipient reads peers only when member sharing is on',
+        () {
+      final member = _user(id: 'u1', authID: 'auth-1');
+      final submittedAt = DateTime(2026, 12, 20);
+      final submitted = SurveyProgress(
+        userId: 'u2',
+        submittedAt: submittedAt,
+        updatedAt: submittedAt,
+      );
+      final draft = SurveyProgress(
+        userId: 'u2',
+        updatedAt: DateTime(2026, 12, 19),
+      );
+      final survey = SurveyRequest(
+        id: 's',
+        cellGroupId: 'cg',
+        title: 'Week',
+        shareWithMembers: true,
+        questions: [SurveyQuestion(id: 'q1', prompt: 'Hi')],
+        recipientIds: ['u1', 'u2'],
+      );
+
+      expect(
+        SurveyAccess.canReadPeerSubmissions(
+          actor: member,
+          shareWithMembers: true,
+          isGuest: false,
+          recipientIds: ['u1', 'u2'],
+          viewerSubmittedAt: submittedAt,
+        ),
+        isTrue,
+      );
+      expect(
+        SurveyAccess.canReadPeerSubmissions(
+          actor: member,
+          shareWithMembers: true,
+          isGuest: false,
+          recipientIds: ['u1', 'u2'],
+          viewerSubmittedAt: null,
+        ),
+        isFalse,
+      );
+      expect(
+        SurveyAccess.canReadPeerSubmissions(
+          actor: member,
+          shareWithMembers: false,
+          isGuest: false,
+          recipientIds: ['u1', 'u2'],
+          viewerSubmittedAt: submittedAt,
+        ),
+        isFalse,
+      );
+      expect(
+        SurveyAccess.canOpenPeerPersonAnswers(
+          canReadPeerSubmissions: true,
+          person: _user(id: 'u2'),
+          survey: survey,
+          progress: submitted,
+        ),
+        isTrue,
+      );
+      expect(
+        SurveyAccess.canOpenPeerPersonAnswers(
+          canReadPeerSubmissions: true,
+          person: _user(id: 'u2'),
+          survey: survey,
+          progress: draft,
+        ),
+        isFalse,
+      );
+    });
+
     test('reviewers and managers may preview the answer form', () {
       final leader = _user(id: 'lead', authID: 'auth-lead');
       final admin = _user(id: 'admin', isAreaAdmin: true, authID: 'auth-admin');

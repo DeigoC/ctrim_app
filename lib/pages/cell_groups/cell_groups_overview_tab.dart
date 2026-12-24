@@ -493,41 +493,44 @@ class _CellGroupsOverviewTabState extends State<CellGroupsOverviewTab> {
         const SizedBox(height: 8),
         Theme(
           data: theme.copyWith(dividerColor: Colors.transparent),
-          child: ExpansionTile(
-            tilePadding: EdgeInsets.zero,
-            childrenPadding: const EdgeInsets.only(bottom: 4),
-            title: Text(
-              l10n.cellGroupsActivityMore,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w600,
+          child: Material(
+            type: MaterialType.transparency,
+            child: ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              childrenPadding: const EdgeInsets.only(bottom: 4),
+              title: Text(
+                l10n.cellGroupsActivityMore,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
-            children: [
-              _ActivitySecondaryMetrics(
-                metrics: [
-                  (
-                    '${stats.activeGroupsCount}',
-                    l10n.cellGroupsActivityActiveGroupsLabel,
-                  ),
-                  (
-                    '${stats.totalActiveMembers}',
-                    l10n.cellGroupsActivityTotalMembersLabel,
-                  ),
-                  (
-                    '${stats.distinctGroupsMetPast}',
-                    l10n.cellGroupsActivityGroupsMetLabel,
-                  ),
-                  (avgLabel, l10n.cellGroupsActivityAvgAttendanceLabel),
-                  if (stats.pausedGroupsCount > 0)
+              children: [
+                _ActivitySecondaryMetrics(
+                  metrics: [
                     (
-                      '${stats.pausedGroupsCount}',
-                      l10n.cellGroupsActivityPausedGroupsLabel,
+                      '${stats.activeGroupsCount}',
+                      l10n.cellGroupsActivityActiveGroupsLabel,
                     ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              _buildActivityTrendChart(context, l10n),
-            ],
+                    (
+                      '${stats.totalActiveMembers}',
+                      l10n.cellGroupsActivityTotalMembersLabel,
+                    ),
+                    (
+                      '${stats.distinctGroupsMetPast}',
+                      l10n.cellGroupsActivityGroupsMetLabel,
+                    ),
+                    (avgLabel, l10n.cellGroupsActivityAvgAttendanceLabel),
+                    if (stats.pausedGroupsCount > 0)
+                      (
+                        '${stats.pausedGroupsCount}',
+                        l10n.cellGroupsActivityPausedGroupsLabel,
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                _buildActivityTrendChart(context, l10n),
+              ],
+            ),
           ),
         ),
       ],
@@ -585,33 +588,36 @@ class _MeetingLikeSection extends StatelessWidget {
       ),
       child: Theme(
         data: theme.copyWith(dividerColor: Colors.transparent),
-        child: ExpansionTile(
-          initiallyExpanded: false,
-          tilePadding: const EdgeInsets.fromLTRB(16, 4, 12, 4),
-          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-          leading: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: colorScheme.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
+        child: Material(
+          type: MaterialType.transparency,
+          child: ExpansionTile(
+            initiallyExpanded: false,
+            tilePadding: const EdgeInsets.fromLTRB(16, 4, 12, 4),
+            childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+            leading: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: colorScheme.primary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                Icons.auto_stories_outlined,
+                color: colorScheme.primary,
+                size: 22,
+              ),
             ),
-            child: Icon(
-              Icons.auto_stories_outlined,
-              color: colorScheme.primary,
-              size: 22,
+            title: Text(
+              l10n.cellGroupsMeetingLikeTitle,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onSurface,
+              ),
             ),
+            children: [
+              _MeetingPoints(l10n: l10n),
+            ],
           ),
-          title: Text(
-            l10n.cellGroupsMeetingLikeTitle,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: colorScheme.onSurface,
-            ),
-          ),
-          children: [
-            _MeetingPoints(l10n: l10n),
-          ],
         ),
       ),
     );

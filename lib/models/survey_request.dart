@@ -90,6 +90,7 @@ class SurveyRequest {
     List<String> postIds = const [],
     DateTime? dueDate,
     bool shareReplies = false,
+    bool shareWithMembers = false,
     bool allowResubmit = false,
     DateTime? unlockedAt,
     List<String> managerAuthIds = const [],
@@ -110,6 +111,7 @@ class SurveyRequest {
     _postIds = _idList(postIds, maxPosts);
     _dueDate = dueDate;
     _shareReplies = shareReplies;
+    _shareWithMembers = shareWithMembers;
     _allowResubmit = allowResubmit;
     _unlockedAt = unlockedAt;
     _managerAuthIds = _idList(managerAuthIds, maxManagers);
@@ -134,6 +136,7 @@ class SurveyRequest {
     _postIds = _idList(data['PostIds'], maxPosts);
     _dueDate = _parseDateTime(data['DueDate']);
     _shareReplies = data['ShareReplies'] == true;
+    _shareWithMembers = data['ShareWithMembers'] == true;
     _allowResubmit = data['AllowResubmit'] == true;
     _unlockedAt = _parseDateTime(data['UnlockedAt']);
     _managerAuthIds = _idList(data['ManagerAuthIds'], maxManagers);
@@ -162,6 +165,7 @@ class SurveyRequest {
   late List<String> _postIds;
   DateTime? _dueDate;
   late bool _shareReplies;
+  late bool _shareWithMembers;
   late bool _allowResubmit;
   DateTime? _unlockedAt;
   late List<String> _managerAuthIds;
@@ -329,6 +333,7 @@ class SurveyRequest {
       'PostIds': _postIds,
       if (_dueDate != null) 'DueDate': Timestamp.fromDate(_dueDate!),
       'ShareReplies': _shareReplies,
+      'ShareWithMembers': _shareWithMembers,
       'AllowResubmit': _allowResubmit,
       if (_unlockedAt != null) 'UnlockedAt': Timestamp.fromDate(_unlockedAt!),
       'ManagerAuthIds': _managerAuthIds,
@@ -349,6 +354,7 @@ class SurveyRequest {
   List<String> get postIds => UnmodifiableListView(_postIds);
   DateTime? get dueDate => _dueDate;
   bool get shareReplies => _shareReplies;
+  bool get shareWithMembers => _shareWithMembers;
   bool get allowResubmit => _allowResubmit;
   DateTime? get unlockedAt => _unlockedAt;
   List<String> get managerAuthIds => UnmodifiableListView(_managerAuthIds);
@@ -379,6 +385,8 @@ class SurveyRequest {
   void setDueDate(final DateTime? value) => _dueDate = value;
 
   void setShareReplies(final bool value) => _shareReplies = value;
+
+  void setShareWithMembers(final bool value) => _shareWithMembers = value;
 
   void setAllowResubmit(final bool value) => _allowResubmit = value;
 

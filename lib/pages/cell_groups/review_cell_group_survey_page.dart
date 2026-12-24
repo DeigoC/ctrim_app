@@ -66,6 +66,7 @@ class _ReviewCellGroupSurveyPageState extends State<ReviewCellGroupSurveyPage> {
   bool _loading = true;
   Object? _error;
   bool _sharing = false;
+  bool _sharingMembers = false;
 
   @override
   void initState() {
@@ -190,6 +191,24 @@ class _ReviewCellGroupSurveyPageState extends State<ReviewCellGroupSurveyPage> {
     );
     if (!mounted) return;
     setState(() => _sharing = false);
+    if (ok) _load();
+  }
+
+  Future<void> _setShareWithMembers(bool value) async {
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _sharingMembers = true);
+    final ok = await DialogManager.runWithProgressDialog(
+      context: context,
+      title: l10n.surveysSaving,
+      errorTitle: l10n.surveysSaveFailed,
+      action: () => _db.setShareWithMembers(
+        surveyId: _survey.id,
+        shareWithMembers: value,
+        leaderAuthIds: widget.group.leaderAuthIds.toList(),
+      ),
+    );
+    if (!mounted) return;
+    setState(() => _sharingMembers = false);
     if (ok) _load();
   }
 
@@ -323,6 +342,27 @@ class _ReviewCellGroupSurveyPageState extends State<ReviewCellGroupSurveyPage> {
                                   _survey.shareReplies
                                       ? l10n.surveysSharedChip
                                       : l10n.surveysPrivateToLeaders,
+                                  style: theme.textTheme.bodyMedium,
+                                ),
+                        ),
+                        const SizedBox(height: 12),
+                        InfoSectionCard(
+                          icon: Icons.groups_outlined,
+                          title: l10n.surveysShareWithMembersTitle,
+                          subtitle: _survey.shareWithMembers
+                              ? l10n.surveysShareWithMembersOnDetail
+                              : l10n.surveysShareWithMembersOffDetail,
+                          content: widget.canManage
+                              ? Switch(
+                                  value: _survey.shareWithMembers,
+                                  onChanged: _sharingMembers
+                                      ? null
+                                      : _setShareWithMembers,
+                                )
+                              : Text(
+                                  _survey.shareWithMembers
+                                      ? l10n.surveysShareWithMembersOnDetail
+                                      : l10n.surveysShareWithMembersOffDetail,
                                   style: theme.textTheme.bodyMedium,
                                 ),
                         ),

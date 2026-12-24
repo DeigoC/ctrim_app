@@ -59,6 +59,7 @@ class _EditCellGroupSurveyPageState extends State<EditCellGroupSurveyPage> {
   late List<String> _postIds;
   DateTime? _due;
   late bool _share;
+  late bool _shareWithMembers;
   late bool _allowResubmit;
   bool _ready = false;
   Object? _loadError;
@@ -91,6 +92,7 @@ class _EditCellGroupSurveyPageState extends State<EditCellGroupSurveyPage> {
     _postIds = existing?.postIds.toList() ?? [];
     _due = existing?.dueDate;
     _share = existing?.shareReplies ?? false;
+    _shareWithMembers = existing?.shareWithMembers ?? false;
     _allowResubmit = existing?.allowResubmit ?? false;
     _prepare();
   }
@@ -151,6 +153,7 @@ class _EditCellGroupSurveyPageState extends State<EditCellGroupSurveyPage> {
       _postIds.join(','),
       _due?.toIso8601String() ?? '',
       _share.toString(),
+      _shareWithMembers.toString(),
       _allowResubmit.toString(),
     ].join('§');
   }
@@ -189,6 +192,7 @@ class _EditCellGroupSurveyPageState extends State<EditCellGroupSurveyPage> {
       postIds: _postIds,
       dueDate: _due,
       shareReplies: _share,
+      shareWithMembers: _shareWithMembers,
       allowResubmit: _isNew ? false : _allowResubmit,
       unlockedAt: widget.existing?.unlockedAt,
       managerAuthIds: widget.group.leaderAuthIds.toList(),
@@ -462,16 +466,19 @@ class _EditCellGroupSurveyPageState extends State<EditCellGroupSurveyPage> {
                                           ),
                                       ],
                                     ),
-                                    SwitchListTile(
-                                      contentPadding: EdgeInsets.zero,
-                                      title: Text(
-                                        _questions[i].required
-                                            ? l10n.surveysQuestionRequired
-                                            : l10n.surveysQuestionOptional,
-                                      ),
-                                      value: _questions[i].required,
-                                      onChanged: (value) => setState(
-                                        () => _questions[i].required = value,
+                                    Material(
+                                      type: MaterialType.transparency,
+                                      child: SwitchListTile(
+                                        contentPadding: EdgeInsets.zero,
+                                        title: Text(
+                                          _questions[i].required
+                                              ? l10n.surveysQuestionRequired
+                                              : l10n.surveysQuestionOptional,
+                                        ),
+                                        value: _questions[i].required,
+                                        onChanged: (value) => setState(
+                                          () => _questions[i].required = value,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -617,17 +624,32 @@ class _EditCellGroupSurveyPageState extends State<EditCellGroupSurveyPage> {
                         ),
                         const SizedBox(height: 12),
                         InfoSectionCard(
-                          icon: Icons.lock_open_outlined,
-                          title: l10n.surveysAllowResubmitTitle,
-                          subtitle: _allowResubmit
-                              ? l10n.surveysAllowResubmitOnDetail
-                              : l10n.surveysAllowResubmitOffDetail,
+                          icon: Icons.groups_outlined,
+                          title: l10n.surveysShareWithMembersTitle,
+                          subtitle: _shareWithMembers
+                              ? l10n.surveysShareWithMembersOnDetail
+                              : l10n.surveysShareWithMembersOffDetail,
                           content: Switch(
-                            value: _allowResubmit,
+                            value: _shareWithMembers,
                             onChanged: (value) =>
-                                setState(() => _allowResubmit = value),
+                                setState(() => _shareWithMembers = value),
                           ),
                         ),
+                        if (!_isNew) ...[
+                          const SizedBox(height: 12),
+                          InfoSectionCard(
+                            icon: Icons.lock_open_outlined,
+                            title: l10n.surveysAllowResubmitTitle,
+                            subtitle: _allowResubmit
+                                ? l10n.surveysAllowResubmitOnDetail
+                                : l10n.surveysAllowResubmitOffDetail,
+                            content: Switch(
+                              value: _allowResubmit,
+                              onChanged: (value) =>
+                                  setState(() => _allowResubmit = value),
+                            ),
+                          ),
+                        ],
                         if (_formError != null) ...[
                           const SizedBox(height: 12),
                           Text(

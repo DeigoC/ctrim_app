@@ -14,6 +14,7 @@ import 'cache/directory_cache.dart';
 import 'event_heads_repository.dart';
 import 'placeholder_user_permissions.dart';
 import 'user_schedule_service.dart';
+import 'users_directory.dart';
 import 'users_repository.dart';
 
 /// One labelled slice of the opening load, in the order the bar can show them.
@@ -188,29 +189,33 @@ List<User> usersForStoredCredentialUpgrade({
   required List<User> paintedUsers,
   required User currentUser,
 }) {
-  return [
-    for (final user in paintedUsers)
-      if (user.id != currentUser.id) user,
-    currentUser,
-  ];
+  return directoryIncludingUser(users: paintedUsers, current: currentUser);
 }
 
 /// Writes a people paint into the startup list and [AppContext].
 ///
 /// After a stored-credential upgrade the signed-in profile already has roles.
 /// Keep that row so a later directory paint does not drop them.
+/// A slim guest paint keeps any on-demand fills already in RAM.
 void applyStartupPeopleDirectory({
   required AppContext app,
   required List<User> allUsers,
   required List<User> value,
+  bool directoryComplete = true,
 }) {
   final current = app.currentUser;
-  final painted = !app.isCurrentUserGuest
+  var painted = !app.isCurrentUserGuest
       ? usersForStoredCredentialUpgrade(
           paintedUsers: value,
           currentUser: current,
         )
       : value;
+  if (!directoryComplete) {
+    painted = mergeDirectoryKeepingExtras(
+      fetched: painted,
+      existing: app.allUsers,
+    );
+  }
   allUsers
     ..clear()
     ..addAll(painted);
@@ -298,6 +303,7 @@ Future<void> loadEssentialAppData({
       allUsers: allUsers,
       peopleRepository: peopleRepository,
       runBackground: runBackground,
+      fullDirectory: willSignIn,
     ),
     signIn: willSignIn
         ? () => _signInFromStoredCredentials(
@@ -445,12 +451,19 @@ Future<void> _loadPeoplePaintFirst({
   required List<User> allUsers,
   required UsersRepository peopleRepository,
   required StartupBackgroundScheduler runBackground,
+  required bool fullDirectory,
 }) async {
   final local = await peopleRepository.readCachedUsersIfPresent();
+  var directoryComplete = local.isEmpty
+      ? fullDirectory
+      : await peopleRepository.readCachedUsersDirectoryComplete();
   await loadPaintFirstSlice<User>(
     local: local,
     fetchRemote: () async {
-      final result = await peopleRepository.fetchUsersWithMeta();
+      final result = await peopleRepository.fetchUsersWithMeta(
+        fullDirectory: fullDirectory,
+      );
+      directoryComplete = result.directoryComplete;
       if (!result.fromCache) {
         await preferences.setBool('fetchUserImages', true);
       }
@@ -461,6 +474,7 @@ Future<void> _loadPeoplePaintFirst({
         app: app,
         allUsers: allUsers,
         value: value,
+        directoryComplete: directoryComplete,
       );
     },
     scheduleBackground: runBackground,

@@ -156,6 +156,8 @@ void main() {
     required User viewer,
     required String userId,
     User? person,
+    SurveyRequest? openSurvey,
+    bool peerView = false,
   }) async {
     final appContext = AppContext(
       prefInstance: prefs,
@@ -173,9 +175,10 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: ReviewSurveyPersonPage(
             group: group,
-            survey: survey,
+            survey: openSurvey ?? survey,
             userId: userId,
             user: person,
+            peerView: peerView,
           ),
         ),
       ),
@@ -196,12 +199,15 @@ void main() {
     expect(find.text('The prayer time'), findsNothing);
     expect(find.text('What stayed with you?'), findsNothing);
     expect(find.text('Preview'), findsOneWidget);
+    expect(find.text('Members can read submissions'), findsOneWidget);
   });
 
   testWidgets('tapping a started person opens that person\'s answers',
       (tester) async {
     await pumpReview(tester, user: leader);
 
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -800));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Mel Member'));
     await tester.pumpAndSettle();
 
@@ -213,6 +219,8 @@ void main() {
       (tester) async {
     await pumpReview(tester, user: leader);
 
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -800));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Wes Waiting'));
     await tester.pumpAndSettle();
     expect(find.text('What stayed with you?'), findsNothing);
@@ -234,6 +242,8 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Preview'), findsOneWidget);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -800));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Mel Member'));
     await tester.pumpAndSettle();
     expect(find.text('The prayer time'), findsNothing);
@@ -248,6 +258,46 @@ void main() {
     );
 
     expect(find.text('Mel Member'), findsWidgets);
+    expect(find.text('The prayer time'), findsOneWidget);
+  });
+
+  testWidgets('a submitted member can open another submitted person',
+      (tester) async {
+    final shared = SurveyRequest(
+      id: survey.id,
+      cellGroupId: survey.cellGroupId,
+      title: survey.title,
+      shareWithMembers: true,
+      questions: survey.questions.toList(),
+      recipientIds: survey.recipientIds.toList(),
+      recipientAuthIds: survey.recipientAuthIds.toList(),
+      managerAuthIds: survey.managerAuthIds.toList(),
+    );
+    debugPersonAnswersFetchSurveyById =
+        (id) async => id == shared.id ? shared : null;
+    debugPersonAnswersFetchProgress = ({
+      required String surveyId,
+      required String userId,
+    }) async {
+      if (userId == started.id || userId == waiting.id) {
+        return SurveyProgress(
+          userId: userId,
+          submittedAt: DateTime(2026, 12, 20),
+          updatedAt: DateTime(2026, 12, 20),
+        );
+      }
+      return null;
+    };
+
+    await pumpPerson(
+      tester,
+      viewer: waiting,
+      userId: started.id,
+      person: started,
+      openSurvey: shared,
+      peerView: true,
+    );
+
     expect(find.text('The prayer time'), findsOneWidget);
   });
 }

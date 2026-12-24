@@ -4,18 +4,27 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../firebase/db_managers/id_tracker.dart';
 import '../firebase/db_managers/user_db_manager.dart';
 import '../models/user.dart';
+import 'app_context.dart';
 import 'cache/collection_cache_policy.dart';
 import 'cache/hive_cache_io.dart';
 import 'cache/local_data_manager.dart';
 import 'cache/persist_users_local_cache.dart';
 import 'cache/users_local_cache.dart';
 import 'inflight_share.dart';
+import 'users_directory.dart';
 
 class UsersLoadResult {
-  const UsersLoadResult({required this.users, required this.fromCache});
+  const UsersLoadResult({
+    required this.users,
+    required this.fromCache,
+    this.directoryComplete = true,
+  });
 
   final List<User> users;
   final bool fromCache;
+
+  /// False when this snapshot is the guest slim directory (no placeholders).
+  final bool directoryComplete;
 }
 
 /// Loads volunteer profiles from Hive when `id_tracker/users.lastUpdate` matches.
@@ -34,14 +43,27 @@ class UsersRepository {
 
   /// Shared across [UsersRepository] instances so startup, Who's Who, and
   /// registration do not start a second full `users` download.
-  static final InflightShare<UsersLoadResult> _fetchInflight =
+  static final InflightShare<UsersLoadResult> _fullFetchInflight =
+      InflightShare<UsersLoadResult>();
+
+  /// Guest slim query. Kept separate so a slim fetch cannot satisfy a full one.
+  static final InflightShare<UsersLoadResult> _slimFetchInflight =
       InflightShare<UsersLoadResult>();
 
   @visibleForTesting
-  static void resetFetchInflight() => _fetchInflight.reset();
+  static void resetFetchInflight() {
+    _fullFetchInflight.reset();
+    _slimFetchInflight.reset();
+  }
 
-  Future<List<User>> fetchUsers({bool forceRefresh = false}) async {
-    final result = await fetchUsersWithMeta(forceRefresh: forceRefresh);
+  Future<List<User>> fetchUsers({
+    bool forceRefresh = false,
+    bool fullDirectory = true,
+  }) async {
+    final result = await fetchUsersWithMeta(
+      forceRefresh: forceRefresh,
+      fullDirectory: fullDirectory,
+    );
     return result.users;
   }
 
@@ -51,18 +73,65 @@ class UsersRepository {
     return cached.users;
   }
 
-  Future<UsersLoadResult> fetchUsersWithMeta({bool forceRefresh = false}) {
-    return _fetchInflight.share(
+  /// Missing Hive flag means a legacy full cache.
+  Future<bool> readCachedUsersDirectoryComplete() async {
+    try {
+      return await _localDataManager.readUsersDirectoryComplete();
+    } catch (e) {
+      debugPrint('UsersRepository: directory completeness read failed: $e');
+      return false;
+    }
+  }
+
+  Future<UsersLoadResult> fetchUsersWithMeta({
+    bool forceRefresh = false,
+    bool fullDirectory = true,
+  }) {
+    if (fullDirectory) {
+      return _fullFetchInflight.share(
+        forceRefresh: forceRefresh,
+        start: () => _fetchUsersWithMetaBody(
+          forceRefresh: forceRefresh,
+          fullDirectory: true,
+        ),
+      );
+    }
+    return _slimFetchInflight.share(
       forceRefresh: forceRefresh,
-      start: () => _fetchUsersWithMetaBody(forceRefresh: forceRefresh),
+      start: () => _fetchUsersWithMetaBody(
+        forceRefresh: forceRefresh,
+        fullDirectory: false,
+      ),
     );
   }
 
-  Future<UsersLoadResult> _fetchUsersWithMetaBody(
-      {bool forceRefresh = false}) async {
+  /// Batch-get [ids] that are missing from [app] and keep them in RAM only.
+  Future<void> fillMissingUsers({
+    required AppContext app,
+    required Iterable<String> ids,
+  }) async {
+    final missing = missingDirectoryUserIds(ids: ids, userById: app.userById);
+    if (missing.isEmpty) return;
+    try {
+      final fetched = await _userDBManager.fetchUsersByIds(missing);
+      for (final user in fetched) {
+        if (app.userById(user.id) == null) {
+          app.addOrUpdateUser(user);
+        }
+      }
+    } catch (e) {
+      debugPrint('UsersRepository: missing user fill failed: $e');
+    }
+  }
+
+  Future<UsersLoadResult> _fetchUsersWithMetaBody({
+    bool forceRefresh = false,
+    required bool fullDirectory,
+  }) async {
     final packageInfo = await PackageInfo.fromPlatform();
     final currentVersion = packageInfo.version;
     final cached = await _readCachedUsers();
+    final cacheComplete = await readCachedUsersDirectoryComplete();
 
     int remoteLastUpdate;
     try {
@@ -71,8 +140,16 @@ class UsersRepository {
     } catch (e) {
       debugPrint(
           'UsersRepository: lastUpdate read failed, using cache if any: $e');
-      if (cached.users.isNotEmpty) {
-        return UsersLoadResult(users: cached.users, fromCache: true);
+      if (cached.users.isNotEmpty &&
+          cacheSatisfiesDirectoryRequest(
+            fullDirectory: fullDirectory,
+            cacheComplete: cacheComplete,
+          )) {
+        return UsersLoadResult(
+          users: cached.users,
+          fromCache: true,
+          directoryComplete: cacheComplete,
+        );
       }
       rethrow;
     }
@@ -85,20 +162,35 @@ class UsersRepository {
       debugPrint('UsersRepository: local lastUpdate read failed: $e');
     }
     if (shouldUseLocalCollectionCache(
-      forceRefresh: forceRefresh,
-      hasCachedRecords: cached.users.isNotEmpty,
-      remoteLastUpdate: remoteLastUpdate,
-      localLastUpdate: localLastUpdate,
-      cachedAppVersion: cached.appVersion,
-      currentAppVersion: currentVersion,
-    )) {
+          forceRefresh: forceRefresh,
+          hasCachedRecords: cached.users.isNotEmpty,
+          remoteLastUpdate: remoteLastUpdate,
+          localLastUpdate: localLastUpdate,
+          cachedAppVersion: cached.appVersion,
+          currentAppVersion: currentVersion,
+        ) &&
+        cacheSatisfiesDirectoryRequest(
+          fullDirectory: fullDirectory,
+          cacheComplete: cacheComplete,
+        )) {
       debugPrint('--fetching users from Local Data (${cached.users.length})');
-      return UsersLoadResult(users: cached.users, fromCache: true);
+      return UsersLoadResult(
+        users: cached.users,
+        fromCache: true,
+        directoryComplete: cacheComplete,
+      );
     }
 
-    debugPrint('--fetching users from DB');
+    debugPrint(fullDirectory
+        ? '--fetching users from DB'
+        : '--fetching guest users from DB');
     try {
-      final allUsers = await _userDBManager.fetchAllUsers();
+      final fetched = fullDirectory
+          ? await _userDBManager.fetchAllUsers()
+          : await _userDBManager.fetchGuestDirectoryUsers();
+      final allUsers = fullDirectory
+          ? fetched
+          : fetched.where(guestDirectoryIncludes).toList();
       var lastUpdate = remoteLastUpdate;
       if (lastUpdate <= 0) {
         lastUpdate =
@@ -108,14 +200,31 @@ class UsersRepository {
         }
       }
       await HiveCacheIo.writeBestEffort(
-        () => persistUsersLocalCache(allUsers, lastUpdate: lastUpdate),
+        () => persistUsersLocalCache(
+          allUsers,
+          lastUpdate: lastUpdate,
+          directoryComplete: fullDirectory,
+          localDataManager: _localDataManager,
+        ),
         label: 'UsersRepository: local cache write failed',
       );
-      return UsersLoadResult(users: allUsers, fromCache: false);
+      return UsersLoadResult(
+        users: allUsers,
+        fromCache: false,
+        directoryComplete: fullDirectory,
+      );
     } catch (e) {
       debugPrint('UsersRepository: remote fetch failed: $e');
-      if (cached.users.isNotEmpty) {
-        return UsersLoadResult(users: cached.users, fromCache: true);
+      if (cached.users.isNotEmpty &&
+          cacheSatisfiesDirectoryRequest(
+            fullDirectory: fullDirectory,
+            cacheComplete: cacheComplete,
+          )) {
+        return UsersLoadResult(
+          users: cached.users,
+          fromCache: true,
+          directoryComplete: cacheComplete,
+        );
       }
       rethrow;
     }

@@ -40,12 +40,16 @@ class ReviewSurveyPersonPage extends StatefulWidget {
     required this.survey,
     required this.userId,
     this.user,
+    this.peerView = false,
   });
 
   final CellGroup group;
   final SurveyRequest survey;
   final String userId;
   final User? user;
+
+  /// Opened from the answer page after this viewer has submitted.
+  final bool peerView;
 
   @override
   State<ReviewSurveyPersonPage> createState() => _ReviewSurveyPersonPageState();
@@ -79,6 +83,45 @@ class _ReviewSurveyPersonPageState extends State<ReviewSurveyPersonPage> {
     );
   }
 
+  Future<bool> _canReadPeers(AppContext appContext) async {
+    if (!widget.peerView) return false;
+    SurveyProgress? own;
+    SurveyResponse? ownResponse;
+    try {
+      own = debugPersonAnswersFetchProgress != null
+          ? await debugPersonAnswersFetchProgress!(
+              surveyId: _survey.id,
+              userId: appContext.currentUser.id,
+            )
+          : await _db.fetchProgress(
+              surveyId: _survey.id,
+              userId: appContext.currentUser.id,
+            );
+    } catch (_) {
+      own = null;
+    }
+    try {
+      ownResponse = debugPersonAnswersFetchResponse != null
+          ? await debugPersonAnswersFetchResponse!(
+              surveyId: _survey.id,
+              userId: appContext.currentUser.id,
+            )
+          : await _db.fetchResponse(
+              surveyId: _survey.id,
+              userId: appContext.currentUser.id,
+            );
+    } catch (_) {
+      ownResponse = null;
+    }
+    return SurveyAccess.canReadPeerSubmissions(
+      actor: appContext.currentUser,
+      shareWithMembers: _survey.shareWithMembers,
+      isGuest: appContext.isCurrentUserGuest,
+      recipientIds: _survey.recipientIds.toList(),
+      viewerSubmittedAt: own?.submittedAt ?? ownResponse?.submittedAt,
+    );
+  }
+
   Future<void> _load() async {
     setState(() {
       _loading = true;
@@ -92,6 +135,7 @@ class _ReviewSurveyPersonPageState extends State<ReviewSurveyPersonPage> {
       if (!mounted) return;
       final appContext = Provider.of<AppContext>(context, listen: false);
       final canRead = _canRead(appContext);
+      final canReadPeers = await _canReadPeers(appContext);
       if (_user == null || _user!.id != widget.userId) {
         final users = await lookupSurveyUsers(
           appContext: appContext,
@@ -99,20 +143,32 @@ class _ReviewSurveyPersonPageState extends State<ReviewSurveyPersonPage> {
         );
         _user = users[widget.userId];
       }
-      final progress = debugPersonAnswersFetchProgress != null
-          ? await debugPersonAnswersFetchProgress!(
-              surveyId: _survey.id,
-              userId: widget.userId,
+      SurveyProgress? progress;
+      try {
+        progress = debugPersonAnswersFetchProgress != null
+            ? await debugPersonAnswersFetchProgress!(
+                surveyId: _survey.id,
+                userId: widget.userId,
+              )
+            : await _db.fetchProgress(
+                surveyId: _survey.id,
+                userId: widget.userId,
+              );
+      } catch (_) {
+        progress = null;
+      }
+      final allowed = widget.peerView
+          ? SurveyAccess.canOpenPeerPersonAnswers(
+              canReadPeerSubmissions: canReadPeers,
+              person: _user,
+              survey: _survey,
+              progress: progress,
             )
-          : await _db.fetchProgress(
-              surveyId: _survey.id,
-              userId: widget.userId,
+          : SurveyAccess.canOpenPersonAnswers(
+              canReadReplies: canRead,
+              person: _user,
+              progress: progress,
             );
-      final allowed = SurveyAccess.canOpenPersonAnswers(
-        canReadReplies: canRead,
-        person: _user,
-        progress: progress,
-      );
       SurveyResponse? response;
       if (allowed) {
         response = debugPersonAnswersFetchResponse != null

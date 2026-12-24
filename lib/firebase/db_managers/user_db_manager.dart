@@ -78,6 +78,40 @@ class UserDBManager {
     return List<User>.from(collection.docs.map((doc) => doc.data()).toList());
   }
 
+  /// Guest directory: linked accounts only. Empty [AuthID] covers placeholders
+  /// and legacy rows that never stored [IsPlaceholder].
+  Future<List<User>> fetchGuestDirectoryUsers() async {
+    final collection = await _ref.where('AuthID', isGreaterThan: '').get();
+    return List<User>.from(collection.docs.map((doc) => doc.data()).toList());
+  }
+
+  /// Batch-get profiles by document id. Chunks to the Firestore `whereIn` cap.
+  Future<List<User>> fetchUsersByIds(final Iterable<String> ids) async {
+    final unique = <String>[];
+    final seen = <String>{};
+    for (final raw in ids) {
+      final id = raw.trim();
+      if (id.isEmpty || !seen.add(id)) continue;
+      unique.add(id);
+    }
+    if (unique.isEmpty) return const [];
+
+    const chunkSize = 30;
+    final chunks = <List<String>>[];
+    for (var i = 0; i < unique.length; i += chunkSize) {
+      final end = i + chunkSize < unique.length ? i + chunkSize : unique.length;
+      chunks.add(unique.sublist(i, end));
+    }
+
+    final snapshots = await Future.wait(chunks.map((chunk) {
+      return _ref.where(FieldPath.documentId, whereIn: chunk).get();
+    }));
+    return List<User>.from([
+      for (final snapshot in snapshots)
+        for (final doc in snapshot.docs) doc.data(),
+    ]);
+  }
+
   Future<User> fetchUserByID(final String id) async {
     return await _ref.doc(id).get().then((value) => value.data() as User);
   }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -7,6 +9,7 @@ import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
 import '../../utility/church_pastor_list_layout.dart';
 import '../../utility/info_repository.dart';
+import '../../utility/users_repository.dart';
 import '../../widgets/user_avatar.dart';
 import 'edit_info_body_page.dart';
 import 'info_detail_scaffold.dart';
@@ -94,7 +97,7 @@ class ChurchPastorsPage extends StatelessWidget {
   }
 }
 
-class ChurchPastorUserList extends StatelessWidget {
+class ChurchPastorUserList extends StatefulWidget {
   const ChurchPastorUserList({
     super.key,
     required this.pastorUserIds,
@@ -107,16 +110,44 @@ class ChurchPastorUserList extends StatelessWidget {
   final ValueChanged<User>? onUserTap;
 
   @override
+  State<ChurchPastorUserList> createState() => _ChurchPastorUserListState();
+}
+
+class _ChurchPastorUserListState extends State<ChurchPastorUserList> {
+  @override
+  void initState() {
+    super.initState();
+    _fillMissingPastors();
+  }
+
+  @override
+  void didUpdateWidget(covariant ChurchPastorUserList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.pastorUserIds.join(',') != widget.pastorUserIds.join(',')) {
+      _fillMissingPastors();
+    }
+  }
+
+  void _fillMissingPastors() {
+    if (widget.pastorUserIds.isEmpty) return;
+    final appContext = Provider.of<AppContext>(context, listen: false);
+    unawaited(UsersRepository().fillMissingUsers(
+      app: appContext,
+      ids: widget.pastorUserIds,
+    ));
+  }
+
+  @override
   Widget build(BuildContext context) {
     context.select((AppContext c) => c.usersEpoch);
-    if (pastorUserIds.isEmpty) {
+    if (widget.pastorUserIds.isEmpty) {
       return const SizedBox.shrink();
     }
 
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
     final appContext = Provider.of<AppContext>(context, listen: false);
-    final fallback = unknownLabel ?? l10n.churchHubUnknownPastor;
+    final fallback = widget.unknownLabel ?? l10n.churchHubUnknownPastor;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -124,7 +155,7 @@ class ChurchPastorUserList extends StatelessWidget {
             ? constraints.maxWidth
             : MediaQuery.sizeOf(context).width;
         final columns = ChurchPastorListLayout.columns(
-          count: pastorUserIds.length,
+          count: widget.pastorUserIds.length,
           maxWidth: maxWidth,
         );
         final tileWidth = ChurchPastorListLayout.tileWidth(
@@ -137,14 +168,14 @@ class ChurchPastorUserList extends StatelessWidget {
           runSpacing: 12,
           alignment: WrapAlignment.center,
           children: [
-            for (final userId in pastorUserIds)
+            for (final userId in widget.pastorUserIds)
               SizedBox(
                 width: tileWidth,
                 child: _PastorPersonTile(
                   user: appContext.userById(userId),
                   fallbackLabel: fallback,
                   colorScheme: colorScheme,
-                  onTap: onUserTap,
+                  onTap: widget.onUserTap,
                 ),
               ),
           ],

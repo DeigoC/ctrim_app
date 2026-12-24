@@ -295,6 +295,10 @@ service cloud.firestore {
         && data.PostIds.size() <= 12
         && data.ShareReplies is bool
         && (
+          !('ShareWithMembers' in data) ||
+          data.ShareWithMembers is bool
+        )
+        && (
           !('AllowResubmit' in data) ||
           data.AllowResubmit is bool
         )
@@ -327,10 +331,18 @@ service cloud.firestore {
         && user.get('Status', 'active') == 'active';
     }
 
-    function surveyAnswerStampOk() {
-      return !('SubmittedAt' in request.resource.data)
-        || request.resource.data.SubmittedAt == null
-        || request.resource.data.SubmittedAt == request.time;
+    // A draft merge keeps the previous SubmittedAt. While AllowResubmit is on,
+    // that unchanged stamp is allowed so the person can save edits and submit
+    // again. A new submit still has to write request.time.
+    function surveyAnswerStampOk(surveyId) {
+      let next = request.resource.data.get('SubmittedAt', null);
+      return next == null
+        || next == request.time
+        || (
+          resource != null
+          && surveyRequest(surveyId).get('AllowResubmit', false) == true
+          && next == resource.data.get('SubmittedAt', null)
+        );
     }
 
     function canReadSurveyResponse(surveyId, userId) {
@@ -344,6 +356,55 @@ service cloud.firestore {
       );
     }
 
+    // Recipients map auth uid -> user id after they submit once. Unlock keeps
+    // the mark so peer reads stay open while they edit and submit again.
+    function submittedAuthMark(surveyId) {
+      return get(/databases/$(database)/documents/survey_requests/$(surveyId)/submitted_auth/$(request.auth.uid)).data;
+    }
+
+    function readerHasSubmittedSurvey(surveyId) {
+      let markPath = /databases/$(database)/documents/survey_requests/$(surveyId)/submitted_auth/$(request.auth.uid);
+      return request.auth != null
+        && exists(markPath)
+        && submittedAuthMark(surveyId).get('UserId', '') is string
+        && submittedAuthMark(surveyId).get('UserId', '').size() > 0
+        && activeProfileAuth(submittedAuthMark(surveyId).UserId)
+        && exists(/databases/$(database)/documents/survey_requests/$(surveyId)/progress/$(submittedAuthMark(surveyId).UserId))
+        && get(/databases/$(database)/documents/survey_requests/$(surveyId)/progress/$(submittedAuthMark(surveyId).UserId)).data.get('SubmittedAt', null) != null;
+    }
+
+    function targetSubmissionCurrent(surveyId, submittedAt) {
+      return submittedAt != null && (
+        surveyRequest(surveyId).get('AllowResubmit', false) != true ||
+        (
+          surveyRequest(surveyId).get('UnlockedAt', null) != null &&
+          submittedAt >= surveyRequest(surveyId).UnlockedAt
+        )
+      );
+    }
+
+    function canPeerReadSurveyDoc(surveyId, userId) {
+      return request.auth != null
+        && surveyRequest(surveyId).get('ShareWithMembers', false) == true
+        && surveyRequest(surveyId).get('RecipientAuthIds', []).hasAny([request.auth.uid])
+        && surveyRequest(surveyId).get('RecipientIds', []).hasAny([userId])
+        && readerHasSubmittedSurvey(surveyId)
+        && submittedAuthMark(surveyId).UserId != userId
+        && targetSubmissionCurrent(surveyId, resource.data.get('SubmittedAt', null));
+    }
+
+    function canWriteSubmittedAuth(surveyId, authId) {
+      return request.auth != null
+        && request.auth.uid == authId
+        && request.resource.data.keys().hasOnly(['UserId', 'SubmittedAt'])
+        && request.resource.data.UserId is string
+        && request.resource.data.UserId.size() > 0
+        && activeProfileAuth(request.resource.data.UserId)
+        && surveyRequest(surveyId).get('RecipientIds', []).hasAny([request.resource.data.UserId])
+        && surveyRequest(surveyId).get('RecipientAuthIds', []).hasAny([request.auth.uid])
+        && request.resource.data.SubmittedAt == request.time;
+    }
+
     function canWriteSurveyAnswer(surveyId, userId, isCreate) {
       return request.auth != null
         && activeProfileAuth(userId)
@@ -352,7 +413,7 @@ service cloud.firestore {
         && request.resource.data.Answers is list
         && request.resource.data.Answers.size() <= 20
         && request.resource.data.UpdatedAt == request.time
-        && surveyAnswerStampOk()
+        && surveyAnswerStampOk(surveyId)
         && (
           isCreate ||
           resource.data.get('SubmittedAt', null) == null ||
@@ -366,7 +427,7 @@ service cloud.firestore {
         && surveyRequest(surveyId).get('RecipientIds', []).hasAny([userId])
         && request.resource.data.keys().hasOnly(['UpdatedAt', 'SubmittedAt'])
         && request.resource.data.UpdatedAt == request.time
-        && surveyAnswerStampOk()
+        && surveyAnswerStampOk(surveyId)
         && (
           isCreate ||
           resource.data.get('SubmittedAt', null) == null ||
@@ -407,7 +468,8 @@ service cloud.firestore {
       );
 
       match /responses/{userId} {
-        allow get: if canReadSurveyResponse(surveyId, userId);
+        allow get: if canReadSurveyResponse(surveyId, userId)
+          || canPeerReadSurveyDoc(surveyId, userId);
         allow create: if canWriteSurveyAnswer(surveyId, userId, true);
         allow update: if canWriteSurveyAnswer(surveyId, userId, false);
         allow delete: if request.auth != null && (
@@ -419,9 +481,22 @@ service cloud.firestore {
       match /progress/{userId} {
         allow get: if canReadSurveyResponse(surveyId, userId) || (
           request.auth != null && isAreaAdmin()
-        );
+        ) || canPeerReadSurveyDoc(surveyId, userId);
         allow create: if canWriteSurveyProgress(surveyId, userId, true);
         allow update: if canWriteSurveyProgress(surveyId, userId, false);
+        allow delete: if request.auth != null && (
+          surveyRequest(surveyId).get('ManagerAuthIds', []).hasAny([request.auth.uid]) ||
+          isAreaAdmin()
+        );
+      }
+
+      match /submitted_auth/{authId} {
+        allow get: if request.auth != null && (
+          request.auth.uid == authId ||
+          surveyRequest(surveyId).get('ManagerAuthIds', []).hasAny([request.auth.uid]) ||
+          isAreaAdmin()
+        );
+        allow create, update: if canWriteSubmittedAuth(surveyId, authId);
         allow delete: if request.auth != null && (
           surveyRequest(surveyId).get('ManagerAuthIds', []).hasAny([request.auth.uid]) ||
           isAreaAdmin()

@@ -18,6 +18,8 @@ import '../../utility/event_context.dart';
 import '../../utility/notifications/notification_topics.dart';
 import '../../utility/post_template_mapper.dart';
 import '../../utility/related_post_create_return.dart';
+import '../../utility/users_directory.dart';
+import '../../utility/users_repository.dart';
 import '../../widgets/media/cached_image_widget.dart';
 import '../../widgets/posts/event_log_dialog.dart';
 import '../../widgets/posts/lead_speaker_field.dart';
@@ -340,6 +342,7 @@ class _ViewEventPageState extends State<ViewEventPage>
         _checkToUnbookForContributor();
         setState(() => _haveFetchedPost = true);
         _onPostReadyForEditPermalink();
+        unawaited(_fillDirectoryUsersForPost());
         // Empty LOGS in Hive (deferred fetch failed / raced) — pull from DB.
         if (needLogs) {
           _startDeferredLogFetch();
@@ -358,6 +361,7 @@ class _ViewEventPageState extends State<ViewEventPage>
       _checkToUnbookForContributor();
       setState(() => _haveFetchedPost = true);
       _onPostReadyForEditPermalink();
+      unawaited(_fillDirectoryUsersForPost());
       unawaited(_cachePostWhenLogsReady());
     } catch (e, stack) {
       debugPrint('Something went wrong loading the post: $e\n$stack');
@@ -371,6 +375,21 @@ class _ViewEventPageState extends State<ViewEventPage>
     final pending = _logsLoadFuture;
     if (pending == null) return;
     await pending;
+  }
+
+  Future<void> _fillDirectoryUsersForPost() async {
+    if (!mounted) return;
+    final appContext = Provider.of<AppContext>(context, listen: false);
+    await UsersRepository().fillMissingUsers(
+      app: appContext,
+      ids: directoryUserIdsForPost(
+        head: _eventContext.head,
+        metadata: _eventContext.metadata,
+        program: _eventContext.program,
+        attendance: _eventContext.attendance,
+      ),
+    );
+    if (mounted) setState(() {});
   }
 
   Future<void> _cachePostWhenLogsReady() async {

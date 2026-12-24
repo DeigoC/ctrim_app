@@ -26,6 +26,7 @@ void main() {
       expect(survey.title, 'Reflection');
       expect(survey.description, 'Bring a note');
       expect(survey.shareReplies, isFalse);
+      expect(survey.shareWithMembers, isFalse);
       expect(survey.allowResubmit, isFalse);
       expect(survey.questions.map((q) => q.id), ['q1']);
       expect(survey.questions.single.required, isTrue);
@@ -75,6 +76,7 @@ void main() {
         ],
       });
       expect(survey.allowResubmit, isFalse);
+      expect(survey.shareWithMembers, isFalse);
       expect(survey.questions.single.required, isTrue);
     });
 
@@ -116,12 +118,14 @@ void main() {
         'PostIds': ['post-1'],
         'DueDate': Timestamp.fromDate(due),
         'ShareReplies': true,
+        'ShareWithMembers': true,
         'ManagerAuthIds': ['leader-auth'],
         'CreatedByUserId': 'leader',
         'CreatedAt': Timestamp.fromDate(created),
       });
 
       expect(survey.shareReplies, isTrue);
+      expect(survey.shareWithMembers, isTrue);
       expect(survey.dueDate!.isAtSameMomentAs(due), isTrue);
       expect(survey.createdAt!.isAtSameMomentAs(created), isTrue);
       expect(survey.questions, hasLength(2));
@@ -146,6 +150,7 @@ void main() {
       });
 
       expect(survey.shareReplies, isFalse);
+      expect(survey.shareWithMembers, isFalse);
       expect(survey.origin, SurveyOrigin.cellGroup);
       expect(survey.recipientIds, isEmpty);
     });
@@ -191,6 +196,32 @@ void main() {
       );
       final aligned = survey.answersAligned({'q3': 'later'});
       expect(aligned.map((a) => a.text), ['', '', 'later']);
+    });
+
+    test('questionsMissingRequiredAnswers skips optional blanks', () {
+      final survey = SurveyRequest(
+        id: 's',
+        cellGroupId: 'cg',
+        title: 'Week',
+        questions: [
+          SurveyQuestion(id: 'q1', prompt: 'Must answer'),
+          SurveyQuestion(id: 'q2', prompt: 'Nice to have', required: false),
+          SurveyQuestion(id: 'q3', prompt: 'Also required'),
+        ],
+      );
+
+      expect(
+        survey.questionsMissingRequiredAnswers([
+          SurveyAnswer(questionId: 'q1', text: 'yes'),
+        ]).map((q) => q.id),
+        ['q3'],
+      );
+      expect(
+        survey.questionsMissingOptionalAnswers([
+          SurveyAnswer(questionId: 'q1', text: 'yes'),
+        ]).map((q) => q.id),
+        ['q2'],
+      );
     });
 
     test('compareSurveyRequests puts the newest update first', () {

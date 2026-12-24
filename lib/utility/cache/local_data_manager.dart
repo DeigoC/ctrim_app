@@ -74,7 +74,8 @@ class LocalDataManager {
       try {
         await Hive.close();
       } catch (closeError) {
-        debugPrint('LocalDataManager: Hive.close after failed open: $closeError');
+        debugPrint(
+            'LocalDataManager: Hive.close after failed open: $closeError');
       }
       await _openAllBoxes();
     }
@@ -516,7 +517,8 @@ class LocalDataManager {
         if (data is Map) {
           try {
             final map = Map<String, dynamic>.from(data);
-            final id = (map['id'] ?? keyStr.substring(prefix.length)).toString();
+            final id =
+                (map['id'] ?? keyStr.substring(prefix.length)).toString();
             results.add(ChurchPage.fromMap(id, churchId, map));
           } catch (e) {
             debugPrint('Error deserializing church page cache entry $key: $e');
@@ -651,6 +653,23 @@ class LocalDataManager {
     return _withHive(() async {
       final box = Hive.box(_metadataBox);
       await box.put('${sectionKey}_last_update', value);
+    });
+  }
+
+  /// Missing means a legacy full directory cache.
+  Future<bool> readUsersDirectoryComplete() {
+    return _withHive(() async {
+      final box = Hive.box(_metadataBox);
+      final dynamic value = box.get('users_directory_complete');
+      if (value is bool) return value;
+      return true;
+    });
+  }
+
+  Future<void> writeUsersDirectoryComplete(final bool complete) {
+    return _withHive(() async {
+      final box = Hive.box(_metadataBox);
+      await box.put('users_directory_complete', complete);
     });
   }
 
@@ -802,8 +821,7 @@ class LocalDataManager {
   }
 
   /// Check if video thumbnail exists in cache
-  Future<bool> hasVideoThumbnail(
-      final String postId, final String videoKey) {
+  Future<bool> hasVideoThumbnail(final String postId, final String videoKey) {
     return _withHive(() async {
       final box = Hive.box(_imagesCacheBox);
       return box.containsKey('video_${postId}_$videoKey');

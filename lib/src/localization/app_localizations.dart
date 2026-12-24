@@ -7249,6 +7249,60 @@ abstract class AppLocalizations {
   /// **'The leaders of this cell group can read your answers, and so can every Leader.'**
   String get surveysShareRespondentOn;
 
+  /// Switch that lets people on the survey read each other's submitted answers
+  ///
+  /// In en, this message translates to:
+  /// **'Members can read submissions'**
+  String get surveysShareWithMembersTitle;
+
+  /// Member-share switch off, shown to the people running the survey
+  ///
+  /// In en, this message translates to:
+  /// **'People on this survey cannot read each other\'s answers.'**
+  String get surveysShareWithMembersOffDetail;
+
+  /// Member-share switch on, shown to the people running the survey
+  ///
+  /// In en, this message translates to:
+  /// **'After someone submits, they can read other people\'s submitted answers. Drafts stay private.'**
+  String get surveysShareWithMembersOnDetail;
+
+  /// Member-share setting shown to the person answering, when it is off
+  ///
+  /// In en, this message translates to:
+  /// **'Other people on this survey cannot read your answers.'**
+  String get surveysShareWithMembersRespondentOff;
+
+  /// Member-share setting shown to the person answering, when it is on
+  ///
+  /// In en, this message translates to:
+  /// **'After you submit, you can read other people\'s submitted answers. Other people who have submitted can also read yours.'**
+  String get surveysShareWithMembersRespondentOn;
+
+  /// Chip when people on the survey can read submitted answers
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get surveysShareWithMembersChip;
+
+  /// List of other people whose submitted answers this person can read
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted answers'**
+  String get surveysPeerSubmissionsTitle;
+
+  /// Empty peer submissions list after this person has submitted
+  ///
+  /// In en, this message translates to:
+  /// **'No one else has submitted yet.'**
+  String get surveysPeerSubmissionsEmpty;
+
+  /// Shown when member sharing is on and this person has not submitted
+  ///
+  /// In en, this message translates to:
+  /// **'Submit first to read other people\'s answers.'**
+  String get surveysPeerSubmissionsNeedSubmit;
+
   /// Shown to an area admin or Leader who cannot open reply text
   ///
   /// In en, this message translates to:
