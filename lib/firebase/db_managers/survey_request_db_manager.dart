@@ -125,16 +125,26 @@ class SurveyRequestDBManager {
       postIds: survey.postIds.toList(),
       dueDate: survey.dueDate,
       shareReplies: survey.shareReplies,
+      allowResubmit: survey.allowResubmit,
+      unlockedAt: survey.unlockedAt,
       managerAuthIds: survey.managerAuthIds.toList(),
       createdByUserId: survey.createdByUserId,
     );
   }
 
-  Future<void> update(final SurveyRequest survey) async {
+  Future<void> update(
+    final SurveyRequest survey, {
+    bool stampUnlock = false,
+  }) async {
     final data = survey.toJson();
     data.remove('CreatedAt');
     data['UpdatedAt'] = FieldValue.serverTimestamp();
     if (survey.dueDate == null) data['DueDate'] = FieldValue.delete();
+    if (stampUnlock) {
+      data['UnlockedAt'] = FieldValue.serverTimestamp();
+    } else if (survey.unlockedAt == null) {
+      data.remove('UnlockedAt');
+    }
     await _requests.doc(survey.id).update(data);
   }
 

@@ -7069,6 +7069,66 @@ abstract class AppLocalizations {
   /// **'Add at least one question.'**
   String get surveysNeedQuestion;
 
+  /// Validation when every question is optional
+  ///
+  /// In en, this message translates to:
+  /// **'Keep at least one question required.'**
+  String get surveysNeedRequiredQuestion;
+
+  /// Switch label when a survey question must be answered
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get surveysQuestionRequired;
+
+  /// Label on an optional survey question
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get surveysQuestionOptional;
+
+  /// Editor flag that unlocks submitted survey answers
+  ///
+  /// In en, this message translates to:
+  /// **'Let people submit again'**
+  String get surveysAllowResubmitTitle;
+
+  /// Editor subtitle when resubmit is on
+  ///
+  /// In en, this message translates to:
+  /// **'People who already submitted can edit their answers and submit again.'**
+  String get surveysAllowResubmitOnDetail;
+
+  /// Editor subtitle when resubmit is off
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted answers stay locked.'**
+  String get surveysAllowResubmitOffDetail;
+
+  /// Confirm title when saving an edited survey
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock submissions?'**
+  String get surveysUnlockPromptTitle;
+
+  /// Confirm body when saving an edited survey
+  ///
+  /// In en, this message translates to:
+  /// **'People who already submitted can edit their answers and will need to submit again. Leave them as they are to keep the switch on this page.'**
+  String get surveysUnlockPromptBody;
+
+  /// Confirm action that lets people submit a survey again
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock submissions'**
+  String get surveysUnlockPromptUnlock;
+
+  /// Confirm action that keeps the current submission lock
+  ///
+  /// In en, this message translates to:
+  /// **'Leave them as they are'**
+  String get surveysUnlockPromptLeave;
+
   /// Recipient section title
   ///
   /// In en, this message translates to:
@@ -7351,17 +7411,41 @@ abstract class AppLocalizations {
   /// **'You won\'t be able to change them after this.'**
   String get surveysSubmitConfirmBody;
 
-  /// Names blank questions in the submit confirm
+  /// Confirm body before submit while resubmit is allowed
   ///
   /// In en, this message translates to:
-  /// **'These questions are empty. You can still submit.'**
+  /// **'You can still edit and submit again while this survey is unlocked.'**
+  String get surveysSubmitConfirmBodyUnlocked;
+
+  /// Names blank optional questions in the submit confirm
+  ///
+  /// In en, this message translates to:
+  /// **'These optional questions are empty.'**
   String get surveysSubmitEmptyIntro;
+
+  /// Shown when submit is blocked by an empty required question
+  ///
+  /// In en, this message translates to:
+  /// **'Fill every required question before you submit.'**
+  String get surveysSubmitNeedRequired;
 
   /// Shown after a person submits
   ///
   /// In en, this message translates to:
   /// **'Submitted. These answers are locked.'**
   String get surveysSubmittedLocked;
+
+  /// Shown when a submitted survey is unlocked for another submit
+  ///
+  /// In en, this message translates to:
+  /// **'This survey was updated. Check your answers and submit again.'**
+  String get surveysResubmitBanner;
+
+  /// Shown after submit while the survey stays unlocked
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted. You can still edit and submit again.'**
+  String get surveysSubmittedCanEdit;
 
   /// Placeholder for an answer field
   ///

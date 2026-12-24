@@ -5155,6 +5155,46 @@
   "@surveysNeedQuestion": {
     "description": "Validation when a question is missing or blank"
   },
+  "surveysNeedRequiredQuestion": "Keep at least one question required.",
+  "@surveysNeedRequiredQuestion": {
+    "description": "Validation when every question is optional"
+  },
+  "surveysQuestionRequired": "Required",
+  "@surveysQuestionRequired": {
+    "description": "Switch label when a survey question must be answered"
+  },
+  "surveysQuestionOptional": "Optional",
+  "@surveysQuestionOptional": {
+    "description": "Label on an optional survey question"
+  },
+  "surveysAllowResubmitTitle": "Let people submit again",
+  "@surveysAllowResubmitTitle": {
+    "description": "Editor flag that unlocks submitted survey answers"
+  },
+  "surveysAllowResubmitOnDetail": "People who already submitted can edit their answers and submit again.",
+  "@surveysAllowResubmitOnDetail": {
+    "description": "Editor subtitle when resubmit is on"
+  },
+  "surveysAllowResubmitOffDetail": "Submitted answers stay locked.",
+  "@surveysAllowResubmitOffDetail": {
+    "description": "Editor subtitle when resubmit is off"
+  },
+  "surveysUnlockPromptTitle": "Unlock submissions?",
+  "@surveysUnlockPromptTitle": {
+    "description": "Confirm title when saving an edited survey"
+  },
+  "surveysUnlockPromptBody": "People who already submitted can edit their answers and will need to submit again. Leave them as they are to keep the switch on this page.",
+  "@surveysUnlockPromptBody": {
+    "description": "Confirm body when saving an edited survey"
+  },
+  "surveysUnlockPromptUnlock": "Unlock submissions",
+  "@surveysUnlockPromptUnlock": {
+    "description": "Confirm action that lets people submit a survey again"
+  },
+  "surveysUnlockPromptLeave": "Leave them as they are",
+  "@surveysUnlockPromptLeave": {
+    "description": "Confirm action that keeps the current submission lock"
+  },
   "surveysPeopleTitle": "People",
   "@surveysPeopleTitle": {
     "description": "Recipient section title"
@@ -5361,13 +5401,29 @@
   "@surveysSubmitConfirmBody": {
     "description": "Confirm body before locking answers"
   },
-  "surveysSubmitEmptyIntro": "These questions are empty. You can still submit.",
+  "surveysSubmitConfirmBodyUnlocked": "You can still edit and submit again while this survey is unlocked.",
+  "@surveysSubmitConfirmBodyUnlocked": {
+    "description": "Confirm body before submit while resubmit is allowed"
+  },
+  "surveysSubmitEmptyIntro": "These optional questions are empty.",
   "@surveysSubmitEmptyIntro": {
-    "description": "Names blank questions in the submit confirm"
+    "description": "Names blank optional questions in the submit confirm"
+  },
+  "surveysSubmitNeedRequired": "Fill every required question before you submit.",
+  "@surveysSubmitNeedRequired": {
+    "description": "Shown when submit is blocked by an empty required question"
   },
   "surveysSubmittedLocked": "Submitted. These answers are locked.",
   "@surveysSubmittedLocked": {
     "description": "Shown after a person submits"
+  },
+  "surveysResubmitBanner": "This survey was updated. Check your answers and submit again.",
+  "@surveysResubmitBanner": {
+    "description": "Shown when a submitted survey is unlocked for another submit"
+  },
+  "surveysSubmittedCanEdit": "Submitted. You can still edit and submit again.",
+  "@surveysSubmittedCanEdit": {
+    "description": "Shown after submit while the survey stays unlocked"
   },
   "surveysAnswerHint": "Your answer",
   "@surveysAnswerHint": {

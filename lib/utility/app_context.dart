@@ -393,12 +393,12 @@ class AppContext extends ChangeNotifier {
     required List<User> allUsers,
   }) {
     _currentUser = user;
+    // Copy first: [heads] may be the live [eventHeads] view, and a permalink
+    // head is not the bulletin window.
+    final nextHeads = List<EventHead>.from(heads);
     _eventHeads
       ..clear()
-      ..addAll(heads);
-    if (heads.isNotEmpty) {
-      _eventHeadsSettled = true;
-    }
+      ..addAll(nextHeads);
     _allUsers
       ..clear()
       ..addAll(allUsers);

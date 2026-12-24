@@ -69,6 +69,30 @@ void main() {
       expect(ctx.eventHeadsSettled, isFalse);
     });
 
+    test('upgrade with a permalink head leaves the window unsettled', () {
+      final ctx = context();
+      ctx.addOrUpdatePostHead(head('permalink'));
+      final signedIn = user(id: 'me', forname: 'Pat');
+      ctx.upgradeToAuthenticatedUser(
+        user: signedIn,
+        heads: List<EventHead>.from(ctx.eventHeads),
+        allUsers: [signedIn],
+      );
+      expect(ctx.eventHeads.map((h) => h.id), ['permalink']);
+      expect(ctx.eventHeadsSettled, isFalse);
+    });
+
+    test('upgrade keeps a settled window settled', () {
+      final ctx = context(heads: [head('h1')]);
+      final signedIn = user(id: 'me', forname: 'Pat');
+      ctx.upgradeToAuthenticatedUser(
+        user: signedIn,
+        heads: List<EventHead>.from(ctx.eventHeads),
+        allUsers: [signedIn],
+      );
+      expect(ctx.eventHeadsSettled, isTrue);
+    });
+
     test('instances do not share user or head lists', () {
       final first = context();
       final second = context();

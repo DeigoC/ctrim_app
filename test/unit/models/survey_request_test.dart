@@ -26,7 +26,9 @@ void main() {
       expect(survey.title, 'Reflection');
       expect(survey.description, 'Bring a note');
       expect(survey.shareReplies, isFalse);
+      expect(survey.allowResubmit, isFalse);
       expect(survey.questions.map((q) => q.id), ['q1']);
+      expect(survey.questions.single.required, isTrue);
       expect(survey.questions.single.prompt, 'What stood out?');
       expect(survey.recipientIds, ['u1', 'u2']);
       expect(survey.postIds, ['p1']);
@@ -50,6 +52,51 @@ void main() {
 
       expect(missingTitle.validate(), 'title');
       expect(missingQuestion.validate(), 'questions');
+    });
+
+    test('validate needs at least one required question', () {
+      final survey = SurveyRequest(
+        id: 's',
+        cellGroupId: 'cg',
+        title: 'Week 3',
+        questions: [
+          SurveyQuestion(id: 'q1', prompt: 'Hello', required: false),
+        ],
+      );
+      expect(survey.validate(), 'required');
+    });
+
+    test('missing Required and AllowResubmit keep the old defaults', () {
+      final survey = SurveyRequest.fromMap('abc', {
+        'CellGroupId': 'cg',
+        'Title': 'Untitled round',
+        'Questions': [
+          {'Id': 'q1', 'Prompt': 'Hi'},
+        ],
+      });
+      expect(survey.allowResubmit, isFalse);
+      expect(survey.questions.single.required, isTrue);
+    });
+
+    test('an unlocked survey needs another submit after the unlock stamp', () {
+      final unlockedAt = DateTime.utc(2026, 12, 10);
+      final survey = SurveyRequest(
+        id: 's',
+        cellGroupId: 'cg',
+        title: 'Week',
+        allowResubmit: true,
+        unlockedAt: unlockedAt,
+        questions: [SurveyQuestion(id: 'q1', prompt: 'Hi')],
+      );
+      expect(
+        survey.submissionIsCurrent(DateTime.utc(2026, 12, 9)),
+        isFalse,
+      );
+      expect(
+        survey.submissionIsCurrent(DateTime.utc(2026, 12, 11)),
+        isTrue,
+      );
+      expect(survey.progressNeedsAnswer(null), isTrue);
     });
 
     test('fromMap reads Firestore fields and round-trips', () {
@@ -136,6 +183,12 @@ void main() {
       ]);
 
       expect(missing.map((q) => q.id), ['q2', 'q3']);
+      expect(
+        survey.questionsMissingRequiredAnswers([
+          SurveyAnswer(questionId: 'q1', text: 'yes'),
+        ]).map((q) => q.id),
+        ['q2', 'q3'],
+      );
       final aligned = survey.answersAligned({'q3': 'later'});
       expect(aligned.map((a) => a.text), ['', '', 'later']);
     });

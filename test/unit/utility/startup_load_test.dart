@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:ctrim_app/models/event/event_head.dart';
 import 'package:ctrim_app/models/user.dart';
 import 'package:ctrim_app/models/user_role_assignment.dart';
 import 'package:ctrim_app/utility/app_context.dart';
+import 'package:ctrim_app/utility/event_heads_repository.dart';
 import 'package:ctrim_app/utility/startup_load.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -232,6 +234,92 @@ void main() {
         ),
         [other, current],
       );
+    });
+  });
+
+  group('loadStartupPostsPaintFirst', () {
+    late SharedPreferences prefs;
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      prefs = await SharedPreferences.getInstance();
+    });
+
+    AppContext context() {
+      return AppContext(
+        prefInstance: prefs,
+        cacheDir: null,
+        appDir: null,
+      );
+    }
+
+    test('defers a cold window when the landing route does not need it',
+        () async {
+      final app = context();
+      final remote = Completer<List<EventHead>>();
+      final headsRepository = _FakeEventHeadsRepository(remote: remote);
+      final heads = <EventHead>[];
+      final background = <Future<void> Function()>[];
+      final deferColdRemote = !startupRouteNeedsBulletin(
+        landingPath: '/ctrim',
+        preferredStartupTab: 1,
+      );
+
+      await loadStartupPostsPaintFirst(
+        app: app,
+        heads: heads,
+        headsRepository: headsRepository,
+        runBackground: background.add,
+        deferColdRemote: deferColdRemote,
+      );
+
+      expect(deferColdRemote, isTrue);
+      expect(headsRepository.fetchCalls, 0);
+      expect(app.eventHeadsSettled, isFalse);
+      expect(background, hasLength(1));
+
+      final pending = background.single();
+      await pumpEventQueue();
+      expect(headsRepository.fetchCalls, 1);
+      expect(app.eventHeadsSettled, isFalse);
+
+      remote.complete([EventHead(id: 'p1', title: 'Sunday')]);
+      await pending;
+      expect(app.eventHeads.map((head) => head.id), ['p1']);
+      expect(app.eventHeadsSettled, isTrue);
+    });
+
+    test('awaits a cold window when the landing route is the bulletin',
+        () async {
+      final app = context();
+      final remote = Completer<List<EventHead>>();
+      final headsRepository = _FakeEventHeadsRepository(remote: remote);
+      final heads = <EventHead>[];
+      var finished = false;
+      final deferColdRemote = !startupRouteNeedsBulletin(
+        landingPath: '/bulletin',
+        preferredStartupTab: 1,
+      );
+
+      final done = loadStartupPostsPaintFirst(
+        app: app,
+        heads: heads,
+        headsRepository: headsRepository,
+        runBackground: (_) {},
+        deferColdRemote: deferColdRemote,
+      ).then((_) => finished = true);
+
+      await pumpEventQueue();
+      expect(deferColdRemote, isFalse);
+      expect(finished, isFalse);
+      expect(headsRepository.fetchCalls, 1);
+      expect(app.eventHeadsSettled, isFalse);
+
+      remote.complete([EventHead(id: 'p1', title: 'Sunday')]);
+      await done;
+      expect(finished, isTrue);
+      expect(app.eventHeads.map((head) => head.id), ['p1']);
+      expect(app.eventHeadsSettled, isTrue);
     });
   });
 
@@ -531,4 +619,20 @@ void main() {
       await background.single();
     });
   });
+}
+
+class _FakeEventHeadsRepository extends EventHeadsRepository {
+  _FakeEventHeadsRepository({required this.remote});
+
+  final Completer<List<EventHead>> remote;
+  int fetchCalls = 0;
+
+  @override
+  Future<List<EventHead>> readCachedEventHeadsIfPresent() async => const [];
+
+  @override
+  Future<List<EventHead>> fetchEventHeads({bool forceRefresh = false}) {
+    fetchCalls++;
+    return remote.future;
+  }
 }

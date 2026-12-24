@@ -294,6 +294,15 @@ service cloud.firestore {
         && data.PostIds is list
         && data.PostIds.size() <= 12
         && data.ShareReplies is bool
+        && (
+          !('AllowResubmit' in data) ||
+          data.AllowResubmit is bool
+        )
+        && (
+          !('UnlockedAt' in data) ||
+          data.UnlockedAt == null ||
+          data.UnlockedAt is timestamp
+        )
         && data.ManagerAuthIds is list
         && data.CreatedByUserId is string
         && data.UpdatedAt == request.time
@@ -344,7 +353,11 @@ service cloud.firestore {
         && request.resource.data.Answers.size() <= 20
         && request.resource.data.UpdatedAt == request.time
         && surveyAnswerStampOk()
-        && (isCreate || resource.data.get('SubmittedAt', null) == null);
+        && (
+          isCreate ||
+          resource.data.get('SubmittedAt', null) == null ||
+          surveyRequest(surveyId).get('AllowResubmit', false) == true
+        );
     }
 
     function canWriteSurveyProgress(surveyId, userId, isCreate) {
@@ -354,7 +367,11 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['UpdatedAt', 'SubmittedAt'])
         && request.resource.data.UpdatedAt == request.time
         && surveyAnswerStampOk()
-        && (isCreate || resource.data.get('SubmittedAt', null) == null);
+        && (
+          isCreate ||
+          resource.data.get('SubmittedAt', null) == null ||
+          surveyRequest(surveyId).get('AllowResubmit', false) == true
+        );
     }
 
     match /survey_requests/{surveyId} {

@@ -37,11 +37,15 @@ class EditCellGroupSurveyPage extends StatefulWidget {
 }
 
 class _QuestionField {
-  _QuestionField({required this.id, required String text})
-      : controller = TextEditingController(text: text);
+  _QuestionField({
+    required this.id,
+    required String text,
+    this.required = true,
+  }) : controller = TextEditingController(text: text);
 
   final String id;
   final TextEditingController controller;
+  bool required;
 
   void dispose() => controller.dispose();
 }
@@ -55,6 +59,7 @@ class _EditCellGroupSurveyPageState extends State<EditCellGroupSurveyPage> {
   late List<String> _postIds;
   DateTime? _due;
   late bool _share;
+  late bool _allowResubmit;
   bool _ready = false;
   Object? _loadError;
   String? _formError;
@@ -73,7 +78,11 @@ class _EditCellGroupSurveyPageState extends State<EditCellGroupSurveyPage> {
     _description = TextEditingController(text: existing?.description ?? '');
     _questions = [
       for (final question in existing?.questions ?? const <SurveyQuestion>[])
-        _QuestionField(id: question.id, text: question.prompt),
+        _QuestionField(
+          id: question.id,
+          text: question.prompt,
+          required: question.required,
+        ),
     ];
     if (_questions.isEmpty) {
       _questions.add(_QuestionField(id: _newQuestionId(), text: ''));
@@ -82,6 +91,7 @@ class _EditCellGroupSurveyPageState extends State<EditCellGroupSurveyPage> {
     _postIds = existing?.postIds.toList() ?? [];
     _due = existing?.dueDate;
     _share = existing?.shareReplies ?? false;
+    _allowResubmit = existing?.allowResubmit ?? false;
     _prepare();
   }
 
@@ -134,11 +144,14 @@ class _EditCellGroupSurveyPageState extends State<EditCellGroupSurveyPage> {
     return [
       _title.text.trim(),
       _description.text.trim(),
-      _questions.map((q) => '${q.id}:${q.controller.text.trim()}').join('|'),
+      _questions
+          .map((q) => '${q.id}:${q.required}:${q.controller.text.trim()}')
+          .join('|'),
       _recipientIds.join(','),
       _postIds.join(','),
       _due?.toIso8601String() ?? '',
       _share.toString(),
+      _allowResubmit.toString(),
     ].join('§');
   }
 
@@ -162,7 +175,11 @@ class _EditCellGroupSurveyPageState extends State<EditCellGroupSurveyPage> {
       description: _description.text,
       questions: [
         for (final question in _questions)
-          SurveyQuestion(id: question.id, prompt: question.controller.text),
+          SurveyQuestion(
+            id: question.id,
+            prompt: question.controller.text,
+            required: question.required,
+          ),
       ],
       recipientIds: _recipientIds,
       recipientAuthIds: surveyRecipientAuthIds(
@@ -172,6 +189,8 @@ class _EditCellGroupSurveyPageState extends State<EditCellGroupSurveyPage> {
       postIds: _postIds,
       dueDate: _due,
       shareReplies: _share,
+      allowResubmit: _isNew ? false : _allowResubmit,
+      unlockedAt: widget.existing?.unlockedAt,
       managerAuthIds: widget.group.leaderAuthIds.toList(),
       createdByUserId:
           widget.existing?.createdByUserId ?? appContext.currentUser.id,
@@ -182,11 +201,28 @@ class _EditCellGroupSurveyPageState extends State<EditCellGroupSurveyPage> {
       setState(() {
         _formError = problem == 'title'
             ? l10n.surveysNeedTitle
-            : l10n.surveysNeedQuestion;
+            : problem == 'required'
+                ? l10n.surveysNeedRequiredQuestion
+                : l10n.surveysNeedQuestion;
       });
       return;
     }
     setState(() => _formError = null);
+    var allowResubmit = _allowResubmit;
+    var stampUnlock = false;
+    if (!_isNew) {
+      final unlock = await DialogManager.showConfirmationDialog(
+        context: context,
+        title: l10n.surveysUnlockPromptTitle,
+        content: l10n.surveysUnlockPromptBody,
+        confirmText: l10n.surveysUnlockPromptUnlock,
+        cancelText: l10n.surveysUnlockPromptLeave,
+      );
+      if (!mounted) return;
+      allowResubmit = unlock ? true : _allowResubmit;
+      stampUnlock = allowResubmit && widget.existing?.allowResubmit != true;
+    }
+    draft.setAllowResubmit(allowResubmit);
     final ok = await DialogManager.runWithProgressDialog(
       context: context,
       title: l10n.surveysSaving,
@@ -195,7 +231,7 @@ class _EditCellGroupSurveyPageState extends State<EditCellGroupSurveyPage> {
         if (_isNew) {
           await _db.create(draft);
         } else {
-          await _db.update(draft);
+          await _db.update(draft, stampUnlock: stampUnlock);
         }
       },
     );
@@ -386,38 +422,58 @@ class _EditCellGroupSurveyPageState extends State<EditCellGroupSurveyPage> {
                             children: [
                               for (var i = 0; i < _questions.length; i++) ...[
                                 if (i > 0) const SizedBox(height: 12),
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
                                   children: [
-                                    Expanded(
-                                      child: TextField(
-                                        controller: _questions[i].controller,
-                                        textCapitalization:
-                                            TextCapitalization.sentences,
-                                        minLines: 2,
-                                        maxLines: 5,
-                                        maxLength:
-                                            SurveyRequest.promptMaxLength,
-                                        decoration: _decoration(
-                                          l10n.surveysQuestionLabel,
-                                          hint: l10n.surveysQuestionHint,
+                                    Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Expanded(
+                                          child: TextField(
+                                            controller:
+                                                _questions[i].controller,
+                                            textCapitalization:
+                                                TextCapitalization.sentences,
+                                            minLines: 2,
+                                            maxLines: 5,
+                                            maxLength:
+                                                SurveyRequest.promptMaxLength,
+                                            decoration: _decoration(
+                                              l10n.surveysQuestionLabel,
+                                              hint: l10n.surveysQuestionHint,
+                                            ),
+                                          ),
                                         ),
+                                        if (_questions.length > 1)
+                                          IconButton(
+                                            tooltip: l10n.surveysRemoveQuestion,
+                                            onPressed: () {
+                                              final removed =
+                                                  _questions.removeAt(i);
+                                              setState(() {});
+                                              WidgetsBinding.instance
+                                                  .addPostFrameCallback(
+                                                (_) => removed.dispose(),
+                                              );
+                                            },
+                                            icon: const Icon(Icons.close),
+                                          ),
+                                      ],
+                                    ),
+                                    SwitchListTile(
+                                      contentPadding: EdgeInsets.zero,
+                                      title: Text(
+                                        _questions[i].required
+                                            ? l10n.surveysQuestionRequired
+                                            : l10n.surveysQuestionOptional,
+                                      ),
+                                      value: _questions[i].required,
+                                      onChanged: (value) => setState(
+                                        () => _questions[i].required = value,
                                       ),
                                     ),
-                                    if (_questions.length > 1)
-                                      IconButton(
-                                        tooltip: l10n.surveysRemoveQuestion,
-                                        onPressed: () {
-                                          final removed =
-                                              _questions.removeAt(i);
-                                          setState(() {});
-                                          WidgetsBinding.instance
-                                              .addPostFrameCallback(
-                                            (_) => removed.dispose(),
-                                          );
-                                        },
-                                        icon: const Icon(Icons.close),
-                                      ),
                                   ],
                                 ),
                               ],
@@ -557,6 +613,19 @@ class _EditCellGroupSurveyPageState extends State<EditCellGroupSurveyPage> {
                             value: _share,
                             onChanged: (value) =>
                                 setState(() => _share = value),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        InfoSectionCard(
+                          icon: Icons.lock_open_outlined,
+                          title: l10n.surveysAllowResubmitTitle,
+                          subtitle: _allowResubmit
+                              ? l10n.surveysAllowResubmitOnDetail
+                              : l10n.surveysAllowResubmitOffDetail,
+                          content: Switch(
+                            value: _allowResubmit,
+                            onChanged: (value) =>
+                                setState(() => _allowResubmit = value),
                           ),
                         ),
                         if (_formError != null) ...[

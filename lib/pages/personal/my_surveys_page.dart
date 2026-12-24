@@ -366,7 +366,7 @@ class _InboxCard extends StatelessWidget {
     final appContext = Provider.of<AppContext>(context, listen: false);
     final group = appContext.cellGroupById(row.survey.cellGroupId);
     final due = row.survey.dueDate;
-    final submitted = row.progress?.isSubmitted == true;
+    final submitted = row.survey.submissionIsCurrent(row.progress?.submittedAt);
     final started = row.progress?.hasStarted == true && !submitted;
     final pastDue =
         !submitted && SurveyRequest.dueDateHasPassed(due, DateTime.now());

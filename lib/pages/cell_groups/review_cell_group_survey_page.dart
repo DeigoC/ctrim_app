@@ -249,13 +249,13 @@ class _ReviewCellGroupSurveyPageState extends State<ReviewCellGroupSurveyPage> {
               ?.user
               ?.isPlaceholder ==
           true,
-      isSubmitted: (id) =>
-          _rows
-              .where((row) => row.userId == id)
-              .firstOrNull
-              ?.progress
-              ?.isSubmitted ==
-          true,
+      isSubmitted: (id) => _survey.submissionIsCurrent(
+        _rows
+            .where((row) => row.userId == id)
+            .firstOrNull
+            ?.progress
+            ?.submittedAt,
+      ),
     );
 
     return Scaffold(
@@ -388,6 +388,7 @@ class _ReviewCellGroupSurveyPageState extends State<ReviewCellGroupSurveyPage> {
                               for (var i = 0; i < _rows.length; i++) ...[
                                 if (i > 0) const Divider(height: 20),
                                 _PersonStatusRow(
+                                  survey: _survey,
                                   row: _rows[i],
                                   canOpen: SurveyAccess.canOpenPersonAnswers(
                                     canReadReplies: canRead,
@@ -414,11 +415,13 @@ class _ReviewCellGroupSurveyPageState extends State<ReviewCellGroupSurveyPage> {
 
 class _PersonStatusRow extends StatelessWidget {
   const _PersonStatusRow({
+    required this.survey,
     required this.row,
     required this.canOpen,
     required this.onOpen,
   });
 
+  final SurveyRequest survey;
   final _ReviewRow row;
   final bool canOpen;
   final VoidCallback onOpen;
@@ -476,7 +479,7 @@ class _PersonStatusRow extends StatelessWidget {
     if (row.user?.isPlaceholder == true) {
       return _StatusChip(l10n.surveysWaitingForAccount, colorScheme.tertiary);
     }
-    if (row.progress?.isSubmitted == true) {
+    if (survey.submissionIsCurrent(row.progress?.submittedAt)) {
       return _StatusChip(l10n.surveysSubmitted, colorScheme.primary);
     }
     if (row.progress?.hasStarted == true) {

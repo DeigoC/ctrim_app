@@ -54,6 +54,7 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
   bool _loading = true;
   Object? _error;
   bool _submitted = false;
+  bool _needsResubmit = false;
   bool _assigned = false;
   bool _allowPop = false;
   String _initialSignature = '';
@@ -104,24 +105,34 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
               .fetchExistingHeadsFromList(survey.postIds.toList());
       final byId = {for (final head in posts) head.id: head};
       if (!mounted) return;
-      final submitted = response?.isSubmitted == true;
+      final submitted = survey.submissionIsCurrent(response?.submittedAt);
+      final needsResubmit = !widget.preview &&
+          response?.isSubmitted == true &&
+          survey.allowResubmit &&
+          !submitted;
       if (!keepText) {
         for (final controller in _answers.values) {
           controller.dispose();
         }
         _answers.clear();
         for (final question in survey.questions) {
-          _answers[question.id] = TextEditingController(
+          final controller = TextEditingController(
             text: response?.textFor(question.id) ?? '',
           );
+          controller.addListener(_onAnswerChanged);
+          _answers[question.id] = controller;
         }
       } else {
         for (final question in survey.questions) {
           _answers.putIfAbsent(
             question.id,
-            () => TextEditingController(
-              text: response?.textFor(question.id) ?? '',
-            ),
+            () {
+              final controller = TextEditingController(
+                text: response?.textFor(question.id) ?? '',
+              );
+              controller.addListener(_onAnswerChanged);
+              return controller;
+            },
           );
         }
       }
@@ -132,6 +143,7 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
             if (byId[id] != null) byId[id]!,
         ];
         _submitted = submitted;
+        _needsResubmit = needsResubmit;
         _assigned = widget.preview
             ? !appContext.isCurrentUserGuest &&
                 appContext.currentUser.isProfileActive
@@ -161,11 +173,21 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
     ].join('§');
   }
 
+  bool get _canEditAnswers =>
+      !widget.preview && (!_submitted || _survey?.allowResubmit == true);
+
   bool get _isDirty =>
-      !widget.preview &&
-      !_submitted &&
-      _survey != null &&
-      _signature() != _initialSignature;
+      _canEditAnswers && _survey != null && _signature() != _initialSignature;
+
+  bool get _requiredFilled {
+    final survey = _survey;
+    if (survey == null) return false;
+    return survey.questionsMissingRequiredAnswers(_currentAnswers()).isEmpty;
+  }
+
+  void _onAnswerChanged() {
+    if (mounted) setState(() {});
+  }
 
   List<SurveyAnswer> _currentAnswers() {
     final survey = _survey;
@@ -206,14 +228,25 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
     final appContext = Provider.of<AppContext>(context, listen: false);
     if (survey == null) return;
     final answers = _currentAnswers();
-    final blanks = survey.questionsMissingAnswers(answers);
-    final message = StringBuffer(l10n.surveysSubmitConfirmBody);
-    if (blanks.isNotEmpty) {
+    final requiredBlanks = survey.questionsMissingRequiredAnswers(answers);
+    if (requiredBlanks.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.surveysSubmitNeedRequired)),
+      );
+      return;
+    }
+    final optionalBlanks = survey.questionsMissingOptionalAnswers(answers);
+    final message = StringBuffer(
+      survey.allowResubmit
+          ? l10n.surveysSubmitConfirmBodyUnlocked
+          : l10n.surveysSubmitConfirmBody,
+    );
+    if (optionalBlanks.isNotEmpty) {
       message
         ..writeln()
         ..writeln()
         ..write(l10n.surveysSubmitEmptyIntro);
-      for (final question in blanks) {
+      for (final question in optionalBlanks) {
         message
           ..writeln()
           ..write('• ${question.prompt}');
@@ -239,6 +272,7 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
     if (!ok || !mounted) return;
     setState(() {
       _submitted = true;
+      _needsResubmit = false;
       _initialSignature = _signature();
     });
     final authId = AuthManager().currentAuthUIDOrNull ?? '';
@@ -416,10 +450,21 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
                               const SizedBox(height: 12),
                             ],
                           ],
-                          if (_submitted) ...[
+                          if (_needsResubmit) ...[
                             const SizedBox(height: 4),
                             Text(
-                              l10n.surveysSubmittedLocked,
+                              l10n.surveysResubmitBanner,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                          ] else if (_submitted) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              survey.allowResubmit
+                                  ? l10n.surveysSubmittedCanEdit
+                                  : l10n.surveysSubmittedLocked,
                               style: theme.textTheme.titleSmall?.copyWith(
                                 fontWeight: FontWeight.w600,
                               ),
@@ -433,8 +478,17 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
+                            if (!question.required) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                l10n.surveysQuestionOptional,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
                             const SizedBox(height: 8),
-                            if (_submitted && !widget.preview)
+                            if (!widget.preview && !_canEditAnswers)
                               Text(
                                 _answers[question.id]?.text.trim().isNotEmpty ==
                                         true
@@ -471,11 +525,20 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
                               ),
                             const SizedBox(height: 16),
                           ],
-                          if (!_submitted && !widget.preview) ...[
+                          if (_canEditAnswers) ...[
                             FilledButton(
-                              onPressed: _submit,
+                              onPressed: _requiredFilled ? _submit : null,
                               child: Text(l10n.surveysSubmit),
                             ),
+                            if (!_requiredFilled) ...[
+                              const SizedBox(height: 8),
+                              Text(
+                                l10n.surveysSubmitNeedRequired,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
                             const SizedBox(height: 8),
                             FilledButton.tonal(
                               onPressed: _saveDraft,

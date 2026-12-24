@@ -46,6 +46,42 @@ void main() {
       );
     });
 
+    test('an unlocked survey still counts until they submit again', () {
+      final unlockedAt = DateTime(2026, 12, 10);
+      final survey = SurveyRequest(
+        id: 'open',
+        cellGroupId: 'cg',
+        title: 'Ask',
+        allowResubmit: true,
+        unlockedAt: unlockedAt,
+        questions: [SurveyQuestion(id: 'q1', prompt: 'Why?')],
+      );
+      expect(
+        surveyTodoCount(
+          surveys: [survey],
+          progressBySurveyId: {
+            'open': SurveyProgress(
+              userId: 'u1',
+              submittedAt: DateTime(2026, 12, 9),
+            ),
+          },
+        ),
+        1,
+      );
+      expect(
+        surveyTodoCount(
+          surveys: [survey],
+          progressBySurveyId: {
+            'open': SurveyProgress(
+              userId: 'u1',
+              submittedAt: DateTime(2026, 12, 11),
+            ),
+          },
+        ),
+        0,
+      );
+    });
+
     test('hides at zero when every assigned survey is submitted', () {
       expect(
         surveyTodoCount(

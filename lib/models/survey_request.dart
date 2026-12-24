@@ -13,9 +13,11 @@ class SurveyQuestion {
   SurveyQuestion({
     required String id,
     required String prompt,
+    bool required = true,
   }) {
     _id = id.trim();
     _prompt = SurveyRequest.clampText(prompt, SurveyRequest.promptMaxLength);
+    _required = required;
   }
 
   SurveyQuestion.fromMap(final Map<String, dynamic> data)
@@ -23,15 +25,22 @@ class SurveyQuestion {
         _prompt = SurveyRequest.clampText(
           data['Prompt'] as String? ?? '',
           SurveyRequest.promptMaxLength,
-        );
+        ),
+        _required = data['Required'] != false;
 
   late final String _id;
   late final String _prompt;
+  late final bool _required;
 
   String get id => _id;
   String get prompt => _prompt;
+  bool get required => _required;
 
-  Map<String, dynamic> toJson() => {'Id': _id, 'Prompt': _prompt};
+  Map<String, dynamic> toJson() => {
+        'Id': _id,
+        'Prompt': _prompt,
+        'Required': _required,
+      };
 }
 
 /// One answer on a person's response. Blank text is allowed.
@@ -81,6 +90,8 @@ class SurveyRequest {
     List<String> postIds = const [],
     DateTime? dueDate,
     bool shareReplies = false,
+    bool allowResubmit = false,
+    DateTime? unlockedAt,
     List<String> managerAuthIds = const [],
     String createdByUserId = '',
     DateTime? createdAt,
@@ -99,6 +110,8 @@ class SurveyRequest {
     _postIds = _idList(postIds, maxPosts);
     _dueDate = dueDate;
     _shareReplies = shareReplies;
+    _allowResubmit = allowResubmit;
+    _unlockedAt = unlockedAt;
     _managerAuthIds = _idList(managerAuthIds, maxManagers);
     _createdByUserId = createdByUserId.trim();
     _createdAt = createdAt;
@@ -121,6 +134,8 @@ class SurveyRequest {
     _postIds = _idList(data['PostIds'], maxPosts);
     _dueDate = _parseDateTime(data['DueDate']);
     _shareReplies = data['ShareReplies'] == true;
+    _allowResubmit = data['AllowResubmit'] == true;
+    _unlockedAt = _parseDateTime(data['UnlockedAt']);
     _managerAuthIds = _idList(data['ManagerAuthIds'], maxManagers);
     _createdByUserId = (data['CreatedByUserId'] as String? ?? '').trim();
     _createdAt = _parseDateTime(data['CreatedAt']);
@@ -147,6 +162,8 @@ class SurveyRequest {
   late List<String> _postIds;
   DateTime? _dueDate;
   late bool _shareReplies;
+  late bool _allowResubmit;
+  DateTime? _unlockedAt;
   late List<String> _managerAuthIds;
   late String _createdByUserId;
   DateTime? _createdAt;
@@ -215,12 +232,15 @@ class SurveyRequest {
     return today.isAfter(dueDay);
   }
 
-  /// `'title'` or `'questions'` when the request cannot be saved.
+  /// `'title'`, `'questions'`, or `'required'` when the request cannot be saved.
   String? validate() {
     if (_title.isEmpty) return 'title';
     if (_questions.isEmpty) return 'questions';
     if (_questions.any((question) => question.prompt.isEmpty)) {
       return 'questions';
+    }
+    if (_questions.every((question) => !question.required)) {
+      return 'required';
     }
     if (_origin != SurveyOrigin.cellGroup) return 'origin';
     if (_cellGroupId.isEmpty) return 'cellGroup';
@@ -231,13 +251,59 @@ class SurveyRequest {
   List<SurveyQuestion> questionsMissingAnswers(
     final List<SurveyAnswer> answers,
   ) {
-    final textById = <String, String>{
-      for (final answer in answers) answer.questionId: answer.text.trim(),
-    };
+    return _questionsMissing(answers, requiredOnly: false);
+  }
+
+  /// Required questions with no non-blank answer, in survey order.
+  List<SurveyQuestion> questionsMissingRequiredAnswers(
+    final List<SurveyAnswer> answers,
+  ) {
+    return _questionsMissing(answers, requiredOnly: true);
+  }
+
+  /// Optional questions with no non-blank answer, in survey order.
+  List<SurveyQuestion> questionsMissingOptionalAnswers(
+    final List<SurveyAnswer> answers,
+  ) {
+    final textById = _answerTextById(answers);
     return _questions
-        .where((question) => (textById[question.id] ?? '').isEmpty)
+        .where((question) =>
+            !question.required && (textById[question.id] ?? '').isEmpty)
         .toList(growable: false);
   }
+
+  List<SurveyQuestion> _questionsMissing(
+    final List<SurveyAnswer> answers, {
+    required bool requiredOnly,
+  }) {
+    final textById = _answerTextById(answers);
+    return _questions
+        .where((question) =>
+            (!requiredOnly || question.required) &&
+            (textById[question.id] ?? '').isEmpty)
+        .toList(growable: false);
+  }
+
+  static Map<String, String> _answerTextById(final List<SurveyAnswer> answers) {
+    return {
+      for (final answer in answers) answer.questionId: answer.text.trim(),
+    };
+  }
+
+  /// True when this submit still counts after an unlock.
+  ///
+  /// A missing [AllowResubmit] keeps today’s lock. While unlocked, a submit
+  /// from before [UnlockedAt] needs another submit.
+  bool submissionIsCurrent(final DateTime? submittedAt) {
+    if (submittedAt == null) return false;
+    if (!_allowResubmit) return true;
+    final unlocked = _unlockedAt;
+    if (unlocked == null) return false;
+    return !submittedAt.isBefore(unlocked);
+  }
+
+  bool progressNeedsAnswer(final SurveyProgress? progress) =>
+      !submissionIsCurrent(progress?.submittedAt);
 
   /// One answer per current question, including blanks.
   List<SurveyAnswer> answersAligned(
@@ -263,6 +329,8 @@ class SurveyRequest {
       'PostIds': _postIds,
       if (_dueDate != null) 'DueDate': Timestamp.fromDate(_dueDate!),
       'ShareReplies': _shareReplies,
+      'AllowResubmit': _allowResubmit,
+      if (_unlockedAt != null) 'UnlockedAt': Timestamp.fromDate(_unlockedAt!),
       'ManagerAuthIds': _managerAuthIds,
       'CreatedByUserId': _createdByUserId,
       if (_createdAt != null) 'CreatedAt': Timestamp.fromDate(_createdAt!),
@@ -281,6 +349,8 @@ class SurveyRequest {
   List<String> get postIds => UnmodifiableListView(_postIds);
   DateTime? get dueDate => _dueDate;
   bool get shareReplies => _shareReplies;
+  bool get allowResubmit => _allowResubmit;
+  DateTime? get unlockedAt => _unlockedAt;
   List<String> get managerAuthIds => UnmodifiableListView(_managerAuthIds);
   String get createdByUserId => _createdByUserId;
   DateTime? get createdAt => _createdAt;
@@ -309,6 +379,10 @@ class SurveyRequest {
   void setDueDate(final DateTime? value) => _dueDate = value;
 
   void setShareReplies(final bool value) => _shareReplies = value;
+
+  void setAllowResubmit(final bool value) => _allowResubmit = value;
+
+  void setUnlockedAt(final DateTime? value) => _unlockedAt = value;
 
   void setManagerAuthIds(final List<String> value) =>
       _managerAuthIds = _idList(value, maxManagers);

@@ -285,7 +285,7 @@ Future<void> loadEssentialAppData({
       directories: directoryCache,
       runBackground: runBackground,
     ),
-    loadPosts: () => _loadPostsPaintFirst(
+    loadPosts: () => loadStartupPostsPaintFirst(
       app: app,
       heads: heads,
       headsRepository: headsRepository,
@@ -396,7 +396,11 @@ Future<void> loadPaintFirstSlice<T>({
   });
 }
 
-Future<void> _loadPostsPaintFirst({
+/// Paint-first bulletin window for startup.
+///
+/// Empty Hive awaits [EventHeadsRepository.fetchEventHeads] unless
+/// [deferColdRemote] is true (cold posts off a non-bulletin landing).
+Future<void> loadStartupPostsPaintFirst({
   required AppContext app,
   required List<EventHead> heads,
   required EventHeadsRepository headsRepository,

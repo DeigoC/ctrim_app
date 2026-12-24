@@ -4041,6 +4041,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get surveysNeedQuestion => 'Add at least one question.';
 
   @override
+  String get surveysNeedRequiredQuestion =>
+      'Keep at least one question required.';
+
+  @override
+  String get surveysQuestionRequired => 'Required';
+
+  @override
+  String get surveysQuestionOptional => 'Optional';
+
+  @override
+  String get surveysAllowResubmitTitle => 'Let people submit again';
+
+  @override
+  String get surveysAllowResubmitOnDetail =>
+      'People who already submitted can edit their answers and submit again.';
+
+  @override
+  String get surveysAllowResubmitOffDetail => 'Submitted answers stay locked.';
+
+  @override
+  String get surveysUnlockPromptTitle => 'Unlock submissions?';
+
+  @override
+  String get surveysUnlockPromptBody =>
+      'People who already submitted can edit their answers and will need to submit again. Leave them as they are to keep the switch on this page.';
+
+  @override
+  String get surveysUnlockPromptUnlock => 'Unlock submissions';
+
+  @override
+  String get surveysUnlockPromptLeave => 'Leave them as they are';
+
+  @override
   String get surveysPeopleTitle => 'People';
 
   @override
@@ -4203,11 +4236,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'You won\'t be able to change them after this.';
 
   @override
-  String get surveysSubmitEmptyIntro =>
-      'These questions are empty. You can still submit.';
+  String get surveysSubmitConfirmBodyUnlocked =>
+      'You can still edit and submit again while this survey is unlocked.';
+
+  @override
+  String get surveysSubmitEmptyIntro => 'These optional questions are empty.';
+
+  @override
+  String get surveysSubmitNeedRequired =>
+      'Fill every required question before you submit.';
 
   @override
   String get surveysSubmittedLocked => 'Submitted. These answers are locked.';
+
+  @override
+  String get surveysResubmitBanner =>
+      'This survey was updated. Check your answers and submit again.';
+
+  @override
+  String get surveysSubmittedCanEdit =>
+      'Submitted. You can still edit and submit again.';
 
   @override
   String get surveysAnswerHint => 'Your answer';

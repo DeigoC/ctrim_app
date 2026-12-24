@@ -265,15 +265,19 @@ class _ReviewSurveyPersonPageState extends State<ReviewSurveyPersonPage> {
     return _response!.textFor(questionId);
   }
 
+  bool get _submittedNow =>
+      _survey.submissionIsCurrent(_progress?.submittedAt) ||
+      _survey.submissionIsCurrent(_response?.submittedAt);
+
   String _statusLabel(AppLocalizations l10n) {
-    if (_progress?.isSubmitted == true || _response?.isSubmitted == true) {
+    if (_submittedNow) {
       return l10n.surveysSubmitted;
     }
     return l10n.surveysStarted;
   }
 
   Color _statusColor(ColorScheme colorScheme) {
-    if (_progress?.isSubmitted == true || _response?.isSubmitted == true) {
+    if (_submittedNow) {
       return colorScheme.primary;
     }
     return colorScheme.tertiary;

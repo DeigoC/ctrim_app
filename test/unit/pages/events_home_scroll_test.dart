@@ -165,6 +165,43 @@ void main() {
     expect(find.text('No Events Found'), findsNothing);
   });
 
+  testWidgets('permalink head does not replace the unsettled bulletin load',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final appContext = AppContext(
+      prefInstance: prefs,
+      cacheDir: null,
+      appDir: null,
+    )..addOrUpdatePostHead(
+        EventHead(id: 'permalink', title: 'Shared post'),
+      );
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AppContext>.value(
+        value: appContext,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ViewEventsHome(
+              scrollController: scrollController,
+              rebuildFunction: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(appContext.eventHeadsSettled, isFalse);
+    expect(find.text('Loading the bulletin…'), findsOneWidget);
+    expect(find.text('Shared post'), findsNothing);
+  });
+
   testWidgets('settled empty bulletin shows the empty state', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;

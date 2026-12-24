@@ -20,6 +20,7 @@ _NOTIFY_FIELDS = (
     'PostIds',
     'DueDate',
     'ShareReplies',
+    'AllowResubmit',
 )
 
 
@@ -37,13 +38,26 @@ def string_list(raw) -> list[str]:
     return ids
 
 
+def survey_unlocked(before: dict | None, after: dict | None) -> bool:
+    """True when this write turns AllowResubmit on."""
+    if after is None:
+        return False
+    after_open = after.get('AllowResubmit') is True
+    before_open = (before or {}).get('AllowResubmit') is True
+    return after_open and not before_open
+
+
 def survey_change_kind(before: dict | None, after: dict | None) -> str | None:
     """`created`, `updated`, or None when this write should not notify."""
     if after is None:
         return None
     if before is None:
         return 'created'
+    if survey_unlocked(before, after):
+        return 'updated'
     for field in _NOTIFY_FIELDS:
+        if field == 'AllowResubmit':
+            continue
         if before.get(field) != after.get(field):
             return 'updated'
     return None
@@ -268,8 +282,26 @@ def _user_is_placeholder(data: dict | None) -> bool:
     return (data or {}).get('IsPlaceholder') is True
 
 
-def _progress_submitted(data: dict | None) -> bool:
-    return (data or {}).get('SubmittedAt') is not None
+def _as_datetime(value):
+    if value is None:
+        return None
+    if hasattr(value, 'timestamp') or isinstance(value, (int, float)):
+        return value
+    return None
+
+
+def _progress_submitted(data: dict | None, survey: dict | None = None) -> bool:
+    stamp = (data or {}).get('SubmittedAt')
+    if stamp is None:
+        return False
+    survey = survey or {}
+    if survey.get('AllowResubmit') is not True:
+        return True
+    unlocked = _as_datetime(survey.get('UnlockedAt'))
+    submitted = _as_datetime(stamp)
+    if unlocked is None or submitted is None:
+        return False
+    return submitted >= unlocked
 
 
 def remind_audience(db, survey_id: str, survey: dict) -> dict:
@@ -293,7 +325,7 @@ def remind_audience(db, survey_id: str, survey: dict) -> dict:
         progress = (
             progress_snap.to_dict() if getattr(progress_snap, 'exists', False) else {}
         )
-        if _progress_submitted(progress):
+        if _progress_submitted(progress, survey):
             submitted += 1
             continue
         auth_id = str((user or {}).get('AuthID') or '').strip()
