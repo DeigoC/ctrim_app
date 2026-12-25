@@ -49,7 +49,80 @@ function targetUrlFromData(data) {
     const review = String(data.SurveyReview || '').trim().toLowerCase();
     return review === '1' || review === 'true' ? `${path}?review=1` : path;
   }
-  return `${origin}/`;
+  return '';
+}
+
+// FCM may leave the deep link only on fcmOptions.link. Keep the path on this origin.
+function sameOriginClickUrl(link) {
+  if (!link || typeof link !== 'string') {
+    return '';
+  }
+  try {
+    const parsed = new URL(link, self.location.origin);
+    return `${self.location.origin}${parsed.pathname}${parsed.search}`;
+  } catch (e) {
+    return '';
+  }
+}
+
+function targetUrlFromNotification(notificationData) {
+  const data = extractAppData(notificationData);
+  const fromData = targetUrlFromData(data);
+  if (fromData) {
+    return fromData;
+  }
+  const fcm = notificationData && notificationData.FCM_MSG;
+  const link =
+    (notificationData && notificationData.fcmOptions && notificationData.fcmOptions.link) ||
+    (fcm && fcm.fcmOptions && fcm.fcmOptions.link) ||
+    '';
+  const fromLink = sameOriginClickUrl(link);
+  if (fromLink && fromLink !== `${self.location.origin}/`) {
+    return fromLink;
+  }
+  return '';
+}
+
+async function focusClient(client) {
+  if (client && 'focus' in client) {
+    try {
+      return await client.focus();
+    } catch (err) {
+      console.log('[NOTIF] SW focus failed', err);
+    }
+  }
+  return client;
+}
+
+async function openOrNavigate(urlToOpen, data) {
+  const clientList = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+  for (const client of clientList) {
+    if (!client.url.includes(self.location.origin)) {
+      continue;
+    }
+    if (urlToOpen && 'navigate' in client) {
+      try {
+        // Navigate requires this worker to control the tab. First paint often
+        // registers the worker after load, so claim before navigating.
+        await clients.claim();
+        const navigated = await client.navigate(urlToOpen);
+        return focusClient(navigated || client);
+      } catch (err) {
+        console.log('[NOTIF] SW navigate failed', err);
+      }
+    }
+    client.postMessage({
+      type: 'NOTIFICATION_CLICKED',
+      data: data,
+    });
+    return focusClient(client);
+  }
+  if (urlToOpen && clients.openWindow) {
+    return clients.openWindow(urlToOpen);
+  }
+  if (clients.openWindow) {
+    return clients.openWindow(`${self.location.origin}/`);
+  }
 }
 
 // Must be registered BEFORE firebase.messaging(). FCM's own click handler
@@ -65,24 +138,18 @@ self.addEventListener('notificationclick', (event) => {
   }
 
   const data = extractAppData(event.notification.data);
-  const urlToOpen = targetUrlFromData(data);
+  const urlToOpen = targetUrlFromNotification(event.notification.data);
 
-  event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-      for (const client of clientList) {
-        if (client.url.includes(self.location.origin) && 'focus' in client) {
-          client.postMessage({
-            type: 'NOTIFICATION_CLICKED',
-            data: data,
-          });
-          return client.focus();
-        }
-      }
-      if (clients.openWindow) {
-        return clients.openWindow(urlToOpen);
-      }
-    }),
-  );
+  event.waitUntil(openOrNavigate(urlToOpen, data));
+});
+
+// First load registers this worker after paint, so the open tab stays
+// uncontrolled until claim. WindowClient.navigate requires control.
+self.addEventListener('install', (event) => {
+  self.skipWaiting();
+});
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.clients.claim());
 });
 
 const messaging = firebase.messaging();

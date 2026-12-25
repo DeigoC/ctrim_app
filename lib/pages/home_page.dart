@@ -540,16 +540,23 @@ class _HomePageState extends State<HomePage>
   void _setupWebNotificationClickListener() {
     if (!kIsWeb) return;
 
-    html.window.onMessage.listen((event) {
-      final data = event.data;
-      if (data is! Map) return;
-      if (data['type'] != 'NOTIFICATION_CLICKED') return;
+    void handleClickMessage(dynamic raw) {
+      if (raw is! Map) return;
+      if (raw['type'] != 'NOTIFICATION_CLICKED') return;
 
-      final payload = data['data'];
+      final payload = raw['data'];
       if (payload is! Map) return;
 
       _openFromNotificationData(
           WebNotificationDeepLink.extractAppData(payload));
+    }
+
+    // Service worker client.postMessage is delivered on navigator.serviceWorker.
+    html.window.navigator.serviceWorker?.onMessage.listen((event) {
+      handleClickMessage(event.data);
+    });
+    html.window.onMessage.listen((event) {
+      handleClickMessage(event.data);
     });
   }
 
