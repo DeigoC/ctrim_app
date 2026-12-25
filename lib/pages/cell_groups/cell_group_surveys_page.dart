@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -9,6 +10,7 @@ import '../../models/survey_request.dart';
 import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
 import '../../utility/survey_recipients.dart';
+import '../../utility/survey_session_cache.dart';
 import '../../utility/survey_user_lookup.dart';
 import '../../widgets/catalog/colored_chip.dart';
 import '../../widgets/common/load_progress_body.dart';
@@ -17,6 +19,9 @@ import '../../widgets/surveys/survey_empty_state.dart';
 import 'edit_cell_group_survey_page.dart';
 import 'review_cell_group_survey_page.dart';
 import '../../utility/load_error_guidance.dart';
+
+@visibleForTesting
+Future<List<SurveyRequest>> Function()? debugCellGroupFetchSurveys;
 
 /// Surveys for one cell group. Leaders and area admins manage them. Other
 /// Leaders see only the ones whose answers are shared.
@@ -40,31 +45,103 @@ class _CellGroupSurveysPageState extends State<CellGroupSurveysPage> {
   bool _loading = true;
   Object? _error;
   int _token = 0;
+  bool _started = false;
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    _hydrateFromCache();
     _load();
+  }
+
+  void _hydrateFromCache() {
+    final appContext = Provider.of<AppContext>(context, listen: false);
+    final authId = appContext.currentUser.authID;
+    SurveySessionCache.bindViewer(
+      authId: authId,
+      userId: appContext.currentUser.id,
+    );
+    final cached = _cachedList(appContext, authId);
+    if (cached == null) return;
+    _surveys = cached;
+    _loading = false;
+  }
+
+  List<SurveyRequest>? _cachedList(AppContext appContext, String authId) {
+    final groupId = widget.group.id;
+    if (appContext.currentUser.isAreaAdmin) {
+      return SurveySessionCache.groupAll(authId: authId, groupId: groupId);
+    }
+    if (widget.canManage) {
+      return SurveySessionCache.groupManaged(authId: authId, groupId: groupId);
+    }
+    return SurveySessionCache.groupShared(authId: authId, groupId: groupId);
+  }
+
+  void _storeList(
+    AppContext appContext,
+    String authId,
+    List<SurveyRequest> surveys,
+  ) {
+    final groupId = widget.group.id;
+    if (appContext.currentUser.isAreaAdmin) {
+      SurveySessionCache.putGroupAll(
+        authId: authId,
+        groupId: groupId,
+        surveys: surveys,
+      );
+      return;
+    }
+    if (widget.canManage) {
+      SurveySessionCache.putGroupManaged(
+        authId: authId,
+        groupId: groupId,
+        surveys: surveys,
+      );
+      return;
+    }
+    SurveySessionCache.putGroupShared(
+      authId: authId,
+      groupId: groupId,
+      surveys: surveys,
+    );
   }
 
   Future<void> _load() async {
     final token = ++_token;
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+    final keepContent = !_loading && _error == null;
+    if (!keepContent) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
     try {
       final surveys = await _fetch();
       if (!mounted || token != _token) return;
+      final appContext = Provider.of<AppContext>(context, listen: false);
+      final authId = appContext.currentUser.authID;
+      SurveySessionCache.bindViewer(
+        authId: authId,
+        userId: appContext.currentUser.id,
+      );
+      _storeList(appContext, authId, surveys);
       setState(() {
         _surveys = surveys;
         _loading = false;
+        _error = null;
       });
-      if (widget.canManage) {
+      if (widget.canManage && debugCellGroupFetchSurveys == null) {
         await _refreshDenorm(surveys, token);
       }
     } catch (error, stack) {
       if (!mounted || token != _token) return;
+      if (keepContent) {
+        setState(() => _loading = false);
+        return;
+      }
       setState(() {
         _error = LoadFailure.capture(error, stack);
         _loading = false;
@@ -73,13 +150,17 @@ class _CellGroupSurveysPageState extends State<CellGroupSurveysPage> {
   }
 
   Future<List<SurveyRequest>> _fetch() {
+    if (debugCellGroupFetchSurveys != null) {
+      return debugCellGroupFetchSurveys!();
+    }
     final groupId = widget.group.id;
     final appContext = Provider.of<AppContext>(context, listen: false);
     if (appContext.currentUser.isAreaAdmin) {
       return _db.fetchAllForCellGroup(groupId);
     }
     if (widget.canManage) {
-      final authId = AuthManager().currentAuthUIDOrNull ?? '';
+      final authId =
+          AuthManager().currentAuthUIDOrNull ?? appContext.currentUser.authID;
       return _db.fetchManagedForCellGroup(
         cellGroupId: groupId,
         managerAuthId: authId,
@@ -122,6 +203,7 @@ class _CellGroupSurveysPageState extends State<CellGroupSurveysPage> {
       } catch (error) {
         debugPrint('Survey recipient refresh failed: $error');
       }
+      SurveySessionCache.putSurvey(survey);
     }
   }
 

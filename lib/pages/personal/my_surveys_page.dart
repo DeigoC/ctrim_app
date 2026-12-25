@@ -12,6 +12,7 @@ import '../../utility/app_links.dart';
 import '../../utility/load_error_guidance.dart';
 import '../../utility/personal_survey_lists.dart';
 import '../../utility/survey_access.dart';
+import '../../utility/survey_session_cache.dart';
 import '../../utility/survey_todo_cache.dart';
 import '../../widgets/catalog/colored_chip.dart';
 import '../../widgets/common/load_progress_body.dart';
@@ -65,47 +66,114 @@ class _MySurveysPageState extends State<MySurveysPage> {
   );
   bool _loading = true;
   Object? _error;
+  bool _started = false;
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    _hydrateFromCache();
     _load();
   }
 
+  void _hydrateFromCache() {
+    final appContext = Provider.of<AppContext>(context, listen: false);
+    final user = appContext.currentUser;
+    final authId = user.authID;
+    SurveySessionCache.bindViewer(authId: authId, userId: user.id);
+    final assigned = SurveySessionCache.assigned(authId);
+    if (assigned == null) return;
+    if (!SurveySessionCache.assignedProgressReady(
+      userId: user.id,
+      surveys: assigned,
+    )) {
+      return;
+    }
+    final showManageLists = SurveyAccess.showsSurveyManageLists(
+      actor: user,
+      groups: appContext.allCellGroups,
+      isGuest: appContext.isCurrentUserGuest,
+      authId: authId,
+    );
+    List<SurveyRequest> managed = const [];
+    List<SurveyRequest> shared = const [];
+    if (showManageLists && user.isAreaAdmin) {
+      final all = SurveySessionCache.allCellGroup(authId);
+      if (all == null) return;
+      managed = all;
+    } else if (showManageLists) {
+      final cachedManaged = SurveySessionCache.managed(authId);
+      if (cachedManaged == null) return;
+      managed = cachedManaged;
+      if (user.isLeader) {
+        final cachedShared = SurveySessionCache.shared(authId);
+        if (cachedShared == null) return;
+        shared = cachedShared;
+      }
+    }
+    final lists = splitPersonalSurveyLists(
+      assigned: assigned,
+      managed: managed,
+      shared: shared,
+    );
+    _lists = lists;
+    _assigned = [
+      for (final survey in lists.assigned)
+        _InboxRow(
+          survey: survey,
+          progress: SurveySessionCache.progressFor(
+            surveyId: survey.id,
+            userId: user.id,
+          ),
+        ),
+    ];
+    _loading = false;
+  }
+
   Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+    final keepContent = !_loading && _error == null;
+    if (!keepContent) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
     try {
       final appContext = Provider.of<AppContext>(context, listen: false);
       final user = appContext.currentUser;
       final authId = user.authID;
-      final assigned = debugPersonalFetchAssigned != null
-          ? await debugPersonalFetchAssigned!(authId)
-          : await _db.fetchAssignedToAuth(authId);
-      List<SurveyRequest> managed = const [];
-      List<SurveyRequest> shared = const [];
+      SurveySessionCache.bindViewer(authId: authId, userId: user.id);
       final showManageLists = SurveyAccess.showsSurveyManageLists(
         actor: user,
         groups: appContext.allCellGroups,
         isGuest: appContext.isCurrentUserGuest,
         authId: authId,
       );
+      final assignedFuture = debugPersonalFetchAssigned != null
+          ? debugPersonalFetchAssigned!(authId)
+          : _db.fetchAssignedToAuth(authId);
+      Future<List<SurveyRequest>> managedFuture =
+          Future<List<SurveyRequest>>.value(const []);
+      Future<List<SurveyRequest>> sharedFuture =
+          Future<List<SurveyRequest>>.value(const []);
       if (showManageLists && user.isAreaAdmin) {
-        managed = debugPersonalFetchAll != null
-            ? await debugPersonalFetchAll!()
-            : await _db.fetchAllCellGroupSurveys();
+        managedFuture = debugPersonalFetchAll != null
+            ? debugPersonalFetchAll!()
+            : _db.fetchAllCellGroupSurveys();
       } else if (showManageLists) {
-        managed = debugPersonalFetchManaged != null
-            ? await debugPersonalFetchManaged!(authId)
-            : await _db.fetchManagedForAuth(authId);
+        managedFuture = debugPersonalFetchManaged != null
+            ? debugPersonalFetchManaged!(authId)
+            : _db.fetchManagedForAuth(authId);
         if (user.isLeader) {
-          shared = debugPersonalFetchShared != null
-              ? await debugPersonalFetchShared!()
-              : await _db.fetchAllShared();
+          sharedFuture = debugPersonalFetchShared != null
+              ? debugPersonalFetchShared!()
+              : _db.fetchAllShared();
         }
       }
+      final assigned = await assignedFuture;
+      final managed = await managedFuture;
+      final shared = await sharedFuture;
       final lists = splitPersonalSurveyLists(
         assigned: assigned,
         managed: managed,
@@ -121,6 +189,22 @@ class _MySurveysPageState extends State<MySurveysPage> {
         }
         return _db.fetchProgress(surveyId: survey.id, userId: userId);
       }));
+      SurveySessionCache.putAssigned(authId, assigned);
+      if (showManageLists && user.isAreaAdmin) {
+        SurveySessionCache.putAllCellGroup(authId, managed);
+      } else if (showManageLists) {
+        SurveySessionCache.putManaged(authId, managed);
+        if (user.isLeader) {
+          SurveySessionCache.putShared(authId, shared);
+        }
+      }
+      for (var i = 0; i < lists.assigned.length; i++) {
+        SurveySessionCache.putProgress(
+          surveyId: lists.assigned[i].id,
+          userId: userId,
+          progress: progress[i],
+        );
+      }
       if (!mounted) return;
       setState(() {
         _lists = lists;
@@ -129,10 +213,15 @@ class _MySurveysPageState extends State<MySurveysPage> {
             _InboxRow(survey: lists.assigned[i], progress: progress[i]),
         ];
         _loading = false;
+        _error = null;
       });
       SurveyTodoCache.instance.refresh(authId: authId, userId: userId);
     } catch (error, stack) {
       if (!mounted) return;
+      if (keepContent) {
+        setState(() => _loading = false);
+        return;
+      }
       setState(() {
         _error = LoadFailure.capture(error, stack);
         _loading = false;

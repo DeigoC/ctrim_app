@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:ctrim_app/models/cell_group.dart';
 import 'package:ctrim_app/models/survey_request.dart';
 import 'package:ctrim_app/models/user.dart';
 import 'package:ctrim_app/pages/personal/my_surveys_page.dart';
 import 'package:ctrim_app/src/localization/app_localizations.dart';
 import 'package:ctrim_app/utility/app_context.dart';
+import 'package:ctrim_app/utility/survey_session_cache.dart';
 import 'package:ctrim_app/utility/survey_todo_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,6 +48,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
     SurveyTodoCache.debugHoldCount = true;
+    SurveySessionCache.resetForTesting();
     debugPersonalFetchAssigned = (_) async => [assigned];
     debugPersonalFetchManaged = (_) async => [managed];
     debugPersonalFetchAll = () async => [managed, shared];
@@ -65,6 +69,7 @@ void main() {
     debugPersonalFetchAll = null;
     debugPersonalFetchShared = null;
     debugPersonalFetchProgress = null;
+    SurveySessionCache.resetForTesting();
   });
 
   Future<void> pumpPage(WidgetTester tester, {required User user}) async {
@@ -145,5 +150,77 @@ void main() {
     expect(find.text('Shared night'), findsOneWidget);
     expect(find.text('Run night'), findsNothing);
     expect(find.text('New survey'), findsNothing);
+  });
+
+  testWidgets('a cached inbox paints before the refresh finishes',
+      (tester) async {
+    SurveySessionCache.bindViewer(authId: 'auth-member', userId: 'member-1');
+    SurveySessionCache.putAssigned('auth-member', [assigned]);
+    SurveySessionCache.putProgress(
+      surveyId: assigned.id,
+      userId: 'member-1',
+      progress: null,
+    );
+    final hold = Completer<List<SurveyRequest>>();
+    debugPersonalFetchAssigned = (_) => hold.future;
+
+    final appContext = AppContext(
+      prefInstance: prefs,
+      cacheDir: null,
+      appDir: null,
+      user: User(
+        id: 'member-1',
+        forname: 'Mel',
+        surname: 'Member',
+        authID: 'auth-member',
+      ),
+      allCellGroups: [group],
+    );
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AppContext>.value(
+        value: appContext,
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MySurveysPage(),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Assigned night'), findsOneWidget);
+    expect(find.text('Loading surveys…'), findsNothing);
+
+    hold.complete([assigned]);
+    await tester.pumpAndSettle();
+    expect(find.text('Assigned night'), findsOneWidget);
+  });
+
+  testWidgets('pull to refresh fetches the inbox again', (tester) async {
+    var fetches = 0;
+    debugPersonalFetchAssigned = (_) async {
+      fetches += 1;
+      return [assigned];
+    };
+    await pumpPage(
+      tester,
+      user: User(
+        id: 'member-1',
+        forname: 'Mel',
+        surname: 'Member',
+        authID: 'auth-member',
+      ),
+    );
+    expect(fetches, 1);
+
+    final refresh =
+        tester.state<RefreshIndicatorState>(find.byType(RefreshIndicator));
+    unawaited(refresh.show());
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+
+    expect(fetches, 2);
+    expect(find.text('Assigned night'), findsOneWidget);
   });
 }

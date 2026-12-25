@@ -10,6 +10,7 @@ import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
 import '../../utility/load_error_guidance.dart';
 import '../../utility/survey_access.dart';
+import '../../utility/survey_session_cache.dart';
 import '../../utility/survey_user_lookup.dart';
 import '../../widgets/catalog/colored_chip.dart';
 import '../../widgets/common/load_progress_body.dart';
@@ -135,6 +136,11 @@ class _ReviewSurveyPersonPageState extends State<ReviewSurveyPersonPage> {
       if (fresh != null) _survey = fresh;
       if (!mounted) return;
       final appContext = Provider.of<AppContext>(context, listen: false);
+      SurveySessionCache.bindViewer(
+        authId: appContext.currentUser.authID,
+        userId: appContext.currentUser.id,
+      );
+      SurveySessionCache.putSurvey(_survey);
       final canRead = _canRead(appContext);
       final canReadPeers = await _canReadPeers(appContext);
       if (_user == null || _user!.id != widget.userId) {
@@ -158,6 +164,11 @@ class _ReviewSurveyPersonPageState extends State<ReviewSurveyPersonPage> {
       } catch (_) {
         progress = null;
       }
+      SurveySessionCache.putProgress(
+        surveyId: _survey.id,
+        userId: widget.userId,
+        progress: progress,
+      );
       final allowed = widget.peerView
           ? SurveyAccess.canOpenPeerPersonAnswers(
               canReadPeerSubmissions: canReadPeers,

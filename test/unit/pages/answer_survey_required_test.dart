@@ -3,6 +3,7 @@ import 'package:ctrim_app/models/user.dart';
 import 'package:ctrim_app/pages/personal/answer_survey_page.dart';
 import 'package:ctrim_app/src/localization/app_localizations.dart';
 import 'package:ctrim_app/utility/app_context.dart';
+import 'package:ctrim_app/utility/survey_session_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -32,6 +33,7 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
+    SurveySessionCache.resetForTesting();
     debugAnswerFetchSurveyById = (id) async => id == survey.id ? survey : null;
     debugAnswerFetchResponse = ({
       required String surveyId,
@@ -43,6 +45,7 @@ void main() {
   tearDown(() {
     debugAnswerFetchSurveyById = null;
     debugAnswerFetchResponse = null;
+    SurveySessionCache.resetForTesting();
   });
 
   testWidgets('submit stays off until every required question is filled',

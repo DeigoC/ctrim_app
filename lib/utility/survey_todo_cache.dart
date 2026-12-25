@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../firebase/db_managers/survey_request_db_manager.dart';
+import 'survey_session_cache.dart';
 import 'survey_todo.dart';
 
 /// Session count of assigned surveys still to do.
@@ -41,6 +42,7 @@ class SurveyTodoCache extends ChangeNotifier {
     _generation += 1;
     _inflight = null;
     _refreshAgain = false;
+    SurveySessionCache.clear();
     if (_count == 0) return;
     _count = 0;
     notifyListeners();
@@ -57,8 +59,10 @@ class SurveyTodoCache extends ChangeNotifier {
     }
     if (trimmedAuth.isEmpty || trimmedUser.isEmpty) {
       clear();
+      SurveySessionCache.clear();
       return Future<void>.value();
     }
+    SurveySessionCache.bindViewer(authId: trimmedAuth, userId: trimmedUser);
     _authId = trimmedAuth;
     _userId = trimmedUser;
     if (_inflight != null) {
@@ -93,6 +97,15 @@ class SurveyTodoCache extends ChangeNotifier {
         return _db.fetchProgress(surveyId: survey.id, userId: userId);
       }));
       if (generation != _generation) return;
+      SurveySessionCache.bindViewer(authId: authId, userId: userId);
+      SurveySessionCache.putAssigned(authId, surveys);
+      for (var i = 0; i < surveys.length; i++) {
+        SurveySessionCache.putProgress(
+          surveyId: surveys[i].id,
+          userId: userId,
+          progress: progress[i],
+        );
+      }
       final next = surveyTodoCount(
         surveys: surveys,
         progressBySurveyId: {

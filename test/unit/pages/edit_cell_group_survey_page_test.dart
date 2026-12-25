@@ -6,6 +6,7 @@ import 'package:ctrim_app/pages/cell_groups/edit_cell_group_survey_page.dart';
 import 'package:ctrim_app/src/localization/app_localizations.dart';
 import 'package:ctrim_app/utility/app_context.dart';
 import 'package:ctrim_app/utility/cell_group_roster_cache.dart';
+import 'package:ctrim_app/utility/survey_session_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -44,6 +45,7 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
+    SurveySessionCache.resetForTesting();
     CellGroupRosterCache.put(
       group.id,
       CellGroupRoster(
@@ -56,6 +58,7 @@ void main() {
 
   tearDown(() {
     CellGroupRosterCache.invalidate();
+    SurveySessionCache.resetForTesting();
   });
 
   Future<void> pumpEditor(

@@ -10,6 +10,7 @@ import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
 import '../../utility/load_error_guidance.dart';
 import '../../utility/survey_access.dart';
+import '../../utility/survey_session_cache.dart';
 import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../cell_groups/review_cell_group_survey_page.dart';
@@ -59,18 +60,93 @@ class _OpenSurveyPageState extends State<OpenSurveyPage> {
   bool _canManage = false;
   bool _loading = true;
   Object? _error;
+  bool _started = false;
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    _hydrateFromCache();
     _load();
   }
 
+  void _hydrateFromCache() {
+    final appContext = Provider.of<AppContext>(context, listen: false);
+    SurveySessionCache.bindViewer(
+      authId: appContext.currentUser.authID,
+      userId: appContext.currentUser.id,
+    );
+    final survey = SurveySessionCache.surveyById(widget.surveyId);
+    if (survey == null) return;
+    _applySurvey(
+      appContext,
+      survey,
+      appContext.cellGroupById(survey.cellGroupId),
+    );
+  }
+
+  void _applySurvey(
+    AppContext appContext,
+    SurveyRequest survey,
+    CellGroup? group,
+  ) {
+    final authId = appContext.currentUser.authID;
+    final assigned = SurveyAccess.canAnswer(
+      actor: appContext.currentUser,
+      isGuest: appContext.isCurrentUserGuest,
+      recipientIds: survey.recipientIds.toList(),
+    );
+    if (assigned && !widget.preferReview) {
+      _survey = survey;
+      _group = group;
+      _answer = true;
+      _review = false;
+      _loading = false;
+      return;
+    }
+    if (group == null) {
+      if (assigned) {
+        _survey = survey;
+        _answer = true;
+        _review = false;
+        _loading = false;
+        return;
+      }
+      return;
+    }
+    final canManage = SurveyAccess.managesCellGroupSurvey(
+      actor: appContext.currentUser,
+      group: group,
+      isGuest: appContext.isCurrentUserGuest,
+      authId: authId,
+    );
+    final canRead = SurveyAccess.canReadReplies(
+      actor: appContext.currentUser,
+      group: group,
+      shareReplies: survey.shareReplies,
+      isGuest: appContext.isCurrentUserGuest,
+      authId: authId,
+    );
+    final openReview = widget.preferReview
+        ? (canManage || canRead)
+        : (!assigned && (canManage || canRead));
+    _survey = survey;
+    _group = group;
+    _answer = assigned && !openReview;
+    _review = openReview;
+    _canManage = canManage;
+    _loading = false;
+  }
+
   Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+    final keepContent = !_loading && _survey != null && _error == null;
+    if (!keepContent) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
     try {
       final survey = debugFetchSurveyById != null
           ? await debugFetchSurveyById!(widget.surveyId)
@@ -88,7 +164,11 @@ class _OpenSurveyPageState extends State<OpenSurveyPage> {
       }
       if (!mounted) return;
       final appContext = Provider.of<AppContext>(context, listen: false);
-      final authId = appContext.currentUser.authID;
+      SurveySessionCache.bindViewer(
+        authId: appContext.currentUser.authID,
+        userId: appContext.currentUser.id,
+      );
+      SurveySessionCache.putSurvey(survey);
       final assigned = SurveyAccess.canAnswer(
         actor: appContext.currentUser,
         isGuest: appContext.isCurrentUserGuest,
@@ -96,10 +176,7 @@ class _OpenSurveyPageState extends State<OpenSurveyPage> {
       );
       if (assigned && !widget.preferReview) {
         setState(() {
-          _survey = survey;
-          _answer = true;
-          _review = false;
-          _loading = false;
+          _applySurvey(appContext, survey, _group);
         });
         return;
       }
@@ -109,51 +186,20 @@ class _OpenSurveyPageState extends State<OpenSurveyPage> {
           ? await debugFetchCellGroup!(survey.cellGroupId)
           : await CellGroupDBManager().fetchGroup(survey.cellGroupId);
       if (!mounted) return;
-      if (group == null) {
-        if (assigned) {
-          setState(() {
-            _survey = survey;
-            _answer = true;
-            _review = false;
-            _loading = false;
-          });
-          return;
-        }
-        setState(() {
+      setState(() {
+        if (group == null && !assigned) {
           _survey = null;
           _group = null;
           _answer = false;
           _review = false;
           _loading = false;
-        });
-        return;
-      }
-      final canManage = SurveyAccess.managesCellGroupSurvey(
-        actor: appContext.currentUser,
-        group: group,
-        isGuest: appContext.isCurrentUserGuest,
-        authId: authId,
-      );
-      final canRead = SurveyAccess.canReadReplies(
-        actor: appContext.currentUser,
-        group: group,
-        shareReplies: survey.shareReplies,
-        isGuest: appContext.isCurrentUserGuest,
-        authId: authId,
-      );
-      final openReview = widget.preferReview
-          ? (canManage || canRead)
-          : (!assigned && (canManage || canRead));
-      setState(() {
-        _survey = survey;
-        _group = group;
-        _answer = assigned && !openReview;
-        _review = openReview;
-        _canManage = canManage;
-        _loading = false;
+          return;
+        }
+        _applySurvey(appContext, survey, group);
       });
     } catch (error, stack) {
       if (!mounted) return;
+      if (keepContent) return;
       setState(() {
         _error = LoadFailure.capture(error, stack);
         _loading = false;

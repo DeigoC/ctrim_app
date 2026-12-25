@@ -14,6 +14,7 @@ import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
 import '../../utility/dialog_manager.dart';
 import '../../utility/survey_access.dart';
+import '../../utility/survey_session_cache.dart';
 import '../../utility/survey_user_lookup.dart';
 import '../../widgets/catalog/colored_chip.dart';
 import '../../widgets/common/load_progress_body.dart';
@@ -113,29 +114,50 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
     }
     try {
       final appContext = Provider.of<AppContext>(context, listen: false);
-      final survey = debugAnswerFetchSurveyById != null
-          ? await debugAnswerFetchSurveyById!(widget.surveyId)
-          : await _db.fetchById(widget.surveyId);
+      SurveySessionCache.bindViewer(
+        authId: appContext.currentUser.authID,
+        userId: appContext.currentUser.id,
+      );
+      final surveyFuture = debugAnswerFetchSurveyById != null
+          ? debugAnswerFetchSurveyById!(widget.surveyId)
+          : _db.fetchById(widget.surveyId);
+      final responseFuture = widget.preview
+          ? Future<SurveyResponse?>.value(null)
+          : debugAnswerFetchResponse != null
+              ? debugAnswerFetchResponse!(
+                  surveyId: widget.surveyId,
+                  userId: appContext.currentUser.id,
+                )
+              : _db.fetchResponse(
+                  surveyId: widget.surveyId,
+                  userId: appContext.currentUser.id,
+                );
+      final survey =
+          await surveyFuture ?? SurveySessionCache.surveyById(widget.surveyId);
       if (survey == null) {
         throw StateError('missing');
       }
-      final response = widget.preview
-          ? null
-          : debugAnswerFetchResponse != null
-              ? await debugAnswerFetchResponse!(
-                  surveyId: survey.id,
-                  userId: appContext.currentUser.id,
-                )
-              : await _db.fetchResponse(
-                  surveyId: survey.id,
-                  userId: appContext.currentUser.id,
-                );
+      SurveySessionCache.putSurvey(survey);
+      final response = await responseFuture;
       final posts = survey.postIds.isEmpty
           ? const <EventHead>[]
           : await EventHeadDBManager()
               .fetchExistingHeadsFromList(survey.postIds.toList());
       final byId = {for (final head in posts) head.id: head};
       if (!mounted) return;
+      if (!widget.preview) {
+        SurveySessionCache.putProgress(
+          surveyId: survey.id,
+          userId: appContext.currentUser.id,
+          progress: response == null
+              ? null
+              : SurveyProgress(
+                  userId: appContext.currentUser.id,
+                  submittedAt: response.submittedAt,
+                  updatedAt: response.updatedAt,
+                ),
+        );
+      }
       final submitted = survey.submissionIsCurrent(response?.submittedAt);
       final hasSubmittedOnce = !widget.preview && response?.isSubmitted == true;
       final needsResubmit = !widget.preview &&
@@ -248,6 +270,19 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
       ),
     );
     if (!ok || !mounted) return;
+    final previous = SurveySessionCache.progressFor(
+      surveyId: survey.id,
+      userId: appContext.currentUser.id,
+    );
+    SurveySessionCache.putProgress(
+      surveyId: survey.id,
+      userId: appContext.currentUser.id,
+      progress: SurveyProgress(
+        userId: appContext.currentUser.id,
+        submittedAt: previous?.submittedAt,
+        updatedAt: DateTime.now(),
+      ),
+    );
     setState(() => _initialSignature = _signature());
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(l10n.surveysDraftSaved)),
@@ -305,6 +340,15 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
     if (!ok || !mounted) return;
     await _markSubmitted(survey, appContext);
     if (!mounted) return;
+    SurveySessionCache.putProgress(
+      surveyId: survey.id,
+      userId: appContext.currentUser.id,
+      progress: SurveyProgress(
+        userId: appContext.currentUser.id,
+        submittedAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      ),
+    );
     setState(() {
       _submitted = true;
       _hasSubmittedOnce = true;
@@ -376,12 +420,13 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
       appContext: appContext,
       ids: survey.recipientIds,
     );
-    final rows = <_PeerSubmissionRow>[];
-    for (final userId in survey.recipientIds) {
-      if (userId == appContext.currentUser.id) continue;
-      SurveyProgress? progress;
+    final otherIds = [
+      for (final userId in survey.recipientIds)
+        if (userId != appContext.currentUser.id) userId,
+    ];
+    final progress = await Future.wait(otherIds.map((userId) async {
       try {
-        progress = debugAnswerFetchProgress != null
+        final row = debugAnswerFetchProgress != null
             ? await debugAnswerFetchProgress!(
                 surveyId: survey.id,
                 userId: userId,
@@ -390,14 +435,26 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
                 surveyId: survey.id,
                 userId: userId,
               );
+        return (progress: row, failed: false);
       } catch (_) {
-        continue;
+        return (progress: null, failed: true);
+      }
+    }));
+    final rows = <_PeerSubmissionRow>[];
+    for (var i = 0; i < otherIds.length; i++) {
+      final userId = otherIds[i];
+      if (!progress[i].failed) {
+        SurveySessionCache.putProgress(
+          surveyId: survey.id,
+          userId: userId,
+          progress: progress[i].progress,
+        );
       }
       if (!SurveyAccess.canOpenPeerPersonAnswers(
         canReadPeerSubmissions: true,
         person: users[userId],
         survey: survey,
-        progress: progress,
+        progress: progress[i].progress,
       )) {
         continue;
       }
@@ -405,7 +462,7 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
         _PeerSubmissionRow(
           userId: userId,
           user: users[userId],
-          progress: progress,
+          progress: progress[i].progress,
         ),
       );
     }

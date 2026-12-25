@@ -13,6 +13,7 @@ import '../../utility/app_context.dart';
 import '../../utility/dialog_manager.dart';
 import '../../utility/survey_access.dart';
 import '../../utility/survey_recipients.dart';
+import '../../utility/survey_session_cache.dart';
 import '../../utility/survey_user_lookup.dart';
 import '../../widgets/catalog/colored_chip.dart';
 import '../../widgets/common/load_progress_body.dart';
@@ -67,12 +68,42 @@ class _ReviewCellGroupSurveyPageState extends State<ReviewCellGroupSurveyPage> {
   Object? _error;
   bool _sharing = false;
   bool _sharingMembers = false;
+  bool _started = false;
 
   @override
   void initState() {
     super.initState();
     _survey = widget.survey;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    _hydrateFromCache();
     _load();
+  }
+
+  void _hydrateFromCache() {
+    final appContext = Provider.of<AppContext>(context, listen: false);
+    SurveySessionCache.bindViewer(
+      authId: appContext.currentUser.authID,
+      userId: appContext.currentUser.id,
+    );
+    final cached = SurveySessionCache.surveyById(_survey.id) ?? _survey;
+    if (!SurveySessionCache.recipientsProgressReady(survey: cached)) return;
+    _survey = cached;
+    _rows = [
+      for (final userId in cached.recipientIds)
+        _ReviewRow(userId: userId)
+          ..user = appContext.userById(userId)
+          ..progress = SurveySessionCache.progressFor(
+            surveyId: cached.id,
+            userId: userId,
+          ),
+    ];
+    _loading = false;
   }
 
   bool _canRead(AppContext appContext) {
@@ -96,10 +127,13 @@ class _ReviewCellGroupSurveyPageState extends State<ReviewCellGroupSurveyPage> {
   }
 
   Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+    final keepContent = !_loading && _error == null;
+    if (!keepContent) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
     try {
       final fresh = debugReviewFetchSurveyById != null
           ? await debugReviewFetchSurveyById!(_survey.id)
@@ -107,31 +141,54 @@ class _ReviewCellGroupSurveyPageState extends State<ReviewCellGroupSurveyPage> {
       if (fresh != null) _survey = fresh;
       if (!mounted) return;
       final appContext = Provider.of<AppContext>(context, listen: false);
+      SurveySessionCache.bindViewer(
+        authId: appContext.currentUser.authID,
+        userId: appContext.currentUser.id,
+      );
+      SurveySessionCache.putSurvey(_survey);
       final users = await lookupSurveyUsers(
         appContext: appContext,
         ids: _survey.recipientIds,
       );
+      final recipientIds = _survey.recipientIds.toList();
+      final progress = await Future.wait(recipientIds.map((userId) {
+        if (debugReviewFetchProgress != null) {
+          return debugReviewFetchProgress!(
+            surveyId: _survey.id,
+            userId: userId,
+          );
+        }
+        return _db.fetchProgress(
+          surveyId: _survey.id,
+          userId: userId,
+        );
+      }));
       final rows = <_ReviewRow>[];
-      for (final userId in _survey.recipientIds) {
-        final row = _ReviewRow(userId: userId)..user = users[userId];
-        row.progress = debugReviewFetchProgress != null
-            ? await debugReviewFetchProgress!(
-                surveyId: _survey.id,
-                userId: userId,
-              )
-            : await _db.fetchProgress(
-                surveyId: _survey.id,
-                userId: userId,
-              );
-        rows.add(row);
+      for (var i = 0; i < recipientIds.length; i++) {
+        final userId = recipientIds[i];
+        rows.add(
+          _ReviewRow(userId: userId)
+            ..user = users[userId]
+            ..progress = progress[i],
+        );
+        SurveySessionCache.putProgress(
+          surveyId: _survey.id,
+          userId: userId,
+          progress: progress[i],
+        );
       }
       if (!mounted) return;
       setState(() {
         _rows = rows;
         _loading = false;
+        _error = null;
       });
     } catch (error, stack) {
       if (!mounted) return;
+      if (keepContent) {
+        setState(() => _loading = false);
+        return;
+      }
       setState(() {
         _error = LoadFailure.capture(error, stack);
         _loading = false;
@@ -191,7 +248,11 @@ class _ReviewCellGroupSurveyPageState extends State<ReviewCellGroupSurveyPage> {
     );
     if (!mounted) return;
     setState(() => _sharing = false);
-    if (ok) _load();
+    if (ok) {
+      _survey.setShareReplies(value);
+      SurveySessionCache.putSurvey(_survey);
+      _load();
+    }
   }
 
   Future<void> _setShareWithMembers(bool value) async {
@@ -209,7 +270,11 @@ class _ReviewCellGroupSurveyPageState extends State<ReviewCellGroupSurveyPage> {
     );
     if (!mounted) return;
     setState(() => _sharingMembers = false);
-    if (ok) _load();
+    if (ok) {
+      _survey.setShareWithMembers(value);
+      SurveySessionCache.putSurvey(_survey);
+      _load();
+    }
   }
 
   Future<void> _remind() async {

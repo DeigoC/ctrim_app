@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ctrim_app/models/cell_group.dart';
 import 'package:ctrim_app/models/survey_request.dart';
 import 'package:ctrim_app/models/user.dart';
@@ -5,6 +7,7 @@ import 'package:ctrim_app/pages/cell_groups/review_cell_group_survey_page.dart';
 import 'package:ctrim_app/pages/cell_groups/review_survey_person_page.dart';
 import 'package:ctrim_app/src/localization/app_localizations.dart';
 import 'package:ctrim_app/utility/app_context.dart';
+import 'package:ctrim_app/utility/survey_session_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -68,6 +71,7 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
+    SurveySessionCache.resetForTesting();
     debugReviewFetchSurveyById = (id) async => id == survey.id ? survey : null;
     debugReviewFetchProgress = ({
       required String surveyId,
@@ -119,6 +123,7 @@ void main() {
     debugPersonAnswersFetchSurveyById = null;
     debugPersonAnswersFetchProgress = null;
     debugPersonAnswersFetchResponse = null;
+    SurveySessionCache.resetForTesting();
   });
 
   Future<void> pumpReview(
@@ -352,5 +357,57 @@ void main() {
 
     expect(find.text('Which night?'), findsOneWidget);
     expect(find.text('Thursday'), findsOneWidget);
+  });
+
+  testWidgets('a cached review paints before the refresh finishes',
+      (tester) async {
+    SurveySessionCache.bindViewer(authId: 'auth-lead', userId: 'lead-1');
+    SurveySessionCache.putSurvey(survey);
+    for (final userId in survey.recipientIds) {
+      SurveySessionCache.putProgress(
+        surveyId: survey.id,
+        userId: userId,
+        progress: userId == started.id
+            ? SurveyProgress(
+                userId: userId,
+                submittedAt: DateTime(2026, 12, 20),
+                updatedAt: DateTime(2026, 12, 20),
+              )
+            : null,
+      );
+    }
+    final hold = Completer<SurveyRequest?>();
+    debugReviewFetchSurveyById = (_) => hold.future;
+
+    final appContext = AppContext(
+      prefInstance: prefs,
+      cacheDir: null,
+      appDir: null,
+      user: leader,
+      allUsers: [leader, started, waiting, placeholder, admin],
+      allCellGroups: [group],
+    );
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AppContext>.value(
+        value: appContext,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ReviewCellGroupSurveyPage(
+            group: group,
+            survey: survey,
+            canManage: true,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Mel Member'), findsOneWidget);
+    expect(find.text('Loading surveys…'), findsNothing);
+
+    hold.complete(survey);
+    await tester.pumpAndSettle();
+    expect(find.text('Mel Member'), findsOneWidget);
   });
 }

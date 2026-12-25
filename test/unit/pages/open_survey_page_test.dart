@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:ctrim_app/models/cell_group.dart';
 import 'package:ctrim_app/models/survey_request.dart';
 import 'package:ctrim_app/models/user.dart';
 import 'package:ctrim_app/pages/personal/open_survey_page.dart';
 import 'package:ctrim_app/src/localization/app_localizations.dart';
 import 'package:ctrim_app/utility/app_context.dart';
+import 'package:ctrim_app/utility/survey_session_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -32,6 +35,7 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
+    SurveySessionCache.resetForTesting();
     debugFetchSurveyById = (id) async => id == survey.id ? survey : null;
     debugFetchCellGroup = (id) async => id == group.id ? group : null;
     debugOpenSurveyAnswerPage = (opened) => Scaffold(
@@ -52,6 +56,7 @@ void main() {
     debugFetchCellGroup = null;
     debugOpenSurveyAnswerPage = null;
     debugOpenSurveyReviewPage = null;
+    SurveySessionCache.resetForTesting();
   });
 
   Future<void> pumpOpen(
@@ -179,4 +184,43 @@ void main() {
       expect(find.textContaining('review:'), findsNothing);
     },
   );
+
+  testWidgets('a cached survey opens before the refresh finishes',
+      (tester) async {
+    SurveySessionCache.bindViewer(authId: 'auth-member', userId: 'member-1');
+    SurveySessionCache.putSurvey(survey);
+    final hold = Completer<SurveyRequest?>();
+    debugFetchSurveyById = (_) => hold.future;
+
+    final appContext = AppContext(
+      prefInstance: prefs,
+      cacheDir: null,
+      appDir: null,
+      user: User(
+        id: 'member-1',
+        forname: 'Mel',
+        surname: 'Member',
+        authID: 'auth-member',
+      ),
+      allCellGroups: [group],
+    );
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AppContext>.value(
+        value: appContext,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: OpenSurveyPage(surveyId: survey.id),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('answer:survey-1'), findsOneWidget);
+    expect(find.text('Loading surveys…'), findsNothing);
+
+    hold.complete(survey);
+    await tester.pumpAndSettle();
+    expect(find.text('answer:survey-1'), findsOneWidget);
+  });
 }

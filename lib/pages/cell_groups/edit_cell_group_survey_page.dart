@@ -13,6 +13,7 @@ import '../../utility/cell_group_roster_cache.dart';
 import '../../utility/dialog_manager.dart';
 import '../../utility/placeholder_user_permissions.dart';
 import '../../utility/survey_recipients.dart';
+import '../../utility/survey_session_cache.dart';
 import '../../utility/survey_user_lookup.dart';
 import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/information/info_section_card.dart';
@@ -280,15 +281,21 @@ class _EditCellGroupSurveyPageState extends State<EditCellGroupSurveyPage> {
       stampUnlock = allowResubmit && widget.existing?.allowResubmit != true;
     }
     draft.setAllowResubmit(allowResubmit);
+    SurveySessionCache.bindViewer(
+      authId: appContext.currentUser.authID,
+      userId: appContext.currentUser.id,
+    );
     final ok = await DialogManager.runWithProgressDialog(
       context: context,
       title: l10n.surveysSaving,
       errorTitle: l10n.surveysSaveFailed,
       action: () async {
         if (_isNew) {
-          await _db.create(draft);
+          final stored = await _db.create(draft);
+          SurveySessionCache.putSurvey(stored);
         } else {
           await _db.update(draft, stampUnlock: stampUnlock);
+          SurveySessionCache.putSurvey(draft);
         }
       },
     );
@@ -314,6 +321,7 @@ class _EditCellGroupSurveyPageState extends State<EditCellGroupSurveyPage> {
       action: () => _db.deleteSurvey(existing),
     );
     if (!ok || !mounted) return;
+    SurveySessionCache.removeSurvey(existing.id);
     _leave(true);
   }
 
