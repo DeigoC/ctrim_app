@@ -291,4 +291,33 @@ void main() {
       expect(preview?.head.id, 'later');
     });
   });
+
+  group('NotificationSchedulePlanner.nextSchedulerTick', () {
+    test('rounds up to the next London quarter hour', () {
+      expect(
+        NotificationSchedulePlanner.nextSchedulerTick(
+          DateTime.utc(2026, 12, 25, 13, 7),
+        ),
+        DateTime.utc(2026, 12, 25, 13, 15),
+      );
+    });
+
+    test('a request on the tick waits for the following one', () {
+      expect(
+        NotificationSchedulePlanner.nextSchedulerTick(
+          DateTime.utc(2026, 12, 25, 13, 15),
+        ),
+        DateTime.utc(2026, 12, 25, 13, 30),
+      );
+    });
+
+    test('a request just after the tick still waits for the next quarter', () {
+      expect(
+        NotificationSchedulePlanner.nextSchedulerTick(
+          DateTime.utc(2026, 12, 25, 13, 15, 1),
+        ),
+        DateTime.utc(2026, 12, 25, 13, 30),
+      );
+    });
+  });
 }

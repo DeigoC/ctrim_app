@@ -50,7 +50,7 @@ A reminder can go out:
 - the morning of the event, at a time you choose
 - a set number of hours before the start
 
-The list shows the next matching post, when it will send, and whether the last send worked. **Send test to me** delivers that next post’s reminder to this device only. It does not notify the location, and it does not count as the real send. A reminder can be turned off or deleted. If the morning time is later than that post’s start, that post is skipped.
+The list shows the next matching post, when it will send, and whether the last send worked. **Send test to me** delivers that next post’s reminder to this device only. It does not notify the location, and it does not count as the real send. **Send a live check to me** waits for the next automatic send time, then delivers that same reminder only to the admin who asked. The page shows when that send will run, then whether it was sent or failed. A live check does not notify the location, and it does not count as the real send. A reminder can be turned off or deleted. If the morning time is later than that post’s start, that post is skipped.
 
 ## Web first
 

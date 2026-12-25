@@ -3431,6 +3431,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationSchedulesLoading => 'Loading reminders';
 
   @override
+  String get notificationSchedulesLiveCheck => 'Send a live check to me';
+
+  @override
+  String get notificationSchedulesLiveCheckTitle => 'Live check';
+
+  @override
+  String notificationSchedulesLiveCheckNextTick(String when) {
+    return 'The next automatic send is $when.';
+  }
+
+  @override
+  String notificationSchedulesLiveCheckBody(String title) {
+    return 'This waits for that automatic send, then delivers “$title” only to this account. Nobody else is notified, and the reminder still counts as unsent.';
+  }
+
+  @override
+  String get notificationSchedulesLiveCheckNeedPost =>
+      'Add a reminder with an upcoming post before sending a live check.';
+
+  @override
+  String notificationSchedulesLiveCheckPending(String when) {
+    return 'Waiting for the automatic send at $when. Stay on this page or come back after that time.';
+  }
+
+  @override
+  String notificationSchedulesLiveCheckSent(String when) {
+    return 'Live check sent $when. Look for the notification on this device.';
+  }
+
+  @override
+  String notificationSchedulesLiveCheckFailed(String error) {
+    return 'Live check failed: $error';
+  }
+
+  @override
+  String get notificationSchedulesLiveCheckQueueFailed =>
+      'Could not queue that live check. Try again.';
+
+  @override
+  String get notificationSchedulesLiveCheckCancel => 'Cancel live check';
+
+  @override
+  String notificationSchedulesLiveCheckUses(String tag, String location) {
+    return 'Uses the next post for $tag in $location.';
+  }
+
+  @override
   String get galleryClose => 'Close';
 
   @override

@@ -260,17 +260,59 @@ class _MulticastResponse:
         self.responses = responses or []
 
 
-class _Db:
-    def __init__(self, schedules, events, web_topics=None):
-        self.schedules = _Collection(schedules)
-        self.events = _Collection(events)
-        topics = web_topics if web_topics is not None else {}
-        self.notification_tokens = _Collection(
+class _EveryoneDoc:
+    def __init__(self, tokens):
+        self._tokens = tokens
+
+    def collection(self, name):
+        if name != 'supplemental':
+            raise KeyError(name)
+        return _Collection(
             [],
             docs_by_id={
-                'web_topics': _Doc('web_topics', topics, exists=True),
+                'device_tokens': _Doc(
+                    'device_tokens',
+                    {'device_tokens': {token: 'ios' for token in self._tokens}},
+                    exists=True,
+                ),
             },
         )
+
+
+class _EveryoneCollection:
+    def __init__(self, tokens_by_auth):
+        self._tokens_by_auth = tokens_by_auth
+
+    def document(self, auth_id):
+        return _EveryoneDoc(self._tokens_by_auth.get(auth_id) or [])
+
+
+class _Db:
+    def __init__(
+        self,
+        schedules,
+        events,
+        web_topics=None,
+        checks=None,
+        device_tokens=None,
+        web_tokens=None,
+    ):
+        self.schedules = _Collection(schedules)
+        event_docs = {doc.id: doc for doc in events}
+        self.events = _Collection(events, docs_by_id=event_docs)
+        topics = web_topics if web_topics is not None else {}
+        token_docs = {
+            'web_topics': _Doc('web_topics', topics, exists=True),
+        }
+        if web_tokens is not None:
+            token_docs['web_tokens'] = _Doc('web_tokens', web_tokens, exists=True)
+        self.notification_tokens = _Collection([], docs_by_id=token_docs)
+        check_docs = checks or []
+        self.checks = _Collection(
+            check_docs,
+            docs_by_id={doc.id: doc for doc in check_docs},
+        )
+        self.everyone = _EveryoneCollection(device_tokens or {})
 
     def collection(self, name):
         if name == 'notification_schedules':
@@ -279,6 +321,10 @@ class _Db:
             return self.events
         if name == 'notification_tokens':
             return self.notification_tokens
+        if name == 'notification_schedule_checks':
+            return self.checks
+        if name == 'everyone':
+            return self.everyone
         raise KeyError(name)
 
 

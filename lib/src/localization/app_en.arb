@@ -4426,6 +4426,83 @@
   "@notificationSchedulesLoading": {
     "description": "Progress message while scheduled notifications load"
   },
+  "notificationSchedulesLiveCheck": "Send a live check to me",
+  "@notificationSchedulesLiveCheck": {
+    "description": "Queues a timed reminder send to this area admin on the next automatic tick"
+  },
+  "notificationSchedulesLiveCheckTitle": "Live check",
+  "@notificationSchedulesLiveCheckTitle": {
+    "description": "Heading for the timed self-check card on Scheduled Notifications"
+  },
+  "notificationSchedulesLiveCheckNextTick": "The next automatic send is {when}.",
+  "@notificationSchedulesLiveCheckNextTick": {
+    "description": "Shows when the next 15-minute reminder job will run",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationSchedulesLiveCheckBody": "This waits for that automatic send, then delivers “{title}” only to this account. Nobody else is notified, and the reminder still counts as unsent.",
+  "@notificationSchedulesLiveCheckBody": {
+    "description": "Explains the timed self-check before the area admin queues it",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationSchedulesLiveCheckNeedPost": "Add a reminder with an upcoming post before sending a live check.",
+  "@notificationSchedulesLiveCheckNeedPost": {
+    "description": "Shown when no reminder has a next matching post to copy"
+  },
+  "notificationSchedulesLiveCheckPending": "Waiting for the automatic send at {when}. Stay on this page or come back after that time.",
+  "@notificationSchedulesLiveCheckPending": {
+    "description": "Shown while a live check is waiting for the next scheduler tick",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationSchedulesLiveCheckSent": "Live check sent {when}. Look for the notification on this device.",
+  "@notificationSchedulesLiveCheckSent": {
+    "description": "Shown after the scheduled job delivered the live check",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationSchedulesLiveCheckFailed": "Live check failed: {error}",
+  "@notificationSchedulesLiveCheckFailed": {
+    "description": "Shown when the scheduled job could not deliver the live check",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationSchedulesLiveCheckQueueFailed": "Could not queue that live check. Try again.",
+  "@notificationSchedulesLiveCheckQueueFailed": {
+    "description": "Shown when saving a pending live check fails"
+  },
+  "notificationSchedulesLiveCheckCancel": "Cancel live check",
+  "@notificationSchedulesLiveCheckCancel": {
+    "description": "Deletes a pending live check before the automatic send"
+  },
+  "notificationSchedulesLiveCheckUses": "Uses the next post for {tag} in {location}.",
+  "@notificationSchedulesLiveCheckUses": {
+    "description": "Names which reminder the live check will copy",
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "location": {
+        "type": "String"
+      }
+    }
+  },
   "galleryClose": "Close",
   "@galleryClose": {
     "description": "Closes the full-screen photo and video viewer"

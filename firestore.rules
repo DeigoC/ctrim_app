@@ -183,6 +183,19 @@ service cloud.firestore {
       allow read, create, update, delete: if isAreaAdmin() || isAdmin();
     }
 
+    // Timed self-check for the scheduled job. The hub creates a pending row.
+    // The function stamps Status / LastError / SentAt via the Admin SDK.
+    match /notification_schedule_checks/{checkId} {
+      allow read, delete: if isAreaAdmin() || isAdmin();
+      allow create: if (isAreaAdmin() || isAdmin()) &&
+        request.resource.data.AuthId == request.auth.uid &&
+        request.resource.data.Status == 'pending' &&
+        request.resource.data.keys().hasOnly([
+          'AuthId', 'ScheduleId', 'PostId', 'Title', 'Body', 'SendAt', 'Status'
+        ]);
+      allow update: if false;
+    }
+
     // Season programme registry. Posts stay in `events`. The scheduled
     // function writes LastFillAt / LastError via the Admin SDK. Client
     // updates must leave those stamps untouched.

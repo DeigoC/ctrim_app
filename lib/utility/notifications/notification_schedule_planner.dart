@@ -49,6 +49,33 @@ class NotificationSchedulePlanner {
 
   static String formatWhen(DateTime instant) => LondonTime.format(instant);
 
+  /// Next `*/15` Europe/London Scheduler tick strictly after [now].
+  ///
+  /// A request that lands on a tick waits for the following one, so the
+  /// current run cannot miss the check.
+  static DateTime nextSchedulerTick(DateTime now) {
+    final utc = now.toUtc();
+    final wall = LondonTime.wall(utc);
+    final remainder = wall.minute % 15;
+    final addMinutes = remainder == 0 ? 15 : 15 - remainder;
+    final targetMinuteTotal = wall.hour * 60 + wall.minute + addMinutes;
+    final dayAdd = targetMinuteTotal ~/ (24 * 60);
+    final minuteOfDay = targetMinuteTotal % (24 * 60);
+    final hour = minuteOfDay ~/ 60;
+    final minute = minuteOfDay % 60;
+    final day = DateTime.utc(wall.year, wall.month, wall.day)
+        .add(Duration(days: dayAdd));
+    final tick = LondonTime.wallToUtc(
+      year: day.year,
+      month: day.month,
+      day: day.day,
+      hour: hour,
+      minute: minute,
+    );
+    if (tick != null) return tick;
+    return utc.add(Duration(minutes: addMinutes));
+  }
+
   /// Trigger instant, or null when this timing cannot fire for [eventDate].
   ///
   /// Morning-of is null when the chosen clock is at or after the event start.

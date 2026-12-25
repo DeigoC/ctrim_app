@@ -10,6 +10,7 @@ from fcm_payload import (
     web_click_link,
 )
 from notification_schedule import run_scheduled_notifications
+from scheduler_time import tolerate_fractional_schedule_time
 from season_programme_fill import (
     fill_season_programme_now_from_admin,
     run_season_programme_fill,
@@ -182,6 +183,13 @@ def dispatch_scheduled_notifications(event: scheduler_fn.ScheduledEvent) -> None
     run_scheduled_notifications(firestore.client(), now=event.schedule_time)
 
 
+# SDK 0.1.2 parses ScheduleTime before the handler. Rewrite a fractional
+# header so Cloud Scheduler ticks can enter both cron entry points.
+dispatch_scheduled_notifications = tolerate_fractional_schedule_time(
+    dispatch_scheduled_notifications,
+)
+
+
 @scheduler_fn.on_schedule(
     schedule='15 6 * * *',
     timezone=scheduler_fn.Timezone('Europe/London'),
@@ -190,6 +198,9 @@ def dispatch_scheduled_notifications(event: scheduler_fn.ScheduledEvent) -> None
 def fill_season_programmes(event: scheduler_fn.ScheduledEvent) -> None:
     """Create dated posts for seasons that have not ended. No push."""
     run_season_programme_fill(firestore.client(), now=event.schedule_time)
+
+
+fill_season_programmes = tolerate_fractional_schedule_time(fill_season_programmes)
 
 
 @https_fn.on_call(

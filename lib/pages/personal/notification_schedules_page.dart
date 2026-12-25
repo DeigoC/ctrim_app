@@ -1,13 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../firebase/auth_manager.dart';
 import '../../firebase/db_managers/event_db_manager.dart';
+import '../../firebase/db_managers/notification_schedule_check_db_manager.dart';
 import '../../firebase/db_managers/notification_schedule_db_manager.dart';
 import '../../firebase/functions_manager.dart';
 import '../../models/event/event_head.dart';
 import '../../models/notification_schedule.dart';
+import '../../models/notification_schedule_check.dart';
 import '../../models/post_tag.dart';
 import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
@@ -31,15 +35,26 @@ class NotificationSchedulesPage extends StatefulWidget {
 
 class _NotificationSchedulesPageState extends State<NotificationSchedulesPage> {
   final NotificationScheduleDBManager _db = NotificationScheduleDBManager();
+  final NotificationScheduleCheckDBManager _checksDb =
+      NotificationScheduleCheckDBManager();
   final EventHeadDBManager _headsDb = EventHeadDBManager();
 
   bool _loading = true;
   bool _started = false;
+  bool _queueingCheck = false;
   String? _testingScheduleId;
   Object? _error;
   List<NotificationSchedule> _schedules = const [];
   List<EventHead> _heads = const [];
+  NotificationScheduleCheck? _check;
   DateTime _loadedAt = DateTime.now();
+  Timer? _checkPoll;
+
+  @override
+  void dispose() {
+    _checkPoll?.cancel();
+    super.dispose();
+  }
 
   @override
   void didChangeDependencies() {
@@ -66,20 +81,26 @@ class _NotificationSchedulesPageState extends State<NotificationSchedulesPage> {
     });
     try {
       final now = DateTime.now();
+      final authId = AuthManager().currentAuthUID;
       final results = await Future.wait([
         _db.fetchAll(),
         _headsDb.fetchHeadsWithEventDateInRange(
           startInclusive: now.subtract(NotificationSchedulePlanner.lookback),
           endExclusive: now.add(NotificationSchedulePlanner.previewLookahead),
         ),
+        if (authId.isNotEmpty) _checksDb.fetchLatestForAuth(authId),
       ]);
       if (!mounted) return;
       setState(() {
         _schedules = results[0] as List<NotificationSchedule>;
         _heads = results[1] as List<EventHead>;
+        _check = results.length > 2
+            ? results[2] as NotificationScheduleCheck?
+            : null;
         _loadedAt = now;
         _loading = false;
       });
+      _syncCheckPoll();
     } catch (e, st) {
       debugPrint('Failed to load notification schedules: $e\n$st');
       if (!mounted) return;
@@ -295,18 +316,59 @@ class _NotificationSchedulesPageState extends State<NotificationSchedulesPage> {
         errorTitle: l10n.notificationSchedulesLoadFailed,
       );
     }
+    final source = _liveCheckSource();
     if (_schedules.isEmpty) {
-      return _EmptySchedules(onAdd: () => _openEditor());
+      return Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: _LiveCheckCard(
+              check: _check,
+              nextTick: NotificationSchedulePlanner.nextSchedulerTick(
+                DateTime.now(),
+              ),
+              sourceLabel: null,
+              queueing: _queueingCheck,
+              onQueue: null,
+              onCancel: _check?.isPending == true ? _cancelLiveCheck : null,
+            ),
+          ),
+          Expanded(child: _EmptySchedules(onAdd: () => _openEditor())),
+        ],
+      );
     }
 
     final appContext = Provider.of<AppContext>(context, listen: false);
     return ListView.separated(
       key: ValueKey(catalogTick),
       padding: const EdgeInsets.fromLTRB(0, 16, 0, 88),
-      itemCount: _schedules.length,
+      itemCount: _schedules.length + 1,
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
-        final schedule = _schedules[index];
+        if (index == 0) {
+          final tagName = source == null
+              ? null
+              : (appContext.postTagById(source.schedule.postTagId)?.name ??
+                  l10n.notificationSchedulesUnknownTag);
+          return _LiveCheckCard(
+            check: _check,
+            nextTick: NotificationSchedulePlanner.nextSchedulerTick(
+              DateTime.now(),
+            ),
+            sourceLabel: source == null || tagName == null
+                ? null
+                : l10n.notificationSchedulesLiveCheckUses(
+                    tagName,
+                    source.schedule.location,
+                  ),
+            queueing: _queueingCheck,
+            onQueue: source == null || _check?.isPending == true
+                ? null
+                : () => _queueLiveCheck(source.schedule, source.preview),
+            onCancel: _check?.isPending == true ? _cancelLiveCheck : null,
+          );
+        }
+        final schedule = _schedules[index - 1];
         final tag = appContext.postTagById(schedule.postTagId);
         final preview = NotificationSchedulePlanner.preview(
           schedule: schedule,
@@ -324,6 +386,238 @@ class _NotificationSchedulesPageState extends State<NotificationSchedulesPage> {
           onDelete: () => _delete(schedule),
         );
       },
+    );
+  }
+
+  ({NotificationSchedule schedule, SchedulePreview preview})?
+      _liveCheckSource() {
+    for (final schedule in _schedules) {
+      final preview = NotificationSchedulePlanner.preview(
+        schedule: schedule,
+        heads: _heads,
+        now: _loadedAt,
+      );
+      if (preview != null && preview.head.title.trim().isNotEmpty) {
+        return (schedule: schedule, preview: preview);
+      }
+    }
+    return null;
+  }
+
+  void _syncCheckPoll() {
+    _checkPoll?.cancel();
+    if (_check?.isPending != true) return;
+    _checkPoll = Timer.periodic(const Duration(seconds: 20), (_) {
+      _refreshCheck();
+    });
+  }
+
+  Future<void> _refreshCheck() async {
+    final authId = AuthManager().currentAuthUID;
+    if (authId.isEmpty) return;
+    try {
+      final latest = await _checksDb.fetchLatestForAuth(authId);
+      if (!mounted) return;
+      setState(() => _check = latest);
+      if (latest?.isPending != true) {
+        _checkPoll?.cancel();
+        _checkPoll = null;
+      }
+    } catch (e, st) {
+      debugPrint('Failed to refresh live check: $e\n$st');
+    }
+  }
+
+  Future<void> _queueLiveCheck(
+    NotificationSchedule schedule,
+    SchedulePreview preview,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final title = preview.head.title.trim();
+    if (title.isEmpty) {
+      DialogManager.showSnackBar(
+        context: context,
+        message: l10n.notificationSchedulesLiveCheckNeedPost,
+        isError: true,
+      );
+      return;
+    }
+    final nextTick = NotificationSchedulePlanner.nextSchedulerTick(
+      DateTime.now(),
+    );
+    final confirmed = await DialogManager.showConfirmationDialog(
+      context: context,
+      title: l10n.notificationSchedulesLiveCheck,
+      content: l10n.notificationSchedulesLiveCheckBody(title),
+      confirmText: l10n.notificationSchedulesLiveCheck,
+      cancelText: l10n.cancel,
+    );
+    if (!confirmed || !mounted) return;
+
+    final authId = AuthManager().currentAuthUID;
+    if (authId.isEmpty) return;
+
+    setState(() => _queueingCheck = true);
+    try {
+      final created = await _checksDb.create(
+        NotificationScheduleCheck(
+          id: 'new',
+          authId: authId,
+          scheduleId: schedule.id,
+          postId: preview.head.id,
+          title: title,
+          body: NotificationSchedulePlanner.reminderBody(preview.head),
+          sendAt: nextTick,
+        ),
+      );
+      if (!mounted) return;
+      setState(() => _check = created);
+      _syncCheckPoll();
+    } catch (e, st) {
+      debugPrint('Failed to queue live check: $e\n$st');
+      if (!mounted) return;
+      DialogManager.showSnackBar(
+        context: context,
+        message: l10n.notificationSchedulesLiveCheckQueueFailed,
+        isError: true,
+      );
+    } finally {
+      if (mounted) setState(() => _queueingCheck = false);
+    }
+  }
+
+  Future<void> _cancelLiveCheck() async {
+    final check = _check;
+    if (check == null || !check.isPending) return;
+    try {
+      await _checksDb.delete(check.id);
+      if (!mounted) return;
+      setState(() => _check = null);
+      _syncCheckPoll();
+    } catch (e, st) {
+      debugPrint('Failed to cancel live check: $e\n$st');
+      if (!mounted) return;
+      DialogManager.showSnackBar(
+        context: context,
+        message: AppLocalizations.of(context)!
+            .notificationSchedulesLiveCheckQueueFailed,
+        isError: true,
+      );
+    }
+  }
+}
+
+class _LiveCheckCard extends StatelessWidget {
+  const _LiveCheckCard({
+    required this.check,
+    required this.nextTick,
+    required this.sourceLabel,
+    required this.queueing,
+    required this.onQueue,
+    required this.onCancel,
+  });
+
+  final NotificationScheduleCheck? check;
+  final DateTime nextTick;
+  final String? sourceLabel;
+  final bool queueing;
+  final VoidCallback? onQueue;
+  final VoidCallback? onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final muted = theme.textTheme.bodyMedium?.copyWith(
+      color: colorScheme.onSurfaceVariant,
+    );
+    final pending = check?.isPending == true;
+
+    return Card(
+      elevation: 0,
+      color: colorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colorScheme.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.notificationSchedulesLiveCheckTitle,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.notificationSchedulesLiveCheckNextTick(
+                NotificationSchedulePlanner.formatWhen(nextTick),
+              ),
+              style: muted,
+            ),
+            if (sourceLabel != null) ...[
+              const SizedBox(height: 4),
+              Text(sourceLabel!, style: muted),
+            ],
+            if (pending) ...[
+              const SizedBox(height: 8),
+              Text(
+                l10n.notificationSchedulesLiveCheckPending(
+                  NotificationSchedulePlanner.formatWhen(check!.sendAt),
+                ),
+              ),
+            ] else if (check?.isSent == true) ...[
+              const SizedBox(height: 8),
+              Text(
+                l10n.notificationSchedulesLiveCheckSent(
+                  NotificationSchedulePlanner.formatWhen(
+                    check!.sentAt ?? check!.sendAt,
+                  ),
+                ),
+              ),
+            ] else if (check?.isFailed == true) ...[
+              const SizedBox(height: 8),
+              Text(
+                l10n.notificationSchedulesLiveCheckFailed(
+                  check!.lastError ?? '',
+                ),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.error,
+                ),
+              ),
+            ] else if (onQueue == null) ...[
+              const SizedBox(height: 8),
+              Text(l10n.notificationSchedulesLiveCheckNeedPost, style: muted),
+            ],
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              children: [
+                FilledButton.tonalIcon(
+                  onPressed: queueing ? null : onQueue,
+                  icon: queueing
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.schedule_send_outlined),
+                  label: Text(l10n.notificationSchedulesLiveCheck),
+                ),
+                if (onCancel != null)
+                  TextButton(
+                    onPressed: onCancel,
+                    child: Text(l10n.notificationSchedulesLiveCheckCancel),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -22,6 +22,7 @@ from fcm_payload import (
     location_umbrella,
     looks_like_image_error,
 )
+from survey_notify import tokens_for_auth_ids
 from token_pruning import is_invalid_token_error, prune_invalid_tokens
 from topic_message import build_multicast_message, build_topic_message
 
@@ -471,7 +472,8 @@ def run_scheduled_notifications(
         .stream()
     ]
 
-    for planned in plan_dispatch(schedules, events, now_utc):
+    planned_rows = plan_dispatch(schedules, events, now_utc)
+    for planned in planned_rows:
         ref = db.collection('notification_schedules').document(planned['schedule_id'])
         try:
             deliver_scheduled_notification(
@@ -492,3 +494,149 @@ def run_scheduled_notifications(
             'LastSentAt': now_utc,
             'LastError': '',
         })
+
+    due_count = len(planned_rows)
+    checks_count = run_schedule_checks(
+        db,
+        now=now_utc,
+        send_multicast=send_multicast,
+    )
+    print(
+        'dispatch_scheduled_notifications '
+        f'schedules={len(schedules)} events={len(events)} '
+        f'due={due_count} checks={checks_count}'
+    )
+
+
+def _as_utc_value(value) -> datetime | None:
+    if isinstance(value, datetime):
+        return as_utc(value)
+    if hasattr(value, 'timestamp'):
+        return datetime.fromtimestamp(value.timestamp(), tz=timezone.utc)
+    return None
+
+
+def _check_image_url(db, post_id: str) -> str:
+    post_id = str(post_id or '').strip()
+    if not post_id:
+        return ''
+    try:
+        snap = db.collection('events').document(post_id).get()
+    except Exception as exc:  # noqa: BLE001 — send without a cover
+        print(f'schedule check image read failed post={post_id}: {exc}')
+        return ''
+    if not getattr(snap, 'exists', False):
+        return ''
+    return cover_image_url(snap.to_dict() or {})
+
+
+def send_schedule_check(
+    check: dict,
+    db,
+    *,
+    send_multicast: Callable[[messaging.MulticastMessage], Any] | None = None,
+) -> None:
+    """Multicast the stored reminder copy to this admin's own tokens only."""
+    if send_multicast is None:
+        send_multicast = messaging.send_each_for_multicast
+
+    auth_id = str(check.get('auth_id') or '').strip()
+    tokens = tokens_for_auth_ids(db, [auth_id]).get(auth_id) or []
+    if not tokens:
+        raise RuntimeError('No device tokens for this account')
+
+    title = str(check.get('title') or '').strip()
+    body = str(check.get('body') or '').strip()
+    post_id = str(check.get('post_id') or '').strip()
+    if not title or not post_id:
+        raise RuntimeError('Check is missing a post title')
+
+    data = {'PostID': post_id}
+    image = fcm_image_url(_check_image_url(db, post_id))
+    success = 0
+    failure = 0
+
+    def multicast(batch: list[str], include_images: bool):
+        img = image if include_images else ''
+        return send_multicast(
+            build_multicast_message(
+                tokens=batch,
+                title=title,
+                body=body,
+                data=data,
+                ios_image=img,
+                android_image=img,
+            )
+        )
+
+    for start in range(0, len(tokens), _FCM_MULTICAST_BATCH_SIZE):
+        batch = tokens[start:start + _FCM_MULTICAST_BATCH_SIZE]
+        try:
+            response = multicast(batch, True)
+        except Exception as exc:  # noqa: BLE001 — retry once without a bad image
+            if image and looks_like_image_error(exc):
+                response = multicast(batch, False)
+            else:
+                raise
+        success += int(getattr(response, 'success_count', 0) or 0)
+        failure += int(getattr(response, 'failure_count', 0) or 0)
+
+    if success <= 0:
+        raise RuntimeError(
+            f'Check send reached nobody (failed={failure})'
+        )
+
+
+def run_schedule_checks(
+    db,
+    *,
+    now: datetime,
+    send_multicast=None,
+) -> int:
+    """Send due pending checks to the requesting admin. Returns how many ran."""
+    now_utc = as_utc(now) or datetime.now(timezone.utc)
+    assert now_utc is not None
+    processed = 0
+    try:
+        docs = list(
+            db.collection('notification_schedule_checks')
+            .where('Status', '==', 'pending')
+            .stream()
+        )
+    except Exception as exc:  # noqa: BLE001 — reminder send already finished
+        print(f'schedule checks read failed: {exc}')
+        return 0
+
+    for doc in docs:
+        data = doc.to_dict() or {}
+        status = str(data.get('Status') or '').strip()
+        if status and status != 'pending':
+            continue
+        send_at = _as_utc_value(data.get('SendAt'))
+        if send_at is not None and send_at > now_utc:
+            continue
+        processed += 1
+        ref = db.collection('notification_schedule_checks').document(doc.id)
+        check = {
+            'auth_id': str(data.get('AuthId') or '').strip(),
+            'post_id': str(data.get('PostId') or '').strip(),
+            'title': str(data.get('Title') or '').strip(),
+            'body': str(data.get('Body') or '').strip(),
+        }
+        try:
+            send_schedule_check(check, db, send_multicast=send_multicast)
+        except Exception as exc:  # noqa: BLE001 — stamp the row even on failure
+            print(f'schedule check failed id={doc.id}: {exc}')
+            ref.update({
+                'Status': 'failed',
+                'LastError': str(exc)[:500],
+                'SentAt': now_utc,
+            })
+            continue
+        ref.update({
+            'Status': 'sent',
+            'LastError': '',
+            'SentAt': now_utc,
+        })
+    return processed
+

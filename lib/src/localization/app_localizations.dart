@@ -6013,6 +6013,72 @@ abstract class AppLocalizations {
   /// **'Loading reminders'**
   String get notificationSchedulesLoading;
 
+  /// Queues a timed reminder send to this area admin on the next automatic tick
+  ///
+  /// In en, this message translates to:
+  /// **'Send a live check to me'**
+  String get notificationSchedulesLiveCheck;
+
+  /// Heading for the timed self-check card on Scheduled Notifications
+  ///
+  /// In en, this message translates to:
+  /// **'Live check'**
+  String get notificationSchedulesLiveCheckTitle;
+
+  /// Shows when the next 15-minute reminder job will run
+  ///
+  /// In en, this message translates to:
+  /// **'The next automatic send is {when}.'**
+  String notificationSchedulesLiveCheckNextTick(String when);
+
+  /// Explains the timed self-check before the area admin queues it
+  ///
+  /// In en, this message translates to:
+  /// **'This waits for that automatic send, then delivers “{title}” only to this account. Nobody else is notified, and the reminder still counts as unsent.'**
+  String notificationSchedulesLiveCheckBody(String title);
+
+  /// Shown when no reminder has a next matching post to copy
+  ///
+  /// In en, this message translates to:
+  /// **'Add a reminder with an upcoming post before sending a live check.'**
+  String get notificationSchedulesLiveCheckNeedPost;
+
+  /// Shown while a live check is waiting for the next scheduler tick
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the automatic send at {when}. Stay on this page or come back after that time.'**
+  String notificationSchedulesLiveCheckPending(String when);
+
+  /// Shown after the scheduled job delivered the live check
+  ///
+  /// In en, this message translates to:
+  /// **'Live check sent {when}. Look for the notification on this device.'**
+  String notificationSchedulesLiveCheckSent(String when);
+
+  /// Shown when the scheduled job could not deliver the live check
+  ///
+  /// In en, this message translates to:
+  /// **'Live check failed: {error}'**
+  String notificationSchedulesLiveCheckFailed(String error);
+
+  /// Shown when saving a pending live check fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not queue that live check. Try again.'**
+  String get notificationSchedulesLiveCheckQueueFailed;
+
+  /// Deletes a pending live check before the automatic send
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel live check'**
+  String get notificationSchedulesLiveCheckCancel;
+
+  /// Names which reminder the live check will copy
+  ///
+  /// In en, this message translates to:
+  /// **'Uses the next post for {tag} in {location}.'**
+  String notificationSchedulesLiveCheckUses(String tag, String location);
+
   /// Closes the full-screen photo and video viewer
   ///
   /// In en, this message translates to:
