@@ -31,7 +31,8 @@ class AppSharedPreferences {
       _hasDeclinedNotificationPrePrompt = 'hasDeclinedNotificationPrePrompt',
       _bulletinSort = 'bulletinSort',
       _bulletinTimeFilter = 'bulletinTimeFilter',
-      _bulletinBookmarksOnly = 'bulletinBookmarksOnly';
+      _bulletinBookmarksOnly = 'bulletinBookmarksOnly',
+      _devotionalTranslation = 'devotionalTranslation';
 
   AppSharedPreferences({required SharedPreferences preferences}) {
     _pref = preferences;
@@ -204,6 +205,11 @@ class AppSharedPreferences {
       _pref.getBool(_hasDeclinedNotificationPrePrompt) ?? false;
   void setHasDeclinedNotificationPrePrompt([bool declined = true]) =>
       _pref.setBool(_hasDeclinedNotificationPrePrompt, declined);
+
+  String get devotionalTranslation =>
+      _pref.getString(_devotionalTranslation) ?? 'nivuk';
+  void setDevotionalTranslation(final String id) =>
+      _pref.setString(_devotionalTranslation, id);
 
   // Note: Post data, post tracking, and user data caching is now handled by
   // LocalDataManager which uses Hive and works across all platforms (web, mobile, desktop)

@@ -118,7 +118,7 @@ Changing the **date** still moves the schedule onto that day at the same times o
 
 ## What organisers can do
 
-People with **Leader** access can create posts (usually by picking a **template** first). Leaders can also register / add people they need for their work — see [People & roles](people-and-roles.md). A leader can copy a template’s **create link** from the template picker or from **Post Templates**, then paste it to start that same new post later. After the post is saved, the new post opens. Guests who open a create link are asked to sign in; signed-in people who are not leaders cannot use it.
+People with **Leader** access can create posts (usually by picking a **template** first). The draft keeps four tabs — **Header**, **Info**, **Schedule**, and **Media**. Header holds the title and details, plus a when / where row so you can change the date and location without leaving that tab. Cover **Edit** opens a short sheet for the write-up, photos, and schedule. Leaders can also register / add people they need for their work — see [People & roles](people-and-roles.md). A leader can copy a template’s **create link** from the template picker or from **Post Templates**, then paste it to start that same new post later. After the post is saved, the new post opens. Guests who open a create link are asked to sign in; signed-in people who are not leaders cannot use it.
 
 The **author** of a post, plus anyone listed as a **contributor** on that post, can edit it — for example:
 
@@ -166,7 +166,7 @@ They can also **Apply expected attendance** from **People & team** in the edit m
 Posts can form a family:
 
 - **Related** tab — parent, sibling, and child posts for a series or meeting group  
-- **Period parent** — mark a post as a container for a term or season, then attach individual meeting posts underneath. You can switch this on while creating the post (the **Related posts** card on the Header tab) or later from **Title & details**  
+- **Period parent** — mark a post as a container for a term or season, then attach individual meeting posts underneath. You can switch this on while creating the post (**More options** on the Header tab) or later from **Title & details**  
 
 Leaders open **Related posts** in the edit menu to create a child under this post, a sibling under the same parent, or several posts at once.
 

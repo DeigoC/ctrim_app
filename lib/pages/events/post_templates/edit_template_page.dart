@@ -482,6 +482,7 @@ class _EditTemplatePageState extends State<EditTemplatePage>
           eventContext: widget.eventContext,
           showNotificationControls: false,
           allowSelfAsContributor: true,
+          scrollable: false,
           expectedPresetBar: _buildExpectedAttendancePresetBar(),
           onExpectedAttendeesChanged: () {
             _flushSelectedExpectedPreset();
@@ -521,8 +522,8 @@ class _EditTemplatePageState extends State<EditTemplatePage>
           style:
               theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
         ),
-        subtitle: Text(
-            expectedAttendancePresetSubtitle(_currentExpectedPreset)),
+        subtitle:
+            Text(expectedAttendancePresetSubtitle(_currentExpectedPreset)),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

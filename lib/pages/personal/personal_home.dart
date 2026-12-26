@@ -24,6 +24,7 @@ import '../../widgets/personal/personal_people_section.dart';
 import '../../widgets/personal/personal_profile_card.dart';
 import '../../widgets/personal/personal_schedule_panels.dart';
 import '../../widgets/personal/personal_settings_entry.dart';
+import '../../widgets/personal/personal_devotionals_section.dart';
 import '../../widgets/personal/personal_surveys_section.dart';
 import '../events/edit_shared_media_folders_page.dart';
 import '../events/post_templates/view_templates_page.dart';
@@ -192,6 +193,15 @@ class _PersonalHomeState extends State<PersonalHome> {
           return null;
         }
         return const PersonalSurveysSection();
+      case PersonalHubSection.devotionals:
+        if (!PersonalHubLayout.showDevotionals(
+          guest: appContext.isCurrentUserGuest,
+          profileActive: appContext.currentUser.isProfileActive,
+          placeholder: appContext.currentUser.isPlaceholder,
+        )) {
+          return null;
+        }
+        return const PersonalDevotionalsSection();
       case PersonalHubSection.forYou:
         return PersonalForYouSection(
           appContext: appContext,

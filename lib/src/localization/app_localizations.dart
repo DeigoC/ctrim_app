@@ -7890,6 +7890,570 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This group is not set up for meeting posts yet.'**
   String get createMeetingSetupMissing;
+
+  /// Create-draft tab for title, details, and when / where
+  ///
+  /// In en, this message translates to:
+  /// **'Header'**
+  String get postDraftTabHeader;
+
+  /// Create-draft tab that previews the About write-up
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get postDraftTabInfo;
+
+  /// Create-draft tab for date, location, and the running order
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get postDraftTabSchedule;
+
+  /// Create-draft tab for photos and videos
+  ///
+  /// In en, this message translates to:
+  /// **'Media'**
+  String get postDraftTabMedia;
+
+  /// Cover action that opens the short draft edit sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get postDraftEdit;
+
+  /// Primary save action on the create-post draft
+  ///
+  /// In en, this message translates to:
+  /// **'Save New Post'**
+  String get postDraftSaveNew;
+
+  /// Title of the short create-draft edit sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Edit draft'**
+  String get postDraftEditSheetTitle;
+
+  /// Subtitle of the short create-draft edit sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Update the write-up, schedule, and photos'**
+  String get postDraftEditSheetSubtitle;
+
+  /// Progress title while a new post is saved
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading Post'**
+  String get postDraftUploadingTitle;
+
+  /// First save step while a new post is created
+  ///
+  /// In en, this message translates to:
+  /// **'Creating post…'**
+  String get postDraftCreating;
+
+  /// Error title when saving a new post fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not upload post'**
+  String get postDraftUploadFailed;
+
+  /// Save step that writes author and contributor links
+  ///
+  /// In en, this message translates to:
+  /// **'Updating involvement…'**
+  String get postDraftUpdatingInvolvement;
+
+  /// Save step that sends broadcast and schedule notifications
+  ///
+  /// In en, this message translates to:
+  /// **'Sending notifications…'**
+  String get postDraftSendingNotifications;
+
+  /// Header section for title and subtitle on the create draft
+  ///
+  /// In en, this message translates to:
+  /// **'Basics'**
+  String get postDraftBasics;
+
+  /// Title field label on the create-draft Header
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get postDraftTitleLabel;
+
+  /// Title field hint on the create-draft Header
+  ///
+  /// In en, this message translates to:
+  /// **'Make it snappy!'**
+  String get postDraftTitleHint;
+
+  /// Subtitle field label on the create-draft Header
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle'**
+  String get postDraftSubtitleLabel;
+
+  /// Subtitle field hint on the create-draft Header
+  ///
+  /// In en, this message translates to:
+  /// **'A short description of the post'**
+  String get postDraftSubtitleHint;
+
+  /// Quiet label for the template subtitle pool under Basics
+  ///
+  /// In en, this message translates to:
+  /// **'Template subtitles'**
+  String get postDraftTemplateSubtitles;
+
+  /// Quiet label for the template cover pool under Basics
+  ///
+  /// In en, this message translates to:
+  /// **'Template cover'**
+  String get postDraftTemplateCover;
+
+  /// Dropdown label for template subtitle choices
+  ///
+  /// In en, this message translates to:
+  /// **'Select a subtitle'**
+  String get postDraftSelectSubtitle;
+
+  /// Picks a random template subtitle or cover
+  ///
+  /// In en, this message translates to:
+  /// **'Random'**
+  String get postDraftRandom;
+
+  /// Quiet Header row when the draft has no date yet
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to set date, time, and location'**
+  String get postDraftWhenWhereHint;
+
+  /// When line on the Header row before a date is chosen
+  ///
+  /// In en, this message translates to:
+  /// **'No date set'**
+  String get postDraftNoDate;
+
+  /// When line suffix for an all-day create draft
+  ///
+  /// In en, this message translates to:
+  /// **'All day'**
+  String get postDraftAllDay;
+
+  /// Where line when the draft is marked online
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get postDraftWhenWhereOnline;
+
+  /// Header section title for speakers on the create draft
+  ///
+  /// In en, this message translates to:
+  /// **'Speakers'**
+  String get postDraftSpeakers;
+
+  /// Header section title for contributors on the create draft
+  ///
+  /// In en, this message translates to:
+  /// **'Contributors'**
+  String get postDraftContributors;
+
+  /// Empty contributors state on the create-draft Header
+  ///
+  /// In en, this message translates to:
+  /// **'No contributors added yet'**
+  String get postDraftNoContributors;
+
+  /// Contributor count under the avatar stack on the create draft
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 contributor} other{{count} contributors}}'**
+  String postDraftContributorCount(int count);
+
+  /// Header section for usual people on an upcoming create draft
+  ///
+  /// In en, this message translates to:
+  /// **'Expected attendees'**
+  String get postDraftExpectedAttendees;
+
+  /// One-line helper under expected attendees on the create draft
+  ///
+  /// In en, this message translates to:
+  /// **'Usual people for this meeting.'**
+  String get postDraftExpectedHelper;
+
+  /// Empty expected-attendees state on the create draft
+  ///
+  /// In en, this message translates to:
+  /// **'None set yet'**
+  String get postDraftNoneSet;
+
+  /// Expected-attendee count on the create draft
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 expected} other{{count} expected}}'**
+  String postDraftExpectedCount(int count);
+
+  /// Opens the expected-attendee people picker on the create draft
+  ///
+  /// In en, this message translates to:
+  /// **'Manage expected attendees'**
+  String get postDraftManageExpected;
+
+  /// Secondary action that seeds expected people from linked cell groups
+  ///
+  /// In en, this message translates to:
+  /// **'Fill from cell group'**
+  String get postDraftFillFromCellGroup;
+
+  /// Progress title while expected people are filled from cell groups
+  ///
+  /// In en, this message translates to:
+  /// **'Filling from cell group…'**
+  String get postDraftFillingFromCellGroup;
+
+  /// Header section for attendance on a past-dated create draft
+  ///
+  /// In en, this message translates to:
+  /// **'Who attended'**
+  String get postDraftWhoAttended;
+
+  /// One-line helper under Who attended on a past-dated create draft
+  ///
+  /// In en, this message translates to:
+  /// **'This date is already in the past.'**
+  String get postDraftWhoAttendedHelper;
+
+  /// Empty who-attended state on a past-dated create draft
+  ///
+  /// In en, this message translates to:
+  /// **'None selected yet'**
+  String get postDraftNoneSelected;
+
+  /// Attended count on a past-dated create draft
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 attended} other{{count} attended}}'**
+  String postDraftAttendedCount(int count);
+
+  /// Opens the who-attended people picker on a past-dated create draft
+  ///
+  /// In en, this message translates to:
+  /// **'Select who attended'**
+  String get postDraftSelectWhoAttended;
+
+  /// Collapsed More subtitle on the create-draft Header
+  ///
+  /// In en, this message translates to:
+  /// **'Related posts and notify'**
+  String get postDraftMoreCreateSubtitle;
+
+  /// Collapsed More subtitle on the template Header
+  ///
+  /// In en, this message translates to:
+  /// **'Related posts'**
+  String get postDraftMoreTemplateSubtitle;
+
+  /// Label for an already linked parent on the create-draft Header
+  ///
+  /// In en, this message translates to:
+  /// **'Parent post'**
+  String get postDraftParentLinked;
+
+  /// Toggle that sends a broadcast when the new post is saved
+  ///
+  /// In en, this message translates to:
+  /// **'Notify broadcast'**
+  String get postDraftNotifyBroadcast;
+
+  /// Shown when broadcast is on but no audience is selected
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a location audience below'**
+  String get postDraftNotifyChooseAudience;
+
+  /// Broadcast audience summary on the create draft
+  ///
+  /// In en, this message translates to:
+  /// **'Will notify: {audience}'**
+  String postDraftWillNotify(String audience);
+
+  /// Helper under the location umbrella notify toggle
+  ///
+  /// In en, this message translates to:
+  /// **'People opted into All {location} updates'**
+  String postDraftAllLocationUpdates(String location);
+
+  /// Toggle that notifies people assigned on the schedule when the post is saved
+  ///
+  /// In en, this message translates to:
+  /// **'Notify scheduled members'**
+  String get postDraftNotifyScheduled;
+
+  /// About / Info card heading on a post or create draft
+  ///
+  /// In en, this message translates to:
+  /// **'Post Content'**
+  String get viewPostBodyContent;
+
+  /// Personal home section that opens the member journal
+  ///
+  /// In en, this message translates to:
+  /// **'Devotionals'**
+  String get personalDevotionalsSectionTitle;
+
+  /// Personal journal page title
+  ///
+  /// In en, this message translates to:
+  /// **'Devotionals'**
+  String get devotionalsTitle;
+
+  /// Personal hub subtitle for the journal
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s chapter and your notes'**
+  String get devotionalsHomeSubtitle;
+
+  /// Full-page load while the journal opens
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your journal…'**
+  String get devotionalsLoading;
+
+  /// Empty state title before the member opts in
+  ///
+  /// In en, this message translates to:
+  /// **'Keep a journal here'**
+  String get devotionalsOptInTitle;
+
+  /// Empty state body before the member opts in
+  ///
+  /// In en, this message translates to:
+  /// **'The church reads one chapter a day. Start a journal to write notes for today\'s chapter. Your notes stay private.'**
+  String get devotionalsOptInBody;
+
+  /// Button that opts the member into the journal
+  ///
+  /// In en, this message translates to:
+  /// **'Start my journal'**
+  String get devotionalsOptInAction;
+
+  /// Start gate when the member is not in a cell group
+  ///
+  /// In en, this message translates to:
+  /// **'Join a cell group to begin'**
+  String get devotionalsNeedGroupTitle;
+
+  /// Start gate explanation
+  ///
+  /// In en, this message translates to:
+  /// **'A signed-in member starts the journal from a cell group. Listed leaders can start without a group. After you begin, you can keep writing even if you later leave every group.'**
+  String get devotionalsNeedGroupBody;
+
+  /// Shown when an area admin has not set the first chapter
+  ///
+  /// In en, this message translates to:
+  /// **'The reading plan has not started'**
+  String get devotionalsPlanMissingTitle;
+
+  /// Member copy when the plan is unset
+  ///
+  /// In en, this message translates to:
+  /// **'An area admin sets the first book, chapter, and date. After that the chapter moves on each London day.'**
+  String get devotionalsPlanMissingBody;
+
+  /// Shown when the plan start date is still ahead
+  ///
+  /// In en, this message translates to:
+  /// **'The reading plan starts on {date}.'**
+  String devotionalsPlanStartsOn(String date);
+
+  /// Shown when the plan day document is missing
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s chapter is not written yet.'**
+  String get devotionalsChapterNotReady;
+
+  /// Primary action that opens today's chapter on YouVersion
+  ///
+  /// In en, this message translates to:
+  /// **'Read {chapter}'**
+  String devotionalsReadChapter(String chapter);
+
+  /// Fallback control that opens the same chapter on Bible Gateway
+  ///
+  /// In en, this message translates to:
+  /// **'Bible Gateway'**
+  String get devotionalsBibleGateway;
+
+  /// Shown when both Bible links fail to open
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open that chapter.'**
+  String get devotionalsReadFailed;
+
+  /// Journal editor heading
+  ///
+  /// In en, this message translates to:
+  /// **'Your notes'**
+  String get devotionalsJournalTitle;
+
+  /// Saves the journal without submitting
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get devotionalsSaveDraft;
+
+  /// Locks the journal for that day
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get devotionalsSubmit;
+
+  /// Confirm before locking the journal
+  ///
+  /// In en, this message translates to:
+  /// **'Submit this day?'**
+  String get devotionalsSubmitConfirmTitle;
+
+  /// Explains the submit lock
+  ///
+  /// In en, this message translates to:
+  /// **'After you submit, you cannot edit this day\'s notes.'**
+  String get devotionalsSubmitConfirmBody;
+
+  /// Status chip after the member submits a day
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get devotionalsSubmitted;
+
+  /// Status chip for an unsubmitted journal
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get devotionalsDraft;
+
+  /// Status chip when that day has no journal yet
+  ///
+  /// In en, this message translates to:
+  /// **'Not started'**
+  String get devotionalsNotStarted;
+
+  /// List of today and the previous seven London dates
+  ///
+  /// In en, this message translates to:
+  /// **'Recent days'**
+  String get devotionalsRecentDays;
+
+  /// Label for the current London date
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get devotionalsToday;
+
+  /// Shown when a date path is older than the window
+  ///
+  /// In en, this message translates to:
+  /// **'That day is outside the late-log week.'**
+  String get devotionalsOutsideWindow;
+
+  /// Snack after saving a draft
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved'**
+  String get devotionalsDraftSaved;
+
+  /// Snack after submitting a day
+  ///
+  /// In en, this message translates to:
+  /// **'Journal submitted'**
+  String get devotionalsSubmittedSnack;
+
+  /// Area-admin plan control title
+  ///
+  /// In en, this message translates to:
+  /// **'Reading plan'**
+  String get devotionalsPlanTitle;
+
+  /// Area-admin action to choose the first chapter
+  ///
+  /// In en, this message translates to:
+  /// **'Set the reading plan'**
+  String get devotionalsSetPlan;
+
+  /// Area-admin action to rebase today to the church chapter
+  ///
+  /// In en, this message translates to:
+  /// **'Set today\'s chapter'**
+  String get devotionalsRebasePlan;
+
+  /// Area-admin action that runs the same writer as the daily job
+  ///
+  /// In en, this message translates to:
+  /// **'Write today\'s chapter'**
+  String get devotionalsWriteToday;
+
+  /// Book picker label
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get devotionalsPlanBook;
+
+  /// Chapter picker label
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter'**
+  String get devotionalsPlanChapter;
+
+  /// London start date for the reading plan
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get devotionalsPlanStartDate;
+
+  /// Snack after setting or rebasing the plan
+  ///
+  /// In en, this message translates to:
+  /// **'Reading plan saved'**
+  String get devotionalsPlanSaved;
+
+  /// Help on the set-start form
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the first chapter and the London date it begins. Each later day is the next chapter.'**
+  String get devotionalsPlanHelpStart;
+
+  /// Help on the rebase form
+  ///
+  /// In en, this message translates to:
+  /// **'Today and later days follow this chapter. Past days keep the chapter already stored.'**
+  String get devotionalsPlanHelpRebase;
+
+  /// Confirm when leaving a journal with unsaved notes
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without saving?'**
+  String get devotionalsLeaveTitle;
+
+  /// Explains unsaved journal notes
+  ///
+  /// In en, this message translates to:
+  /// **'Your latest notes are not saved yet.'**
+  String get devotionalsLeaveBody;
+
+  /// Shown when this profile cannot keep a journal
+  ///
+  /// In en, this message translates to:
+  /// **'Journal unavailable'**
+  String get devotionalsUnavailableTitle;
+
+  /// Explains who cannot take part
+  ///
+  /// In en, this message translates to:
+  /// **'Guests and placeholder profiles cannot keep a journal.'**
+  String get devotionalsUnavailableBody;
 }
 
 class _AppLocalizationsDelegate

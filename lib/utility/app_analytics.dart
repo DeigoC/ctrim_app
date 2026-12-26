@@ -334,6 +334,14 @@ class AppAnalytics {
 
   void logPostSave(String postId) => _event('post_save', {'post_id': postId});
 
+  void logDevotionalOptIn() => _event('devotional_opt_in');
+
+  void logDevotionalSubmit(String date) =>
+      _event('devotional_submit', {'date': date});
+
+  void logDevotionalRead(String translation) =>
+      _event('devotional_read', {'translation': translation});
+
   void logPostBulkCreate(int count) =>
       _event('post_bulk_create', {'count': count});
 

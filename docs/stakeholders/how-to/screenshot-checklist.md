@@ -30,7 +30,8 @@ Save under `assets/images/`.
 | [ ] | `home-bulletin.png` | Bulletin tab with a few post cards | Events & bulletin |
 | [ ] | `home-information.png` | CTRIM tab — Churches list or a church hub | Information |
 | [ ] | `home-cell-groups.png` | Cell Groups → Groups catalogue | Cell Groups |
-| [ ] | `home-personal.png` | Personal signed in: profile, Surveys, For You, People & Teams, then dashboard cards | Personal |
+| [ ] | `home-personal.png` | Personal signed in: profile, Surveys, Devotionals, For You, People & Teams, then dashboard cards | Personal |
+| [ ] | `personal-devotionals.png` | Personal → Devotionals: today’s chapter, translation chips, Read, and the journal | Personal |
 
 ---
 

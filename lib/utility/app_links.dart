@@ -153,6 +153,13 @@ class AppLinks {
   /// Personal Surveys home: assigned answers, and surveys this person runs.
   static const String personalSurveysPath = '/personal/surveys';
 
+  /// Personal devotionals journal. Member-only.
+  static const String personalDevotionalsPath = '/personal/devotionals';
+
+  /// One London plan date of the member journal.
+  static String personalDevotionalDayPath(String date) =>
+      '$personalDevotionalsPath/${_seg(date)}';
+
   /// One assigned survey, or review when the viewer manages it and is not a recipient.
   ///
   /// [review] opens the replies page even when that manager is also a recipient.
@@ -208,6 +215,9 @@ class AppLinks {
         }
         if (parts.length >= 3 && parts[1] == 'surveys') {
           return personalSurveysPath;
+        }
+        if (parts.length >= 3 && parts[1] == 'devotionals') {
+          return personalDevotionalsPath;
         }
         if (parts.length >= 2) return homeTabPath(personalTab);
         return homeTabPath(personalTab);
@@ -564,5 +574,18 @@ class AppLinks {
     bool review = false,
   }) {
     return context.push<T>(personalSurveyPath(id, review: review));
+  }
+
+  static Future<T?> openPersonalDevotionals<T extends Object?>(
+    BuildContext context,
+  ) {
+    return context.push<T>(personalDevotionalsPath);
+  }
+
+  static Future<T?> openPersonalDevotionalDay<T extends Object?>(
+    BuildContext context, {
+    required String date,
+  }) {
+    return context.push<T>(personalDevotionalDayPath(date));
   }
 }

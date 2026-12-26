@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -9,6 +8,7 @@ import '../../firebase/db_managers/event_db_manager.dart';
 import '../../firebase/db_managers/user_db_manager.dart';
 import '../../firebase/functions_manager.dart';
 import '../../models/event/event_head.dart';
+import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
 import '../../utility/app_links.dart';
 import '../../utility/notifications/broadcast_audience.dart';
@@ -26,6 +26,7 @@ import '../../widgets/posts/post_save_review_sheet.dart';
 import '../../widgets/posts/view_all_programs.dart';
 import '../../widgets/posts/view_event_media_tab.dart';
 import '../../widgets/posts/view_post_body.dart';
+import 'arrange_schedule_page.dart';
 import 'edit_program_role_page.dart';
 import 'edit_body_page.dart';
 import 'edit_gallery_page.dart';
@@ -94,6 +95,7 @@ class _AddEventPageState extends State<AddEventPage>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final double webHorizontalPadding = ResponsiveLayout.horizontalGutter(
         MediaQuery.sizeOf(context).width,
         narrowPadding: 0);
@@ -116,7 +118,7 @@ class _AddEventPageState extends State<AddEventPage>
                   width: MediaQuery.of(context).size.width * 0.7,
                   child: FloatingActionButton.extended(
                       onPressed: _onSaveClick,
-                      label: const Text('Save New Post'),
+                      label: Text(l10n.postDraftSaveNew),
                       icon: const Icon(Icons.save)),
                 )
               : null,
@@ -131,9 +133,8 @@ class _AddEventPageState extends State<AddEventPage>
   }
 
   List<Widget> _buildHeaderSliver(final double horizontalPadding) {
-    final bool onDark =
-        SchedulerBinding.instance.platformDispatcher.platformBrightness ==
-            Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return [
       SliverAppBar(
@@ -144,12 +145,16 @@ class _AddEventPageState extends State<AddEventPage>
         expandedHeight: MediaQuery.of(context).size.height * 0.33,
         flexibleSpace: FlexibleSpaceBar(background: _buildAppBarBackground()),
         actions: [
-          ElevatedButton.icon(
-              onPressed: () => _showSettings(),
-              icon: const Icon(Icons.more_horiz, color: Colors.white),
-              label: const Text('Edit', style: TextStyle(color: Colors.white)),
-              style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue.withValues(alpha: 0.55))),
+          FilledButton.tonalIcon(
+            onPressed: () => _showSettings(),
+            icon: const Icon(Icons.edit, size: 18),
+            label: Text(l10n.postDraftEdit),
+            style: FilledButton.styleFrom(
+              backgroundColor:
+                  colorScheme.primaryContainer.withValues(alpha: 0.8),
+              foregroundColor: colorScheme.onPrimaryContainer,
+            ),
+          ),
           const SizedBox(width: 8)
         ],
       ),
@@ -159,13 +164,22 @@ class _AddEventPageState extends State<AddEventPage>
           sliver: SliverList(
               delegate: SliverChildListDelegate([
             TabBar(
-              labelColor: onDark ? Colors.white : Colors.black,
+              labelColor: colorScheme.primary,
+              unselectedLabelColor: colorScheme.onSurfaceVariant,
+              indicatorColor: colorScheme.primary,
+              indicatorWeight: 3,
               controller: _tabController,
-              tabs: const [
-                Tab(icon: Icon(Icons.info_outline), text: 'Header'),
-                Tab(icon: Icon(Icons.note), text: 'Info'),
-                Tab(icon: Icon(Icons.calendar_today), text: 'Schedule'),
-                Tab(icon: Icon(Icons.photo_album), text: 'Media')
+              tabs: [
+                Tab(
+                    icon: const Icon(Icons.info_outline),
+                    text: l10n.postDraftTabHeader),
+                Tab(icon: const Icon(Icons.note), text: l10n.postDraftTabInfo),
+                Tab(
+                    icon: const Icon(Icons.calendar_today),
+                    text: l10n.postDraftTabSchedule),
+                Tab(
+                    icon: const Icon(Icons.photo_album),
+                    text: l10n.postDraftTabMedia)
               ],
             )
           ])))
@@ -197,6 +211,7 @@ class _AddEventPageState extends State<AddEventPage>
         onRequiredFieldChange: _onRequiredFieldTextChange,
         eventContext: widget.eventContext,
         showPastAttendancePicker: true,
+        showWhenWhereRow: true,
       ),
       ViewPostBody(
           eventContext: widget.eventContext,
@@ -263,11 +278,12 @@ class _AddEventPageState extends State<AddEventPage>
     if (!confirmed || !mounted) return;
     _tecTitle.text = title;
 
+    final l10n = AppLocalizations.of(context)!;
     final saved = await DialogManager.runWithSteppedProgressDialog(
       context: context,
-      title: 'Uploading Post',
-      initialMessage: 'Creating post…',
-      errorTitle: 'Could not upload post',
+      title: l10n.postDraftUploadingTitle,
+      initialMessage: l10n.postDraftCreating,
+      errorTitle: l10n.postDraftUploadFailed,
       action: (onProgress) => _savePost(onProgress),
     );
     if (!mounted || !saved) return;
@@ -308,7 +324,8 @@ class _AddEventPageState extends State<AddEventPage>
 
   Future<void> _savePost(LoadProgressReporter onProgress) async {
     const total = 3;
-    onProgress(completed: 0, total: total, message: 'Creating post…');
+    final l10n = AppLocalizations.of(context)!;
+    onProgress(completed: 0, total: total, message: l10n.postDraftCreating);
     widget.eventContext.syncNotificationTopics(
       includeLocationUmbrella: BroadcastAudience.includesLocationUmbrella(
         topics: widget.eventContext.metadata.topics,
@@ -331,7 +348,8 @@ class _AddEventPageState extends State<AddEventPage>
       return newID;
     });
 
-    onProgress(completed: 1, total: total, message: 'Updating involvement…');
+    onProgress(
+        completed: 1, total: total, message: l10n.postDraftUpdatingInvolvement);
     // notify all that needs this
     _updateAllUserPostInvolvement(newID);
     _notifyContributorAdditions(newID);
@@ -341,7 +359,10 @@ class _AddEventPageState extends State<AddEventPage>
       unawaited(_cloudFunctionManager.syncUserRolesForPost(postId: newID));
     }
 
-    onProgress(completed: 2, total: total, message: 'Sending notifications…');
+    onProgress(
+        completed: 2,
+        total: total,
+        message: l10n.postDraftSendingNotifications);
     if (widget.eventContext.notifyScheduledMembers) {
       debugPrint('---- NOTIFYING SCHEDULED MEMBERS ----');
       _notifyProgramRoleAddtitions(newID);
@@ -499,46 +520,65 @@ class _AddEventPageState extends State<AddEventPage>
   }
 
   void _showSettings() {
+    final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
+    final hasDate = widget.eventContext.head.eventDate != null;
+    final hasSchedule = widget.eventContext.program.roles.isNotEmpty;
+
     showModalBottomSheet(
       showDragHandle: true,
       context: context,
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.only(
             topLeft: Radius.circular(28), topRight: Radius.circular(28)),
       ),
       builder: (_) => ActionSheetShell(
         icon: Icons.edit_note,
-        title: 'Edit draft',
-        subtitle: 'Update content while creating this post',
+        title: l10n.postDraftEditSheetTitle,
+        subtitle: l10n.postDraftEditSheetSubtitle,
         children: [
-          const ActionSheetSectionLabel('Content'),
+          ActionSheetSectionLabel(l10n.postEditContentSection),
           ActionSheetOptionGrid(
             children: [
               ActionSheetOption(
                 icon: Icons.article_outlined,
-                color: Colors.blue,
-                title: 'Edit About',
-                subtitle: 'Update the post body and details',
+                color: colorScheme.primary,
+                title: l10n.postEditAboutTitle,
+                subtitle: l10n.postEditAboutSubtitle,
                 onTap: _onEditBodyClick,
               ),
-              if (widget.eventContext.head.eventDate != null)
-                ActionSheetOption(
-                  icon: Icons.event,
-                  color: Colors.teal,
-                  title: 'Add Schedule Item',
-                  subtitle: 'Add a program role or time slot',
-                  onTap: _onAddScheduleItem,
-                ),
               ActionSheetOption(
                 icon: Icons.photo_library_outlined,
-                color: Colors.purple,
-                title: 'Edit Media Items',
-                subtitle: 'Manage photos and videos',
+                color: colorScheme.primary,
+                title: l10n.postEditMediaTitle,
+                subtitle: l10n.postEditMediaSubtitle,
                 onTap: _onEditMediaTap,
               ),
             ],
           ),
+          if (hasDate) ...[
+            ActionSheetSectionLabel(l10n.postEditScheduleTitle),
+            ActionSheetOptionGrid(
+              children: [
+                ActionSheetOption(
+                  icon: Icons.event,
+                  color: colorScheme.primary,
+                  title: l10n.postEditAddScheduleTitle,
+                  subtitle: l10n.postEditAddScheduleSubtitle,
+                  onTap: _onAddScheduleItem,
+                ),
+                if (hasSchedule)
+                  ActionSheetOption(
+                    icon: Icons.swap_vert,
+                    color: colorScheme.primary,
+                    title: l10n.scheduleArrangeTitle,
+                    subtitle: l10n.scheduleArrangeSubtitle,
+                    onTap: _onArrangeSchedule,
+                  ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -568,6 +608,20 @@ class _AddEventPageState extends State<AddEventPage>
       widget.eventContext.program.orderProgramsByStartTime();
       setState(() {});
     }).then((_) {});
+  }
+
+  void _onArrangeSchedule() {
+    Navigator.of(context).pop();
+    Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ArrangeSchedulePage(eventContext: widget.eventContext),
+      ),
+    ).then((_) {
+      if (!mounted) return;
+      setState(() {});
+      _tabController.animateTo(PostDraftReviewTab.schedule.index);
+    });
   }
 
   void _onEditMediaTap() {

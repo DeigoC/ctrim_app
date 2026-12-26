@@ -4524,4 +4524,329 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get createMeetingSetupMissing =>
       'This group is not set up for meeting posts yet.';
+
+  @override
+  String get postDraftTabHeader => 'Header';
+
+  @override
+  String get postDraftTabInfo => 'Info';
+
+  @override
+  String get postDraftTabSchedule => 'Schedule';
+
+  @override
+  String get postDraftTabMedia => 'Media';
+
+  @override
+  String get postDraftEdit => 'Edit';
+
+  @override
+  String get postDraftSaveNew => 'Save New Post';
+
+  @override
+  String get postDraftEditSheetTitle => 'Edit draft';
+
+  @override
+  String get postDraftEditSheetSubtitle =>
+      'Update the write-up, schedule, and photos';
+
+  @override
+  String get postDraftUploadingTitle => 'Uploading Post';
+
+  @override
+  String get postDraftCreating => 'Creating post…';
+
+  @override
+  String get postDraftUploadFailed => 'Could not upload post';
+
+  @override
+  String get postDraftUpdatingInvolvement => 'Updating involvement…';
+
+  @override
+  String get postDraftSendingNotifications => 'Sending notifications…';
+
+  @override
+  String get postDraftBasics => 'Basics';
+
+  @override
+  String get postDraftTitleLabel => 'Title';
+
+  @override
+  String get postDraftTitleHint => 'Make it snappy!';
+
+  @override
+  String get postDraftSubtitleLabel => 'Subtitle';
+
+  @override
+  String get postDraftSubtitleHint => 'A short description of the post';
+
+  @override
+  String get postDraftTemplateSubtitles => 'Template subtitles';
+
+  @override
+  String get postDraftTemplateCover => 'Template cover';
+
+  @override
+  String get postDraftSelectSubtitle => 'Select a subtitle';
+
+  @override
+  String get postDraftRandom => 'Random';
+
+  @override
+  String get postDraftWhenWhereHint => 'Tap to set date, time, and location';
+
+  @override
+  String get postDraftNoDate => 'No date set';
+
+  @override
+  String get postDraftAllDay => 'All day';
+
+  @override
+  String get postDraftWhenWhereOnline => 'Online';
+
+  @override
+  String get postDraftSpeakers => 'Speakers';
+
+  @override
+  String get postDraftContributors => 'Contributors';
+
+  @override
+  String get postDraftNoContributors => 'No contributors added yet';
+
+  @override
+  String postDraftContributorCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count contributors',
+      one: '1 contributor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get postDraftExpectedAttendees => 'Expected attendees';
+
+  @override
+  String get postDraftExpectedHelper => 'Usual people for this meeting.';
+
+  @override
+  String get postDraftNoneSet => 'None set yet';
+
+  @override
+  String postDraftExpectedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expected',
+      one: '1 expected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get postDraftManageExpected => 'Manage expected attendees';
+
+  @override
+  String get postDraftFillFromCellGroup => 'Fill from cell group';
+
+  @override
+  String get postDraftFillingFromCellGroup => 'Filling from cell group…';
+
+  @override
+  String get postDraftWhoAttended => 'Who attended';
+
+  @override
+  String get postDraftWhoAttendedHelper => 'This date is already in the past.';
+
+  @override
+  String get postDraftNoneSelected => 'None selected yet';
+
+  @override
+  String postDraftAttendedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attended',
+      one: '1 attended',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get postDraftSelectWhoAttended => 'Select who attended';
+
+  @override
+  String get postDraftMoreCreateSubtitle => 'Related posts and notify';
+
+  @override
+  String get postDraftMoreTemplateSubtitle => 'Related posts';
+
+  @override
+  String get postDraftParentLinked => 'Parent post';
+
+  @override
+  String get postDraftNotifyBroadcast => 'Notify broadcast';
+
+  @override
+  String get postDraftNotifyChooseAudience =>
+      'Choose a location audience below';
+
+  @override
+  String postDraftWillNotify(String audience) {
+    return 'Will notify: $audience';
+  }
+
+  @override
+  String postDraftAllLocationUpdates(String location) {
+    return 'People opted into All $location updates';
+  }
+
+  @override
+  String get postDraftNotifyScheduled => 'Notify scheduled members';
+
+  @override
+  String get viewPostBodyContent => 'Post Content';
+
+  @override
+  String get personalDevotionalsSectionTitle => 'Devotionals';
+
+  @override
+  String get devotionalsTitle => 'Devotionals';
+
+  @override
+  String get devotionalsHomeSubtitle => 'Today\'s chapter and your notes';
+
+  @override
+  String get devotionalsLoading => 'Loading your journal…';
+
+  @override
+  String get devotionalsOptInTitle => 'Keep a journal here';
+
+  @override
+  String get devotionalsOptInBody =>
+      'The church reads one chapter a day. Start a journal to write notes for today\'s chapter. Your notes stay private.';
+
+  @override
+  String get devotionalsOptInAction => 'Start my journal';
+
+  @override
+  String get devotionalsNeedGroupTitle => 'Join a cell group to begin';
+
+  @override
+  String get devotionalsNeedGroupBody =>
+      'A signed-in member starts the journal from a cell group. Listed leaders can start without a group. After you begin, you can keep writing even if you later leave every group.';
+
+  @override
+  String get devotionalsPlanMissingTitle => 'The reading plan has not started';
+
+  @override
+  String get devotionalsPlanMissingBody =>
+      'An area admin sets the first book, chapter, and date. After that the chapter moves on each London day.';
+
+  @override
+  String devotionalsPlanStartsOn(String date) {
+    return 'The reading plan starts on $date.';
+  }
+
+  @override
+  String get devotionalsChapterNotReady =>
+      'Today\'s chapter is not written yet.';
+
+  @override
+  String devotionalsReadChapter(String chapter) {
+    return 'Read $chapter';
+  }
+
+  @override
+  String get devotionalsBibleGateway => 'Bible Gateway';
+
+  @override
+  String get devotionalsReadFailed => 'Could not open that chapter.';
+
+  @override
+  String get devotionalsJournalTitle => 'Your notes';
+
+  @override
+  String get devotionalsSaveDraft => 'Save draft';
+
+  @override
+  String get devotionalsSubmit => 'Submit';
+
+  @override
+  String get devotionalsSubmitConfirmTitle => 'Submit this day?';
+
+  @override
+  String get devotionalsSubmitConfirmBody =>
+      'After you submit, you cannot edit this day\'s notes.';
+
+  @override
+  String get devotionalsSubmitted => 'Submitted';
+
+  @override
+  String get devotionalsDraft => 'Draft';
+
+  @override
+  String get devotionalsNotStarted => 'Not started';
+
+  @override
+  String get devotionalsRecentDays => 'Recent days';
+
+  @override
+  String get devotionalsToday => 'Today';
+
+  @override
+  String get devotionalsOutsideWindow =>
+      'That day is outside the late-log week.';
+
+  @override
+  String get devotionalsDraftSaved => 'Draft saved';
+
+  @override
+  String get devotionalsSubmittedSnack => 'Journal submitted';
+
+  @override
+  String get devotionalsPlanTitle => 'Reading plan';
+
+  @override
+  String get devotionalsSetPlan => 'Set the reading plan';
+
+  @override
+  String get devotionalsRebasePlan => 'Set today\'s chapter';
+
+  @override
+  String get devotionalsWriteToday => 'Write today\'s chapter';
+
+  @override
+  String get devotionalsPlanBook => 'Book';
+
+  @override
+  String get devotionalsPlanChapter => 'Chapter';
+
+  @override
+  String get devotionalsPlanStartDate => 'Start date';
+
+  @override
+  String get devotionalsPlanSaved => 'Reading plan saved';
+
+  @override
+  String get devotionalsPlanHelpStart =>
+      'Choose the first chapter and the London date it begins. Each later day is the next chapter.';
+
+  @override
+  String get devotionalsPlanHelpRebase =>
+      'Today and later days follow this chapter. Past days keep the chapter already stored.';
+
+  @override
+  String get devotionalsLeaveTitle => 'Leave without saving?';
+
+  @override
+  String get devotionalsLeaveBody => 'Your latest notes are not saved yet.';
+
+  @override
+  String get devotionalsUnavailableTitle => 'Journal unavailable';
+
+  @override
+  String get devotionalsUnavailableBody =>
+      'Guests and placeholder profiles cannot keep a journal.';
 }

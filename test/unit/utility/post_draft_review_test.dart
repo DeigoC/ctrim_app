@@ -58,6 +58,48 @@ void main() {
       expect(subtitleItem.status, PostDraftReviewStatus.ready);
       expect(locationItem.status, PostDraftReviewStatus.ready);
       expect(locationItem.subtitle, 'Belfast');
+      expect(locationItem.tab, PostDraftReviewTab.header);
+    });
+
+    test('jumps date and location review rows to Header', () {
+      final context = EventContext.adding(currentUserID: 'author-1');
+
+      final undated = buildPostDraftReview(
+        eventContext: context,
+        title: 'Youth Night',
+        subtitle: 'Games and worship',
+        allTags: const [],
+      );
+      final missingDate = undated.items
+          .firstWhere((item) => item.kind == PostDraftReviewKind.eventDate);
+      expect(missingDate.tab, PostDraftReviewTab.header);
+      expect(
+        undated.items
+            .firstWhere((item) => item.kind == PostDraftReviewKind.location)
+            .tab,
+        PostDraftReviewTab.header,
+      );
+
+      context.head.setEventDate(DateTime.now().add(const Duration(days: 7)));
+      final dated = buildPostDraftReview(
+        eventContext: context,
+        title: 'Youth Night',
+        subtitle: 'Games and worship',
+        allTags: const [],
+      );
+      expect(
+        dated.items
+            .firstWhere((item) => item.kind == PostDraftReviewKind.eventDate)
+            .tab,
+        PostDraftReviewTab.header,
+      );
+      expect(
+        dated.items
+            .firstWhere(
+                (item) => item.kind == PostDraftReviewKind.scheduleRoles)
+            .tab,
+        PostDraftReviewTab.schedule,
+      );
     });
 
     test('broadcast on with audience is informational', () {
@@ -205,8 +247,8 @@ void main() {
         allTags: const [],
       );
       expect(
-        empty.items.any(
-            (item) => item.kind == PostDraftReviewKind.expectedAttendees),
+        empty.items
+            .any((item) => item.kind == PostDraftReviewKind.expectedAttendees),
         isFalse,
       );
       final missing = empty.items
@@ -249,8 +291,8 @@ void main() {
         isFalse,
       );
       expect(
-        review.items.any(
-            (item) => item.kind == PostDraftReviewKind.expectedAttendees),
+        review.items
+            .any((item) => item.kind == PostDraftReviewKind.expectedAttendees),
         isTrue,
       );
     });

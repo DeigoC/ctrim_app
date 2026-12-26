@@ -22,6 +22,7 @@ import '../pages/information/ctrim_info_page.dart';
 import '../pages/information/testimonial_info_page.dart';
 import '../pages/personal/manage_post_tags_page.dart';
 import '../pages/personal/manage_user_tags_page.dart';
+import '../pages/personal/devotionals_page.dart';
 import '../pages/personal/my_surveys_page.dart';
 import '../pages/personal/open_survey_page.dart';
 import '../pages/personal/notification_management_page.dart';
@@ -315,6 +316,26 @@ GoRouter createAppRouter({int Function()? preferredHomeTab}) {
               return SignedInPermalinkGate(
                 pageTitle: l10n.surveysTitle,
                 builder: (_) => const MySurveysPage(),
+              );
+            },
+          ),
+          GoRoute(
+            path: 'personal/devotionals',
+            builder: (context, state) {
+              final l10n = AppLocalizations.of(context)!;
+              return SignedInPermalinkGate(
+                pageTitle: l10n.devotionalsTitle,
+                builder: (_) => const DevotionalsPage(),
+              );
+            },
+          ),
+          GoRoute(
+            path: 'personal/devotionals/:date',
+            builder: (context, state) {
+              final l10n = AppLocalizations.of(context)!;
+              return SignedInPermalinkGate(
+                pageTitle: l10n.devotionalsTitle,
+                builder: (_) => DevotionalsPage(date: _routeId(state, 'date')),
               );
             },
           ),

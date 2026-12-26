@@ -12,6 +12,7 @@ Short definitions for terms used across this guide. For who can do what, see [Pe
 | **Outreach** | A baby church that still belongs to a **parent** full church. It lists **church planters** rather than pastors. Leaders can **promote** it to a full church (with its own location) or **demote** a church back to an outreach if needed. |
 | **Cell Group** | A small group in the community. The product always uses this name (not “small group” or “home group”). |
 | **Personal** | Your home base: profile, schedule, notifications, organiser shortcuts, and settings. |
+| **Devotionals** | The church reads one Bible chapter a day together. Signed-in members keep a private journal on Personal. The CTRIM **Devotionals** page teaches the practice. |
 
 ## People
 

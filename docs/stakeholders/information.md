@@ -23,7 +23,7 @@ A church hub can also have extra **pages** for details that belong to that churc
 
 ## Donations
 
-**Donations** is its own main section in the app menu (phone and wide screen), and About still links there. It lists the church bank-transfer details (account name, sort code, account number, and what to write as the payment reference) and any notes that go with a gift. Malachi 3:10 sits above the bank details. Each detail can be copied, or the whole set at once. The address is `ctrim.org/donations`. The app does not take card payments.
+**Donations** is on the wide-screen menu. On a phone, **How to give** on About opens the same page. It lists the church bank-transfer details (account name, sort code, account number, and what to write as the payment reference) and any notes that go with a gift. Malachi 3:10 sits above the bank details. Each detail can be copied, or the whole set at once. The address is `ctrim.org/donations`. The app does not take card payments.
 
 ## Who can edit
 

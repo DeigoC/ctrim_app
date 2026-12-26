@@ -100,6 +100,11 @@ void main() {
       expect(AppLinks.personalSharePath, '/personal/share');
       expect(AppLinks.personalSettingsPath, '/personal/settings');
       expect(AppLinks.personalSurveysPath, '/personal/surveys');
+      expect(AppLinks.personalDevotionalsPath, '/personal/devotionals');
+      expect(
+        AppLinks.personalDevotionalDayPath('2026-12-27'),
+        '/personal/devotionals/2026-12-27',
+      );
       expect(AppLinks.personalSurveyPath('s-1'), '/personal/surveys/s-1');
       expect(AppLinks.personalSurveyPath('a b'), '/personal/surveys/a%20b');
       expect(
@@ -283,6 +288,11 @@ void main() {
       expect(AppLinks.upPath('/personal/settings'), '/personal');
       expect(AppLinks.upPath('/personal/surveys'), '/personal');
       expect(AppLinks.upPath('/personal/surveys/s-1'), '/personal/surveys');
+      expect(AppLinks.upPath('/personal/devotionals'), '/personal');
+      expect(
+        AppLinks.upPath('/personal/devotionals/2026-12-27'),
+        '/personal/devotionals',
+      );
     });
 
     test('steps a nested ministry page up to View Ministries', () {

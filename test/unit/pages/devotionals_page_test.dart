@@ -1,0 +1,145 @@
+import 'package:ctrim_app/models/cell_group.dart';
+import 'package:ctrim_app/models/cell_group_roster.dart';
+import 'package:ctrim_app/models/devotional_journal.dart';
+import 'package:ctrim_app/models/devotional_plan.dart';
+import 'package:ctrim_app/models/user.dart';
+import 'package:ctrim_app/pages/personal/devotionals_page.dart';
+import 'package:ctrim_app/src/localization/app_localizations.dart';
+import 'package:ctrim_app/utility/app_context.dart';
+import 'package:ctrim_app/utility/cell_group_roster_cache.dart';
+import 'package:ctrim_app/utility/devotional_london_date.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_quill/flutter_quill.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late SharedPreferences prefs;
+  final today = DevotionalLondonDate.todayIso();
+  final group = CellGroup(
+    id: 'cg-1',
+    name: 'Tuesday',
+    leaderUserIds: const ['lead-1'],
+    leaderAuthIds: const ['auth-lead'],
+  );
+  final member = User(
+    id: 'member-1',
+    forname: 'Mel',
+    surname: 'Member',
+    authID: 'auth-member',
+  );
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    prefs = await SharedPreferences.getInstance();
+    CellGroupRosterCache.put(
+      group.id,
+      CellGroupRoster(
+        members: [
+          CellGroupRosterMember(userId: member.id, displayName: 'Mel Member'),
+        ],
+      ),
+    );
+    debugDevotionalFetchPlan = () async => DevotionalPlan(
+          startBookIndex: 42,
+          startChapter: 13,
+          startDate: today,
+        );
+    debugDevotionalFetchMember = (_) async => null;
+    debugDevotionalFetchDay = (_) async => DevotionalDay(
+          date: today,
+          bookIndex: 42,
+          chapter: 13,
+          bookName: 'John',
+        );
+    debugDevotionalFetchJournal = ({
+      required String userId,
+      required String date,
+    }) async =>
+        null;
+    debugDevotionalFetchProgress = ({
+      required String userId,
+      required Iterable<String> dates,
+    }) async =>
+        {};
+    debugDevotionalFetchDays = (dates) async => {
+          for (final date in dates)
+            date: DevotionalDay(
+              date: date,
+              bookIndex: 42,
+              chapter: 13,
+              bookName: 'John',
+            ),
+        };
+    debugDevotionalOptIn = () async {};
+  });
+
+  tearDown(() {
+    CellGroupRosterCache.invalidate();
+    debugDevotionalFetchPlan = null;
+    debugDevotionalFetchMember = null;
+    debugDevotionalFetchDay = null;
+    debugDevotionalFetchJournal = null;
+    debugDevotionalFetchProgress = null;
+    debugDevotionalFetchDays = null;
+    debugDevotionalOptIn = null;
+  });
+
+  Future<void> pumpPage(WidgetTester tester, {required User user}) async {
+    final appContext = AppContext(
+      prefInstance: prefs,
+      cacheDir: null,
+      appDir: null,
+      user: user,
+      allCellGroups: [group],
+    );
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AppContext>.value(
+        value: appContext,
+        child: MaterialApp(
+          localizationsDelegates: const [
+            ...AppLocalizations.localizationsDelegates,
+            FlutterQuillLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DevotionalsPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a member who has not opted in can start the journal',
+      (tester) async {
+    await pumpPage(tester, user: member);
+    expect(find.text('Keep a journal here'), findsOneWidget);
+    expect(find.text('Start my journal'), findsOneWidget);
+  });
+
+  testWidgets('an opted-in member sees today\'s chapter', (tester) async {
+    debugDevotionalFetchMember = (_) async => DevotionalMember(
+          userId: member.id,
+          authId: member.authID,
+          optedInAt: DateTime.now(),
+        );
+    await pumpPage(tester, user: member);
+    expect(find.text('John 13'), findsWidgets);
+    expect(find.text('Read John 13'), findsOneWidget);
+    expect(find.text('NIVUK'), findsOneWidget);
+    expect(find.text('Your notes'), findsOneWidget);
+  });
+
+  testWidgets('a member with no group sees the start gate', (tester) async {
+    CellGroupRosterCache.put(group.id, CellGroupRoster());
+    await pumpPage(tester, user: member);
+    expect(find.text('Join a cell group to begin'), findsOneWidget);
+    expect(find.text('Start my journal'), findsNothing);
+  });
+}

@@ -15,6 +15,13 @@ from season_programme_fill import (
     fill_season_programme_now_from_admin,
     run_season_programme_fill,
 )
+from devotional_plan import (
+    advance_devotional_plan_now_from_admin,
+    opt_in_devotional_from_request,
+    rebase_devotional_plan_from_admin,
+    run_devotional_plan_advance,
+    set_devotional_plan_start_from_admin,
+)
 from topic_message import apns_android_configs, build_topic_message
 from user_role_sync import (
     sync_attendance_roles_from_change,
@@ -201,6 +208,50 @@ def fill_season_programmes(event: scheduler_fn.ScheduledEvent) -> None:
 
 
 fill_season_programmes = tolerate_fractional_schedule_time(fill_season_programmes)
+
+
+@scheduler_fn.on_schedule(
+    schedule='5 0 * * *',
+    timezone=scheduler_fn.Timezone('Europe/London'),
+    region='europe-west1',
+)
+def advance_devotional_plan(event: scheduler_fn.ScheduledEvent) -> None:
+    """Write today's church chapter. Catch up any missed London dates."""
+    result = run_devotional_plan_advance(
+        firestore.client(),
+        now=event.schedule_time,
+    )
+    print(
+        'advance_devotional_plan '
+        f"written={result.get('written')} missingPlan={result.get('missingPlan')}"
+    )
+
+
+advance_devotional_plan = tolerate_fractional_schedule_time(advance_devotional_plan)
+
+
+@https_fn.on_call(region='europe-west1')
+def set_devotional_plan_start(req: https_fn.CallableRequest) -> any:
+    """Area admin: set the reading-plan start book, chapter, and date."""
+    return set_devotional_plan_start_from_admin(req)
+
+
+@https_fn.on_call(region='europe-west1')
+def rebase_devotional_plan(req: https_fn.CallableRequest) -> any:
+    """Area admin: set today to the church's current chapter."""
+    return rebase_devotional_plan_from_admin(req)
+
+
+@https_fn.on_call(region='europe-west1')
+def advance_devotional_plan_now(req: https_fn.CallableRequest) -> any:
+    """Area admin: write missing plan days through today. Same writer as cron."""
+    return advance_devotional_plan_now_from_admin(req)
+
+
+@https_fn.on_call(region='europe-west1')
+def opt_in_devotional(req: https_fn.CallableRequest) -> any:
+    """Signed-in member: start the journal after the cell-group gate."""
+    return opt_in_devotional_from_request(req)
 
 
 @https_fn.on_call(

@@ -5757,5 +5757,402 @@
   "createMeetingSetupMissing": "This group is not set up for meeting posts yet.",
   "@createMeetingSetupMissing": {
     "description": "Shown when a meeting permalink is opened before parent and template are set"
+  },
+  "postDraftTabHeader": "Header",
+  "@postDraftTabHeader": {
+    "description": "Create-draft tab for title, details, and when / where"
+  },
+  "postDraftTabInfo": "Info",
+  "@postDraftTabInfo": {
+    "description": "Create-draft tab that previews the About write-up"
+  },
+  "postDraftTabSchedule": "Schedule",
+  "@postDraftTabSchedule": {
+    "description": "Create-draft tab for date, location, and the running order"
+  },
+  "postDraftTabMedia": "Media",
+  "@postDraftTabMedia": {
+    "description": "Create-draft tab for photos and videos"
+  },
+  "postDraftEdit": "Edit",
+  "@postDraftEdit": {
+    "description": "Cover action that opens the short draft edit sheet"
+  },
+  "postDraftSaveNew": "Save New Post",
+  "@postDraftSaveNew": {
+    "description": "Primary save action on the create-post draft"
+  },
+  "postDraftEditSheetTitle": "Edit draft",
+  "@postDraftEditSheetTitle": {
+    "description": "Title of the short create-draft edit sheet"
+  },
+  "postDraftEditSheetSubtitle": "Update the write-up, schedule, and photos",
+  "@postDraftEditSheetSubtitle": {
+    "description": "Subtitle of the short create-draft edit sheet"
+  },
+  "postDraftUploadingTitle": "Uploading Post",
+  "@postDraftUploadingTitle": {
+    "description": "Progress title while a new post is saved"
+  },
+  "postDraftCreating": "Creating post…",
+  "@postDraftCreating": {
+    "description": "First save step while a new post is created"
+  },
+  "postDraftUploadFailed": "Could not upload post",
+  "@postDraftUploadFailed": {
+    "description": "Error title when saving a new post fails"
+  },
+  "postDraftUpdatingInvolvement": "Updating involvement…",
+  "@postDraftUpdatingInvolvement": {
+    "description": "Save step that writes author and contributor links"
+  },
+  "postDraftSendingNotifications": "Sending notifications…",
+  "@postDraftSendingNotifications": {
+    "description": "Save step that sends broadcast and schedule notifications"
+  },
+  "postDraftBasics": "Basics",
+  "@postDraftBasics": {
+    "description": "Header section for title and subtitle on the create draft"
+  },
+  "postDraftTitleLabel": "Title",
+  "@postDraftTitleLabel": {
+    "description": "Title field label on the create-draft Header"
+  },
+  "postDraftTitleHint": "Make it snappy!",
+  "@postDraftTitleHint": {
+    "description": "Title field hint on the create-draft Header"
+  },
+  "postDraftSubtitleLabel": "Subtitle",
+  "@postDraftSubtitleLabel": {
+    "description": "Subtitle field label on the create-draft Header"
+  },
+  "postDraftSubtitleHint": "A short description of the post",
+  "@postDraftSubtitleHint": {
+    "description": "Subtitle field hint on the create-draft Header"
+  },
+  "postDraftTemplateSubtitles": "Template subtitles",
+  "@postDraftTemplateSubtitles": {
+    "description": "Quiet label for the template subtitle pool under Basics"
+  },
+  "postDraftTemplateCover": "Template cover",
+  "@postDraftTemplateCover": {
+    "description": "Quiet label for the template cover pool under Basics"
+  },
+  "postDraftSelectSubtitle": "Select a subtitle",
+  "@postDraftSelectSubtitle": {
+    "description": "Dropdown label for template subtitle choices"
+  },
+  "postDraftRandom": "Random",
+  "@postDraftRandom": {
+    "description": "Picks a random template subtitle or cover"
+  },
+  "postDraftWhenWhereHint": "Tap to set date, time, and location",
+  "@postDraftWhenWhereHint": {
+    "description": "Quiet Header row when the draft has no date yet"
+  },
+  "postDraftNoDate": "No date set",
+  "@postDraftNoDate": {
+    "description": "When line on the Header row before a date is chosen"
+  },
+  "postDraftAllDay": "All day",
+  "@postDraftAllDay": {
+    "description": "When line suffix for an all-day create draft"
+  },
+  "postDraftWhenWhereOnline": "Online",
+  "@postDraftWhenWhereOnline": {
+    "description": "Where line when the draft is marked online"
+  },
+  "postDraftSpeakers": "Speakers",
+  "@postDraftSpeakers": {
+    "description": "Header section title for speakers on the create draft"
+  },
+  "postDraftContributors": "Contributors",
+  "@postDraftContributors": {
+    "description": "Header section title for contributors on the create draft"
+  },
+  "postDraftNoContributors": "No contributors added yet",
+  "@postDraftNoContributors": {
+    "description": "Empty contributors state on the create-draft Header"
+  },
+  "postDraftContributorCount": "{count, plural, =1{1 contributor} other{{count} contributors}}",
+  "@postDraftContributorCount": {
+    "description": "Contributor count under the avatar stack on the create draft",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "postDraftExpectedAttendees": "Expected attendees",
+  "@postDraftExpectedAttendees": {
+    "description": "Header section for usual people on an upcoming create draft"
+  },
+  "postDraftExpectedHelper": "Usual people for this meeting.",
+  "@postDraftExpectedHelper": {
+    "description": "One-line helper under expected attendees on the create draft"
+  },
+  "postDraftNoneSet": "None set yet",
+  "@postDraftNoneSet": {
+    "description": "Empty expected-attendees state on the create draft"
+  },
+  "postDraftExpectedCount": "{count, plural, =1{1 expected} other{{count} expected}}",
+  "@postDraftExpectedCount": {
+    "description": "Expected-attendee count on the create draft",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "postDraftManageExpected": "Manage expected attendees",
+  "@postDraftManageExpected": {
+    "description": "Opens the expected-attendee people picker on the create draft"
+  },
+  "postDraftFillFromCellGroup": "Fill from cell group",
+  "@postDraftFillFromCellGroup": {
+    "description": "Secondary action that seeds expected people from linked cell groups"
+  },
+  "postDraftFillingFromCellGroup": "Filling from cell group…",
+  "@postDraftFillingFromCellGroup": {
+    "description": "Progress title while expected people are filled from cell groups"
+  },
+  "postDraftWhoAttended": "Who attended",
+  "@postDraftWhoAttended": {
+    "description": "Header section for attendance on a past-dated create draft"
+  },
+  "postDraftWhoAttendedHelper": "This date is already in the past.",
+  "@postDraftWhoAttendedHelper": {
+    "description": "One-line helper under Who attended on a past-dated create draft"
+  },
+  "postDraftNoneSelected": "None selected yet",
+  "@postDraftNoneSelected": {
+    "description": "Empty who-attended state on a past-dated create draft"
+  },
+  "postDraftAttendedCount": "{count, plural, =1{1 attended} other{{count} attended}}",
+  "@postDraftAttendedCount": {
+    "description": "Attended count on a past-dated create draft",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "postDraftSelectWhoAttended": "Select who attended",
+  "@postDraftSelectWhoAttended": {
+    "description": "Opens the who-attended people picker on a past-dated create draft"
+  },
+  "postDraftMoreCreateSubtitle": "Related posts and notify",
+  "@postDraftMoreCreateSubtitle": {
+    "description": "Collapsed More subtitle on the create-draft Header"
+  },
+  "postDraftMoreTemplateSubtitle": "Related posts",
+  "@postDraftMoreTemplateSubtitle": {
+    "description": "Collapsed More subtitle on the template Header"
+  },
+  "postDraftParentLinked": "Parent post",
+  "@postDraftParentLinked": {
+    "description": "Label for an already linked parent on the create-draft Header"
+  },
+  "postDraftNotifyBroadcast": "Notify broadcast",
+  "@postDraftNotifyBroadcast": {
+    "description": "Toggle that sends a broadcast when the new post is saved"
+  },
+  "postDraftNotifyChooseAudience": "Choose a location audience below",
+  "@postDraftNotifyChooseAudience": {
+    "description": "Shown when broadcast is on but no audience is selected"
+  },
+  "postDraftWillNotify": "Will notify: {audience}",
+  "@postDraftWillNotify": {
+    "description": "Broadcast audience summary on the create draft",
+    "placeholders": {
+      "audience": { "type": "String" }
+    }
+  },
+  "postDraftAllLocationUpdates": "People opted into All {location} updates",
+  "@postDraftAllLocationUpdates": {
+    "description": "Helper under the location umbrella notify toggle",
+    "placeholders": {
+      "location": { "type": "String" }
+    }
+  },
+  "postDraftNotifyScheduled": "Notify scheduled members",
+  "@postDraftNotifyScheduled": {
+    "description": "Toggle that notifies people assigned on the schedule when the post is saved"
+  },
+  "viewPostBodyContent": "Post Content",
+  "@viewPostBodyContent": {
+    "description": "About / Info card heading on a post or create draft"
+  },
+  "personalDevotionalsSectionTitle": "Devotionals",
+  "@personalDevotionalsSectionTitle": {
+    "description": "Personal home section that opens the member journal"
+  },
+  "devotionalsTitle": "Devotionals",
+  "@devotionalsTitle": {
+    "description": "Personal journal page title"
+  },
+  "devotionalsHomeSubtitle": "Today's chapter and your notes",
+  "@devotionalsHomeSubtitle": {
+    "description": "Personal hub subtitle for the journal"
+  },
+  "devotionalsLoading": "Loading your journal…",
+  "@devotionalsLoading": {
+    "description": "Full-page load while the journal opens"
+  },
+  "devotionalsOptInTitle": "Keep a journal here",
+  "@devotionalsOptInTitle": {
+    "description": "Empty state title before the member opts in"
+  },
+  "devotionalsOptInBody": "The church reads one chapter a day. Start a journal to write notes for today's chapter. Your notes stay private.",
+  "@devotionalsOptInBody": {
+    "description": "Empty state body before the member opts in"
+  },
+  "devotionalsOptInAction": "Start my journal",
+  "@devotionalsOptInAction": {
+    "description": "Button that opts the member into the journal"
+  },
+  "devotionalsNeedGroupTitle": "Join a cell group to begin",
+  "@devotionalsNeedGroupTitle": {
+    "description": "Start gate when the member is not in a cell group"
+  },
+  "devotionalsNeedGroupBody": "A signed-in member starts the journal from a cell group. Listed leaders can start without a group. After you begin, you can keep writing even if you later leave every group.",
+  "@devotionalsNeedGroupBody": {
+    "description": "Start gate explanation"
+  },
+  "devotionalsPlanMissingTitle": "The reading plan has not started",
+  "@devotionalsPlanMissingTitle": {
+    "description": "Shown when an area admin has not set the first chapter"
+  },
+  "devotionalsPlanMissingBody": "An area admin sets the first book, chapter, and date. After that the chapter moves on each London day.",
+  "@devotionalsPlanMissingBody": {
+    "description": "Member copy when the plan is unset"
+  },
+  "devotionalsPlanStartsOn": "The reading plan starts on {date}.",
+  "@devotionalsPlanStartsOn": {
+    "description": "Shown when the plan start date is still ahead",
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "devotionalsChapterNotReady": "Today's chapter is not written yet.",
+  "@devotionalsChapterNotReady": {
+    "description": "Shown when the plan day document is missing"
+  },
+  "devotionalsReadChapter": "Read {chapter}",
+  "@devotionalsReadChapter": {
+    "description": "Primary action that opens today's chapter on YouVersion",
+    "placeholders": {
+      "chapter": { "type": "String" }
+    }
+  },
+  "devotionalsBibleGateway": "Bible Gateway",
+  "@devotionalsBibleGateway": {
+    "description": "Fallback control that opens the same chapter on Bible Gateway"
+  },
+  "devotionalsReadFailed": "Could not open that chapter.",
+  "@devotionalsReadFailed": {
+    "description": "Shown when both Bible links fail to open"
+  },
+  "devotionalsJournalTitle": "Your notes",
+  "@devotionalsJournalTitle": {
+    "description": "Journal editor heading"
+  },
+  "devotionalsSaveDraft": "Save draft",
+  "@devotionalsSaveDraft": {
+    "description": "Saves the journal without submitting"
+  },
+  "devotionalsSubmit": "Submit",
+  "@devotionalsSubmit": {
+    "description": "Locks the journal for that day"
+  },
+  "devotionalsSubmitConfirmTitle": "Submit this day?",
+  "@devotionalsSubmitConfirmTitle": {
+    "description": "Confirm before locking the journal"
+  },
+  "devotionalsSubmitConfirmBody": "After you submit, you cannot edit this day's notes.",
+  "@devotionalsSubmitConfirmBody": {
+    "description": "Explains the submit lock"
+  },
+  "devotionalsSubmitted": "Submitted",
+  "@devotionalsSubmitted": {
+    "description": "Status chip after the member submits a day"
+  },
+  "devotionalsDraft": "Draft",
+  "@devotionalsDraft": {
+    "description": "Status chip for an unsubmitted journal"
+  },
+  "devotionalsNotStarted": "Not started",
+  "@devotionalsNotStarted": {
+    "description": "Status chip when that day has no journal yet"
+  },
+  "devotionalsRecentDays": "Recent days",
+  "@devotionalsRecentDays": {
+    "description": "List of today and the previous seven London dates"
+  },
+  "devotionalsToday": "Today",
+  "@devotionalsToday": {
+    "description": "Label for the current London date"
+  },
+  "devotionalsOutsideWindow": "That day is outside the late-log week.",
+  "@devotionalsOutsideWindow": {
+    "description": "Shown when a date path is older than the window"
+  },
+  "devotionalsDraftSaved": "Draft saved",
+  "@devotionalsDraftSaved": {
+    "description": "Snack after saving a draft"
+  },
+  "devotionalsSubmittedSnack": "Journal submitted",
+  "@devotionalsSubmittedSnack": {
+    "description": "Snack after submitting a day"
+  },
+  "devotionalsPlanTitle": "Reading plan",
+  "@devotionalsPlanTitle": {
+    "description": "Area-admin plan control title"
+  },
+  "devotionalsSetPlan": "Set the reading plan",
+  "@devotionalsSetPlan": {
+    "description": "Area-admin action to choose the first chapter"
+  },
+  "devotionalsRebasePlan": "Set today's chapter",
+  "@devotionalsRebasePlan": {
+    "description": "Area-admin action to rebase today to the church chapter"
+  },
+  "devotionalsWriteToday": "Write today's chapter",
+  "@devotionalsWriteToday": {
+    "description": "Area-admin action that runs the same writer as the daily job"
+  },
+  "devotionalsPlanBook": "Book",
+  "@devotionalsPlanBook": {
+    "description": "Book picker label"
+  },
+  "devotionalsPlanChapter": "Chapter",
+  "@devotionalsPlanChapter": {
+    "description": "Chapter picker label"
+  },
+  "devotionalsPlanStartDate": "Start date",
+  "@devotionalsPlanStartDate": {
+    "description": "London start date for the reading plan"
+  },
+  "devotionalsPlanSaved": "Reading plan saved",
+  "@devotionalsPlanSaved": {
+    "description": "Snack after setting or rebasing the plan"
+  },
+  "devotionalsPlanHelpStart": "Choose the first chapter and the London date it begins. Each later day is the next chapter.",
+  "@devotionalsPlanHelpStart": {
+    "description": "Help on the set-start form"
+  },
+  "devotionalsPlanHelpRebase": "Today and later days follow this chapter. Past days keep the chapter already stored.",
+  "@devotionalsPlanHelpRebase": {
+    "description": "Help on the rebase form"
+  },
+  "devotionalsLeaveTitle": "Leave without saving?",
+  "@devotionalsLeaveTitle": {
+    "description": "Confirm when leaving a journal with unsaved notes"
+  },
+  "devotionalsLeaveBody": "Your latest notes are not saved yet.",
+  "@devotionalsLeaveBody": {
+    "description": "Explains unsaved journal notes"
+  },
+  "devotionalsUnavailableTitle": "Journal unavailable",
+  "@devotionalsUnavailableTitle": {
+    "description": "Shown when this profile cannot keep a journal"
+  },
+  "devotionalsUnavailableBody": "Guests and placeholder profiles cannot keep a journal.",
+  "@devotionalsUnavailableBody": {
+    "description": "Explains who cannot take part"
   }
 }

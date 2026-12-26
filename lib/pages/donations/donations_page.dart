@@ -9,8 +9,8 @@ import '../../widgets/information/info_section_card.dart';
 import '../../widgets/paired_row_list.dart';
 import '../../widgets/responsive_content.dart';
 
-/// How to give by bank transfer — shell tab at `/donations` (also linked from
-/// About).
+/// How to give by bank transfer — shell tab at `/donations` (wide rail, and
+/// About on a phone).
 ///
 /// Reference: the CTRIM About tab ([HubIntroPanel], then [InfoSectionCard]s).
 /// Content sits in [ResponsiveContent]. On a wide window the bank rows pair

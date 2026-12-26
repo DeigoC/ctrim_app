@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../src/localization/app_localizations.dart';
 import '../../utility/event_context.dart';
 import '../quill_editor_wrapper.dart';
 
@@ -17,6 +18,7 @@ class ViewPostBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return SafeArea(
       top: false,
@@ -26,7 +28,6 @@ class ViewPostBody extends StatelessWidget {
           Expanded(
             child: SingleChildScrollView(
               child: Card(
-                elevation: 1,
                 margin: const EdgeInsets.all(12.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -48,7 +49,7 @@ class ViewPostBody extends StatelessWidget {
                               size: 18, color: colorScheme.onSurfaceVariant),
                           const SizedBox(width: 8),
                           Text(
-                            'Post Content',
+                            l10n.viewPostBodyContent,
                             style: theme.textTheme.labelLarge?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                               fontWeight: FontWeight.w600,

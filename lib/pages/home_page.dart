@@ -335,28 +335,14 @@ class _HomePageState extends State<HomePage>
   }
 
   Widget _buildBottomNavigationBar() {
-    final colorScheme = Theme.of(context).colorScheme;
-    // 4+ items default to shifting (white icons); force fixed + theme colors.
-    return BottomNavigationBar(
-      type: BottomNavigationBarType.fixed,
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      currentIndex: _selectedIndex,
-      onTap: _onNavigationItemTap,
-      selectedItemColor: colorScheme.primary,
-      unselectedItemColor: colorScheme.onSurfaceVariant,
-      unselectedFontSize: 8,
-      selectedFontSize: 12,
-      items: _destinations
-          .map(
-            (dest) => BottomNavigationBarItem(
-              icon: dest.label == _personalLabel
-                  ? PersonalNavIcon(icon: dest.icon)
-                  : Icon(dest.icon),
-              label: dest.label,
-            ),
-          )
-          .toList(),
+    // Donations stays on the wide rail and About. Phone keeps the four
+    // section tabs so that row is not crowded.
+    return _PhoneShellNav(
+      destinations: _destinations,
+      selectedIndex: _selectedIndex,
+      personalLabel: _personalLabel,
+      donationsIndex: AppLinks.donationsTab,
+      onDestinationSelected: _onNavigationItemTap,
     );
   }
 
@@ -761,6 +747,110 @@ class _HomePageState extends State<HomePage>
         await localDataManager.deleteUserImage(user.id);
       }
     }
+  }
+}
+
+/// Phone shell tabs: Bulletin, CTRIM, Cell Groups, and Personal.
+///
+/// [BottomNavigationBar] needs a selected index, so this bar paints the
+/// same four items and leaves them all unselected on Donations.
+class _PhoneShellNav extends StatelessWidget {
+  const _PhoneShellNav({
+    required this.destinations,
+    required this.selectedIndex,
+    required this.personalLabel,
+    required this.donationsIndex,
+    required this.onDestinationSelected,
+  });
+
+  final List<_NavDestination> destinations;
+  final int selectedIndex;
+  final String personalLabel;
+  final int donationsIndex;
+  final ValueChanged<int> onDestinationSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Material(
+      color: Colors.transparent,
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: kBottomNavigationBarHeight,
+          child: Row(
+            children: [
+              for (var index = 0; index < destinations.length; index++)
+                if (index != donationsIndex)
+                  Expanded(
+                    child: _PhoneShellNavItem(
+                      icon: destinations[index].label == personalLabel
+                          ? PersonalNavIcon(icon: destinations[index].icon)
+                          : Icon(destinations[index].icon),
+                      label: destinations[index].label,
+                      selected: selectedIndex == index,
+                      selectedColor: colorScheme.primary,
+                      unselectedColor: colorScheme.onSurfaceVariant,
+                      onTap: () => onDestinationSelected(index),
+                    ),
+                  ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PhoneShellNavItem extends StatelessWidget {
+  const _PhoneShellNavItem({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.selectedColor,
+    required this.unselectedColor,
+    required this.onTap,
+  });
+
+  final Widget icon;
+  final String label;
+  final bool selected;
+  final Color selectedColor;
+  final Color unselectedColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? selectedColor : unselectedColor;
+    return InkWell(
+      onTap: onTap,
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        excludeSemantics: true,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            IconTheme(
+              data: IconThemeData(color: color, size: 24),
+              child: icon,
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: color,
+                fontSize: selected ? 12 : 8,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

@@ -4,19 +4,20 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/event/event_attendance.dart';
-import '../../models/user.dart';
+import '../../pages/events/edit_event_date_location_page.dart';
 import '../../pages/personal/select_users_page.dart';
 import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
 import '../../utility/cell_group_roster_helpers.dart';
 import '../../utility/dialog_manager.dart';
-import '../../utility/notifications/broadcast_audience.dart';
 import '../../utility/event_context.dart';
+import '../../utility/notifications/broadcast_audience.dart';
+import '../../utility/notifications/event_notification_copy.dart';
 import '../../utility/notifications/notification_topics.dart';
 import '../../utility/placeholder_user_permissions.dart';
 import '../catalog/cell_group_picker.dart';
-import '../my_avatar_stack.dart';
 import '../catalog/post_tag_picker.dart';
+import '../my_avatar_stack.dart';
 import 'lead_speaker_field.dart';
 
 class AddEventHeadMeta extends StatefulWidget {
@@ -29,6 +30,8 @@ class AddEventHeadMeta extends StatefulWidget {
     this.showNotificationControls = true,
     this.showPastAttendancePicker = false,
     this.allowSelfAsContributor = false,
+    this.showWhenWhereRow = false,
+    this.scrollable = true,
     this.expectedPresetBar,
     this.onExpectedAttendeesChanged,
   });
@@ -47,6 +50,12 @@ class AddEventHeadMeta extends StatefulWidget {
   /// as author, and posts normally exclude the author from contributors.
   final bool allowSelfAsContributor;
 
+  /// Create draft: quiet when / where row that opens Date & location.
+  final bool showWhenWhereRow;
+
+  /// When false, the parent (template Header [ListView]) owns scrolling.
+  final bool scrollable;
+
   /// Optional bar above expected attendees (template expected-attendance presets).
   final Widget? expectedPresetBar;
 
@@ -63,329 +72,223 @@ class _AddEventHeadMetaState extends State<AddEventHeadMeta> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    final appContext = Provider.of<AppContext>(context);
     final availableSubtitles = widget.eventContext.templateSubtitles;
     final hasSubtitles =
         availableSubtitles != null && availableSubtitles.isNotEmpty;
     final headMediaPool = widget.eventContext.templateHeadMediaPool;
     final hasHeadMediaPool = headMediaPool != null && headMediaPool.isNotEmpty;
+    final relatedOpen = widget.eventContext.metadata.isPeriodParent ||
+        (widget.eventContext.metadata.parentID?.isNotEmpty ?? false);
 
-    return SingleChildScrollView(
+    final children = <Widget>[
+      _DraftSectionCard(
+        icon: Icons.title,
+        title: l10n.postDraftBasics,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              controller: widget.tecTitle,
+              maxLength: 64,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: l10n.postDraftTitleLabel,
+                hintText: l10n.postDraftTitleHint,
+                border: const OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.short_text),
+              ),
+              onChanged: widget.onRequiredFieldChange,
+            ),
+            if (hasSubtitles) ...[
+              const SizedBox(height: 12),
+              Text(
+                l10n.postDraftTemplateSubtitles,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+              const SizedBox(height: 8),
+              _buildSubtitleSelectorContent(availableSubtitles, l10n),
+            ],
+            const SizedBox(height: 12),
+            TextField(
+              controller: widget.tecSubtitle,
+              onChanged: widget.onRequiredFieldChange,
+              maxLength: 128,
+              maxLines: null,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: l10n.postDraftSubtitleLabel,
+                hintText: l10n.postDraftSubtitleHint,
+                border: const OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.notes),
+                alignLabelWithHint: true,
+              ),
+            ),
+            if (hasHeadMediaPool) ...[
+              const SizedBox(height: 12),
+              Text(
+                l10n.postDraftTemplateCover,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+              const SizedBox(height: 8),
+              _buildHeadMediaPoolSelector(headMediaPool, l10n),
+            ],
+          ],
+        ),
+      ),
+      if (widget.showWhenWhereRow) ...[
+        const SizedBox(height: 12),
+        _buildWhenWhereRow(l10n),
+      ],
+      const SizedBox(height: 12),
+      PostTagPicker(
+        allTags: appContext.allPostTags,
+        selectedTagIDs: Set<String>.from(widget.eventContext.head.tagIDs),
+        onChanged: (selected) => _onTagsChanged(appContext, selected),
+      ),
+      const SizedBox(height: 12),
+      CellGroupPicker(
+        allGroups: appContext.allCellGroups,
+        selectedCellGroupIDs:
+            Set<String>.from(widget.eventContext.head.cellGroupIDs),
+        onChanged: (selected) {
+          setState(() {
+            widget.eventContext.applyCellGroupIDs(selected.toList());
+          });
+        },
+      ),
+      const SizedBox(height: 12),
+      _DraftSectionCard(
+        icon: Icons.record_voice_over_outlined,
+        title: l10n.postDraftSpeakers,
+        child: LeadSpeakerField(
+          eventContext: widget.eventContext,
+          onChanged: () {
+            setState(() {});
+            widget.onRequiredFieldChange('');
+          },
+        ),
+      ),
+      const SizedBox(height: 12),
+      _buildContributorSection(appContext, l10n),
+      const SizedBox(height: 12),
+      if (widget.showPastAttendancePicker && widget.eventContext.head.isRecent)
+        _buildAttendedSection(appContext, l10n)
+      else
+        _buildExpectedAttendeesSection(appContext, l10n),
+      const SizedBox(height: 12),
+      _buildMoreSection(appContext, l10n, initiallyExpanded: relatedOpen),
+    ];
+
+    final padding = widget.scrollable
+        ? const EdgeInsets.fromLTRB(12, 12, 12, 96)
+        : const EdgeInsets.fromLTRB(4, 12, 4, 16);
+    final column = Padding(
+      padding: padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Title Section
-          Card(
-            margin: const EdgeInsets.all(12.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16.0, vertical: 8.0),
-                  decoration: BoxDecoration(
-                    color: colorScheme.surfaceContainerHighest
-                        .withValues(alpha: 0.3),
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(12),
-                      topRight: Radius.circular(12),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.title,
-                          size: 18, color: colorScheme.onSurfaceVariant),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Post Title',
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: TextField(
-                    controller: widget.tecTitle,
-                    decoration: const InputDecoration(
-                      hintText: 'Make it snappy!',
-                      border: OutlineInputBorder(),
-                    ),
-                    onChanged: widget.onRequiredFieldChange,
-                    maxLength: 64,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // Subtitle Selector Section (if available)
-          if (hasSubtitles)
-            Card(
-              margin:
-                  const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16.0, vertical: 8.0),
-                    decoration: BoxDecoration(
-                      color: colorScheme.surfaceContainerHighest
-                          .withValues(alpha: 0.3),
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(12),
-                        topRight: Radius.circular(12),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(Icons.format_quote,
-                            size: 18, color: colorScheme.onSurfaceVariant),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Template Subtitles',
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: _buildSubtitleSelectorContent(availableSubtitles),
-                  ),
-                ],
-              ),
-            ),
-
-          // Head Media Pool Section (if available)
-          if (hasHeadMediaPool)
-            Card(
-              margin:
-                  const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16.0, vertical: 8.0),
-                    decoration: BoxDecoration(
-                      color: colorScheme.surfaceContainerHighest
-                          .withValues(alpha: 0.3),
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(12),
-                        topRight: Radius.circular(12),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(Icons.image_outlined,
-                            size: 18, color: colorScheme.onSurfaceVariant),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Template Cover Image',
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: _buildHeadMediaPoolSelector(headMediaPool),
-                  ),
-                ],
-              ),
-            ),
-
-          // Subtitle Section
-          Card(
-            margin: const EdgeInsets.all(12.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16.0, vertical: 8.0),
-                  decoration: BoxDecoration(
-                    color: colorScheme.surfaceContainerHighest
-                        .withValues(alpha: 0.3),
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(12),
-                      topRight: Radius.circular(12),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.subtitles,
-                          size: 18, color: colorScheme.onSurfaceVariant),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Post Subtitle',
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: TextField(
-                    controller: widget.tecSubtitle,
-                    onChanged: widget.onRequiredFieldChange,
-                    maxLength: 128,
-                    maxLines: null,
-                    decoration: const InputDecoration(
-                      hintText: 'The synopsis of the post',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // Speakers + Contributors
-          _buildLeadSpeakerSection(),
-          _buildContributorSection(),
-          _buildPeriodParentSection(),
-        ],
+        children: children,
       ),
     );
+
+    if (!widget.scrollable) return column;
+    return SingleChildScrollView(child: column);
   }
 
-  Widget _buildPeriodParentSection() {
+  Widget _buildWhenWhereRow(AppLocalizations l10n) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final l10n = AppLocalizations.of(context)!;
-    final bool isPeriodParent = widget.eventContext.metadata.isPeriodParent;
+    final head = widget.eventContext.head;
+    final program = widget.eventContext.program;
+    final eventDate = head.eventDate;
 
-    return Card(
-      margin: const EdgeInsets.all(12.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-            decoration: BoxDecoration(
-              color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(12),
-                topRight: Radius.circular(12),
+    String whenLine;
+    if (eventDate == null) {
+      whenLine = l10n.postDraftNoDate;
+    } else if (program.allDay) {
+      whenLine =
+          '${EventNotificationCopy.formatEventDate(eventDate)} · ${l10n.postDraftAllDay}';
+    } else if (program.finishTime != null) {
+      whenLine =
+          '${EventNotificationCopy.formatEventDateTime(eventDate)} – ${EventNotificationCopy.formatEventTime(program.finishTime!)}';
+    } else {
+      whenLine = EventNotificationCopy.formatEventDateTime(eventDate);
+    }
+
+    final address = program.address.trim();
+    final whereLine = program.online
+        ? (address.isEmpty
+            ? l10n.postDraftWhenWhereOnline
+            : '${l10n.postDraftWhenWhereOnline} · $address')
+        : (address.isEmpty ? head.location : '${head.location} · $address');
+
+    return Material(
+      color: colorScheme.surfaceContainerLow.withValues(alpha: 0.65),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colorScheme.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: _onWhenWhereTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+          child: Row(
+            children: [
+              Icon(Icons.event_outlined, color: colorScheme.primary),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      whenLine,
+                      style: theme.textTheme.titleSmall
+                          ?.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      eventDate == null && address.isEmpty
+                          ? l10n.postDraftWhenWhereHint
+                          : whereLine,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall
+                          ?.copyWith(color: colorScheme.onSurfaceVariant),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.account_tree_outlined,
-                    size: 18, color: colorScheme.onSurfaceVariant),
-                const SizedBox(width: 8),
-                Text(
-                  l10n.postPeriodParentSection,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
+              Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
+            ],
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  l10n.postPeriodParentIntro,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: colorScheme.onSurfaceVariant),
-                ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  secondary: Icon(
-                    isPeriodParent ? Icons.flag : Icons.flag_outlined,
-                    color: isPeriodParent
-                        ? colorScheme.primary
-                        : colorScheme.onSurfaceVariant,
-                  ),
-                  title: Text(l10n.postPeriodParentTitle),
-                  subtitle: Text(l10n.postPeriodParentSubtitle),
-                  value: isPeriodParent,
-                  onChanged: (value) {
-                    setState(
-                        () => widget.eventContext.applyIsPeriodParent(value));
-                    widget.onRequiredFieldChange('');
-                  },
-                ),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _buildLeadSpeakerSection() {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    return Card(
-      margin: const EdgeInsets.all(12.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-            decoration: BoxDecoration(
-              color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(12),
-                topRight: Radius.circular(12),
-              ),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.record_voice_over_outlined,
-                    size: 18, color: colorScheme.onSurfaceVariant),
-                const SizedBox(width: 8),
-                Text(
-                  'Speakers',
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: LeadSpeakerField(
-              eventContext: widget.eventContext,
-              onChanged: () {
-                setState(() {});
-                widget.onRequiredFieldChange('');
-              },
-            ),
-          ),
-        ],
+  Future<void> _onWhenWhereTap() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            EditEventDateLocationPage(eventContext: widget.eventContext),
       ),
     );
+    if (!mounted) return;
+    setState(() {});
+    widget.onRequiredFieldChange('');
   }
 
-  Widget _buildHeadMediaPoolSelector(List<Map<String, dynamic>> pool) {
+  Widget _buildHeadMediaPoolSelector(
+      List<Map<String, dynamic>> pool, AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -449,13 +352,16 @@ class _AddEventHeadMetaState extends State<AddEventHeadMeta> {
           ),
         ),
         const SizedBox(height: 8),
-        OutlinedButton.icon(
-          onPressed: () {
-            final random = Random();
-            _applyHeadMediaItem(pool[random.nextInt(pool.length)]);
-          },
-          icon: const Icon(Icons.shuffle, size: 18),
-          label: const Text('Random'),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: OutlinedButton.icon(
+            onPressed: () {
+              final random = Random();
+              _applyHeadMediaItem(pool[random.nextInt(pool.length)]);
+            },
+            icon: const Icon(Icons.shuffle, size: 18),
+            label: Text(l10n.postDraftRandom),
+          ),
         ),
       ],
     );
@@ -482,328 +388,363 @@ class _AddEventHeadMetaState extends State<AddEventHeadMeta> {
     widget.onRequiredFieldChange('');
   }
 
-  Widget _buildSubtitleSelectorContent(List<String> availableSubtitles) {
+  Widget _buildSubtitleSelectorContent(
+      List<String> availableSubtitles, AppLocalizations l10n) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Use a more flexible layout that adapts to screen size
+        final dropdown = DropdownButtonFormField<String>(
+          initialValue: _selectedSubtitle,
+          decoration: InputDecoration(
+            labelText: l10n.postDraftSelectSubtitle,
+            border: const OutlineInputBorder(),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          ),
+          isExpanded: true,
+          selectedItemBuilder: (BuildContext context) {
+            return availableSubtitles.map<Widget>((String subtitle) {
+              return Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 14),
+              );
+            }).toList();
+          },
+          items: availableSubtitles.asMap().entries.map((entry) {
+            final index = entry.key;
+            final subtitle = entry.value;
+            final isLast = index == availableSubtitles.length - 1;
+            return DropdownMenuItem<String>(
+              value: subtitle,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+                decoration: BoxDecoration(
+                  border: isLast
+                      ? null
+                      : Border(
+                          bottom: BorderSide(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .outlineVariant
+                                .withValues(alpha: 0.5),
+                            width: 1,
+                          ),
+                        ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.format_quote,
+                      size: 16,
+                      color: Theme.of(context)
+                          .colorScheme
+                          .primary
+                          .withValues(alpha: 0.6),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        subtitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 14, height: 1.4),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
+          onChanged: (value) {
+            if (value != null) {
+              setState(() {
+                _selectedSubtitle = value;
+                widget.tecSubtitle.text = value;
+                widget.onRequiredFieldChange(value);
+              });
+            }
+          },
+        );
+
+        void pickRandom() {
+          final random = Random();
+          final randomSubtitle =
+              availableSubtitles[random.nextInt(availableSubtitles.length)];
+          setState(() {
+            _selectedSubtitle = randomSubtitle;
+            widget.tecSubtitle.text = randomSubtitle;
+            widget.onRequiredFieldChange(randomSubtitle);
+          });
+        }
+
         if (constraints.maxWidth < 400) {
-          // Stack vertically on small screens
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              DropdownButtonFormField<String>(
-                initialValue: _selectedSubtitle,
-                decoration: const InputDecoration(
-                  labelText: 'Select a subtitle',
-                  border: OutlineInputBorder(),
-                  contentPadding:
-                      EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                ),
-                isExpanded: true,
-                selectedItemBuilder: (BuildContext context) {
-                  return availableSubtitles.map<Widget>((String subtitle) {
-                    return Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 14),
-                    );
-                  }).toList();
-                },
-                items: availableSubtitles.asMap().entries.map((entry) {
-                  final index = entry.key;
-                  final subtitle = entry.value;
-                  final isLast = index == availableSubtitles.length - 1;
-                  return DropdownMenuItem<String>(
-                    value: subtitle,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 12, horizontal: 4),
-                      decoration: BoxDecoration(
-                        border: isLast
-                            ? null
-                            : Border(
-                                bottom: BorderSide(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .outlineVariant
-                                      .withValues(alpha: 0.5),
-                                  width: 1,
-                                ),
-                              ),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.format_quote,
-                            size: 16,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .primary
-                                .withValues(alpha: 0.6),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              subtitle,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 14, height: 1.4),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }).toList(),
-                onChanged: (value) {
-                  if (value != null) {
-                    setState(() {
-                      _selectedSubtitle = value;
-                      widget.tecSubtitle.text = value;
-                      widget.onRequiredFieldChange(value);
-                    });
-                  }
-                },
-              ),
+              dropdown,
               const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: () {
-                    final random = Random();
-                    final randomSubtitle = availableSubtitles[
-                        random.nextInt(availableSubtitles.length)];
-                    setState(() {
-                      _selectedSubtitle = randomSubtitle;
-                      widget.tecSubtitle.text = randomSubtitle;
-                      widget.onRequiredFieldChange(randomSubtitle);
-                    });
-                  },
-                  icon: const Icon(Icons.shuffle, size: 18),
-                  label: const Text('Random'),
-                ),
-              ),
-            ],
-          );
-        } else {
-          // Use horizontal layout on larger screens
-          return Row(
-            children: [
-              Expanded(
-                child: DropdownButtonFormField<String>(
-                  initialValue: _selectedSubtitle,
-                  decoration: const InputDecoration(
-                    labelText: 'Select a subtitle',
-                    border: OutlineInputBorder(),
-                    contentPadding:
-                        EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  ),
-                  isExpanded: true,
-                  selectedItemBuilder: (BuildContext context) {
-                    return availableSubtitles.map<Widget>((String subtitle) {
-                      return Text(
-                        subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 14),
-                      );
-                    }).toList();
-                  },
-                  items: availableSubtitles.asMap().entries.map((entry) {
-                    final index = entry.key;
-                    final subtitle = entry.value;
-                    final isLast = index == availableSubtitles.length - 1;
-                    return DropdownMenuItem<String>(
-                      value: subtitle,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 12, horizontal: 4),
-                        decoration: BoxDecoration(
-                          border: isLast
-                              ? null
-                              : Border(
-                                  bottom: BorderSide(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .outlineVariant
-                                        .withValues(alpha: 0.5),
-                                    width: 1,
-                                  ),
-                                ),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.format_quote,
-                              size: 16,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .primary
-                                  .withValues(alpha: 0.6),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                subtitle,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style:
-                                    const TextStyle(fontSize: 14, height: 1.4),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                  onChanged: (value) {
-                    if (value != null) {
-                      setState(() {
-                        _selectedSubtitle = value;
-                        widget.tecSubtitle.text = value;
-                        widget.onRequiredFieldChange(value);
-                      });
-                    }
-                  },
-                ),
-              ),
-              const SizedBox(width: 8),
-              IconButton(
-                icon: const Icon(Icons.shuffle),
-                tooltip: 'Random',
-                onPressed: () {
-                  final random = Random();
-                  final randomSubtitle = availableSubtitles[
-                      random.nextInt(availableSubtitles.length)];
-                  setState(() {
-                    _selectedSubtitle = randomSubtitle;
-                    widget.tecSubtitle.text = randomSubtitle;
-                    widget.onRequiredFieldChange(randomSubtitle);
-                  });
-                },
+              OutlinedButton.icon(
+                onPressed: pickRandom,
+                icon: const Icon(Icons.shuffle, size: 18),
+                label: Text(l10n.postDraftRandom),
               ),
             ],
           );
         }
+
+        return Row(
+          children: [
+            Expanded(child: dropdown),
+            const SizedBox(width: 8),
+            IconButton(
+              icon: const Icon(Icons.shuffle),
+              tooltip: l10n.postDraftRandom,
+              onPressed: pickRandom,
+            ),
+          ],
+        );
       },
     );
   }
 
-  Widget _buildContributorSection() {
+  Widget _buildContributorSection(
+      AppContext appContext, AppLocalizations l10n) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final appContext = Provider.of<AppContext>(context, listen: false);
+    final contributorCount =
+        widget.eventContext.metadata.contributorUIDs.length;
 
-    return Card(
-      margin: const EdgeInsets.all(12.0),
+    return _DraftSectionCard(
+      icon: Icons.people_outline,
+      title: l10n.postDraftContributors,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-            decoration: BoxDecoration(
-              color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(12),
-                topRight: Radius.circular(12),
+          if (contributorCount == 0)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8.0),
+              child: Text(
+                l10n.postDraftNoContributors,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                textAlign: TextAlign.center,
               ),
+            )
+          else ...[
+            MyAvatarStack(
+              users: appContext.allUsers
+                  .where((e) => widget.eventContext.metadata.contributorUIDs
+                      .contains(e.id))
+                  .toList(),
+              appDir: appContext.appDir,
             ),
-            child: Row(
-              children: [
-                Icon(Icons.people_outline,
-                    size: 18, color: colorScheme.onSurfaceVariant),
-                const SizedBox(width: 8),
-                Text(
-                  'Contributors',
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
+            const SizedBox(height: 8),
+            Text(
+              l10n.postDraftContributorCount(contributorCount),
+              style: theme.textTheme.bodyMedium,
+              textAlign: TextAlign.center,
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (widget.eventContext.metadata.contributorUIDs.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8.0),
-                    child: Text(
-                      'No contributors added yet',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  )
-                else ...[
-                  MyAvatarStack(
-                    users: appContext.allUsers
-                        .where((e) => widget
-                            .eventContext.metadata.contributorUIDs
-                            .contains(e.id))
-                        .toList(),
-                    appDir: appContext.appDir,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '${widget.eventContext.metadata.contributorUIDs.length} contributor${widget.eventContext.metadata.contributorUIDs.length == 1 ? '' : 's'}',
-                    style: theme.textTheme.bodyMedium,
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  onPressed: _onManageContributorsTap,
-                  icon: const Icon(Icons.group, size: 18),
-                  label: Text(AppLocalizations.of(context)!
-                      .selectUsersManageContributors),
-                ),
-                const Divider(height: 32),
-                PostTagPicker(
-                  allTags: appContext.allPostTags,
-                  selectedTagIDs:
-                      Set<String>.from(widget.eventContext.head.tagIDs),
-                  onChanged: (selected) => _onTagsChanged(appContext, selected),
-                ),
-                const SizedBox(height: 12),
-                CellGroupPicker(
-                  allGroups: appContext.allCellGroups,
-                  selectedCellGroupIDs:
-                      Set<String>.from(widget.eventContext.head.cellGroupIDs),
-                  onChanged: (selected) {
-                    setState(() {
-                      widget.eventContext.applyCellGroupIDs(selected.toList());
-                    });
-                  },
-                ),
-                const SizedBox(height: 12),
-                // Past-dated create drafts only need who attended; expected people
-                // are for upcoming meetings / templates.
-                if (widget.showPastAttendancePicker &&
-                    widget.eventContext.head.isRecent)
-                  _buildAttendedSection(appContext, theme, colorScheme)
-                else
-                  _buildExpectedAttendeesSection(
-                      appContext, theme, colorScheme),
-                if (widget.showNotificationControls) ...[
-                  const Divider(height: 32),
-                  ..._buildNotificationControls(appContext),
-                ],
-              ],
-            ),
+          ],
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: _onManageContributorsTap,
+            icon: const Icon(Icons.group, size: 18),
+            label: Text(l10n.selectUsersManageContributors),
           ),
         ],
       ),
     );
   }
 
-  List<Widget> _buildNotificationControls(AppContext appContext) {
+  Widget _buildExpectedAttendeesSection(
+    AppContext appContext,
+    AppLocalizations l10n,
+  ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final expected = widget.eventContext.expectedAttendeeUserIDs;
+    final users =
+        appContext.allUsers.where((u) => expected.contains(u.id)).toList();
+    final hasLinkedCellGroups =
+        widget.eventContext.head.cellGroupIDs.isNotEmpty;
+
+    return _DraftSectionCard(
+      icon: Icons.checklist_outlined,
+      title: l10n.postDraftExpectedAttendees,
+      helper: l10n.postDraftExpectedHelper,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (widget.expectedPresetBar != null) ...[
+            widget.expectedPresetBar!,
+            const SizedBox(height: 12),
+          ],
+          if (expected.isEmpty)
+            Text(
+              l10n.postDraftNoneSet,
+              style: theme.textTheme.bodyMedium
+                  ?.copyWith(color: colorScheme.onSurfaceVariant),
+              textAlign: TextAlign.center,
+            )
+          else ...[
+            MyAvatarStack(users: users, appDir: appContext.appDir),
+            const SizedBox(height: 8),
+            Text(
+              l10n.postDraftExpectedCount(expected.length),
+              style: theme.textTheme.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
+          ],
+          const SizedBox(height: 12),
+          FilledButton.tonalIcon(
+            onPressed: _onManageExpectedAttendeesTap,
+            icon: const Icon(Icons.checklist, size: 18),
+            label: Text(l10n.postDraftManageExpected),
+          ),
+          if (hasLinkedCellGroups) ...[
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: _seedExpectedFromLinkedCellGroups,
+              icon: const Icon(Icons.groups_outlined, size: 18),
+              label: Text(l10n.postDraftFillFromCellGroup),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAttendedSection(
+    AppContext appContext,
+    AppLocalizations l10n,
+  ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final attendedIds = widget.eventContext.draftAttendees
+        .map((entry) => entry.userId)
+        .whereType<String>()
+        .toList();
+    final users =
+        appContext.allUsers.where((u) => attendedIds.contains(u.id)).toList();
+
+    return _DraftSectionCard(
+      icon: Icons.how_to_reg_outlined,
+      title: l10n.postDraftWhoAttended,
+      helper: l10n.postDraftWhoAttendedHelper,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (attendedIds.isEmpty)
+            Text(
+              l10n.postDraftNoneSelected,
+              style: theme.textTheme.bodyMedium
+                  ?.copyWith(color: colorScheme.onSurfaceVariant),
+              textAlign: TextAlign.center,
+            )
+          else ...[
+            MyAvatarStack(users: users, appDir: appContext.appDir),
+            const SizedBox(height: 8),
+            Text(
+              l10n.postDraftAttendedCount(attendedIds.length),
+              style: theme.textTheme.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
+          ],
+          const SizedBox(height: 12),
+          FilledButton.tonalIcon(
+            onPressed: _onSelectAttendeesTap,
+            icon: const Icon(Icons.how_to_reg_outlined, size: 18),
+            label: Text(l10n.postDraftSelectWhoAttended),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMoreSection(
+    AppContext appContext,
+    AppLocalizations l10n, {
+    required bool initiallyExpanded,
+  }) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final bool isPeriodParent = widget.eventContext.metadata.isPeriodParent;
+    final parentID = widget.eventContext.metadata.parentID;
+    final parentHead = parentID == null || parentID.isEmpty
+        ? null
+        : appContext.headById(parentID);
+
+    return Card(
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colorScheme.outline.withValues(alpha: 0.12)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ExpansionTile(
+        initiallyExpanded: initiallyExpanded,
+        leading: Icon(Icons.tune, color: colorScheme.onSurfaceVariant),
+        title: Text(
+          l10n.titleDetailsMoreOptions,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        subtitle: Text(
+          widget.showNotificationControls
+              ? l10n.postDraftMoreCreateSubtitle
+              : l10n.postDraftMoreTemplateSubtitle,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+          ),
+        ),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        children: [
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            secondary: Icon(
+              isPeriodParent ? Icons.flag : Icons.flag_outlined,
+              color: isPeriodParent
+                  ? colorScheme.primary
+                  : colorScheme.onSurfaceVariant,
+            ),
+            title: Text(l10n.postPeriodParentTitle),
+            subtitle: Text(l10n.postPeriodParentSubtitle),
+            value: isPeriodParent,
+            onChanged: (value) {
+              setState(() => widget.eventContext.applyIsPeriodParent(value));
+              widget.onRequiredFieldChange('');
+            },
+          ),
+          if (parentID != null && parentID.isNotEmpty) ...[
+            const Divider(height: 24),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(Icons.account_tree_outlined,
+                  color: colorScheme.onSurfaceVariant),
+              title: Text(l10n.postDraftParentLinked),
+              subtitle: Text(
+                parentHead?.title ?? parentID,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+          if (widget.showNotificationControls) ...[
+            const Divider(height: 24),
+            ..._buildNotificationControls(appContext, l10n),
+          ],
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _buildNotificationControls(
+      AppContext appContext, AppLocalizations l10n) {
     final location = widget.eventContext.head.location;
     final notifyBroadcast = widget.eventContext.notifyBroadcast;
     final includeUmbrella = BroadcastAudience.includesLocationUmbrella(
@@ -817,12 +758,14 @@ class _AddEventHeadMetaState extends State<AddEventHeadMeta> {
 
     return [
       CheckboxListTile(
-        title: const Text('Notify Broadcast'),
+        contentPadding: EdgeInsets.zero,
+        title: Text(l10n.postDraftNotifyBroadcast),
         subtitle: notifyBroadcast
             ? Text(
                 audience.isEmpty
-                    ? 'Choose a location audience below'
-                    : 'Will notify: ${BroadcastAudience.describe(audience)}',
+                    ? l10n.postDraftNotifyChooseAudience
+                    : l10n.postDraftWillNotify(
+                        BroadcastAudience.describe(audience)),
               )
             : null,
         value: notifyBroadcast,
@@ -832,147 +775,22 @@ class _AddEventHeadMetaState extends State<AddEventHeadMeta> {
         Padding(
           padding: const EdgeInsets.only(left: 16),
           child: CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
             title: Text(NotificationTopics.locationUmbrellaLabel(location)),
-            subtitle: Text(
-              'People opted into All $location updates',
-            ),
+            subtitle: Text(l10n.postDraftAllLocationUpdates(location)),
             value: includeUmbrella,
             onChanged: (newState) =>
                 _onNotifyLocationUmbrellaChange(appContext, newState!),
           ),
         ),
       CheckboxListTile(
-        title: const Text('Notify Scheduled Members'),
+        contentPadding: EdgeInsets.zero,
+        title: Text(l10n.postDraftNotifyScheduled),
         value: widget.eventContext.notifyScheduledMembers,
         onChanged: (newState) => _onNotifyScheduledMembersChange(newState!),
       ),
     ];
   }
-
-  Widget _buildExpectedAttendeesSection(
-    AppContext appContext,
-    ThemeData theme,
-    ColorScheme colorScheme,
-  ) {
-    final expected = widget.eventContext.expectedAttendeeUserIDs;
-    final users =
-        appContext.allUsers.where((u) => expected.contains(u.id)).toList();
-    final hasLinkedCellGroups =
-        widget.eventContext.head.cellGroupIDs.isNotEmpty;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (widget.expectedPresetBar != null) ...[
-          widget.expectedPresetBar!,
-          const SizedBox(height: 12),
-        ],
-        Text(
-          'Expected attendees',
-          style:
-              theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          'Usual people for this meeting. Pre-fills the People checklist on new posts '
-          '(or seeds from linked cell groups if empty).',
-          style: theme.textTheme.bodySmall
-              ?.copyWith(color: colorScheme.onSurfaceVariant),
-        ),
-        const SizedBox(height: 8),
-        if (expected.isEmpty)
-          Text(
-            'None set yet',
-            style: theme.textTheme.bodyMedium
-                ?.copyWith(color: colorScheme.onSurfaceVariant),
-            textAlign: TextAlign.center,
-          )
-        else ...[
-          MyAvatarStack(users: users, appDir: appContext.appDir),
-          const SizedBox(height: 8),
-          Text(
-            '${expected.length} expected',
-            style: theme.textTheme.bodyMedium,
-            textAlign: TextAlign.center,
-          ),
-        ],
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            OutlinedButton.icon(
-              onPressed: _onManageExpectedAttendeesTap,
-              icon: const Icon(Icons.checklist, size: 18),
-              label: const Text('Manage expected attendees'),
-            ),
-            if (hasLinkedCellGroups)
-              OutlinedButton.icon(
-                onPressed: _seedExpectedFromLinkedCellGroups,
-                icon: const Icon(Icons.groups_outlined, size: 18),
-                label: const Text('Fill from cell group'),
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildAttendedSection(
-    AppContext appContext,
-    ThemeData theme,
-    ColorScheme colorScheme,
-  ) {
-    final attendedIds = widget.eventContext.draftAttendees
-        .map((entry) => entry.userId)
-        .whereType<String>()
-        .toList();
-    final users =
-        appContext.allUsers.where((u) => attendedIds.contains(u.id)).toList();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          'Who attended',
-          style:
-              theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          'This date is already in the past. Select the people who were there. '
-          'You can still change the list on the People tab after saving.',
-          style: theme.textTheme.bodySmall
-              ?.copyWith(color: colorScheme.onSurfaceVariant),
-        ),
-        const SizedBox(height: 8),
-        if (attendedIds.isEmpty)
-          Text(
-            'None selected yet',
-            style: theme.textTheme.bodyMedium
-                ?.copyWith(color: colorScheme.onSurfaceVariant),
-            textAlign: TextAlign.center,
-          )
-        else ...[
-          MyAvatarStack(users: users, appDir: appContext.appDir),
-          const SizedBox(height: 8),
-          Text(
-            '${attendedIds.length} attended',
-            style: theme.textTheme.bodyMedium,
-            textAlign: TextAlign.center,
-          ),
-        ],
-        const SizedBox(height: 12),
-        OutlinedButton.icon(
-          onPressed: _onSelectAttendeesTap,
-          icon: const Icon(Icons.how_to_reg_outlined, size: 18),
-          label: const Text('Select who attended'),
-        ),
-      ],
-    );
-  }
-
-  // ? Logic
 
   Future<void> _seedExpectedFromLinkedCellGroups() async {
     final cgIds = widget.eventContext.head.cellGroupIDs;
@@ -981,7 +799,7 @@ class _AddEventHeadMetaState extends State<AddEventHeadMeta> {
     List<String>? seededIds;
     final ok = await DialogManager.runWithProgressDialog(
       context: context,
-      title: 'Filling from cell group…',
+      title: AppLocalizations.of(context)!.postDraftFillingFromCellGroup,
       action: () async {
         final ids = <String>{
           ...widget.eventContext.expectedAttendeeUserIDs,
@@ -1001,13 +819,14 @@ class _AddEventHeadMetaState extends State<AddEventHeadMeta> {
 
   Future<void> _onManageExpectedAttendeesTap() async {
     final appContext = Provider.of<AppContext>(context, listen: false);
+    final l10n = AppLocalizations.of(context)!;
     final result = await Navigator.push<List<String>>(
       context,
       MaterialPageRoute(
         builder: (_) => SelectUsersPage(
           selectedUIDs:
               List<String>.from(widget.eventContext.expectedAttendeeUserIDs),
-          title: 'Expected attendees',
+          title: l10n.postDraftExpectedAttendees,
           includeCurrentUser: true,
           includePlaceholders: true,
           allowCellGroupBulkSelect: true,
@@ -1028,6 +847,7 @@ class _AddEventHeadMetaState extends State<AddEventHeadMeta> {
 
   Future<void> _onSelectAttendeesTap() async {
     final appContext = Provider.of<AppContext>(context, listen: false);
+    final l10n = AppLocalizations.of(context)!;
     final selected = widget.eventContext.draftAttendees
         .map((entry) => entry.userId)
         .whereType<String>()
@@ -1037,7 +857,7 @@ class _AddEventHeadMetaState extends State<AddEventHeadMeta> {
       MaterialPageRoute(
         builder: (_) => SelectUsersPage(
           selectedUIDs: selected,
-          title: 'Who attended',
+          title: l10n.postDraftWhoAttended,
           includeCurrentUser: true,
           includePlaceholders: true,
           allowCreatePlaceholder: canCreatePlaceholderUser(
@@ -1124,5 +944,75 @@ class _AddEventHeadMetaState extends State<AddEventHeadMeta> {
     setState(() {
       widget.eventContext.setNotifyScheduledMembers(newState);
     });
+  }
+}
+
+/// Section card matching Title & details (header strip + body).
+class _DraftSectionCard extends StatelessWidget {
+  const _DraftSectionCard({
+    required this.icon,
+    required this.title,
+    required this.child,
+    this.helper,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? helper;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Card(
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colorScheme.outline.withValues(alpha: 0.12)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+            child: Row(
+              children: [
+                Icon(icon, size: 18, color: colorScheme.onSurfaceVariant),
+                const SizedBox(width: 8),
+                Text(
+                  title,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (helper != null) ...[
+                  Text(
+                    helper!,
+                    style: theme.textTheme.bodySmall
+                        ?.copyWith(color: colorScheme.onSurfaceVariant),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                child,
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

@@ -9,7 +9,7 @@ import 'permalink_app_bar_leading.dart';
 /// Builds [builder] for signed-in members; guests see a sign-in prompt.
 ///
 /// Use on Personal permalinks that are member-only (My Schedule, My Posts,
-/// People, notifications, post tags, Ministry Schedule, surveys).
+/// People, notifications, post tags, Ministry Schedule, surveys, devotionals).
 class SignedInPermalinkGate extends StatelessWidget {
   const SignedInPermalinkGate({
     super.key,

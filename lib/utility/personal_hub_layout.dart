@@ -5,6 +5,7 @@
 enum PersonalHubSection {
   profile,
   surveys,
+  devotionals,
   forYou,
   peopleAndTeams,
   schedules,
@@ -20,6 +21,7 @@ class PersonalHubLayout {
   static const List<PersonalHubSection> signedInOrder = [
     PersonalHubSection.profile,
     PersonalHubSection.surveys,
+    PersonalHubSection.devotionals,
     PersonalHubSection.forYou,
     PersonalHubSection.peopleAndTeams,
     PersonalHubSection.schedules,
@@ -58,5 +60,18 @@ class PersonalHubLayout {
     required bool placeholder,
   }) {
     return !guest && profileActive && !placeholder;
+  }
+
+  /// Journal entry matches Surveys: active signed-in profile, not a placeholder.
+  static bool showDevotionals({
+    required bool guest,
+    required bool profileActive,
+    required bool placeholder,
+  }) {
+    return showSurveys(
+      guest: guest,
+      profileActive: profileActive,
+      placeholder: placeholder,
+    );
   }
 }

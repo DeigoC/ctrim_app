@@ -119,7 +119,7 @@ PostDraftReview buildPostDraftReview({
       status: PostDraftReviewStatus.ready,
       title: 'Location',
       subtitle: location,
-      tab: PostDraftReviewTab.schedule,
+      tab: PostDraftReviewTab.header,
     ),
     _eventDateItem(head.eventDate, program),
     _scheduleRolesItem(program),
@@ -153,7 +153,7 @@ PostDraftReviewItem _eventDateItem(DateTime? eventDate, EventProgram program) {
       status: PostDraftReviewStatus.suggestion,
       title: 'Event date',
       subtitle: 'No date set — tap to choose date and time',
-      tab: PostDraftReviewTab.schedule,
+      tab: PostDraftReviewTab.header,
     );
   }
 
@@ -172,7 +172,7 @@ PostDraftReviewItem _eventDateItem(DateTime? eventDate, EventProgram program) {
     status: PostDraftReviewStatus.ready,
     title: 'Event date',
     subtitle: subtitle,
-    tab: PostDraftReviewTab.schedule,
+    tab: PostDraftReviewTab.header,
   );
 }
 

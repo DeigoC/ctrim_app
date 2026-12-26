@@ -1,0 +1,152 @@
+import 'dart:collection';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import '../utility/devotional_journal_template.dart';
+
+/// Opt-in record at `devotional_members/{userId}`.
+class DevotionalMember {
+  DevotionalMember({
+    required String userId,
+    required String authId,
+    DateTime? optedInAt,
+  }) {
+    _userId = userId.trim();
+    _authId = authId.trim();
+    _optedInAt = optedInAt;
+  }
+
+  DevotionalMember.fromMap(final String id, final Map<String, dynamic> data)
+      : _userId = ((data['UserId'] as String?) ?? id).trim(),
+        _authId = (data['AuthID'] as String? ?? '').trim(),
+        _optedInAt = _parseDateTime(data['OptedInAt']);
+
+  late String _userId;
+  late String _authId;
+  DateTime? _optedInAt;
+
+  String get userId => _userId;
+  String get authId => _authId;
+  DateTime? get optedInAt => _optedInAt;
+  bool get optedIn => _optedInAt != null || _authId.isNotEmpty;
+
+  Map<String, dynamic> toJson() => {
+        'UserId': _userId,
+        'AuthID': _authId,
+        if (_optedInAt != null) 'OptedInAt': Timestamp.fromDate(_optedInAt!),
+      };
+}
+
+/// Started / submitted stamps without note text.
+/// `devotional_members/{userId}/progress/{date}`.
+class DevotionalProgress {
+  DevotionalProgress({
+    required String date,
+    DateTime? startedAt,
+    DateTime? submittedAt,
+    DateTime? updatedAt,
+  }) {
+    _date = date.trim();
+    _startedAt = startedAt;
+    _submittedAt = submittedAt;
+    _updatedAt = updatedAt;
+  }
+
+  DevotionalProgress.fromMap(final String id, final Map<String, dynamic> data)
+      : _date = ((data['Date'] as String?) ?? id).trim(),
+        _startedAt = _parseDateTime(data['StartedAt']),
+        _submittedAt = _parseDateTime(data['SubmittedAt']),
+        _updatedAt = _parseDateTime(data['UpdatedAt']);
+
+  late String _date;
+  DateTime? _startedAt;
+  DateTime? _submittedAt;
+  DateTime? _updatedAt;
+
+  String get date => _date;
+  DateTime? get startedAt => _startedAt;
+  DateTime? get submittedAt => _submittedAt;
+  DateTime? get updatedAt => _updatedAt;
+  bool get submitted => _submittedAt != null;
+  bool get started => _startedAt != null || submitted;
+
+  Map<String, dynamic> toJson() => {
+        'Date': _date,
+        if (_startedAt != null) 'StartedAt': Timestamp.fromDate(_startedAt!),
+        if (_submittedAt != null)
+          'SubmittedAt': Timestamp.fromDate(_submittedAt!),
+        if (_updatedAt != null) 'UpdatedAt': Timestamp.fromDate(_updatedAt!),
+      };
+}
+
+/// Private Quill body for one plan date.
+/// `devotional_members/{userId}/journals/{date}`.
+class DevotionalJournalEntry {
+  DevotionalJournalEntry({
+    required String date,
+    List<dynamic>? body,
+    DateTime? updatedAt,
+    DateTime? submittedAt,
+  }) {
+    _date = date.trim();
+    _body = _copyBody(body);
+    _updatedAt = updatedAt;
+    _submittedAt = submittedAt;
+  }
+
+  DevotionalJournalEntry.fromMap(
+    final String id,
+    final Map<String, dynamic> data,
+  )   : _date = ((data['Date'] as String?) ?? id).trim(),
+        _body = _copyBody(data['Body']),
+        _updatedAt = _parseDateTime(data['UpdatedAt']),
+        _submittedAt = _parseDateTime(data['SubmittedAt']);
+
+  late String _date;
+  late List<dynamic> _body;
+  DateTime? _updatedAt;
+  DateTime? _submittedAt;
+
+  String get date => _date;
+  List<dynamic> get body => UnmodifiableListView(_body);
+  DateTime? get updatedAt => _updatedAt;
+  DateTime? get submittedAt => _submittedAt;
+  bool get submitted => _submittedAt != null;
+
+  bool get canSubmit =>
+      !submitted && DevotionalJournalTemplate.differsFromDefault(_body);
+
+  void setBody(final List<dynamic> value) {
+    if (submitted) return;
+    _body = _copyBody(value);
+  }
+
+  Map<String, dynamic> toJson() => {
+        'Date': _date,
+        'Body': _body,
+        if (_updatedAt != null) 'UpdatedAt': Timestamp.fromDate(_updatedAt!),
+        if (_submittedAt != null)
+          'SubmittedAt': Timestamp.fromDate(_submittedAt!),
+      };
+
+  static List<dynamic> _copyBody(final dynamic raw) {
+    if (raw is! List || raw.isEmpty) {
+      return DevotionalJournalTemplate.defaultJson();
+    }
+    final copy = <dynamic>[];
+    for (final item in raw) {
+      if (item is Map) {
+        copy.add(Map<String, dynamic>.from(item));
+      }
+    }
+    if (copy.isEmpty) return DevotionalJournalTemplate.defaultJson();
+    return copy;
+  }
+}
+
+DateTime? _parseDateTime(final dynamic value) {
+  if (value == null) return null;
+  if (value is Timestamp) return value.toDate();
+  if (value is DateTime) return value;
+  return null;
+}

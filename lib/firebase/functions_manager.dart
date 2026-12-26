@@ -349,6 +349,64 @@ class CloudFunctionManager {
     throw StateError('merge_placeholder_into_user returned no data');
   }
 
+  /// Signed-in member: opt in to the Personal journal after the start gate.
+  Future<Map<String, dynamic>> optInDevotional() async {
+    final callable = _inst.httpsCallable('opt_in_devotional');
+    final result = await callable.call(<String, dynamic>{});
+    final data = result.data;
+    if (data is Map) {
+      return Map<String, dynamic>.from(data);
+    }
+    throw StateError('opt_in_devotional returned no data');
+  }
+
+  /// Area admin: set the church reading-plan start, then fill days through today.
+  Future<Map<String, dynamic>> setDevotionalPlanStart({
+    required int startBookIndex,
+    required int startChapter,
+    required String startDate,
+  }) async {
+    final callable = _inst.httpsCallable('set_devotional_plan_start');
+    final result = await callable.call({
+      'StartBookIndex': startBookIndex,
+      'StartChapter': startChapter,
+      'StartDate': startDate,
+    });
+    final data = result.data;
+    if (data is Map) {
+      return Map<String, dynamic>.from(data);
+    }
+    throw StateError('set_devotional_plan_start returned no data');
+  }
+
+  /// Area admin: set today's chapter. Past stored days stay as they are.
+  Future<Map<String, dynamic>> rebaseDevotionalPlan({
+    required int bookIndex,
+    required int chapter,
+  }) async {
+    final callable = _inst.httpsCallable('rebase_devotional_plan');
+    final result = await callable.call({
+      'BookIndex': bookIndex,
+      'Chapter': chapter,
+    });
+    final data = result.data;
+    if (data is Map) {
+      return Map<String, dynamic>.from(data);
+    }
+    throw StateError('rebase_devotional_plan returned no data');
+  }
+
+  /// Area admin: write any missing plan days through today. Same writer as cron.
+  Future<Map<String, dynamic>> advanceDevotionalPlanNow() async {
+    final callable = _inst.httpsCallable('advance_devotional_plan_now');
+    final result = await callable.call(<String, dynamic>{});
+    final data = result.data;
+    if (data is Map) {
+      return Map<String, dynamic>.from(data);
+    }
+    throw StateError('advance_devotional_plan_now returned no data');
+  }
+
   List<String> _convertMapToKeyValueStrings(Map<String, String> data) {
     if (data.isEmpty) {
       return ['', ''];
