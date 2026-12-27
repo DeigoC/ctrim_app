@@ -664,6 +664,12 @@ class _HomePageState extends State<HomePage>
         id: surveyId,
         review: WebNotificationDeepLink.wantsSurveyReview(appData),
       );
+      return;
+    }
+
+    if (WebNotificationDeepLink.wantsDevotionalJournal(appData)) {
+      if (!mounted) return;
+      AppLinks.openPersonalDevotionals(context);
     }
   }
 
@@ -695,6 +701,10 @@ class _HomePageState extends State<HomePage>
           review: WebNotificationDeepLink.wantsSurveyReview(appData),
         );
       }
+    } else if (WebNotificationDeepLink.wantsDevotionalJournal(appData) &&
+        openPage &&
+        mounted) {
+      AppLinks.openPersonalDevotionals(context);
     }
   }
 
@@ -731,6 +741,8 @@ class _HomePageState extends State<HomePage>
       WebNotificationDeepLink.openKindPost => l10n.notificationViewPost,
       WebNotificationDeepLink.openKindInfo => l10n.notificationViewPage,
       WebNotificationDeepLink.openKindSurvey => l10n.notificationViewSurvey,
+      WebNotificationDeepLink.openKindDevotional =>
+        l10n.notificationViewDevotional,
       _ => null,
     };
 

@@ -3630,6 +3630,10 @@
   "@notificationViewSurvey": {
     "description": "Opens the related survey from a push notification dialog"
   },
+  "notificationViewDevotional": "View journal",
+  "@notificationViewDevotional": {
+    "description": "Opens today's devotionals journal from a push notification dialog"
+  },
   "notificationDismiss": "Ok",
   "@notificationDismiss": {
     "description": "Closes the in-app push notification dialog"
@@ -6257,6 +6261,36 @@
   "devotionalsGroupProgressHint": "See who has submitted this week. Notes stay with listed leaders of this group.",
   "@devotionalsGroupProgressHint": {
     "description": "Cell group Devotionals card for Leaders who cannot open notes"
+  },
+  "devotionalsReminderTitle": "Daily reminder",
+  "@devotionalsReminderTitle": {
+    "description": "Title of the member's own devotionals reminder card"
+  },
+  "devotionalsReminderOff": "Off",
+  "@devotionalsReminderOff": {
+    "description": "Subtitle when the devotionals reminder is off"
+  },
+  "devotionalsReminderOn": "On at {time}",
+  "@devotionalsReminderOn": {
+    "description": "Subtitle when the devotionals reminder is on",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "devotionalsReminderHelp": "We'll remind you at this London time unless you've already submitted today. The notice never includes your notes. Turn on notifications for this device in Settings if you want the reminder.",
+  "@devotionalsReminderHelp": {
+    "description": "Explains the personal devotionals reminder"
+  },
+  "devotionalsReminderTime": "Remind me at {time}",
+  "@devotionalsReminderTime": {
+    "description": "Button that opens the devotionals reminder time picker",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "userProfileDevotionalsOpenNotes": "Tap a started day to read the notes.",
   "@userProfileDevotionalsOpenNotes": {

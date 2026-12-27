@@ -13,7 +13,7 @@ firebase.initializeApp({
 });
 
 function hasNavigableTarget(data) {
-  return !!(data && (data.PostID || data.InfoPage || data.SurveyID));
+  return !!(data && (data.PostID || data.InfoPage || data.SurveyID || data.Devotional));
 }
 
 // FCM auto-displayed (notification+data) clicks wrap custom keys under FCM_MSG.
@@ -48,6 +48,10 @@ function targetUrlFromData(data) {
     const path = `${origin}/personal/surveys/${encodeURIComponent(data.SurveyID)}`;
     const review = String(data.SurveyReview || '').trim().toLowerCase();
     return review === '1' || review === 'true' ? `${path}?review=1` : path;
+  }
+  const devotionals = String(data.Devotional || '').trim().toLowerCase();
+  if (devotionals === '1' || devotionals === 'true') {
+    return `${origin}/personal/devotionals`;
   }
   return '';
 }
@@ -161,7 +165,7 @@ function buildNotificationOptions(payload) {
     icon: '/icons/Icon-192.png',
     badge: '/icons/Icon-192.png',
     data: appData,
-    tag: appData.PostID || appData.InfoPage || appData.SurveyID || appData.TestNotif || 'ctrim-notification',
+    tag: appData.PostID || appData.InfoPage || appData.SurveyID || appData.Devotional || appData.TestNotif || 'ctrim-notification',
     requireInteraction: false,
     vibrate: [200, 100, 200],
   };
@@ -179,6 +183,11 @@ function buildNotificationOptions(payload) {
   } else if (appData.SurveyID) {
     options.actions = [
       { action: 'open', title: 'View survey' },
+      { action: 'close', title: 'Dismiss' },
+    ];
+  } else if (appData.Devotional) {
+    options.actions = [
+      { action: 'open', title: 'View journal' },
       { action: 'close', title: 'Dismiss' },
     ];
   }

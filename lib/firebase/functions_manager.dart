@@ -349,6 +349,23 @@ class CloudFunctionManager {
     throw StateError('merge_placeholder_into_user returned no data');
   }
 
+  /// Signed-in member: set their own devotionals reminder clock.
+  Future<Map<String, dynamic>> setDevotionalReminder({
+    required bool enabled,
+    required String time,
+  }) async {
+    final callable = _inst.httpsCallable('set_devotional_reminder');
+    final result = await callable.call(<String, dynamic>{
+      'ReminderEnabled': enabled,
+      'ReminderTime': time,
+    });
+    final data = result.data;
+    if (data is Map) {
+      return Map<String, dynamic>.from(data);
+    }
+    throw StateError('set_devotional_reminder returned no data');
+  }
+
   /// Signed-in member: opt in to the Personal journal after the start gate.
   Future<Map<String, dynamic>> optInDevotional() async {
     final callable = _inst.httpsCallable('opt_in_devotional');

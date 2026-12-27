@@ -9,6 +9,7 @@ from fcm_payload import (
     looks_like_image_error,
     web_click_link,
 )
+from devotional_reminder import run_devotional_reminders
 from notification_schedule import run_scheduled_notifications
 from scheduler_time import tolerate_fractional_schedule_time
 from season_programme_fill import (
@@ -22,6 +23,7 @@ from devotional_plan import (
     refresh_devotional_note_readers_from_request,
     run_devotional_plan_advance,
     set_devotional_plan_start_from_admin,
+    set_devotional_reminder_from_request,
     sync_note_readers_from_group_change,
     sync_note_readers_from_roster_change,
 )
@@ -189,8 +191,13 @@ def _build_topic_message(req_data, *, include_images: bool) -> messaging.Message
     region='europe-west1',
 )
 def dispatch_scheduled_notifications(event: scheduler_fn.ScheduledEvent) -> None:
-    """Send due tag reminders. One tick covers every enabled schedule row."""
-    run_scheduled_notifications(firestore.client(), now=event.schedule_time)
+    """Send due tag reminders, then personal devotionals reminders."""
+    db = firestore.client()
+    run_scheduled_notifications(db, now=event.schedule_time)
+    try:
+        run_devotional_reminders(db, now=event.schedule_time)
+    except Exception as exc:  # noqa: BLE001 — post reminders already ran
+        print(f'devotional_reminders failed: {exc}')
 
 
 # SDK 0.1.2 parses ScheduleTime before the handler. Rewrite a fractional
@@ -261,6 +268,12 @@ def opt_in_devotional(req: https_fn.CallableRequest) -> any:
 def refresh_devotional_note_readers(req: https_fn.CallableRequest) -> any:
     """Refresh listed-leader note access after roster or leader changes."""
     return refresh_devotional_note_readers_from_request(req)
+
+
+@https_fn.on_call(region='europe-west1')
+def set_devotional_reminder(req: https_fn.CallableRequest) -> any:
+    """Signed-in member: set their own devotionals reminder clock."""
+    return set_devotional_reminder_from_request(req)
 
 
 @firestore_fn.on_document_written(

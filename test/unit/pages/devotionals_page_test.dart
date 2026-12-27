@@ -76,6 +76,10 @@ void main() {
             ),
         };
     debugDevotionalOptIn = () async {};
+    debugDevotionalSaveReminder = ({
+      required bool enabled,
+      required String time,
+    }) async {};
   });
 
   tearDown(() {
@@ -87,6 +91,7 @@ void main() {
     debugDevotionalFetchProgress = null;
     debugDevotionalFetchDays = null;
     debugDevotionalOptIn = null;
+    debugDevotionalSaveReminder = null;
   });
 
   Future<void> pumpPage(WidgetTester tester, {required User user}) async {
@@ -134,6 +139,8 @@ void main() {
     expect(find.text('Read John 13'), findsOneWidget);
     expect(find.text('NIVUK'), findsOneWidget);
     expect(find.text('Your notes'), findsOneWidget);
+    expect(find.text('Daily reminder'), findsOneWidget);
+    expect(find.text('Off'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Submit'));
     expect(
@@ -151,6 +158,32 @@ void main() {
           .onPressed,
       isNull,
     );
+  });
+
+  testWidgets('an opted-in member can turn the daily reminder on',
+      (tester) async {
+    debugDevotionalFetchMember = (_) async => DevotionalMember(
+          userId: member.id,
+          authId: member.authID,
+          optedInAt: DateTime.now(),
+        );
+    var savedEnabled = false;
+    var savedTime = '';
+    debugDevotionalSaveReminder = ({
+      required bool enabled,
+      required String time,
+    }) async {
+      savedEnabled = enabled;
+      savedTime = time;
+    };
+    await pumpPage(tester, user: member);
+    await tester.ensureVisible(find.text('Daily reminder'));
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(savedEnabled, isTrue);
+    expect(savedTime, '07:00');
+    expect(find.text('On at 07:00'), findsOneWidget);
+    expect(find.text('Remind me at 07:00'), findsOneWidget);
   });
 
   testWidgets('a member with no group sees the start gate', (tester) async {

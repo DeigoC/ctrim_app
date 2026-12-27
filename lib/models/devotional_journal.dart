@@ -11,23 +11,33 @@ class DevotionalMember {
     required String authId,
     DateTime? optedInAt,
     List<String>? noteReaderAuthIds,
+    bool reminderEnabled = false,
+    String reminderTime = defaultReminderTime,
   }) {
     _userId = userId.trim();
     _authId = authId.trim();
     _optedInAt = optedInAt;
     _noteReaderAuthIds = _copyIds(noteReaderAuthIds);
+    _reminderEnabled = reminderEnabled;
+    _reminderTime = normalizeReminderTime(reminderTime);
   }
 
   DevotionalMember.fromMap(final String id, final Map<String, dynamic> data)
       : _userId = ((data['UserId'] as String?) ?? id).trim(),
         _authId = (data['AuthID'] as String? ?? '').trim(),
         _optedInAt = _parseDateTime(data['OptedInAt']),
-        _noteReaderAuthIds = _copyIds(data['NoteReaderAuthIds']);
+        _noteReaderAuthIds = _copyIds(data['NoteReaderAuthIds']),
+        _reminderEnabled = data['ReminderEnabled'] == true,
+        _reminderTime = normalizeReminderTime(data['ReminderTime']);
+
+  static const String defaultReminderTime = '07:00';
 
   late String _userId;
   late String _authId;
   DateTime? _optedInAt;
   late List<String> _noteReaderAuthIds;
+  late bool _reminderEnabled;
+  late String _reminderTime;
 
   String get userId => _userId;
   String get authId => _authId;
@@ -35,13 +45,30 @@ class DevotionalMember {
   List<String> get noteReaderAuthIds =>
       UnmodifiableListView(_noteReaderAuthIds);
   bool get optedIn => _optedInAt != null || _authId.isNotEmpty;
+  bool get reminderEnabled => _reminderEnabled;
+  String get reminderTime => _reminderTime;
 
   Map<String, dynamic> toJson() => {
         'UserId': _userId,
         'AuthID': _authId,
         if (_optedInAt != null) 'OptedInAt': Timestamp.fromDate(_optedInAt!),
         'NoteReaderAuthIds': _noteReaderAuthIds,
+        'ReminderEnabled': _reminderEnabled,
+        'ReminderTime': _reminderTime,
       };
+
+  /// London `HH:mm`, or [defaultReminderTime] when the value is missing.
+  static String normalizeReminderTime(final dynamic raw) {
+    final text = raw?.toString().trim() ?? '';
+    final match = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(text);
+    if (match == null) return defaultReminderTime;
+    final hour = int.tryParse(match.group(1)!) ?? -1;
+    final minute = int.tryParse(match.group(2)!) ?? -1;
+    if (hour < 0 || hour > 23 || minute < 0 || minute > 59) {
+      return defaultReminderTime;
+    }
+    return '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
+  }
 
   static List<String> _copyIds(final dynamic raw) {
     if (raw is! List) return <String>[];

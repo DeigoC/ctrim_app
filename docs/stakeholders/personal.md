@@ -80,6 +80,8 @@ The journal stays empty until you **Start my journal**. An ordinary member needs
 
 Notes use five headings: Message Of God, Commands To Obey, Sins to avoid, Promises To Claim, and Personal Application. You can save a draft. **Submit** is available once the notes differ from those headings. After you submit, that day stays locked. You can still log today and the previous seven days. An area admin sets the first chapter in the app, and can later set today’s chapter to the one the church is on. Past days keep the chapter already stored.
 
+After you start the journal, you can turn on a **Daily reminder** and choose a London time. The reminder is skipped if you have already submitted that day. Tapping it opens today’s journal. The notice never includes your notes. It needs notifications on this device.
+
 Signed-in people can open a profile and see a small **Devotionals** banner: which of those recent days were submitted, and which were not. Guests do not see it. The banner never shows the written notes.
 
 A listed leader of a cell group that person currently belongs to, and an area admin, can tap a started day on that banner, confirm, and read the whole journal for that day, including Personal Application. A **Leader** who does not lead that person’s current group still sees only submitted or not submitted.

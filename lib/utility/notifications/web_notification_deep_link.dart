@@ -8,6 +8,7 @@ class WebNotificationDeepLink {
   static const String openKindPost = 'post';
   static const String openKindInfo = 'info';
   static const String openKindSurvey = 'survey';
+  static const String openKindDevotional = 'devotional';
 
   static bool _nonEmpty(Map<String, dynamic> data, String key) {
     final value = data[key]?.toString() ?? '';
@@ -25,22 +26,29 @@ class WebNotificationDeepLink {
     return value == '1' || value == 'true';
   }
 
+  static bool wantsDevotionalJournal(Map<String, dynamic> data) {
+    final value = data['Devotional']?.toString().trim().toLowerCase() ?? '';
+    return value == '1' || value == 'true';
+  }
+
   static bool hasNavigableTarget(Map<String, dynamic> data) {
     return _nonEmpty(data, 'PostID') ||
         _nonEmpty(data, 'InfoPage') ||
-        _nonEmpty(data, 'SurveyID');
+        _nonEmpty(data, 'SurveyID') ||
+        wantsDevotionalJournal(data);
   }
 
-  /// `post`, `info`, `survey`, or null when the payload has no page to open.
+  /// `post`, `info`, `survey`, `devotional`, or null when the payload has no page.
   static String? openActionKind(Map<String, dynamic> data) {
     if (_nonEmpty(data, 'PostID')) return openKindPost;
     if (_nonEmpty(data, 'InfoPage')) return openKindInfo;
     if (_nonEmpty(data, 'SurveyID')) return openKindSurvey;
+    if (wantsDevotionalJournal(data)) return openKindDevotional;
     return null;
   }
 
-  /// Unwraps FCM's `FCM_MSG` envelope so `PostID` / `InfoPage` / `SurveyID`
-  /// sit at the top level. Native `RemoteMessage.data` is already flat.
+  /// Unwraps FCM's `FCM_MSG` envelope so `PostID` / `InfoPage` / `SurveyID` /
+  /// `Devotional` sit at the top level. Native `RemoteMessage.data` is already flat.
   static Map<String, dynamic> extractAppData(Map<dynamic, dynamic>? raw) {
     if (raw == null || raw.isEmpty) return const {};
 
@@ -93,6 +101,9 @@ class WebNotificationDeepLink {
         surveyId,
         review: wantsSurveyReview(appData),
       );
+    }
+    if (wantsDevotionalJournal(appData)) {
+      return AppLinks.personalDevotionalsPath;
     }
     return '/';
   }

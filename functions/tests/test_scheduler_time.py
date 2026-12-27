@@ -139,7 +139,7 @@ class CronEntryPointTests(unittest.TestCase):
 
         with patch.object(main, 'firestore') as firestore_mod, patch.object(
             main, 'run_scheduled_notifications', side_effect=capture
-        ):
+        ), patch.object(main, 'run_devotional_reminders'):
             firestore_mod.client.return_value = object()
             response = self._tick(main.dispatch_scheduled_notifications)
 

@@ -4933,6 +4933,12 @@ abstract class AppLocalizations {
   /// **'View survey'**
   String get notificationViewSurvey;
 
+  /// Opens today's devotionals journal from a push notification dialog
+  ///
+  /// In en, this message translates to:
+  /// **'View journal'**
+  String get notificationViewDevotional;
+
   /// Closes the in-app push notification dialog
   ///
   /// In en, this message translates to:
@@ -8598,6 +8604,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See who has submitted this week. Notes stay with listed leaders of this group.'**
   String get devotionalsGroupProgressHint;
+
+  /// Title of the member's own devotionals reminder card
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reminder'**
+  String get devotionalsReminderTitle;
+
+  /// Subtitle when the devotionals reminder is off
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get devotionalsReminderOff;
+
+  /// Subtitle when the devotionals reminder is on
+  ///
+  /// In en, this message translates to:
+  /// **'On at {time}'**
+  String devotionalsReminderOn(String time);
+
+  /// Explains the personal devotionals reminder
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll remind you at this London time unless you\'ve already submitted today. The notice never includes your notes. Turn on notifications for this device in Settings if you want the reminder.'**
+  String get devotionalsReminderHelp;
+
+  /// Button that opens the devotionals reminder time picker
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me at {time}'**
+  String devotionalsReminderTime(String time);
 
   /// Profile hint when the viewer may open this person's journal
   ///

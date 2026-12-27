@@ -346,6 +346,9 @@ class AppAnalytics {
 
   void logDevotionalNotesOpen() => _event('devotional_notes_open');
 
+  void logDevotionalReminder({required bool enabled}) =>
+      _event('devotional_reminder', {'enabled': enabled});
+
   void logPostBulkCreate(int count) =>
       _event('post_bulk_create', {'count': count});
 

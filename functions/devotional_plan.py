@@ -739,8 +739,82 @@ def advance_devotional_plan_now_from_admin(req: https_fn.CallableRequest) -> dic
     return advance_devotional_plan_now_impl(firestore.client(), req)
 
 
+def _normalize_reminder_time(raw: Any) -> str | None:
+    text = str(raw or '').strip()
+    parts = text.split(':')
+    if len(parts) != 2:
+        return None
+    try:
+        hour = int(parts[0])
+        minute = int(parts[1])
+    except ValueError:
+        return None
+    if hour < 0 or hour > 23 or minute < 0 or minute > 59:
+        return None
+    if not parts[0].isdigit() or not parts[1].isdigit():
+        return None
+    return f'{hour:02d}:{minute:02d}'
+
+
+def set_devotional_reminder_impl(
+    db: Any,
+    req: https_fn.CallableRequest,
+) -> dict[str, Any]:
+    auth_uid = _require_auth(req)
+    found = _user_for_auth(db, auth_uid)
+    if found is None:
+        raise https_fn.HttpsError(
+            code=https_fn.FunctionsErrorCode.FAILED_PRECONDITION,
+            message='A community profile is required',
+        )
+    user_id, data = found
+    if not _profile_can_journal(data):
+        raise https_fn.HttpsError(
+            code=https_fn.FunctionsErrorCode.PERMISSION_DENIED,
+            message='This profile cannot keep a journal',
+        )
+    member_ref = db.collection(MEMBERS_COLLECTION).document(user_id)
+    existing = member_ref.get()
+    if not existing.exists:
+        raise https_fn.HttpsError(
+            code=https_fn.FunctionsErrorCode.FAILED_PRECONDITION,
+            message='Start the journal before setting a reminder',
+        )
+    member = existing.to_dict() or {}
+    if _id_str(member.get('AuthID')) != auth_uid:
+        raise https_fn.HttpsError(
+            code=https_fn.FunctionsErrorCode.PERMISSION_DENIED,
+            message='You can only set your own reminder',
+        )
+    payload = req.data or {}
+    enabled = payload.get('ReminderEnabled') is True
+    raw_time = payload.get('ReminderTime')
+    if raw_time in (None, ''):
+        clock = _normalize_reminder_time(member.get('ReminderTime')) or '07:00'
+    else:
+        clock = _normalize_reminder_time(raw_time)
+        if clock is None:
+            raise https_fn.HttpsError(
+                code=https_fn.FunctionsErrorCode.INVALID_ARGUMENT,
+                message='Reminder time must be HH:mm',
+            )
+    member_ref.set({
+        'ReminderEnabled': enabled,
+        'ReminderTime': clock,
+    }, merge=True)
+    return {
+        'userId': user_id,
+        'ReminderEnabled': enabled,
+        'ReminderTime': clock,
+    }
+
+
 def opt_in_devotional_from_request(req: https_fn.CallableRequest) -> dict:
     return opt_in_devotional_impl(firestore.client(), req)
+
+
+def set_devotional_reminder_from_request(req: https_fn.CallableRequest) -> dict:
+    return set_devotional_reminder_impl(firestore.client(), req)
 
 
 def refresh_devotional_note_readers_from_request(

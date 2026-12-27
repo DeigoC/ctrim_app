@@ -52,4 +52,23 @@ void main() {
     expect(member.noteReaderAuthIds, ['auth-lead']);
     expect(member.toJson()['NoteReaderAuthIds'], ['auth-lead']);
   });
+
+  test('member reminder defaults off and normalises the clock', () {
+    final member = DevotionalMember.fromMap('u1', {
+      'UserId': 'u1',
+      'AuthID': 'auth-1',
+      'ReminderEnabled': true,
+      'ReminderTime': '8:05',
+    });
+    expect(member.reminderEnabled, isTrue);
+    expect(member.reminderTime, '08:05');
+    expect(
+      DevotionalMember.fromMap('u1', {'AuthID': 'auth-1'}).reminderEnabled,
+      isFalse,
+    );
+    expect(
+      DevotionalMember.normalizeReminderTime('25:00'),
+      DevotionalMember.defaultReminderTime,
+    );
+  });
 }

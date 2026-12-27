@@ -2816,6 +2816,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationViewSurvey => 'View survey';
 
   @override
+  String get notificationViewDevotional => 'View journal';
+
+  @override
   String get notificationDismiss => 'Ok';
 
   @override
@@ -4941,6 +4944,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get devotionalsGroupProgressHint =>
       'See who has submitted this week. Notes stay with listed leaders of this group.';
+
+  @override
+  String get devotionalsReminderTitle => 'Daily reminder';
+
+  @override
+  String get devotionalsReminderOff => 'Off';
+
+  @override
+  String devotionalsReminderOn(String time) {
+    return 'On at $time';
+  }
+
+  @override
+  String get devotionalsReminderHelp =>
+      'We\'ll remind you at this London time unless you\'ve already submitted today. The notice never includes your notes. Turn on notifications for this device in Settings if you want the reminder.';
+
+  @override
+  String devotionalsReminderTime(String time) {
+    return 'Remind me at $time';
+  }
 
   @override
   String get userProfileDevotionalsOpenNotes =>

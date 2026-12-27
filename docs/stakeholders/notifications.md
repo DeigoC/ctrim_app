@@ -56,7 +56,7 @@ The list shows the next matching post, when it will send, and whether the last s
 
 The **web app** is the current focus, so getting notifications working reliably in the browser (“This device”) matters most right now. See [Platforms](platforms.md).
 
-When a notification arrives on this device, tapping it (or **View post** / **View page** / **View survey** in the in-app banner) opens the related post, teaching page, or survey. Post and teaching-page links work for guests as well as signed-in members. A survey notification asks a guest to sign in, then opens that survey.
+When a notification arrives on this device, tapping it (or **View post** / **View page** / **View survey** / **View journal** in the in-app banner) opens the related post, teaching page, survey, or today’s Devotionals journal. Post and teaching-page links work for guests as well as signed-in members. A survey or journal notification asks a guest to sign in, then opens that page. A Devotionals reminder never includes journal notes, and it is not sent if that person has already submitted today.
 
 A cell-group leader can notify the people on a survey when it is saved, including when they let people submit again or let people on the survey read submitted answers, and can remind those who have not submitted. When someone submits, the listed leaders of that survey can get a notification that names who submitted and the survey title. Tapping that notice opens the replies page, even if that leader is also answering the survey. The notification never includes anyone’s answers. See [Cell groups](cell-groups.md) and [Personal](personal.md).
 

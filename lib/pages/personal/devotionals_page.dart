@@ -15,8 +15,10 @@ import '../../utility/devotional_access.dart';
 import '../../utility/devotional_journal_template.dart';
 import '../../utility/devotional_london_date.dart';
 import '../../utility/devotional_reading_links.dart';
+import '../../utility/devotional_reminder.dart';
 import '../../utility/dialog_manager.dart';
 import '../../utility/load_error_guidance.dart';
+import '../../utility/notifications/notification_permission_prompt.dart';
 import '../../widgets/catalog/colored_chip.dart';
 import '../../widgets/common/app_empty_state.dart';
 import '../../widgets/common/load_progress_body.dart';
@@ -55,6 +57,12 @@ Future<Map<String, DevotionalDay>> Function(Iterable<String> dates)?
 @visibleForTesting
 Future<void> Function()? debugDevotionalOptIn;
 
+@visibleForTesting
+Future<void> Function({
+  required bool enabled,
+  required String time,
+})? debugDevotionalSaveReminder;
+
 /// Personal journal: today's church chapter, drafts, and the late-log week.
 class DevotionalsPage extends StatefulWidget {
   const DevotionalsPage({
@@ -81,6 +89,8 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
   bool _started = false;
   bool _optedIn = false;
   bool _canStart = false;
+  bool _reminderEnabled = false;
+  String _reminderTime = DevotionalReminder.defaultTime;
   DevotionalPlan? _plan;
   DevotionalDay? _day;
   DevotionalJournalEntry? _journal;
@@ -140,6 +150,9 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
           ? await debugDevotionalFetchMember!(user.id)
           : await _db.fetchMember(user.id);
       final optedIn = member?.optedIn == true;
+      final reminderEnabled = member?.reminderEnabled == true;
+      final reminderTime =
+          member?.reminderTime ?? DevotionalReminder.defaultTime;
       final window = DevotionalLondonDate.recentWindow(today: _today);
       var openDate = _requestedDate;
       if (!DevotionalLondonDate.inLateWindow(openDate, today: _today)) {
@@ -173,6 +186,8 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
       setState(() {
         _canStart = canStart;
         _optedIn = optedIn;
+        _reminderEnabled = reminderEnabled;
+        _reminderTime = reminderTime;
         _plan = plan;
         _day = day;
         _journal = journal;
@@ -385,6 +400,67 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
     }
   }
 
+  Future<void> _saveReminder({
+    required bool enabled,
+    required String time,
+  }) async {
+    final clock = DevotionalReminder.normalizeTime(time);
+    setState(() => _saving = true);
+    try {
+      if (enabled && debugDevotionalSaveReminder == null && mounted) {
+        final appContext = Provider.of<AppContext>(context, listen: false);
+        await NotificationPermissionPrompt.maybePromptAfterAuth(
+          context: context,
+          prefs: appContext.sharedPref,
+          authId: appContext.currentUser.authID,
+        );
+      }
+      if (debugDevotionalSaveReminder != null) {
+        await debugDevotionalSaveReminder!(enabled: enabled, time: clock);
+      } else {
+        await _functions.setDevotionalReminder(
+          enabled: enabled,
+          time: clock,
+        );
+      }
+      if (!mounted) return;
+      Provider.of<AppContext>(context, listen: false)
+          .analytics
+          .logDevotionalReminder(enabled: enabled);
+      setState(() {
+        _reminderEnabled = enabled;
+        _reminderTime = clock;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      DialogManager.showSnackBar(
+        context: context,
+        message: '$error',
+        isError: true,
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _pickReminderTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: DevotionalReminder.timeOfDay(_reminderTime),
+      builder: (context, child) {
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
+    );
+    if (picked == null || !mounted) return;
+    await _saveReminder(
+      enabled: true,
+      time: DevotionalReminder.fromTimeOfDay(picked),
+    );
+  }
+
   Future<void> _openPlanDate(String date) async {
     if (date == _openDate) return;
     if (!await _confirmLeave()) return;
@@ -582,6 +658,8 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
         ],
         _chapterCard(l10n),
         const SizedBox(height: 16),
+        _reminderCard(l10n),
+        const SizedBox(height: 16),
         _journalCard(l10n),
         const SizedBox(height: 16),
         _recentCard(l10n),
@@ -699,6 +777,47 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
             onPressed: () => _openChapter(gateway: true),
             child: Text(l10n.devotionalsBibleGateway),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _reminderCard(AppLocalizations l10n) {
+    return InfoSectionCard(
+      icon: Icons.notifications_outlined,
+      title: l10n.devotionalsReminderTitle,
+      subtitle: _reminderEnabled
+          ? l10n.devotionalsReminderOn(_reminderTime)
+          : l10n.devotionalsReminderOff,
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.devotionalsReminderHelp,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Switch(
+              value: _reminderEnabled,
+              onChanged: _saving
+                  ? null
+                  : (value) => _saveReminder(
+                        enabled: value,
+                        time: _reminderTime,
+                      ),
+            ),
+          ),
+          if (_reminderEnabled) ...[
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: _saving ? null : _pickReminderTime,
+              child: Text(l10n.devotionalsReminderTime(_reminderTime)),
+            ),
+          ],
         ],
       ),
     );

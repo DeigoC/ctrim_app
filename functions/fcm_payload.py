@@ -99,4 +99,7 @@ def web_click_link(data_dict: dict | None) -> str:
         if review in ('1', 'true'):
             return f'{path}?review=1'
         return path
+    devotionals = str(data.get('Devotional', '')).strip().lower()
+    if devotionals in ('1', 'true'):
+        return f'{_WEB_APP_ORIGIN}/personal/devotionals'
     return f'{_WEB_APP_ORIGIN}/'

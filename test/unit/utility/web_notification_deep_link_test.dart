@@ -81,6 +81,10 @@ void main() {
         WebNotificationDeepLink.openActionKind({'SurveyID': 's-1'}),
         WebNotificationDeepLink.openKindSurvey,
       );
+      expect(
+        WebNotificationDeepLink.openActionKind({'Devotional': '1'}),
+        WebNotificationDeepLink.openKindDevotional,
+      );
       expect(WebNotificationDeepLink.openActionKind({}), isNull);
     });
   });
@@ -111,6 +115,10 @@ void main() {
           'SurveyReview': '1',
         }),
         '/personal/surveys/s-1?review=1',
+      );
+      expect(
+        WebNotificationDeepLink.pathFromData({'Devotional': '1'}),
+        '/personal/devotionals',
       );
     });
 
