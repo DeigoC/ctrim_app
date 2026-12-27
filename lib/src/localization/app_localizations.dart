@@ -871,6 +871,30 @@ abstract class AppLocalizations {
   /// **'Not checked in'**
   String get userProfileCellGroupMeetingMissed;
 
+  /// Profile section heading for the journal progress banner
+  ///
+  /// In en, this message translates to:
+  /// **'Devotionals'**
+  String get userProfileDevotionals;
+
+  /// Profile banner when at least one recent journal day is submitted
+  ///
+  /// In en, this message translates to:
+  /// **'{submitted, plural, =1{Submitted 1 of {total} journal days this week} other{Submitted {submitted} of {total} journal days this week}}'**
+  String userProfileDevotionalsSubmittedCount(int submitted, int total);
+
+  /// Profile banner when no recent journal day is submitted
+  ///
+  /// In en, this message translates to:
+  /// **'No journal days submitted this week'**
+  String get userProfileDevotionalsNoneSubmitted;
+
+  /// Day chip when that journal day is not submitted
+  ///
+  /// In en, this message translates to:
+  /// **'Not submitted'**
+  String get userProfileDevotionalsNotSubmitted;
+
   /// Empty state when membership exists but no past-window CG posts were found
   ///
   /// In en, this message translates to:
@@ -8248,7 +8272,7 @@ abstract class AppLocalizations {
   /// Start gate explanation
   ///
   /// In en, this message translates to:
-  /// **'A signed-in member starts the journal from a cell group. Listed leaders can start without a group. After you begin, you can keep writing even if you later leave every group.'**
+  /// **'A signed-in member starts the journal from a cell group. A Leader, and a listed cell-group leader, can start without a group. After you begin, you can keep writing even if you later leave every group.'**
   String get devotionalsNeedGroupBody;
 
   /// Shown when an area admin has not set the first chapter
@@ -8269,11 +8293,17 @@ abstract class AppLocalizations {
   /// **'The reading plan starts on {date}.'**
   String devotionalsPlanStartsOn(String date);
 
-  /// Shown when the plan day document is missing
+  /// Shown when today's plan day document is missing
   ///
   /// In en, this message translates to:
   /// **'Today\'s chapter is not written yet.'**
   String get devotionalsChapterNotReady;
+
+  /// Shown when a past plan day in the recent list is missing
+  ///
+  /// In en, this message translates to:
+  /// **'This day\'s chapter is not written yet.'**
+  String get devotionalsChapterNotReadyDay;
 
   /// Primary action that opens today's chapter on YouVersion
   ///
@@ -8431,18 +8461,6 @@ abstract class AppLocalizations {
   /// **'Today and later days follow this chapter. Past days keep the chapter already stored.'**
   String get devotionalsPlanHelpRebase;
 
-  /// Confirm when leaving a journal with unsaved notes
-  ///
-  /// In en, this message translates to:
-  /// **'Leave without saving?'**
-  String get devotionalsLeaveTitle;
-
-  /// Explains unsaved journal notes
-  ///
-  /// In en, this message translates to:
-  /// **'Your latest notes are not saved yet.'**
-  String get devotionalsLeaveBody;
-
   /// Shown when this profile cannot keep a journal
   ///
   /// In en, this message translates to:
@@ -8454,6 +8472,552 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Guests and placeholder profiles cannot keep a journal.'**
   String get devotionalsUnavailableBody;
+
+  /// Personal and cell-group leader review title
+  ///
+  /// In en, this message translates to:
+  /// **'Who has submitted'**
+  String get devotionalsReviewTitle;
+
+  /// Personal hub subtitle for the leader review list
+  ///
+  /// In en, this message translates to:
+  /// **'Recent journal days for people you look after'**
+  String get devotionalsReviewSubtitle;
+
+  /// Opens the week grid of submitted and not submitted days
+  ///
+  /// In en, this message translates to:
+  /// **'See who has submitted'**
+  String get devotionalsReviewOpen;
+
+  /// Opens one cell group's week grid
+  ///
+  /// In en, this message translates to:
+  /// **'Open this group'**
+  String get devotionalsReviewOpenGroup;
+
+  /// Explains the week grid when the viewer cannot open notes
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted or not submitted, for today and the previous seven days. Notes stay private.'**
+  String get devotionalsReviewHint;
+
+  /// Explains the week grid when listed leaders or area admins can open notes
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a started day to read that person\'s notes.'**
+  String get devotionalsReviewNotesHint;
+
+  /// Empty leader review list or group grid
+  ///
+  /// In en, this message translates to:
+  /// **'No one to show here yet.'**
+  String get devotionalsReviewEmpty;
+
+  /// Full-page load for the week grid
+  ///
+  /// In en, this message translates to:
+  /// **'Loading journal days…'**
+  String get devotionalsReviewLoading;
+
+  /// Week grid header for the name column
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get devotionalsReviewPeople;
+
+  /// Fallback when a journal person cannot be named
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown person'**
+  String get devotionalsUnknownPerson;
+
+  /// Prompt before a listed leader or area admin reads a journal
+  ///
+  /// In en, this message translates to:
+  /// **'Open these notes?'**
+  String get devotionalsOpenNotesTitle;
+
+  /// Warns that the opened view is the whole Quill document
+  ///
+  /// In en, this message translates to:
+  /// **'You will see the whole journal for this day, including Personal Application.'**
+  String get devotionalsOpenNotesBody;
+
+  /// Confirms opening another person's journal
+  ///
+  /// In en, this message translates to:
+  /// **'Open notes'**
+  String get devotionalsOpenNotesAction;
+
+  /// App bar when reading another person's journal
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s notes'**
+  String devotionalsNotesTitle(String name);
+
+  /// Full-page load while another person's journal opens
+  ///
+  /// In en, this message translates to:
+  /// **'Loading notes…'**
+  String get devotionalsNotesLoading;
+
+  /// Shown when a started day has no journal document
+  ///
+  /// In en, this message translates to:
+  /// **'No notes for this day'**
+  String get devotionalsNotesMissing;
+
+  /// Explains a missing journal document
+  ///
+  /// In en, this message translates to:
+  /// **'This person has not saved notes for that day.'**
+  String get devotionalsNotesMissingBody;
+
+  /// Shown when the viewer may see progress but not note text
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot open these notes'**
+  String get devotionalsNotesDenied;
+
+  /// Explains who may read journal text
+  ///
+  /// In en, this message translates to:
+  /// **'Leaders see submitted or not submitted. Listed leaders of this person\'s current cell groups, and area admins, can open the notes.'**
+  String get devotionalsNotesDeniedBody;
+
+  /// Cell group Devotionals card for listed leaders and area admins
+  ///
+  /// In en, this message translates to:
+  /// **'See who has submitted this week. You can open notes after a prompt.'**
+  String get devotionalsGroupLeadersHint;
+
+  /// Cell group Devotionals card for Leaders who cannot open notes
+  ///
+  /// In en, this message translates to:
+  /// **'See who has submitted this week. Notes stay with listed leaders of this group.'**
+  String get devotionalsGroupProgressHint;
+
+  /// Profile hint when the viewer may open this person's journal
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a started day to read the notes.'**
+  String get userProfileDevotionalsOpenNotes;
+
+  /// Template editor tab that previews the About write-up
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get templateEditorTabAbout;
+
+  /// App bar save on the template editor
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get templateEditorSave;
+
+  /// App bar action that opens the template edit sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get templateEditorEdit;
+
+  /// Opens the template change-history page
+  ///
+  /// In en, this message translates to:
+  /// **'Change history'**
+  String get templateEditorHistory;
+
+  /// Title of the short template edit sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Edit template'**
+  String get templateEditSheetTitle;
+
+  /// Subtitle of the short template edit sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Update the write-up, schedule, and photos'**
+  String get templateEditSheetSubtitle;
+
+  /// About action subtitle on the template edit sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Update the template write-up'**
+  String get templateEditAboutSubtitle;
+
+  /// Collapsed Header section for template-only fields
+  ///
+  /// In en, this message translates to:
+  /// **'Template setup'**
+  String get templateSetupTitle;
+
+  /// One-line helper under Template setup on the template Header
+  ///
+  /// In en, this message translates to:
+  /// **'Category, broadcast, subtitles, and usual days'**
+  String get templateSetupSubtitle;
+
+  /// Template setup label for Services or Cell Groups
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get templateSetupCategory;
+
+  /// One-line helper under Category on template setup
+  ///
+  /// In en, this message translates to:
+  /// **'Groups this template under Services or Cell Groups.'**
+  String get templateSetupCategoryHelper;
+
+  /// Template setup label for the default broadcast toggle
+  ///
+  /// In en, this message translates to:
+  /// **'Default broadcast audience'**
+  String get templateSetupBroadcast;
+
+  /// One-line helper under default broadcast on template setup
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-fills who receives a broadcast on new posts.'**
+  String get templateSetupBroadcastHelper;
+
+  /// Shown when the template defaults to the location umbrella audience
+  ///
+  /// In en, this message translates to:
+  /// **'New posts default to notifying {audience}'**
+  String templateSetupBroadcastOn(String audience);
+
+  /// Shown when the template does not pre-fill a broadcast audience
+  ///
+  /// In en, this message translates to:
+  /// **'Organisers choose the audience when publishing'**
+  String get templateSetupBroadcastOff;
+
+  /// Template setup label for the subtitle pool
+  ///
+  /// In en, this message translates to:
+  /// **'Template subtitles'**
+  String get templateSetupSubtitles;
+
+  /// One-line helper under the template subtitle list
+  ///
+  /// In en, this message translates to:
+  /// **'Choices offered when creating a post from this template.'**
+  String get templateSetupSubtitlesHelper;
+
+  /// Empty state for the template subtitle list
+  ///
+  /// In en, this message translates to:
+  /// **'No subtitles added yet'**
+  String get templateSetupSubtitlesEmpty;
+
+  /// Adds a subtitle to the template pool
+  ///
+  /// In en, this message translates to:
+  /// **'Add subtitle'**
+  String get templateSetupAddSubtitle;
+
+  /// Template setup label for usual weekdays
+  ///
+  /// In en, this message translates to:
+  /// **'Default days of week'**
+  String get templateSetupDays;
+
+  /// One-line helper under default days of week
+  ///
+  /// In en, this message translates to:
+  /// **'Usual days for this template. Bulk create uses these.'**
+  String get templateSetupDaysHelper;
+
+  /// How many templates sit inside a Cell Groups or Services section
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No templates} =1{1 template} other{{count} templates}}'**
+  String templateCategoryCount(int count);
+
+  /// One-line helper under the Services template section
+  ///
+  /// In en, this message translates to:
+  /// **'Sunday services and similar programmes'**
+  String get templateCategoryServicesHelper;
+
+  /// One-line helper under the Cell Groups template section
+  ///
+  /// In en, this message translates to:
+  /// **'Cell group meetings'**
+  String get templateCategoryCellGroupsHelper;
+
+  /// App bar title on the bulk create page
+  ///
+  /// In en, this message translates to:
+  /// **'Bulk Create Posts'**
+  String get bulkCreateTitle;
+
+  /// Progress while bulk create writes posts
+  ///
+  /// In en, this message translates to:
+  /// **'Creating {created} of {total} posts…'**
+  String bulkCreateCreating(int created, int total);
+
+  /// Progress while bulk create reloads the template
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshing template…'**
+  String get bulkCreateRefreshing;
+
+  /// Primary action that writes every previewed post
+  ///
+  /// In en, this message translates to:
+  /// **'Create {count} Posts'**
+  String bulkCreateFab(int count);
+
+  /// Snack bar after a bulk create run finishes
+  ///
+  /// In en, this message translates to:
+  /// **'{count} posts created successfully'**
+  String bulkCreateSuccess(int count);
+
+  /// Snack bar when a bulk create run fails
+  ///
+  /// In en, this message translates to:
+  /// **'Error creating posts: {error}'**
+  String bulkCreateError(String error);
+
+  /// One-line helper on the bulk create template section when a cover pool exists
+  ///
+  /// In en, this message translates to:
+  /// **'Covers come from this template’s pool.'**
+  String get bulkCreateTemplateHelper;
+
+  /// One-line helper on the bulk create template section when the cover pool is empty
+  ///
+  /// In en, this message translates to:
+  /// **'No cover pool on this template.'**
+  String get bulkCreateTemplateHelperNoCovers;
+
+  /// Applies one schedule preset to every previewed date
+  ///
+  /// In en, this message translates to:
+  /// **'Apply schedule to all'**
+  String get bulkCreateApplyScheduleAll;
+
+  /// Applies one expected-attendance preset to every previewed date
+  ///
+  /// In en, this message translates to:
+  /// **'Apply expected to all'**
+  String get bulkCreateApplyExpectedAll;
+
+  /// Section title when bulk create starts from an existing post
+  ///
+  /// In en, this message translates to:
+  /// **'Post relationship'**
+  String get bulkCreateRelationTitle;
+
+  /// One-line helper on the bulk create relationship section
+  ///
+  /// In en, this message translates to:
+  /// **'New posts sit under this post, or beside it when it already has a parent.'**
+  String get bulkCreateRelationHelper;
+
+  /// Bulk create makes the new posts children of the source post
+  ///
+  /// In en, this message translates to:
+  /// **'Children of this post'**
+  String get bulkCreateRelationChild;
+
+  /// Bulk create makes the new posts siblings of the source post
+  ///
+  /// In en, this message translates to:
+  /// **'Siblings of this post'**
+  String get bulkCreateRelationSibling;
+
+  /// Section title for the weekdays bulk create will use
+  ///
+  /// In en, this message translates to:
+  /// **'Days of week'**
+  String get bulkCreateDaysTitle;
+
+  /// One-line helper when no weekday is selected
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one or more days.'**
+  String get bulkCreateDaysHelperEmpty;
+
+  /// One-line helper when at least one weekday is selected
+  ///
+  /// In en, this message translates to:
+  /// **'A post on each selected day, every week.'**
+  String get bulkCreateDaysHelper;
+
+  /// Section title showing the selected week count and previewed posts
+  ///
+  /// In en, this message translates to:
+  /// **'{weeks, plural, =1{1 week} other{{weeks} weeks}} · {posts, plural, =1{1 post} other{{posts} posts}}'**
+  String bulkCreateWeeksTitle(int weeks, int posts);
+
+  /// One-line helper when the post cap shortens the week slider
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {maxPosts} posts at a time, so {maxWeeks} weeks at most with {dayCount} days.'**
+  String bulkCreateWeeksHelper(int maxPosts, int maxWeeks, int dayCount);
+
+  /// Slider label for the bulk create week count
+  ///
+  /// In en, this message translates to:
+  /// **'{weeks} weeks'**
+  String bulkCreateWeeksSlider(int weeks);
+
+  /// Empty preview state when no weekday is selected
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one day of the week to preview posts.'**
+  String get bulkCreateChooseDays;
+
+  /// Empty preview state when the selected days produce no dates
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming dates found.'**
+  String get bulkCreateNoDates;
+
+  /// Preview action that picks another cover from the pool
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get bulkCreateCover;
+
+  /// Preview action that picks another subtitle from the pool
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle'**
+  String get bulkCreateSubtitle;
+
+  /// Tooltip for shuffling a preview cover
+  ///
+  /// In en, this message translates to:
+  /// **'Randomise cover'**
+  String get bulkCreateRandomiseCover;
+
+  /// Tooltip for shuffling a preview subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Randomise subtitle'**
+  String get bulkCreateRandomiseSubtitle;
+
+  /// Preview label when no schedule preset is selected
+  ///
+  /// In en, this message translates to:
+  /// **'No schedule'**
+  String get bulkCreateNoSchedule;
+
+  /// Fallback name for a missing schedule preset
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule preset'**
+  String get bulkCreateSchedulePreset;
+
+  /// Preview label when no expected-attendance preset is selected
+  ///
+  /// In en, this message translates to:
+  /// **'No expected list'**
+  String get bulkCreateNoExpected;
+
+  /// Fallback name for a missing expected-attendance preset
+  ///
+  /// In en, this message translates to:
+  /// **'Expected attendance'**
+  String get bulkCreateExpectedAttendance;
+
+  /// Title of the per-date schedule preset picker
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule preset'**
+  String get bulkCreatePresetPickerTitle;
+
+  /// Subtitle of the per-date schedule preset picker
+  ///
+  /// In en, this message translates to:
+  /// **'Running order for this date'**
+  String get bulkCreatePresetPickerSubtitle;
+
+  /// Title of the per-date expected-attendance picker
+  ///
+  /// In en, this message translates to:
+  /// **'Expected attendance preset'**
+  String get bulkCreateExpectedPickerTitle;
+
+  /// Subtitle of the per-date expected-attendance picker
+  ///
+  /// In en, this message translates to:
+  /// **'Expected members for this date'**
+  String get bulkCreateExpectedPickerSubtitle;
+
+  /// Title of the apply-schedule-to-all picker
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to all'**
+  String get bulkCreateApplyScheduleTitle;
+
+  /// Subtitle of the apply-schedule-to-all picker
+  ///
+  /// In en, this message translates to:
+  /// **'Use this running order on every date'**
+  String get bulkCreateApplyScheduleSubtitle;
+
+  /// Title of the apply-expected-to-all picker
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to all'**
+  String get bulkCreateApplyExpectedTitle;
+
+  /// Subtitle of the apply-expected-to-all picker
+  ///
+  /// In en, this message translates to:
+  /// **'Use this expected-member list on every date'**
+  String get bulkCreateApplyExpectedSubtitle;
+
+  /// Weekday chip label
+  ///
+  /// In en, this message translates to:
+  /// **'Monday'**
+  String get weekdayMonday;
+
+  /// Weekday chip label
+  ///
+  /// In en, this message translates to:
+  /// **'Tuesday'**
+  String get weekdayTuesday;
+
+  /// Weekday chip label
+  ///
+  /// In en, this message translates to:
+  /// **'Wednesday'**
+  String get weekdayWednesday;
+
+  /// Weekday chip label
+  ///
+  /// In en, this message translates to:
+  /// **'Thursday'**
+  String get weekdayThursday;
+
+  /// Weekday chip label
+  ///
+  /// In en, this message translates to:
+  /// **'Friday'**
+  String get weekdayFriday;
+
+  /// Weekday chip label
+  ///
+  /// In en, this message translates to:
+  /// **'Saturday'**
+  String get weekdaySaturday;
+
+  /// Weekday chip label
+  ///
+  /// In en, this message translates to:
+  /// **'Sunday'**
+  String get weekdaySunday;
 }
 
 class _AppLocalizationsDelegate

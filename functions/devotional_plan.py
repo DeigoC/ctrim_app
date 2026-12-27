@@ -449,6 +449,247 @@ def _listed_leader_or_member(db: Any, user_id: str, auth_uid: str) -> tuple[bool
     return listed, member
 
 
+def _id_str(value: Any) -> str:
+    if value is None:
+        return ''
+    return str(value).strip()
+
+
+def _id_list(raw: Any) -> list[str]:
+    if not isinstance(raw, list):
+        return []
+    ids: list[str] = []
+    for item in raw:
+        value = _id_str(item)
+        if value and value not in ids:
+            ids.append(value)
+    return ids
+
+
+def _group_archived(data: dict) -> bool:
+    return str(data.get('Status') or 'active').strip() == 'archived'
+
+
+def _roster_active_user_ids(db: Any, group_id: str) -> set[str]:
+    roster = (
+        db.collection('cell_groups')
+        .document(group_id)
+        .collection('supplemental')
+        .document('roster')
+        .get()
+    )
+    ids: set[str] = set()
+    if not roster.exists:
+        return ids
+    for row in (roster.to_dict() or {}).get('Members') or []:
+        if not isinstance(row, dict):
+            continue
+        user_id = _id_str(row.get('UserId'))
+        if not user_id:
+            continue
+        status = str(row.get('Status') or 'active').strip() or 'active'
+        if status == 'active':
+            ids.add(user_id)
+    return ids
+
+
+def _user_belongs_to_group(
+    db: Any,
+    group_id: str,
+    data: dict,
+    user_id: str,
+    auth_uid: str,
+) -> bool:
+    leaders = _id_list(data.get('LeaderUserIds'))
+    auths = _id_list(data.get('LeaderAuthIds'))
+    if user_id and user_id in leaders:
+        return True
+    if auth_uid and auth_uid in auths:
+        return True
+    return user_id in _roster_active_user_ids(db, group_id)
+
+
+def note_reader_auth_ids(db: Any, user_id: str) -> list[str]:
+    """Listed-leader AuthIDs of every current group this person belongs to."""
+    user_id = _id_str(user_id)
+    if not user_id:
+        return []
+    user_snap = db.collection('users').document(user_id).get()
+    user_data = user_snap.to_dict() if user_snap.exists else {}
+    auth_uid = _id_str((user_data or {}).get('AuthID'))
+    readers: set[str] = set()
+    for group in db.collection('cell_groups').stream():
+        data = group.to_dict() or {}
+        if _group_archived(data):
+            continue
+        if not _user_belongs_to_group(db, group.id, data, user_id, auth_uid):
+            continue
+        for auth_id in _id_list(data.get('LeaderAuthIds')):
+            readers.add(auth_id)
+    if auth_uid:
+        readers.discard(auth_uid)
+    return sorted(readers)
+
+
+def sync_note_readers_for_user(db: Any, user_id: str) -> bool:
+    user_id = _id_str(user_id)
+    if not user_id:
+        return False
+    ref = db.collection(MEMBERS_COLLECTION).document(user_id)
+    snap = ref.get()
+    if not snap.exists:
+        return False
+    ref.set({'NoteReaderAuthIds': note_reader_auth_ids(db, user_id)}, merge=True)
+    return True
+
+
+def sync_note_readers_for_users(db: Any, user_ids: Any) -> int:
+    written = 0
+    seen: set[str] = set()
+    for raw in user_ids or []:
+        user_id = _id_str(raw)
+        if not user_id or user_id in seen:
+            continue
+        seen.add(user_id)
+        if sync_note_readers_for_user(db, user_id):
+            written += 1
+    return written
+
+
+def user_ids_for_group_note_readers(
+    db: Any,
+    group_id: str,
+    before: dict | None,
+    after: dict | None,
+) -> set[str]:
+    ids: set[str] = set()
+    for data in (before, after):
+        if not data:
+            continue
+        ids.update(_id_list(data.get('LeaderUserIds')))
+        ids.update(_roster_active_user_ids(db, group_id))
+        for row in data.get('Members') or []:
+            if isinstance(row, dict):
+                user_id = _id_str(row.get('UserId'))
+                if user_id:
+                    ids.add(user_id)
+    ids.update(_roster_active_user_ids(db, group_id))
+    return ids
+
+
+def sync_note_readers_from_group_change(
+    db: Any,
+    group_id: str,
+    before: dict | None,
+    after: dict | None,
+) -> dict[str, Any]:
+    ids = user_ids_for_group_note_readers(db, group_id, before, after)
+    written = sync_note_readers_for_users(db, ids)
+    return {'users': len(ids), 'written': written}
+
+
+def sync_note_readers_from_roster_change(
+    db: Any,
+    group_id: str,
+    before: dict | None,
+    after: dict | None,
+) -> dict[str, Any]:
+    group_snap = db.collection('cell_groups').document(group_id).get()
+    group_data = group_snap.to_dict() if group_snap.exists else {}
+    return sync_note_readers_from_group_change(
+        db,
+        group_id,
+        {**(before or {}), **(group_data or {})},
+        {**(after or {}), **(group_data or {})},
+    )
+
+
+def _caller_is_listed_leader_of_user(
+    db: Any,
+    caller_id: str,
+    caller_auth: str,
+    target_id: str,
+) -> bool:
+    target_snap = db.collection('users').document(target_id).get()
+    target_auth = ''
+    if target_snap.exists:
+        target_auth = _id_str((target_snap.to_dict() or {}).get('AuthID'))
+    for group in db.collection('cell_groups').stream():
+        data = group.to_dict() or {}
+        if _group_archived(data):
+            continue
+        leaders = _id_list(data.get('LeaderUserIds'))
+        auths = _id_list(data.get('LeaderAuthIds'))
+        caller_leads = caller_id in leaders or (
+            caller_auth and caller_auth in auths
+        )
+        if not caller_leads:
+            continue
+        if _user_belongs_to_group(db, group.id, data, target_id, target_auth):
+            return True
+    return False
+
+
+def refresh_devotional_note_readers_impl(
+    db: Any,
+    req: https_fn.CallableRequest,
+) -> dict[str, Any]:
+    auth_uid = _require_auth(req)
+    found = _user_for_auth(db, auth_uid)
+    if found is None:
+        raise https_fn.HttpsError(
+            code=https_fn.FunctionsErrorCode.FAILED_PRECONDITION,
+            message='A community profile is required',
+        )
+    caller_id, caller_data = found
+    if not _profile_can_journal(caller_data):
+        raise https_fn.HttpsError(
+            code=https_fn.FunctionsErrorCode.PERMISSION_DENIED,
+            message='This profile cannot review journals',
+        )
+    data = req.data or {}
+    user_id = _id_str(data.get('UserId'))
+    group_id = _id_str(data.get('CellGroupId'))
+    area_admin = _is_area_or_global_admin(_everyone_flags(db, auth_uid))
+    if group_id:
+        group_snap = db.collection('cell_groups').document(group_id).get()
+        if not group_snap.exists:
+            raise https_fn.HttpsError(
+                code=https_fn.FunctionsErrorCode.NOT_FOUND,
+                message='Cell group not found',
+            )
+        group_data = group_snap.to_dict() or {}
+        leads = caller_id in _id_list(group_data.get('LeaderUserIds')) or (
+            auth_uid in _id_list(group_data.get('LeaderAuthIds'))
+        )
+        leader_profile = _is_leader_profile(caller_data)
+        if not (area_admin or leads or leader_profile):
+            raise https_fn.HttpsError(
+                code=https_fn.FunctionsErrorCode.PERMISSION_DENIED,
+                message='Listed leaders and Leaders may refresh this group',
+            )
+        ids = user_ids_for_group_note_readers(db, group_id, group_data, group_data)
+        written = sync_note_readers_for_users(db, ids) if (area_admin or leads) else 0
+        return {'CellGroupId': group_id, 'written': written}
+    if user_id:
+        allowed = (
+            area_admin
+            or caller_id == user_id
+            or _caller_is_listed_leader_of_user(db, caller_id, auth_uid, user_id)
+        )
+        if not allowed:
+            raise https_fn.HttpsError(
+                code=https_fn.FunctionsErrorCode.PERMISSION_DENIED,
+                message='You cannot refresh note access for this person',
+            )
+        written = 1 if sync_note_readers_for_user(db, user_id) else 0
+        return {'UserId': user_id, 'written': written}
+    raise https_fn.HttpsError(
+        code=https_fn.FunctionsErrorCode.INVALID_ARGUMENT,
+        message='UserId or CellGroupId is required',
+    )
+
+
 def opt_in_devotional_impl(
     db: Any,
     req: https_fn.CallableRequest,
@@ -469,6 +710,7 @@ def opt_in_devotional_impl(
     member_ref = db.collection(MEMBERS_COLLECTION).document(user_id)
     existing = member_ref.get()
     if existing.exists:
+        sync_note_readers_for_user(db, user_id)
         return {'optedIn': True, 'userId': user_id, 'already': True}
     listed, member = _listed_leader_or_member(db, user_id, auth_uid)
     if not (_is_leader_profile(data) or listed or member):
@@ -480,6 +722,7 @@ def opt_in_devotional_impl(
         'UserId': user_id,
         'AuthID': auth_uid,
         'OptedInAt': firestore.SERVER_TIMESTAMP,
+        'NoteReaderAuthIds': note_reader_auth_ids(db, user_id),
     })
     return {'optedIn': True, 'userId': user_id, 'already': False}
 
@@ -498,3 +741,9 @@ def advance_devotional_plan_now_from_admin(req: https_fn.CallableRequest) -> dic
 
 def opt_in_devotional_from_request(req: https_fn.CallableRequest) -> dict:
     return opt_in_devotional_impl(firestore.client(), req)
+
+
+def refresh_devotional_note_readers_from_request(
+    req: https_fn.CallableRequest,
+) -> dict:
+    return refresh_devotional_note_readers_impl(firestore.client(), req)

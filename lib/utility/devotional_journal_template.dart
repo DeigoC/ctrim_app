@@ -35,17 +35,26 @@ class DevotionalJournalTemplate {
   }
 
   /// Canonical JSON of a Quill delta, ignoring a trailing empty document.
+  ///
+  /// Adjacent inserts with the same attributes are merged, matching the rewrite
+  /// Quill applies when the five-heading template is loaded.
   static String normalize(final List<dynamic>? body) {
     final ops = <Map<String, dynamic>>[];
     if (body != null) {
       for (final raw in body) {
         if (raw is! Map) continue;
-        final op = <String, dynamic>{};
-        raw.forEach((key, value) {
-          op['$key'] = value;
-        });
-        final insert = op['insert'];
+        final insert = raw['insert'];
         if (insert is String && insert.isEmpty) continue;
+        final attrs = _canonicalAttrs(raw['attributes']);
+        if (ops.isNotEmpty &&
+            insert is String &&
+            ops.last['insert'] is String &&
+            _sameAttrs(ops.last['attributes'], attrs)) {
+          ops.last['insert'] = '${ops.last['insert']}$insert';
+          continue;
+        }
+        final op = <String, dynamic>{'insert': insert};
+        if (attrs != null) op['attributes'] = attrs;
         ops.add(op);
       }
     }
@@ -58,5 +67,23 @@ class DevotionalJournalTemplate {
       }
     }
     return jsonEncode(ops);
+  }
+
+  static Map<String, dynamic>? _canonicalAttrs(final dynamic raw) {
+    if (raw is! Map || raw.isEmpty) return null;
+    final keys = raw.keys.map((key) => '$key').toList()..sort();
+    return {
+      for (final key in keys) key: raw[key],
+    };
+  }
+
+  static bool _sameAttrs(final dynamic left, final dynamic right) {
+    if (left == null && right == null) return true;
+    if (left is! Map || right is! Map) return false;
+    if (left.length != right.length) return false;
+    for (final key in left.keys) {
+      if (left[key] != right[key]) return false;
+    }
+    return true;
   }
 }

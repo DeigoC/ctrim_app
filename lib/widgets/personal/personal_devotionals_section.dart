@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 
+import '../../pages/personal/devotional_review_page.dart';
 import '../../src/localization/app_localizations.dart';
 import '../../utility/app_links.dart';
 import 'personal_action_section.dart';
 
 /// Hub entry for the Personal devotionals journal.
 class PersonalDevotionalsSection extends StatelessWidget {
-  const PersonalDevotionalsSection({super.key});
+  const PersonalDevotionalsSection({
+    super.key,
+    this.showReview = false,
+  });
+
+  final bool showReview;
 
   @override
   Widget build(BuildContext context) {
@@ -22,6 +28,20 @@ class PersonalDevotionalsSection extends StatelessWidget {
           onTap: () => AppLinks.openPersonalDevotionals(context),
           iconColor: colorScheme.primary,
         ),
+        if (showReview)
+          PersonalAction(
+            icon: Icons.calendar_view_week_outlined,
+            title: l10n.devotionalsReviewTitle,
+            subtitle: l10n.devotionalsReviewSubtitle,
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const DevotionalReviewPage(),
+                ),
+              );
+            },
+            iconColor: colorScheme.primary,
+          ),
       ],
       layout: PersonalActionLayout.groupedList,
     );

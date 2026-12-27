@@ -1,7 +1,8 @@
 /// Europe/London calendar dates for the church reading plan.
 ///
 /// Stored plan days use `yyyy-MM-dd` in this named timezone. The late-log
-/// window is today plus the previous 7 London dates.
+/// window is today plus the previous 7 London dates. Journal and progress
+/// writes use the same window in `firestore.rules`.
 class DevotionalLondonDate {
   DevotionalLondonDate._();
 

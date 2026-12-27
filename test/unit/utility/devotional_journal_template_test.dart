@@ -1,4 +1,5 @@
 import 'package:ctrim_app/utility/devotional_journal_template.dart';
+import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -23,5 +24,20 @@ void main() {
       {'insert': 'A note\n'},
     ];
     expect(DevotionalJournalTemplate.differsFromDefault(changed), isTrue);
+  });
+
+  test('Quill rewrite of the untouched headings still counts as unchanged', () {
+    final rewritten =
+        Document.fromJson(DevotionalJournalTemplate.defaultJson())
+            .toDelta()
+            .toJson();
+    expect(rewritten, isNot(DevotionalJournalTemplate.defaultJson()));
+    expect(DevotionalJournalTemplate.differsFromDefault(rewritten), isFalse);
+
+    final typed = Document.fromJson([
+      ...DevotionalJournalTemplate.defaultJson(),
+      {'insert': 'A note\n'},
+    ]).toDelta().toJson();
+    expect(DevotionalJournalTemplate.differsFromDefault(typed), isTrue);
   });
 }

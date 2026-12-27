@@ -10,31 +10,48 @@ class DevotionalMember {
     required String userId,
     required String authId,
     DateTime? optedInAt,
+    List<String>? noteReaderAuthIds,
   }) {
     _userId = userId.trim();
     _authId = authId.trim();
     _optedInAt = optedInAt;
+    _noteReaderAuthIds = _copyIds(noteReaderAuthIds);
   }
 
   DevotionalMember.fromMap(final String id, final Map<String, dynamic> data)
       : _userId = ((data['UserId'] as String?) ?? id).trim(),
         _authId = (data['AuthID'] as String? ?? '').trim(),
-        _optedInAt = _parseDateTime(data['OptedInAt']);
+        _optedInAt = _parseDateTime(data['OptedInAt']),
+        _noteReaderAuthIds = _copyIds(data['NoteReaderAuthIds']);
 
   late String _userId;
   late String _authId;
   DateTime? _optedInAt;
+  late List<String> _noteReaderAuthIds;
 
   String get userId => _userId;
   String get authId => _authId;
   DateTime? get optedInAt => _optedInAt;
+  List<String> get noteReaderAuthIds =>
+      UnmodifiableListView(_noteReaderAuthIds);
   bool get optedIn => _optedInAt != null || _authId.isNotEmpty;
 
   Map<String, dynamic> toJson() => {
         'UserId': _userId,
         'AuthID': _authId,
         if (_optedInAt != null) 'OptedInAt': Timestamp.fromDate(_optedInAt!),
+        'NoteReaderAuthIds': _noteReaderAuthIds,
       };
+
+  static List<String> _copyIds(final dynamic raw) {
+    if (raw is! List) return <String>[];
+    final ids = <String>[];
+    for (final item in raw) {
+      final value = item?.toString().trim() ?? '';
+      if (value.isNotEmpty && !ids.contains(value)) ids.add(value);
+    }
+    return ids;
+  }
 }
 
 /// Started / submitted stamps without note text.

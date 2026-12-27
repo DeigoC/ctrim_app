@@ -32,6 +32,16 @@ class DevotionalAccess {
     return false;
   }
 
+  /// Signed-in viewers may see submitted / not submitted days. Guests cannot.
+  /// The viewed profile must be active and not a placeholder.
+  static bool showsProfileProgress({
+    required bool guest,
+    required bool profileActive,
+    required bool placeholder,
+  }) {
+    return !guest && profileActive && !placeholder;
+  }
+
   static bool isListedLeader({
     required User user,
     required Iterable<CellGroup> groups,
@@ -44,5 +54,61 @@ class DevotionalAccess {
       }
     }
     return false;
+  }
+
+  /// Personal list and cell-group week grid. Ordinary members stay on profiles.
+  static bool showsLeaderReview({
+    required User user,
+    required bool guest,
+    required Iterable<CellGroup> groups,
+  }) {
+    if (!showsJournal(
+      guest: guest,
+      profileActive: user.isProfileActive,
+      placeholder: user.isPlaceholder,
+    )) {
+      return false;
+    }
+    return user.isLeader || isListedLeader(user: user, groups: groups);
+  }
+
+  /// Groups this viewer may open on the Personal review list.
+  static List<CellGroup> reviewGroups({
+    required User viewer,
+    required Iterable<CellGroup> catalogue,
+  }) {
+    final groups = <CellGroup>[];
+    for (final group in catalogue) {
+      if (group.isArchived) continue;
+      if (viewer.isAreaAdmin || viewer.isLeader) {
+        groups.add(group);
+        continue;
+      }
+      if (group.isLeaderUser(viewer.id) ||
+          (viewer.authID.isNotEmpty && group.isLeaderAuth(viewer.authID))) {
+        groups.add(group);
+      }
+    }
+    groups.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    return List<CellGroup>.unmodifiable(groups);
+  }
+
+  /// Area admins, and listed leaders of a group [target] currently belongs to.
+  /// [targetGroups] must be that person's current groups, not the whole catalogue.
+  static bool canOpenNotes({
+    required User viewer,
+    required bool guest,
+    required String targetUserId,
+    required Iterable<CellGroup> targetGroups,
+  }) {
+    if (guest ||
+        !viewer.isProfileActive ||
+        viewer.isPlaceholder ||
+        targetUserId.isEmpty) {
+      return false;
+    }
+    if (viewer.id == targetUserId) return false;
+    if (viewer.isAreaAdmin) return true;
+    return isListedLeader(user: viewer, groups: targetGroups);
   }
 }

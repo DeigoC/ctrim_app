@@ -342,6 +342,10 @@ class AppAnalytics {
   void logDevotionalRead(String translation) =>
       _event('devotional_read', {'translation': translation});
 
+  void logDevotionalReview() => _event('devotional_review');
+
+  void logDevotionalNotesOpen() => _event('devotional_notes_open');
+
   void logPostBulkCreate(int count) =>
       _event('post_bulk_create', {'count': count});
 

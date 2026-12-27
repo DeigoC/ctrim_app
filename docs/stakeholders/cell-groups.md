@@ -32,6 +32,10 @@ An area admin can choose two things on the edit group page: the **parent post** 
 
 More on posts: [Events & bulletin](events-and-bulletin.md).
 
+## Devotionals
+
+A listed leader of a cell group, a **Leader**, and an area admin can open **Devotionals** on the group page and see a week grid of who has submitted. Listed leaders of that group, and area admins, can tap a started day, confirm, and read that person’s notes. Other Leaders see submitted or not submitted only. Guests do not see the grid.
+
 ## Surveys
 
 A listed leader of a cell group (including a co-leader) can ask the group for written answers. An area admin can do the same for a group they look after. They can start a survey from the group page, or from **Personal → Surveys** after picking the group. The survey starts from the people on the group, including names that are still waiting for an account. The leader can add or remove people, attach posts (or none), set a due date, and write the questions. A question can ask for a short answer, a longer formatted answer (including a picture from a link), one choice, several choices, or a ranking of the options the leader writes. Each question is required unless the leader marks it optional. At least one question stays required.

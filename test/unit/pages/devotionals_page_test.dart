@@ -134,6 +134,23 @@ void main() {
     expect(find.text('Read John 13'), findsOneWidget);
     expect(find.text('NIVUK'), findsOneWidget);
     expect(find.text('Your notes'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Submit'));
+    expect(
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Submit'))
+          .onPressed,
+      isNull,
+    );
+    await tester.tap(find.text('NKJV'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Submit'));
+    expect(
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Submit'))
+          .onPressed,
+      isNull,
+    );
   });
 
   testWidgets('a member with no group sees the start gate', (tester) async {

@@ -115,11 +115,28 @@ class DevotionalDBManager {
     return result;
   }
 
+  /// Signed-in list of started / submitted days. No note text.
+  Future<Map<String, DevotionalProgress>> fetchProgressInWindow({
+    required String userId,
+    required Iterable<String> dates,
+  }) async {
+    if (userId.isEmpty) return {};
+    final wanted = dates.toSet();
+    final snap = await _progress(userId).get();
+    final result = <String, DevotionalProgress>{};
+    for (final doc in snap.docs) {
+      if (!wanted.contains(doc.id)) continue;
+      result[doc.id] = DevotionalProgress.fromMap(doc.id, doc.data());
+    }
+    return result;
+  }
+
   Future<void> saveDraft({
     required String userId,
     required String date,
     required List<dynamic> body,
   }) async {
+    _requireLateWindow(date);
     final existing = await fetchJournal(userId: userId, date: date);
     if (existing?.submitted == true) {
       throw StateError('This day is already submitted');
@@ -155,6 +172,7 @@ class DevotionalDBManager {
     required String date,
     required List<dynamic> body,
   }) async {
+    _requireLateWindow(date);
     final existing = await fetchJournal(userId: userId, date: date);
     if (existing?.submitted == true) {
       throw StateError('This day is already submitted');
@@ -190,5 +208,11 @@ class DevotionalDBManager {
       );
     }
     await batch.commit();
+  }
+
+  static void _requireLateWindow(final String date) {
+    if (!DevotionalLondonDate.inLateWindow(date)) {
+      throw StateError('That day is outside the journal week');
+    }
   }
 }

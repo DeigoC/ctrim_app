@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
@@ -18,6 +19,7 @@ import '../utility/cache/directory_cache.dart';
 import '../utility/cache/local_data_manager.dart';
 import '../utility/network_image_helper.dart';
 import '../utility/responsive_layout.dart';
+import '../utility/shell_nav_scroll.dart';
 import '../utility/notifications/web_notification_lifecycle.dart';
 import '../utility/notifications/notification_subscription_service.dart';
 import '../utility/app_links.dart';
@@ -72,6 +74,7 @@ class _HomePageState extends State<HomePage>
   late final TabController _informationTabController;
   late final TabController _cellGroupsTabController;
   late int _selectedIndex;
+  bool _phoneNavVisible = true;
   String? _loggedShellScreen;
 
   late final AppContext _appContext;
@@ -178,6 +181,7 @@ class _HomePageState extends State<HomePage>
     // Browser back/forward and a shared link update the route, not setState.
     if (widget.tabIndex != _selectedIndex) {
       _selectedIndex = widget.tabIndex;
+      _phoneNavVisible = true;
       _logShellScreen();
     }
   }
@@ -223,12 +227,19 @@ class _HomePageState extends State<HomePage>
           final useRail = ResponsiveLayout.isWideScreen(constraints.maxWidth);
           final nestCtrimSections =
               constraints.maxWidth >= ResponsiveLayout.desktop;
+          final phoneNavSlot =
+              _PhoneShellNav.slotHeight + MediaQuery.paddingOf(context).bottom;
           return Scaffold(
+            extendBody: !useRail,
             body: useRail
                 ? _buildWideBody(nestCtrimSections: nestCtrimSections)
-                : _buildFadingBody(),
-            floatingActionButton:
-                _selectedIndex == 0 ? const _AddPostFab() : null,
+                : _buildPhoneBody(phoneNavSlot: phoneNavSlot),
+            floatingActionButton: _selectedIndex == 0
+                ? _PhoneChromeSlide(
+                    visible: useRail || _phoneNavVisible,
+                    child: const _AddPostFab(),
+                  )
+                : null,
             bottomNavigationBar: useRail ? null : _buildBottomNavigationBar(),
           );
         },
@@ -327,6 +338,9 @@ class _HomePageState extends State<HomePage>
       _showHomeTab(destinationIndex, log: false);
     }
     if (!mounted) return;
+    if (!_phoneNavVisible) {
+      setState(() => _phoneNavVisible = true);
+    }
     if (controller.index != section) {
       controller.animateTo(section);
     } else {
@@ -337,13 +351,76 @@ class _HomePageState extends State<HomePage>
   Widget _buildBottomNavigationBar() {
     // Donations stays on the wide rail and About. Phone keeps the four
     // section tabs so that row is not crowded.
-    return _PhoneShellNav(
-      destinations: _destinations,
-      selectedIndex: _selectedIndex,
-      personalLabel: _personalLabel,
-      donationsIndex: AppLinks.donationsTab,
-      onDestinationSelected: _onNavigationItemTap,
+    return _PhoneChromeSlide(
+      visible: _phoneNavVisible,
+      child: _PhoneShellNav(
+        destinations: _destinations,
+        selectedIndex: _selectedIndex,
+        personalLabel: _personalLabel,
+        donationsIndex: AppLinks.donationsTab,
+        onDestinationSelected: _onNavigationItemTap,
+      ),
     );
+  }
+
+  Widget _buildPhoneBody({required double phoneNavSlot}) {
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: _onPhoneScrollMetrics,
+      child: NotificationListener<ScrollNotification>(
+        onNotification: _onPhoneScroll,
+        child: AnimatedPadding(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          padding: EdgeInsets.only(
+            bottom: _phoneNavVisible
+                ? phoneNavSlot
+                : MediaQuery.paddingOf(context).bottom,
+          ),
+          child: _buildFadingBody(),
+        ),
+      ),
+    );
+  }
+
+  bool _onPhoneScroll(ScrollNotification notification) {
+    if (notification is! UserScrollNotification) return false;
+    _applyPhoneNavVisibility(
+      metrics: notification.metrics,
+      scrollingTowardEnd: notification.direction == ScrollDirection.reverse,
+      scrollingTowardStart: notification.direction == ScrollDirection.forward,
+    );
+    return false;
+  }
+
+  bool _onPhoneScrollMetrics(ScrollMetricsNotification notification) {
+    final metrics = notification.metrics;
+    if (metrics.axis != Axis.vertical) return false;
+    if (metrics.maxScrollExtent >= ShellNavScroll.minScrollableExtent) {
+      return false;
+    }
+    if (_phoneNavVisible) return false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _phoneNavVisible) return;
+      setState(() => _phoneNavVisible = true);
+    });
+    return false;
+  }
+
+  void _applyPhoneNavVisibility({
+    required ScrollMetrics metrics,
+    required bool scrollingTowardEnd,
+    required bool scrollingTowardStart,
+  }) {
+    final visible = ShellNavScroll.visibleAfter(
+      currentlyVisible: _phoneNavVisible,
+      vertical: metrics.axis == Axis.vertical,
+      pixels: metrics.pixels,
+      maxScrollExtent: metrics.maxScrollExtent,
+      scrollingTowardEnd: scrollingTowardEnd,
+      scrollingTowardStart: scrollingTowardStart,
+    );
+    if (visible == _phoneNavVisible || !mounted) return;
+    setState(() => _phoneNavVisible = visible);
   }
 
   Widget _buildFadingBody() {
@@ -403,7 +480,10 @@ class _HomePageState extends State<HomePage>
       router.go(path);
     }
     if (!mounted) return;
-    setState(() => _selectedIndex = index);
+    setState(() {
+      _selectedIndex = index;
+      _phoneNavVisible = true;
+    });
     if (log) _logShellScreen();
   }
 
@@ -411,6 +491,9 @@ class _HomePageState extends State<HomePage>
     if (index != _selectedIndex) {
       _showHomeTab(index);
     } else {
+      if (!_phoneNavVisible) {
+        setState(() => _phoneNavVisible = true);
+      }
       // scroll page to top
       if (index == 0) {
         _postsScrollController.animateTo(0,
@@ -750,10 +833,38 @@ class _HomePageState extends State<HomePage>
   }
 }
 
+/// Slides phone shell chrome off the bottom while a hub list scrolls down.
+class _PhoneChromeSlide extends StatelessWidget {
+  const _PhoneChromeSlide({
+    required this.visible,
+    required this.child,
+  });
+
+  final bool visible;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      ignoring: !visible,
+      child: AnimatedSlide(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
+        offset: visible ? Offset.zero : const Offset(0, 1),
+        child: AnimatedOpacity(
+          duration: const Duration(milliseconds: 200),
+          opacity: visible ? 1 : 0,
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
 /// Phone shell tabs: Bulletin, CTRIM, Cell Groups, and Personal.
 ///
-/// [BottomNavigationBar] needs a selected index, so this bar paints the
-/// same four items and leaves them all unselected on Donations.
+/// A floating pill leaves Donations off the row. Donations stays on About
+/// and on the wide rail.
 class _PhoneShellNav extends StatelessWidget {
   const _PhoneShellNav({
     required this.destinations,
@@ -762,6 +873,13 @@ class _PhoneShellNav extends StatelessWidget {
     required this.donationsIndex,
     required this.onDestinationSelected,
   });
+
+  static const double barHeight = 64;
+  static const double _topGap = 8;
+  static const double _bottomGap = 12;
+
+  /// Height of the pill and its gaps, without the home-indicator inset.
+  static const double slotHeight = barHeight + _topGap + _bottomGap;
 
   final List<_NavDestination> destinations;
   final int selectedIndex;
@@ -776,25 +894,36 @@ class _PhoneShellNav extends StatelessWidget {
       color: Colors.transparent,
       child: SafeArea(
         top: false,
-        child: SizedBox(
-          height: kBottomNavigationBarHeight,
-          child: Row(
-            children: [
-              for (var index = 0; index < destinations.length; index++)
-                if (index != donationsIndex)
-                  Expanded(
-                    child: _PhoneShellNavItem(
-                      icon: destinations[index].label == personalLabel
-                          ? PersonalNavIcon(icon: destinations[index].icon)
-                          : Icon(destinations[index].icon),
-                      label: destinations[index].label,
-                      selected: selectedIndex == index,
-                      selectedColor: colorScheme.primary,
-                      unselectedColor: colorScheme.onSurfaceVariant,
-                      onTap: () => onDestinationSelected(index),
-                    ),
-                  ),
-            ],
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, _topGap, 16, _bottomGap),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: colorScheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(color: colorScheme.outlineVariant),
+            ),
+            child: SizedBox(
+              height: barHeight,
+              child: Row(
+                children: [
+                  for (var index = 0; index < destinations.length; index++)
+                    if (index != donationsIndex)
+                      Expanded(
+                        child: _PhoneShellNavItem(
+                          icon: destinations[index].label == personalLabel
+                              ? PersonalNavIcon(icon: destinations[index].icon)
+                              : Icon(destinations[index].icon),
+                          label: destinations[index].label,
+                          selected: selectedIndex == index,
+                          selectedColor: colorScheme.primary,
+                          unselectedColor: colorScheme.onSurfaceVariant,
+                          selectedFill: colorScheme.secondaryContainer,
+                          onTap: () => onDestinationSelected(index),
+                        ),
+                      ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -809,6 +938,7 @@ class _PhoneShellNavItem extends StatelessWidget {
     required this.selected,
     required this.selectedColor,
     required this.unselectedColor,
+    required this.selectedFill,
     required this.onTap,
   });
 
@@ -817,37 +947,46 @@ class _PhoneShellNavItem extends StatelessWidget {
   final bool selected;
   final Color selectedColor;
   final Color unselectedColor;
+  final Color selectedFill;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final color = selected ? selectedColor : unselectedColor;
-    return InkWell(
-      onTap: onTap,
-      child: Semantics(
-        button: true,
-        selected: selected,
-        label: label,
-        excludeSemantics: true,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            IconTheme(
-              data: IconThemeData(color: color, size: 24),
-              child: icon,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+      child: Material(
+        color: selected ? selectedFill : Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: Semantics(
+            button: true,
+            selected: selected,
+            label: label,
+            excludeSemantics: true,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                IconTheme(
+                  data: IconThemeData(color: color, size: 22),
+                  child: icon,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 11,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: color,
-                fontSize: selected ? 12 : 8,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

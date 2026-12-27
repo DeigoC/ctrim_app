@@ -19,8 +19,11 @@ from devotional_plan import (
     advance_devotional_plan_now_from_admin,
     opt_in_devotional_from_request,
     rebase_devotional_plan_from_admin,
+    refresh_devotional_note_readers_from_request,
     run_devotional_plan_advance,
     set_devotional_plan_start_from_admin,
+    sync_note_readers_from_group_change,
+    sync_note_readers_from_roster_change,
 )
 from topic_message import apns_android_configs, build_topic_message
 from user_role_sync import (
@@ -252,6 +255,70 @@ def advance_devotional_plan_now(req: https_fn.CallableRequest) -> any:
 def opt_in_devotional(req: https_fn.CallableRequest) -> any:
     """Signed-in member: start the journal after the cell-group gate."""
     return opt_in_devotional_from_request(req)
+
+
+@https_fn.on_call(region='europe-west1')
+def refresh_devotional_note_readers(req: https_fn.CallableRequest) -> any:
+    """Refresh listed-leader note access after roster or leader changes."""
+    return refresh_devotional_note_readers_from_request(req)
+
+
+@firestore_fn.on_document_written(
+    document='cell_groups/{groupId}',
+    region='europe-west1',
+)
+def sync_devotional_note_readers_on_group_write(
+    event: firestore_fn.Event[firestore_fn.Change | None],
+) -> None:
+    """Keep journal note readers in sync when listed leaders change."""
+    if event.data is None:
+        return
+    group_id = event.params['groupId']
+    before = None
+    after = None
+    if event.data.before is not None and event.data.before.exists:
+        before = event.data.before.to_dict()
+    if event.data.after is not None and event.data.after.exists:
+        after = event.data.after.to_dict()
+    result = sync_note_readers_from_group_change(
+        firestore.client(),
+        group_id,
+        before,
+        after,
+    )
+    print(
+        f'sync_devotional_note_readers_on_group_write group={group_id} '
+        f'result={result}'
+    )
+
+
+@firestore_fn.on_document_written(
+    document='cell_groups/{groupId}/supplemental/roster',
+    region='europe-west1',
+)
+def sync_devotional_note_readers_on_roster_write(
+    event: firestore_fn.Event[firestore_fn.Change | None],
+) -> None:
+    """Keep journal note readers in sync when a roster membership changes."""
+    if event.data is None:
+        return
+    group_id = event.params['groupId']
+    before = None
+    after = None
+    if event.data.before is not None and event.data.before.exists:
+        before = event.data.before.to_dict()
+    if event.data.after is not None and event.data.after.exists:
+        after = event.data.after.to_dict()
+    result = sync_note_readers_from_roster_change(
+        firestore.client(),
+        group_id,
+        before,
+        after,
+    )
+    print(
+        f'sync_devotional_note_readers_on_roster_write group={group_id} '
+        f'result={result}'
+    )
 
 
 @https_fn.on_call(

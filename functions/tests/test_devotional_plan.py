@@ -9,10 +9,13 @@ from devotional_plan import (
     fill_missing_days,
     london_today,
     next_chapter,
+    note_reader_auth_ids,
     opt_in_devotional_impl,
     parse_chapter,
     rebase_devotional_plan_impl,
+    refresh_devotional_note_readers_impl,
     set_devotional_plan_start_impl,
+    sync_note_readers_from_roster_change,
 )
 
 
@@ -197,6 +200,99 @@ class DevotionalPlanTests(unittest.TestCase):
         result = opt_in_devotional_impl(db, req)
         self.assertTrue(result['optedIn'])
         self.assertEqual(db.store['devotional_members/u1']['AuthID'], 'auth-1')
+        self.assertEqual(
+            db.store['devotional_members/u1']['NoteReaderAuthIds'],
+            [],
+        )
+
+    def test_note_readers_follow_current_listed_leaders(self):
+        db = FakeDB()
+        db.store['users/u1'] = {
+            'AuthID': 'auth-1',
+            'IsPlaceholder': False,
+            'Status': 'active',
+        }
+        db.store['users/lead-1'] = {
+            'AuthID': 'auth-lead',
+            'IsPlaceholder': False,
+            'Status': 'active',
+        }
+        db.store['cell_groups/cg-1'] = {
+            'Status': 'active',
+            'LeaderUserIds': ['lead-1'],
+            'LeaderAuthIds': ['auth-lead'],
+        }
+        db.store['cell_groups/cg-1/supplemental/roster'] = {
+            'Members': [
+                {'UserId': 'u1', 'Status': 'active'},
+            ],
+        }
+        db.store['devotional_members/u1'] = {
+            'UserId': 'u1',
+            'AuthID': 'auth-1',
+        }
+        self.assertEqual(note_reader_auth_ids(db, 'u1'), ['auth-lead'])
+        db.store['cell_groups/cg-1/supplemental/roster'] = {
+            'Members': [
+                {'UserId': 'u1', 'Status': 'inactive'},
+            ],
+        }
+        sync_note_readers_from_roster_change(
+            db,
+            'cg-1',
+            {'Members': [{'UserId': 'u1', 'Status': 'active'}]},
+            {'Members': [{'UserId': 'u1', 'Status': 'inactive'}]},
+        )
+        self.assertEqual(
+            db.store['devotional_members/u1']['NoteReaderAuthIds'],
+            [],
+        )
+
+    def test_refresh_note_readers_requires_listed_leader_or_admin(self):
+        db = FakeDB()
+        db.store['users/u1'] = {
+            'AuthID': 'auth-1',
+            'IsPlaceholder': False,
+            'Status': 'active',
+        }
+        db.store['users/lead-1'] = {
+            'AuthID': 'auth-lead',
+            'IsPlaceholder': False,
+            'Status': 'active',
+        }
+        db.store['users/other'] = {
+            'AuthID': 'auth-other',
+            'IsPlaceholder': False,
+            'Status': 'active',
+        }
+        db.store['cell_groups/cg-1'] = {
+            'Status': 'active',
+            'LeaderUserIds': ['lead-1'],
+            'LeaderAuthIds': ['auth-lead'],
+        }
+        db.store['cell_groups/cg-1/supplemental/roster'] = {
+            'Members': [{'UserId': 'u1', 'Status': 'active'}],
+        }
+        db.store['devotional_members/u1'] = {
+            'UserId': 'u1',
+            'AuthID': 'auth-1',
+        }
+        other = MagicMock()
+        other.auth = MagicMock()
+        other.auth.uid = 'auth-other'
+        other.data = {'UserId': 'u1'}
+        with self.assertRaises(https_fn.HttpsError):
+            refresh_devotional_note_readers_impl(db, other)
+        leader = MagicMock()
+        leader.auth = MagicMock()
+        leader.auth.uid = 'auth-lead'
+        leader.data = {'UserId': 'u1'}
+        result = refresh_devotional_note_readers_impl(db, leader)
+        self.assertEqual(result['written'], 1)
+        self.assertEqual(
+            db.store['devotional_members/u1']['NoteReaderAuthIds'],
+            ['auth-lead'],
+        )
 
 
 if __name__ == '__main__':

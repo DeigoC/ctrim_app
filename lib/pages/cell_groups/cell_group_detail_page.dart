@@ -22,6 +22,7 @@ import '../../utility/responsive_layout.dart';
 import '../../utility/user_activity_messages.dart';
 import '../../utility/user_activity_recorder.dart';
 import '../../utility/cell_group_roster_cache.dart';
+import '../../utility/devotional_access.dart';
 import '../../widgets/cell_groups/cell_group_activity_panel.dart';
 import '../../widgets/maps/area_map.dart';
 import '../../widgets/common/copy_permalink_button.dart';
@@ -31,6 +32,7 @@ import '../../widgets/media/cached_image_widget.dart';
 import '../../widgets/posts/post_head.dart';
 import '../../widgets/responsive_content.dart';
 import '../../widgets/user_avatar.dart';
+import '../personal/devotional_review_page.dart';
 import '../personal/select_users_page.dart';
 import '../view_gallery_page.dart';
 import 'cell_group_surveys_page.dart';
@@ -720,6 +722,14 @@ class _CellGroupDetailPageState extends State<CellGroupDetailPage> {
       isGuest: isGuest,
       canManage: canRoster,
     );
+    final devotionalsCard = _buildDevotionalsCard(
+      l10n: l10n,
+      theme: theme,
+      colorScheme: colorScheme,
+      appContext: appContext,
+      group: group,
+      isGuest: isGuest,
+    );
 
     final peopleColumn = <Widget>[
       if (leadersCard != null) leadersCard,
@@ -751,6 +761,10 @@ class _CellGroupDetailPageState extends State<CellGroupDetailPage> {
           if (surveysCard != null) ...[
             const SizedBox(height: 12),
             surveysCard,
+          ],
+          if (devotionalsCard != null) ...[
+            const SizedBox(height: 12),
+            devotionalsCard,
           ],
           const SizedBox(height: 20),
           meetingsBlock,
@@ -789,6 +803,10 @@ class _CellGroupDetailPageState extends State<CellGroupDetailPage> {
                   if (surveysCard != null) ...[
                     const SizedBox(height: 12),
                     surveysCard,
+                  ],
+                  if (devotionalsCard != null) ...[
+                    const SizedBox(height: 12),
+                    devotionalsCard,
                   ],
                   const SizedBox(height: 12),
                   activityCard,
@@ -850,6 +868,60 @@ class _CellGroupDetailPageState extends State<CellGroupDetailPage> {
                 ),
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  Widget? _buildDevotionalsCard({
+    required AppLocalizations l10n,
+    required ThemeData theme,
+    required ColorScheme colorScheme,
+    required AppContext appContext,
+    required CellGroup group,
+    required bool isGuest,
+  }) {
+    if (isGuest) return null;
+    if (!DevotionalAccess.showsLeaderReview(
+      user: appContext.currentUser,
+      guest: false,
+      groups: appContext.allCellGroups,
+    )) {
+      return null;
+    }
+    final canOpenNotes = DevotionalAccess.canOpenNotes(
+      viewer: appContext.currentUser,
+      guest: false,
+      targetUserId: 'member',
+      targetGroups: [group],
+    );
+    return _CgSectionCard(
+      title: l10n.devotionalsTitle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            canOpenNotes
+                ? l10n.devotionalsGroupLeadersHint
+                : l10n.devotionalsGroupProgressHint,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => DevotionalReviewPage(group: group),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.calendar_view_week_outlined, size: 18),
+              label: Text(l10n.devotionalsReviewOpen),
+            ),
+          ),
         ],
       ),
     );

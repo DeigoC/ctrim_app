@@ -510,6 +510,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get userProfileCellGroupMeetingMissed => 'Not checked in';
 
   @override
+  String get userProfileDevotionals => 'Devotionals';
+
+  @override
+  String userProfileDevotionalsSubmittedCount(int submitted, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      submitted,
+      locale: localeName,
+      other: 'Submitted $submitted of $total journal days this week',
+      one: 'Submitted 1 of $total journal days this week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get userProfileDevotionalsNoneSubmitted =>
+      'No journal days submitted this week';
+
+  @override
+  String get userProfileDevotionalsNotSubmitted => 'Not submitted';
+
+  @override
   String get userProfileCellGroupNoRecentMeetings =>
       'No linked cell group meetings in the past 3 weeks';
 
@@ -4735,7 +4756,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get devotionalsNeedGroupBody =>
-      'A signed-in member starts the journal from a cell group. Listed leaders can start without a group. After you begin, you can keep writing even if you later leave every group.';
+      'A signed-in member starts the journal from a cell group. A Leader, and a listed cell-group leader, can start without a group. After you begin, you can keep writing even if you later leave every group.';
 
   @override
   String get devotionalsPlanMissingTitle => 'The reading plan has not started';
@@ -4752,6 +4773,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get devotionalsChapterNotReady =>
       'Today\'s chapter is not written yet.';
+
+  @override
+  String get devotionalsChapterNotReadyDay =>
+      'This day\'s chapter is not written yet.';
 
   @override
   String devotionalsReadChapter(String chapter) {
@@ -4838,15 +4863,345 @@ class AppLocalizationsEn extends AppLocalizations {
       'Today and later days follow this chapter. Past days keep the chapter already stored.';
 
   @override
-  String get devotionalsLeaveTitle => 'Leave without saving?';
-
-  @override
-  String get devotionalsLeaveBody => 'Your latest notes are not saved yet.';
-
-  @override
   String get devotionalsUnavailableTitle => 'Journal unavailable';
 
   @override
   String get devotionalsUnavailableBody =>
       'Guests and placeholder profiles cannot keep a journal.';
+
+  @override
+  String get devotionalsReviewTitle => 'Who has submitted';
+
+  @override
+  String get devotionalsReviewSubtitle =>
+      'Recent journal days for people you look after';
+
+  @override
+  String get devotionalsReviewOpen => 'See who has submitted';
+
+  @override
+  String get devotionalsReviewOpenGroup => 'Open this group';
+
+  @override
+  String get devotionalsReviewHint =>
+      'Submitted or not submitted, for today and the previous seven days. Notes stay private.';
+
+  @override
+  String get devotionalsReviewNotesHint =>
+      'Tap a started day to read that person\'s notes.';
+
+  @override
+  String get devotionalsReviewEmpty => 'No one to show here yet.';
+
+  @override
+  String get devotionalsReviewLoading => 'Loading journal days…';
+
+  @override
+  String get devotionalsReviewPeople => 'People';
+
+  @override
+  String get devotionalsUnknownPerson => 'Unknown person';
+
+  @override
+  String get devotionalsOpenNotesTitle => 'Open these notes?';
+
+  @override
+  String get devotionalsOpenNotesBody =>
+      'You will see the whole journal for this day, including Personal Application.';
+
+  @override
+  String get devotionalsOpenNotesAction => 'Open notes';
+
+  @override
+  String devotionalsNotesTitle(String name) {
+    return '$name\'s notes';
+  }
+
+  @override
+  String get devotionalsNotesLoading => 'Loading notes…';
+
+  @override
+  String get devotionalsNotesMissing => 'No notes for this day';
+
+  @override
+  String get devotionalsNotesMissingBody =>
+      'This person has not saved notes for that day.';
+
+  @override
+  String get devotionalsNotesDenied => 'You cannot open these notes';
+
+  @override
+  String get devotionalsNotesDeniedBody =>
+      'Leaders see submitted or not submitted. Listed leaders of this person\'s current cell groups, and area admins, can open the notes.';
+
+  @override
+  String get devotionalsGroupLeadersHint =>
+      'See who has submitted this week. You can open notes after a prompt.';
+
+  @override
+  String get devotionalsGroupProgressHint =>
+      'See who has submitted this week. Notes stay with listed leaders of this group.';
+
+  @override
+  String get userProfileDevotionalsOpenNotes =>
+      'Tap a started day to read the notes.';
+
+  @override
+  String get templateEditorTabAbout => 'About';
+
+  @override
+  String get templateEditorSave => 'Save';
+
+  @override
+  String get templateEditorEdit => 'Edit';
+
+  @override
+  String get templateEditorHistory => 'Change history';
+
+  @override
+  String get templateEditSheetTitle => 'Edit template';
+
+  @override
+  String get templateEditSheetSubtitle =>
+      'Update the write-up, schedule, and photos';
+
+  @override
+  String get templateEditAboutSubtitle => 'Update the template write-up';
+
+  @override
+  String get templateSetupTitle => 'Template setup';
+
+  @override
+  String get templateSetupSubtitle =>
+      'Category, broadcast, subtitles, and usual days';
+
+  @override
+  String get templateSetupCategory => 'Category';
+
+  @override
+  String get templateSetupCategoryHelper =>
+      'Groups this template under Services or Cell Groups.';
+
+  @override
+  String get templateSetupBroadcast => 'Default broadcast audience';
+
+  @override
+  String get templateSetupBroadcastHelper =>
+      'Pre-fills who receives a broadcast on new posts.';
+
+  @override
+  String templateSetupBroadcastOn(String audience) {
+    return 'New posts default to notifying $audience';
+  }
+
+  @override
+  String get templateSetupBroadcastOff =>
+      'Organisers choose the audience when publishing';
+
+  @override
+  String get templateSetupSubtitles => 'Template subtitles';
+
+  @override
+  String get templateSetupSubtitlesHelper =>
+      'Choices offered when creating a post from this template.';
+
+  @override
+  String get templateSetupSubtitlesEmpty => 'No subtitles added yet';
+
+  @override
+  String get templateSetupAddSubtitle => 'Add subtitle';
+
+  @override
+  String get templateSetupDays => 'Default days of week';
+
+  @override
+  String get templateSetupDaysHelper =>
+      'Usual days for this template. Bulk create uses these.';
+
+  @override
+  String templateCategoryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count templates',
+      one: '1 template',
+      zero: 'No templates',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get templateCategoryServicesHelper =>
+      'Sunday services and similar programmes';
+
+  @override
+  String get templateCategoryCellGroupsHelper => 'Cell group meetings';
+
+  @override
+  String get bulkCreateTitle => 'Bulk Create Posts';
+
+  @override
+  String bulkCreateCreating(int created, int total) {
+    return 'Creating $created of $total posts…';
+  }
+
+  @override
+  String get bulkCreateRefreshing => 'Refreshing template…';
+
+  @override
+  String bulkCreateFab(int count) {
+    return 'Create $count Posts';
+  }
+
+  @override
+  String bulkCreateSuccess(int count) {
+    return '$count posts created successfully';
+  }
+
+  @override
+  String bulkCreateError(String error) {
+    return 'Error creating posts: $error';
+  }
+
+  @override
+  String get bulkCreateTemplateHelper =>
+      'Covers come from this template’s pool.';
+
+  @override
+  String get bulkCreateTemplateHelperNoCovers =>
+      'No cover pool on this template.';
+
+  @override
+  String get bulkCreateApplyScheduleAll => 'Apply schedule to all';
+
+  @override
+  String get bulkCreateApplyExpectedAll => 'Apply expected to all';
+
+  @override
+  String get bulkCreateRelationTitle => 'Post relationship';
+
+  @override
+  String get bulkCreateRelationHelper =>
+      'New posts sit under this post, or beside it when it already has a parent.';
+
+  @override
+  String get bulkCreateRelationChild => 'Children of this post';
+
+  @override
+  String get bulkCreateRelationSibling => 'Siblings of this post';
+
+  @override
+  String get bulkCreateDaysTitle => 'Days of week';
+
+  @override
+  String get bulkCreateDaysHelperEmpty => 'Choose one or more days.';
+
+  @override
+  String get bulkCreateDaysHelper => 'A post on each selected day, every week.';
+
+  @override
+  String bulkCreateWeeksTitle(int weeks, int posts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      weeks,
+      locale: localeName,
+      other: '$weeks weeks',
+      one: '1 week',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      posts,
+      locale: localeName,
+      other: '$posts posts',
+      one: '1 post',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String bulkCreateWeeksHelper(int maxPosts, int maxWeeks, int dayCount) {
+    return 'Up to $maxPosts posts at a time, so $maxWeeks weeks at most with $dayCount days.';
+  }
+
+  @override
+  String bulkCreateWeeksSlider(int weeks) {
+    return '$weeks weeks';
+  }
+
+  @override
+  String get bulkCreateChooseDays =>
+      'Choose at least one day of the week to preview posts.';
+
+  @override
+  String get bulkCreateNoDates => 'No upcoming dates found.';
+
+  @override
+  String get bulkCreateCover => 'Cover';
+
+  @override
+  String get bulkCreateSubtitle => 'Subtitle';
+
+  @override
+  String get bulkCreateRandomiseCover => 'Randomise cover';
+
+  @override
+  String get bulkCreateRandomiseSubtitle => 'Randomise subtitle';
+
+  @override
+  String get bulkCreateNoSchedule => 'No schedule';
+
+  @override
+  String get bulkCreateSchedulePreset => 'Schedule preset';
+
+  @override
+  String get bulkCreateNoExpected => 'No expected list';
+
+  @override
+  String get bulkCreateExpectedAttendance => 'Expected attendance';
+
+  @override
+  String get bulkCreatePresetPickerTitle => 'Schedule preset';
+
+  @override
+  String get bulkCreatePresetPickerSubtitle => 'Running order for this date';
+
+  @override
+  String get bulkCreateExpectedPickerTitle => 'Expected attendance preset';
+
+  @override
+  String get bulkCreateExpectedPickerSubtitle =>
+      'Expected members for this date';
+
+  @override
+  String get bulkCreateApplyScheduleTitle => 'Apply to all';
+
+  @override
+  String get bulkCreateApplyScheduleSubtitle =>
+      'Use this running order on every date';
+
+  @override
+  String get bulkCreateApplyExpectedTitle => 'Apply to all';
+
+  @override
+  String get bulkCreateApplyExpectedSubtitle =>
+      'Use this expected-member list on every date';
+
+  @override
+  String get weekdayMonday => 'Monday';
+
+  @override
+  String get weekdayTuesday => 'Tuesday';
+
+  @override
+  String get weekdayWednesday => 'Wednesday';
+
+  @override
+  String get weekdayThursday => 'Thursday';
+
+  @override
+  String get weekdayFriday => 'Friday';
+
+  @override
+  String get weekdaySaturday => 'Saturday';
+
+  @override
+  String get weekdaySunday => 'Sunday';
 }

@@ -3,8 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../../firebase/db_managers/post_template_db_manager.dart';
 import '../../../models/post_template.dart';
+import '../../../src/localization/app_localizations.dart';
 import '../../../utility/app_context.dart';
-import '../../../utility/bulk_post_dates.dart';
 import '../../../utility/notifications/broadcast_audience.dart';
 import '../../../utility/dialog_manager.dart';
 import '../../../utility/event_context.dart';
@@ -489,16 +489,52 @@ class _EditTemplatePageState extends State<EditTemplatePage>
             setState(() => _expectedPresetsDirty = true);
           },
         ),
-        const Divider(height: 32),
-        _buildCategoryCard(),
-        const Divider(height: 32),
-        _buildTemplateNotifyDefaultCard(),
-        const Divider(height: 32),
-        _buildSubtitleListEditor(),
-        const Divider(height: 32),
-        _buildDayOfWeekPicker(),
-        const SizedBox(height: 16),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
+          child: _buildTemplateSetup(),
+        ),
       ],
+    );
+  }
+
+  Widget _buildTemplateSetup() {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+
+    return Card(
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colorScheme.outline.withValues(alpha: 0.12)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ExpansionTile(
+        leading: Icon(Icons.tune, color: colorScheme.onSurfaceVariant),
+        title: Text(
+          l10n.templateSetupTitle,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        subtitle: Text(
+          l10n.templateSetupSubtitle,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+          ),
+        ),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        children: [
+          _buildCategoryCard(),
+          const Divider(height: 32),
+          _buildTemplateNotifyDefaultCard(),
+          const Divider(height: 32),
+          _buildSubtitleListEditor(),
+          const Divider(height: 32),
+          _buildDayOfWeekPicker(),
+        ],
+      ),
     );
   }
 
@@ -676,251 +712,238 @@ class _EditTemplatePageState extends State<EditTemplatePage>
 
   Widget _buildCategoryCard() {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
           children: [
-            Row(
-              children: [
-                const Icon(Icons.category_outlined, size: 20),
-                const SizedBox(width: 8),
-                Text(
-                  'Category',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
+            const Icon(Icons.category_outlined, size: 20),
+            const SizedBox(width: 8),
             Text(
-              'Groups this template under Services or Cell Groups on the '
-              'template list and when creating a post.',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<PostTemplateCategory>(
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment<PostTemplateCategory>(
-                    value: PostTemplateCategory.service,
-                    label: Text(PostTemplateCategory.service.label),
-                    icon: const Icon(Icons.event_outlined),
-                  ),
-                  ButtonSegment<PostTemplateCategory>(
-                    value: PostTemplateCategory.cellGroup,
-                    label: Text(PostTemplateCategory.cellGroup.label),
-                    icon: const Icon(Icons.groups_outlined),
-                  ),
-                ],
-                selected: {_category},
-                onSelectionChanged: (selected) {
-                  if (selected.isEmpty) return;
-                  setState(() => _category = selected.first);
-                },
+              l10n.templateSetupCategory,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],
         ),
-      ),
+        const SizedBox(height: 8),
+        Text(
+          l10n.templateSetupCategoryHelper,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          child: SegmentedButton<PostTemplateCategory>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment<PostTemplateCategory>(
+                value: PostTemplateCategory.service,
+                label: Text(PostTemplateCategory.service.label),
+                icon: const Icon(Icons.event_outlined),
+              ),
+              ButtonSegment<PostTemplateCategory>(
+                value: PostTemplateCategory.cellGroup,
+                label: Text(PostTemplateCategory.cellGroup.label),
+                icon: const Icon(Icons.groups_outlined),
+              ),
+            ],
+            selected: {_category},
+            onSelectionChanged: (selected) {
+              if (selected.isEmpty) return;
+              setState(() => _category = selected.first);
+            },
+          ),
+        ),
+      ],
     );
   }
 
   Widget _buildTemplateNotifyDefaultCard() {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final location = widget.eventContext.head.location;
     final umbrellaLabel = NotificationTopics.locationUmbrellaLabel(location);
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
           children: [
-            Row(
-              children: [
-                const Icon(Icons.notifications_outlined, size: 20),
-                const SizedBox(width: 8),
-                Text(
-                  'Default broadcast audience',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
+            const Icon(Icons.notifications_outlined, size: 20),
+            const SizedBox(width: 8),
             Text(
-              'When someone creates a post from this template, pre-fill who '
-              'receives a broadcast push. Location comes from the Schedule tab.',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+              l10n.templateSetupBroadcast,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
               ),
-            ),
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(umbrellaLabel),
-              subtitle: Text(
-                _defaultNotifyLocation
-                    ? 'New posts default to notifying $umbrellaLabel'
-                    : 'Organisers choose the audience when publishing',
-              ),
-              value: _defaultNotifyLocation,
-              onChanged: (value) {
-                if (value == null) return;
-                setState(() => _defaultNotifyLocation = value);
-              },
             ),
           ],
         ),
-      ),
+        const SizedBox(height: 8),
+        Text(
+          l10n.templateSetupBroadcastHelper,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(umbrellaLabel),
+          subtitle: Text(
+            _defaultNotifyLocation
+                ? l10n.templateSetupBroadcastOn(umbrellaLabel)
+                : l10n.templateSetupBroadcastOff,
+          ),
+          value: _defaultNotifyLocation,
+          onChanged: (value) {
+            if (value == null) return;
+            setState(() => _defaultNotifyLocation = value);
+          },
+        ),
+      ],
     );
   }
 
   Widget _buildDayOfWeekPicker() {
     const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
           children: [
-            Row(
-              children: [
-                const Icon(Icons.calendar_today_outlined, size: 20),
-                const SizedBox(width: 8),
-                Text(
-                  'Default days of week',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w600),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
+            const Icon(Icons.calendar_today_outlined, size: 20),
+            const SizedBox(width: 8),
             Text(
-              _defaultDaysOfWeek.isEmpty
-                  ? 'Choose the days this template is usually used on. Required for bulk post creation.'
-                  : '${everyDaysOfWeekLabel(_defaultDaysOfWeek)}. Bulk creation makes a post on each of these days.',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: List.generate(7, (i) {
-                final day = i + 1;
-                final selected = _defaultDaysOfWeek.contains(day);
-                return FilterChip(
-                  label: Text(dayNames[i]),
-                  selected: selected,
-                  onSelected: (_) => setState(() {
-                    _defaultDaysOfWeek = PostTemplate.normalizeDaysOfWeek(
-                      selected
-                          ? _defaultDaysOfWeek.where((d) => d != day).toList()
-                          : [..._defaultDaysOfWeek, day],
-                    );
-                  }),
-                );
-              }),
+              l10n.templateSetupDays,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w600),
             ),
           ],
         ),
-      ),
+        const SizedBox(height: 8),
+        Text(
+          l10n.templateSetupDaysHelper,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: List.generate(7, (i) {
+            final day = i + 1;
+            final selected = _defaultDaysOfWeek.contains(day);
+            return FilterChip(
+              label: Text(dayNames[i]),
+              selected: selected,
+              onSelected: (_) => setState(() {
+                _defaultDaysOfWeek = PostTemplate.normalizeDaysOfWeek(
+                  selected
+                      ? _defaultDaysOfWeek.where((d) => d != day).toList()
+                      : [..._defaultDaysOfWeek, day],
+                );
+              }),
+            );
+          }),
+        ),
+      ],
     );
   }
 
   Widget _buildSubtitleListEditor() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
           children: [
-            Row(
-              children: [
-                const Icon(Icons.format_list_bulleted, size: 20),
-                const SizedBox(width: 8),
-                Text(
-                  'Template Subtitles',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w600),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
+            const Icon(Icons.format_list_bulleted, size: 20),
+            const SizedBox(width: 8),
             Text(
-              'Add multiple subtitles that can be randomly or manually selected when creating posts from this template.',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: 16),
-            if (_subtitles.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16.0),
-                child: Center(
-                  child: Text(
-                    'No subtitles added yet',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                  ),
-                ),
-              )
-            else
-              ..._subtitles.asMap().entries.map((entry) {
-                final index = entry.key;
-                final subtitle = entry.value;
-                return _buildSubtitleItem(index, subtitle);
-              }),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: _onAddSubtitle,
-              icon: const Icon(Icons.add, size: 18),
-              label: const Text('Add Subtitle'),
+              l10n.templateSetupSubtitles,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w600),
             ),
           ],
         ),
-      ),
+        const SizedBox(height: 8),
+        Text(
+          l10n.templateSetupSubtitlesHelper,
+          style: Theme.of(context)
+              .textTheme
+              .bodySmall
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ),
+        const SizedBox(height: 16),
+        if (_subtitles.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16.0),
+            child: Center(
+              child: Text(
+                l10n.templateSetupSubtitlesEmpty,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              ),
+            ),
+          )
+        else
+          ..._subtitles.asMap().entries.map((entry) {
+            final index = entry.key;
+            final subtitle = entry.value;
+            return _buildSubtitleItem(index, subtitle);
+          }),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: _onAddSubtitle,
+          icon: const Icon(Icons.add, size: 18),
+          label: Text(l10n.templateSetupAddSubtitle),
+        ),
+      ],
     );
   }
 
   Widget _buildSubtitleItem(int index, String subtitle) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      elevation: 0,
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      child: ListTile(
-        title: Text(
-          subtitle,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(
-              icon: const Icon(Icons.edit, size: 20),
-              onPressed: () => _onEditSubtitle(index, subtitle),
-              tooltip: 'Edit',
-            ),
-            IconButton(
-              icon: const Icon(Icons.delete, size: 20),
-              color: Theme.of(context).colorScheme.error,
-              onPressed: () => _onRemoveSubtitle(index),
-              tooltip: 'Delete',
-            ),
-          ],
+    final colorScheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(12),
+        child: ListTile(
+          title: Text(
+            subtitle,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.edit, size: 20),
+                onPressed: () => _onEditSubtitle(index, subtitle),
+                tooltip: AppLocalizations.of(context)!.templateEditorEdit,
+              ),
+              IconButton(
+                icon: const Icon(Icons.delete, size: 20),
+                color: colorScheme.error,
+                onPressed: () => _onRemoveSubtitle(index),
+                tooltip: 'Delete',
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1166,6 +1189,7 @@ class _EditTemplatePageState extends State<EditTemplatePage>
   List<Widget> _buildHeaderSliver(final double webHorizontalPadding) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     final hasKeyGraphic = _previewKeyGraphicSrc() != null;
 
     return [
@@ -1182,16 +1206,16 @@ class _EditTemplatePageState extends State<EditTemplatePage>
         ),
         actions: [
           IconButton(
-            tooltip: 'Change history',
+            tooltip: l10n.templateEditorHistory,
             onPressed: _openChangeHistory,
             icon: const Icon(Icons.history),
           ),
           Padding(
             padding: const EdgeInsets.only(right: 4),
             child: FilledButton.tonalIcon(
-              onPressed: () => _onSavePostTemplateClick(fromSheet: false),
+              onPressed: _onSavePostTemplateClick,
               icon: const Icon(Icons.save, size: 18),
-              label: const Text('Save'),
+              label: Text(l10n.templateEditorSave),
               style: FilledButton.styleFrom(
                 backgroundColor: colorScheme.tertiaryContainer,
                 foregroundColor: colorScheme.onTertiaryContainer,
@@ -1201,7 +1225,7 @@ class _EditTemplatePageState extends State<EditTemplatePage>
           FilledButton.tonalIcon(
             onPressed: _showSettings,
             icon: const Icon(Icons.edit, size: 18),
-            label: const Text('Edit'),
+            label: Text(l10n.templateEditorEdit),
             style: FilledButton.styleFrom(
               backgroundColor:
                   colorScheme.primaryContainer.withValues(alpha: 0.8),
@@ -1222,11 +1246,19 @@ class _EditTemplatePageState extends State<EditTemplatePage>
               indicatorColor: colorScheme.primary,
               indicatorWeight: 3,
               controller: _tabController,
-              tabs: const [
-                Tab(icon: Icon(Icons.info_outline), text: 'Header'),
-                Tab(icon: Icon(Icons.article_outlined), text: 'About'),
-                Tab(icon: Icon(Icons.calendar_today), text: 'Schedule'),
-                Tab(icon: Icon(Icons.photo_album), text: 'Media'),
+              tabs: [
+                Tab(
+                    icon: const Icon(Icons.info_outline),
+                    text: l10n.postDraftTabHeader),
+                Tab(
+                    icon: const Icon(Icons.article_outlined),
+                    text: l10n.templateEditorTabAbout),
+                Tab(
+                    icon: const Icon(Icons.calendar_today),
+                    text: l10n.postDraftTabSchedule),
+                Tab(
+                    icon: const Icon(Icons.photo_album),
+                    text: l10n.postDraftTabMedia),
               ],
             ),
           ]),
@@ -1283,7 +1315,6 @@ class _EditTemplatePageState extends State<EditTemplatePage>
         onAddSchedule: _onAddScheduleItem,
         onArrangeSchedule: _onArrangeSchedule,
         onEditMedia: _onEditMediaTap,
-        onSave: () => _onSavePostTemplateClick(fromSheet: true),
       ),
     );
   }
@@ -1352,11 +1383,7 @@ class _EditTemplatePageState extends State<EditTemplatePage>
     );
   }
 
-  void _onSavePostTemplateClick({required bool fromSheet}) async {
-    if (fromSheet && mounted) {
-      Navigator.of(context).pop();
-    }
-
+  void _onSavePostTemplateClick() async {
     final String? logMessage = await showDialog<String>(
       context: context,
       builder: (_) => const TemplateLogDialog(),

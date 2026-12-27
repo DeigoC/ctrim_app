@@ -25,7 +25,7 @@ Creating a post usually starts from a **template**, then fills in the date and d
 Leaders can also copy a template’s create link from the picker or from **Post Templates**, and open that link later. After the post is saved, the new post opens.  
 
 !!! tip "Bulk create"
-    For a recurring series, bulk create can make many dated posts from one template without sending a push for every date. Choose one or more days of the week (for example Tuesday and Thursday) and a number of weeks — up to 30 posts in one go. Cover that in a separate short guide when you have screenshots.
+    For a recurring series, bulk create can make many dated posts from one template without sending a push for every date. Choose one or more days of the week (for example Tuesday and Thursday) and a number of weeks — up to 30 posts in one go. Check the preview of each date, then use **Create N Posts**. Cover that in a separate short guide when you have screenshots.
 
 ## Next
 

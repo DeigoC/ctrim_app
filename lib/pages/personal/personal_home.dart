@@ -11,6 +11,7 @@ import '../../utility/user_schedule_service.dart';
 import '../../utility/notifications/web_notification_lifecycle.dart';
 import '../../utility/pwa_install_service.dart';
 import '../../utility/dialog_manager.dart';
+import '../../utility/devotional_access.dart';
 import '../../utility/personal_hub_layout.dart';
 import '../../utility/responsive_layout.dart';
 import '../../utility/schedule_heads.dart';
@@ -201,7 +202,13 @@ class _PersonalHomeState extends State<PersonalHome> {
         )) {
           return null;
         }
-        return const PersonalDevotionalsSection();
+        return PersonalDevotionalsSection(
+          showReview: DevotionalAccess.showsLeaderReview(
+            user: appContext.currentUser,
+            guest: appContext.isCurrentUserGuest,
+            groups: appContext.allCellGroups,
+          ),
+        );
       case PersonalHubSection.forYou:
         return PersonalForYouSection(
           appContext: appContext,

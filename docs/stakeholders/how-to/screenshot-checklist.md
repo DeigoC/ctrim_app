@@ -32,6 +32,9 @@ Save under `assets/images/`.
 | [ ] | `home-cell-groups.png` | Cell Groups → Groups catalogue | Cell Groups |
 | [ ] | `home-personal.png` | Personal signed in: profile, Surveys, Devotionals, For You, People & Teams, then dashboard cards | Personal |
 | [ ] | `personal-devotionals.png` | Personal → Devotionals: today’s chapter, translation chips, Read, and the journal | Personal |
+| [ ] | `profile-devotionals.png` | Signed-in profile: Devotionals banner with submitted / not submitted days | Personal |
+| [ ] | `devotionals-week-grid.png` | Cell group or Personal **Who has submitted**: week grid of recent journal days | Personal / Cell Groups |
+| [ ] | `devotionals-notes.png` | Listed leader or area admin: prompt, then another person’s journal notes | Personal |
 
 ---
 

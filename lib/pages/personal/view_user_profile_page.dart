@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../../firebase/db_managers/devotional_db_manager.dart';
 import '../../firebase/db_managers/user_db_manager.dart';
+import '../../firebase/functions_manager.dart';
 import '../../models/cell_group.dart';
 import '../../models/event/event_head.dart';
 import '../../models/user.dart';
@@ -22,6 +24,9 @@ import '../../utility/cell_group_roster_helpers.dart';
 import '../../utility/app_links.dart';
 import '../../utility/user_activity_lookups.dart';
 import '../../utility/user_activity_subjects.dart';
+import '../../utility/devotional_access.dart';
+import '../../utility/devotional_london_date.dart';
+import '../../utility/devotional_progress_summary.dart';
 import '../../utility/user_cell_group_attendance.dart';
 import '../../utility/volunteer_role_helpers.dart';
 import '../../widgets/common/load_error_inline.dart';
@@ -30,10 +35,12 @@ import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../widgets/my_avatar_stack.dart';
 import '../../widgets/user_avatar.dart';
 import '../../widgets/catalog/user_tag_chip.dart';
+import '../../widgets/personal/devotional_progress_banner.dart';
 import '../../widgets/personal/user_activity_tile.dart';
 import '../../widgets/personal/user_contributor_posts_preview.dart';
 import '../../widgets/volunteer_role_badge.dart';
 import '../view_gallery_page.dart';
+import 'devotional_notes_page.dart';
 import 'edit_user_page.dart';
 import 'view_user_activity_page.dart';
 import 'view_user_roles_page.dart';
@@ -70,6 +77,8 @@ class _ViewUserProfilePageState extends State<ViewUserProfilePage> {
   int _totalSteps = 2;
   List<CellGroup> _cellGroups = const [];
   UserCellGroupAttendanceSummary? _cellGroupAttendance;
+  DevotionalProgressSummary? _devotionalProgress;
+  final DevotionalDBManager _devotionalDB = DevotionalDBManager();
   Object? _postsError;
   List<UserActivitySubject> _activitySubjects = const [];
   UserActivityLookupData _activityLookupData = UserActivityLookupData.empty;
@@ -96,6 +105,7 @@ class _ViewUserProfilePageState extends State<ViewUserProfilePage> {
       _loading = true;
       _loadError = null;
       _postsError = null;
+      _devotionalProgress = null;
       _statusMessage = 'Fetching schedule…';
       _completedSteps = 0;
       _totalSteps = 5;
@@ -172,12 +182,23 @@ class _ViewUserProfilePageState extends State<ViewUserProfilePage> {
         );
       }
       if (!mounted) return;
+
+      DevotionalProgressSummary? devotionals;
+      if (DevotionalAccess.showsProfileProgress(
+        guest: _appContext.isCurrentUserGuest,
+        profileActive: _user.isProfileActive,
+        placeholder: _user.isPlaceholder,
+      )) {
+        devotionals = await _loadDevotionalProgress(cellGroups);
+      }
+      if (!mounted) return;
       setState(() {
         _loading = false;
         _completedSteps = _totalSteps;
         _statusMessage = 'Done';
         _cellGroups = cellGroups;
         _cellGroupAttendance = attendance;
+        _devotionalProgress = devotionals;
       });
     } catch (e, st) {
       debugPrint('Error loading profile: $e\n$st');
@@ -203,6 +224,57 @@ class _ViewUserProfilePageState extends State<ViewUserProfilePage> {
     await _fetchContributorPosts();
     if (!mounted) return;
     setState(() {});
+  }
+
+  bool _canOpenDevotionalNotes() {
+    return DevotionalAccess.canOpenNotes(
+      viewer: _appContext.currentUser,
+      guest: _appContext.isCurrentUserGuest,
+      targetUserId: _user.id,
+      targetGroups: _cellGroups,
+    );
+  }
+
+  Future<DevotionalProgressSummary?> _loadDevotionalProgress(
+    List<CellGroup> cellGroups,
+  ) async {
+    try {
+      if (DevotionalAccess.canOpenNotes(
+        viewer: _appContext.currentUser,
+        guest: _appContext.isCurrentUserGuest,
+        targetUserId: _user.id,
+        targetGroups: cellGroups,
+      )) {
+        try {
+          if (!_appContext.currentUser.isAreaAdmin) {
+            await CloudFunctionManager()
+                .refreshDevotionalNoteReaders(userId: _user.id);
+          }
+        } catch (e, st) {
+          debugPrint('Devotional note-reader refresh failed: $e\n$st');
+        }
+      }
+      final today = DevotionalLondonDate.todayIso();
+      final window = DevotionalLondonDate.recentWindow(today: today);
+      final progress = await _devotionalDB.fetchProgressForDates(
+        userId: _user.id,
+        dates: window,
+      );
+      var ownOptedIn = false;
+      if (_user.id == _appContext.currentUser.id) {
+        final member = await _devotionalDB.fetchMember(_user.id);
+        ownOptedIn = member?.optedIn == true;
+      }
+      final summary = DevotionalProgressSummary.fromProgress(
+        progress: progress,
+        ownOptedIn: ownOptedIn,
+        today: today,
+      );
+      return summary.visible ? summary : null;
+    } catch (e, st) {
+      debugPrint('Error loading devotional progress: $e\n$st');
+      return null;
+    }
   }
 
   Future<List<CellGroup>> _loadCellGroups() async {
@@ -369,6 +441,36 @@ class _ViewUserProfilePageState extends State<ViewUserProfilePage> {
                 const SizedBox(height: 8),
               ],
               _buildCellGroupsCard(l10n, theme, colorScheme),
+              if (_devotionalProgress != null) ...[
+                const SizedBox(height: 16),
+                Text(l10n.userProfileDevotionals,
+                    style: theme.textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 8),
+                DevotionalProgressBanner(
+                  summary: _devotionalProgress!,
+                  onOpenJournal: _user.id == _appContext.currentUser.id
+                      ? () => AppLinks.openPersonalDevotionals(context)
+                      : null,
+                  onOpenDay: _canOpenDevotionalNotes()
+                      ? (day) => openDevotionalNotes(
+                            context: context,
+                            target: _user,
+                            date: day.date,
+                            targetGroups: _cellGroups,
+                          )
+                      : null,
+                ),
+                if (_canOpenDevotionalNotes()) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.userProfileDevotionalsOpenNotes,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ],
               const SizedBox(height: 16),
               Text(l10n.userProfileUpcomingTasks,
                   style: theme.textTheme.titleMedium

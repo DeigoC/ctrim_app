@@ -663,6 +663,26 @@
   "@userProfileCellGroupMeetingMissed": {
     "description": "Subtitle when the person did not check in at that cell group meeting"
   },
+  "userProfileDevotionals": "Devotionals",
+  "@userProfileDevotionals": {
+    "description": "Profile section heading for the journal progress banner"
+  },
+  "userProfileDevotionalsSubmittedCount": "{submitted, plural, =1{Submitted 1 of {total} journal days this week} other{Submitted {submitted} of {total} journal days this week}}",
+  "@userProfileDevotionalsSubmittedCount": {
+    "description": "Profile banner when at least one recent journal day is submitted",
+    "placeholders": {
+      "submitted": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "userProfileDevotionalsNoneSubmitted": "No journal days submitted this week",
+  "@userProfileDevotionalsNoneSubmitted": {
+    "description": "Profile banner when no recent journal day is submitted"
+  },
+  "userProfileDevotionalsNotSubmitted": "Not submitted",
+  "@userProfileDevotionalsNotSubmitted": {
+    "description": "Day chip when that journal day is not submitted"
+  },
   "userProfileCellGroupNoRecentMeetings": "No linked cell group meetings in the past 3 weeks",
   "@userProfileCellGroupNoRecentMeetings": {
     "description": "Empty state when membership exists but no past-window CG posts were found"
@@ -6009,7 +6029,7 @@
   "@devotionalsNeedGroupTitle": {
     "description": "Start gate when the member is not in a cell group"
   },
-  "devotionalsNeedGroupBody": "A signed-in member starts the journal from a cell group. Listed leaders can start without a group. After you begin, you can keep writing even if you later leave every group.",
+  "devotionalsNeedGroupBody": "A signed-in member starts the journal from a cell group. A Leader, and a listed cell-group leader, can start without a group. After you begin, you can keep writing even if you later leave every group.",
   "@devotionalsNeedGroupBody": {
     "description": "Start gate explanation"
   },
@@ -6030,7 +6050,11 @@
   },
   "devotionalsChapterNotReady": "Today's chapter is not written yet.",
   "@devotionalsChapterNotReady": {
-    "description": "Shown when the plan day document is missing"
+    "description": "Shown when today's plan day document is missing"
+  },
+  "devotionalsChapterNotReadyDay": "This day's chapter is not written yet.",
+  "@devotionalsChapterNotReadyDay": {
+    "description": "Shown when a past plan day in the recent list is missing"
   },
   "devotionalsReadChapter": "Read {chapter}",
   "@devotionalsReadChapter": {
@@ -6139,14 +6163,6 @@
   "@devotionalsPlanHelpRebase": {
     "description": "Help on the rebase form"
   },
-  "devotionalsLeaveTitle": "Leave without saving?",
-  "@devotionalsLeaveTitle": {
-    "description": "Confirm when leaving a journal with unsaved notes"
-  },
-  "devotionalsLeaveBody": "Your latest notes are not saved yet.",
-  "@devotionalsLeaveBody": {
-    "description": "Explains unsaved journal notes"
-  },
   "devotionalsUnavailableTitle": "Journal unavailable",
   "@devotionalsUnavailableTitle": {
     "description": "Shown when this profile cannot keep a journal"
@@ -6154,5 +6170,427 @@
   "devotionalsUnavailableBody": "Guests and placeholder profiles cannot keep a journal.",
   "@devotionalsUnavailableBody": {
     "description": "Explains who cannot take part"
+  },
+  "devotionalsReviewTitle": "Who has submitted",
+  "@devotionalsReviewTitle": {
+    "description": "Personal and cell-group leader review title"
+  },
+  "devotionalsReviewSubtitle": "Recent journal days for people you look after",
+  "@devotionalsReviewSubtitle": {
+    "description": "Personal hub subtitle for the leader review list"
+  },
+  "devotionalsReviewOpen": "See who has submitted",
+  "@devotionalsReviewOpen": {
+    "description": "Opens the week grid of submitted and not submitted days"
+  },
+  "devotionalsReviewOpenGroup": "Open this group",
+  "@devotionalsReviewOpenGroup": {
+    "description": "Opens one cell group's week grid"
+  },
+  "devotionalsReviewHint": "Submitted or not submitted, for today and the previous seven days. Notes stay private.",
+  "@devotionalsReviewHint": {
+    "description": "Explains the week grid when the viewer cannot open notes"
+  },
+  "devotionalsReviewNotesHint": "Tap a started day to read that person's notes.",
+  "@devotionalsReviewNotesHint": {
+    "description": "Explains the week grid when listed leaders or area admins can open notes"
+  },
+  "devotionalsReviewEmpty": "No one to show here yet.",
+  "@devotionalsReviewEmpty": {
+    "description": "Empty leader review list or group grid"
+  },
+  "devotionalsReviewLoading": "Loading journal days…",
+  "@devotionalsReviewLoading": {
+    "description": "Full-page load for the week grid"
+  },
+  "devotionalsReviewPeople": "People",
+  "@devotionalsReviewPeople": {
+    "description": "Week grid header for the name column"
+  },
+  "devotionalsUnknownPerson": "Unknown person",
+  "@devotionalsUnknownPerson": {
+    "description": "Fallback when a journal person cannot be named"
+  },
+  "devotionalsOpenNotesTitle": "Open these notes?",
+  "@devotionalsOpenNotesTitle": {
+    "description": "Prompt before a listed leader or area admin reads a journal"
+  },
+  "devotionalsOpenNotesBody": "You will see the whole journal for this day, including Personal Application.",
+  "@devotionalsOpenNotesBody": {
+    "description": "Warns that the opened view is the whole Quill document"
+  },
+  "devotionalsOpenNotesAction": "Open notes",
+  "@devotionalsOpenNotesAction": {
+    "description": "Confirms opening another person's journal"
+  },
+  "devotionalsNotesTitle": "{name}'s notes",
+  "@devotionalsNotesTitle": {
+    "description": "App bar when reading another person's journal",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "devotionalsNotesLoading": "Loading notes…",
+  "@devotionalsNotesLoading": {
+    "description": "Full-page load while another person's journal opens"
+  },
+  "devotionalsNotesMissing": "No notes for this day",
+  "@devotionalsNotesMissing": {
+    "description": "Shown when a started day has no journal document"
+  },
+  "devotionalsNotesMissingBody": "This person has not saved notes for that day.",
+  "@devotionalsNotesMissingBody": {
+    "description": "Explains a missing journal document"
+  },
+  "devotionalsNotesDenied": "You cannot open these notes",
+  "@devotionalsNotesDenied": {
+    "description": "Shown when the viewer may see progress but not note text"
+  },
+  "devotionalsNotesDeniedBody": "Leaders see submitted or not submitted. Listed leaders of this person's current cell groups, and area admins, can open the notes.",
+  "@devotionalsNotesDeniedBody": {
+    "description": "Explains who may read journal text"
+  },
+  "devotionalsGroupLeadersHint": "See who has submitted this week. You can open notes after a prompt.",
+  "@devotionalsGroupLeadersHint": {
+    "description": "Cell group Devotionals card for listed leaders and area admins"
+  },
+  "devotionalsGroupProgressHint": "See who has submitted this week. Notes stay with listed leaders of this group.",
+  "@devotionalsGroupProgressHint": {
+    "description": "Cell group Devotionals card for Leaders who cannot open notes"
+  },
+  "userProfileDevotionalsOpenNotes": "Tap a started day to read the notes.",
+  "@userProfileDevotionalsOpenNotes": {
+    "description": "Profile hint when the viewer may open this person's journal"
+  },
+  "templateEditorTabAbout": "About",
+  "@templateEditorTabAbout": {
+    "description": "Template editor tab that previews the About write-up"
+  },
+  "templateEditorSave": "Save",
+  "@templateEditorSave": {
+    "description": "App bar save on the template editor"
+  },
+  "templateEditorEdit": "Edit",
+  "@templateEditorEdit": {
+    "description": "App bar action that opens the template edit sheet"
+  },
+  "templateEditorHistory": "Change history",
+  "@templateEditorHistory": {
+    "description": "Opens the template change-history page"
+  },
+  "templateEditSheetTitle": "Edit template",
+  "@templateEditSheetTitle": {
+    "description": "Title of the short template edit sheet"
+  },
+  "templateEditSheetSubtitle": "Update the write-up, schedule, and photos",
+  "@templateEditSheetSubtitle": {
+    "description": "Subtitle of the short template edit sheet"
+  },
+  "templateEditAboutSubtitle": "Update the template write-up",
+  "@templateEditAboutSubtitle": {
+    "description": "About action subtitle on the template edit sheet"
+  },
+  "templateSetupTitle": "Template setup",
+  "@templateSetupTitle": {
+    "description": "Collapsed Header section for template-only fields"
+  },
+  "templateSetupSubtitle": "Category, broadcast, subtitles, and usual days",
+  "@templateSetupSubtitle": {
+    "description": "One-line helper under Template setup on the template Header"
+  },
+  "templateSetupCategory": "Category",
+  "@templateSetupCategory": {
+    "description": "Template setup label for Services or Cell Groups"
+  },
+  "templateSetupCategoryHelper": "Groups this template under Services or Cell Groups.",
+  "@templateSetupCategoryHelper": {
+    "description": "One-line helper under Category on template setup"
+  },
+  "templateSetupBroadcast": "Default broadcast audience",
+  "@templateSetupBroadcast": {
+    "description": "Template setup label for the default broadcast toggle"
+  },
+  "templateSetupBroadcastHelper": "Pre-fills who receives a broadcast on new posts.",
+  "@templateSetupBroadcastHelper": {
+    "description": "One-line helper under default broadcast on template setup"
+  },
+  "templateSetupBroadcastOn": "New posts default to notifying {audience}",
+  "@templateSetupBroadcastOn": {
+    "description": "Shown when the template defaults to the location umbrella audience",
+    "placeholders": {
+      "audience": { "type": "String" }
+    }
+  },
+  "templateSetupBroadcastOff": "Organisers choose the audience when publishing",
+  "@templateSetupBroadcastOff": {
+    "description": "Shown when the template does not pre-fill a broadcast audience"
+  },
+  "templateSetupSubtitles": "Template subtitles",
+  "@templateSetupSubtitles": {
+    "description": "Template setup label for the subtitle pool"
+  },
+  "templateSetupSubtitlesHelper": "Choices offered when creating a post from this template.",
+  "@templateSetupSubtitlesHelper": {
+    "description": "One-line helper under the template subtitle list"
+  },
+  "templateSetupSubtitlesEmpty": "No subtitles added yet",
+  "@templateSetupSubtitlesEmpty": {
+    "description": "Empty state for the template subtitle list"
+  },
+  "templateSetupAddSubtitle": "Add subtitle",
+  "@templateSetupAddSubtitle": {
+    "description": "Adds a subtitle to the template pool"
+  },
+  "templateSetupDays": "Default days of week",
+  "@templateSetupDays": {
+    "description": "Template setup label for usual weekdays"
+  },
+  "templateSetupDaysHelper": "Usual days for this template. Bulk create uses these.",
+  "@templateSetupDaysHelper": {
+    "description": "One-line helper under default days of week"
+  },
+  "templateCategoryCount": "{count, plural, =0{No templates} =1{1 template} other{{count} templates}}",
+  "@templateCategoryCount": {
+    "description": "How many templates sit inside a Cell Groups or Services section",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "templateCategoryServicesHelper": "Sunday services and similar programmes",
+  "@templateCategoryServicesHelper": {
+    "description": "One-line helper under the Services template section"
+  },
+  "templateCategoryCellGroupsHelper": "Cell group meetings",
+  "@templateCategoryCellGroupsHelper": {
+    "description": "One-line helper under the Cell Groups template section"
+  },
+  "bulkCreateTitle": "Bulk Create Posts",
+  "@bulkCreateTitle": {
+    "description": "App bar title on the bulk create page"
+  },
+  "bulkCreateCreating": "Creating {created} of {total} posts…",
+  "@bulkCreateCreating": {
+    "description": "Progress while bulk create writes posts",
+    "placeholders": {
+      "created": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkCreateRefreshing": "Refreshing template…",
+  "@bulkCreateRefreshing": {
+    "description": "Progress while bulk create reloads the template"
+  },
+  "bulkCreateFab": "Create {count} Posts",
+  "@bulkCreateFab": {
+    "description": "Primary action that writes every previewed post",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkCreateSuccess": "{count} posts created successfully",
+  "@bulkCreateSuccess": {
+    "description": "Snack bar after a bulk create run finishes",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkCreateError": "Error creating posts: {error}",
+  "@bulkCreateError": {
+    "description": "Snack bar when a bulk create run fails",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkCreateTemplateHelper": "Covers come from this template’s pool.",
+  "@bulkCreateTemplateHelper": {
+    "description": "One-line helper on the bulk create template section when a cover pool exists"
+  },
+  "bulkCreateTemplateHelperNoCovers": "No cover pool on this template.",
+  "@bulkCreateTemplateHelperNoCovers": {
+    "description": "One-line helper on the bulk create template section when the cover pool is empty"
+  },
+  "bulkCreateApplyScheduleAll": "Apply schedule to all",
+  "@bulkCreateApplyScheduleAll": {
+    "description": "Applies one schedule preset to every previewed date"
+  },
+  "bulkCreateApplyExpectedAll": "Apply expected to all",
+  "@bulkCreateApplyExpectedAll": {
+    "description": "Applies one expected-attendance preset to every previewed date"
+  },
+  "bulkCreateRelationTitle": "Post relationship",
+  "@bulkCreateRelationTitle": {
+    "description": "Section title when bulk create starts from an existing post"
+  },
+  "bulkCreateRelationHelper": "New posts sit under this post, or beside it when it already has a parent.",
+  "@bulkCreateRelationHelper": {
+    "description": "One-line helper on the bulk create relationship section"
+  },
+  "bulkCreateRelationChild": "Children of this post",
+  "@bulkCreateRelationChild": {
+    "description": "Bulk create makes the new posts children of the source post"
+  },
+  "bulkCreateRelationSibling": "Siblings of this post",
+  "@bulkCreateRelationSibling": {
+    "description": "Bulk create makes the new posts siblings of the source post"
+  },
+  "bulkCreateDaysTitle": "Days of week",
+  "@bulkCreateDaysTitle": {
+    "description": "Section title for the weekdays bulk create will use"
+  },
+  "bulkCreateDaysHelperEmpty": "Choose one or more days.",
+  "@bulkCreateDaysHelperEmpty": {
+    "description": "One-line helper when no weekday is selected"
+  },
+  "bulkCreateDaysHelper": "A post on each selected day, every week.",
+  "@bulkCreateDaysHelper": {
+    "description": "One-line helper when at least one weekday is selected"
+  },
+  "bulkCreateWeeksTitle": "{weeks, plural, =1{1 week} other{{weeks} weeks}} · {posts, plural, =1{1 post} other{{posts} posts}}",
+  "@bulkCreateWeeksTitle": {
+    "description": "Section title showing the selected week count and previewed posts",
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      },
+      "posts": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkCreateWeeksHelper": "Up to {maxPosts} posts at a time, so {maxWeeks} weeks at most with {dayCount} days.",
+  "@bulkCreateWeeksHelper": {
+    "description": "One-line helper when the post cap shortens the week slider",
+    "placeholders": {
+      "maxPosts": {
+        "type": "int"
+      },
+      "maxWeeks": {
+        "type": "int"
+      },
+      "dayCount": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkCreateWeeksSlider": "{weeks} weeks",
+  "@bulkCreateWeeksSlider": {
+    "description": "Slider label for the bulk create week count",
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkCreateChooseDays": "Choose at least one day of the week to preview posts.",
+  "@bulkCreateChooseDays": {
+    "description": "Empty preview state when no weekday is selected"
+  },
+  "bulkCreateNoDates": "No upcoming dates found.",
+  "@bulkCreateNoDates": {
+    "description": "Empty preview state when the selected days produce no dates"
+  },
+  "bulkCreateCover": "Cover",
+  "@bulkCreateCover": {
+    "description": "Preview action that picks another cover from the pool"
+  },
+  "bulkCreateSubtitle": "Subtitle",
+  "@bulkCreateSubtitle": {
+    "description": "Preview action that picks another subtitle from the pool"
+  },
+  "bulkCreateRandomiseCover": "Randomise cover",
+  "@bulkCreateRandomiseCover": {
+    "description": "Tooltip for shuffling a preview cover"
+  },
+  "bulkCreateRandomiseSubtitle": "Randomise subtitle",
+  "@bulkCreateRandomiseSubtitle": {
+    "description": "Tooltip for shuffling a preview subtitle"
+  },
+  "bulkCreateNoSchedule": "No schedule",
+  "@bulkCreateNoSchedule": {
+    "description": "Preview label when no schedule preset is selected"
+  },
+  "bulkCreateSchedulePreset": "Schedule preset",
+  "@bulkCreateSchedulePreset": {
+    "description": "Fallback name for a missing schedule preset"
+  },
+  "bulkCreateNoExpected": "No expected list",
+  "@bulkCreateNoExpected": {
+    "description": "Preview label when no expected-attendance preset is selected"
+  },
+  "bulkCreateExpectedAttendance": "Expected attendance",
+  "@bulkCreateExpectedAttendance": {
+    "description": "Fallback name for a missing expected-attendance preset"
+  },
+  "bulkCreatePresetPickerTitle": "Schedule preset",
+  "@bulkCreatePresetPickerTitle": {
+    "description": "Title of the per-date schedule preset picker"
+  },
+  "bulkCreatePresetPickerSubtitle": "Running order for this date",
+  "@bulkCreatePresetPickerSubtitle": {
+    "description": "Subtitle of the per-date schedule preset picker"
+  },
+  "bulkCreateExpectedPickerTitle": "Expected attendance preset",
+  "@bulkCreateExpectedPickerTitle": {
+    "description": "Title of the per-date expected-attendance picker"
+  },
+  "bulkCreateExpectedPickerSubtitle": "Expected members for this date",
+  "@bulkCreateExpectedPickerSubtitle": {
+    "description": "Subtitle of the per-date expected-attendance picker"
+  },
+  "bulkCreateApplyScheduleTitle": "Apply to all",
+  "@bulkCreateApplyScheduleTitle": {
+    "description": "Title of the apply-schedule-to-all picker"
+  },
+  "bulkCreateApplyScheduleSubtitle": "Use this running order on every date",
+  "@bulkCreateApplyScheduleSubtitle": {
+    "description": "Subtitle of the apply-schedule-to-all picker"
+  },
+  "bulkCreateApplyExpectedTitle": "Apply to all",
+  "@bulkCreateApplyExpectedTitle": {
+    "description": "Title of the apply-expected-to-all picker"
+  },
+  "bulkCreateApplyExpectedSubtitle": "Use this expected-member list on every date",
+  "@bulkCreateApplyExpectedSubtitle": {
+    "description": "Subtitle of the apply-expected-to-all picker"
+  },
+  "weekdayMonday": "Monday",
+  "@weekdayMonday": {
+    "description": "Weekday chip label"
+  },
+  "weekdayTuesday": "Tuesday",
+  "@weekdayTuesday": {
+    "description": "Weekday chip label"
+  },
+  "weekdayWednesday": "Wednesday",
+  "@weekdayWednesday": {
+    "description": "Weekday chip label"
+  },
+  "weekdayThursday": "Thursday",
+  "@weekdayThursday": {
+    "description": "Weekday chip label"
+  },
+  "weekdayFriday": "Friday",
+  "@weekdayFriday": {
+    "description": "Weekday chip label"
+  },
+  "weekdaySaturday": "Saturday",
+  "@weekdaySaturday": {
+    "description": "Weekday chip label"
+  },
+  "weekdaySunday": "Sunday",
+  "@weekdaySunday": {
+    "description": "Weekday chip label"
   }
 }

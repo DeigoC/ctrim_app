@@ -42,4 +42,14 @@ void main() {
     expect(progress.submitted, isFalse);
     expect(progress.toJson().containsKey('Body'), isFalse);
   });
+
+  test('member stores listed-leader note readers', () {
+    final member = DevotionalMember.fromMap('u1', {
+      'UserId': 'u1',
+      'AuthID': 'auth-1',
+      'NoteReaderAuthIds': ['auth-lead', 'auth-lead', ''],
+    });
+    expect(member.noteReaderAuthIds, ['auth-lead']);
+    expect(member.toJson()['NoteReaderAuthIds'], ['auth-lead']);
+  });
 }

@@ -24,6 +24,7 @@ import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../widgets/information/info_section_card.dart';
 import '../../widgets/quill_editor_wrapper.dart';
 import '../../widgets/responsive_content.dart';
+import 'devotional_review_page.dart';
 import 'edit_devotional_plan_page.dart';
 
 @visibleForTesting
@@ -205,12 +206,7 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
 
   Future<bool> _confirmLeave() async {
     if (!_dirty) return true;
-    final l10n = AppLocalizations.of(context)!;
-    return DialogManager.showConfirmationDialog(
-      context: context,
-      title: l10n.devotionalsLeaveTitle,
-      content: l10n.devotionalsLeaveBody,
-    );
+    return DialogManager.discardChanges(context: context);
   }
 
   Future<void> _optIn() async {
@@ -515,6 +511,10 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (isAdmin) _adminPlanCard(l10n),
+          if (_showsReview()) ...[
+            _reviewCard(l10n),
+            const SizedBox(height: 16),
+          ],
           AppEmptyState(
             icon: Icons.menu_book_outlined,
             title: _canStart
@@ -540,6 +540,10 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (isAdmin) _adminPlanCard(l10n),
+          if (_showsReview()) ...[
+            _reviewCard(l10n),
+            const SizedBox(height: 16),
+          ],
           AppEmptyState(
             icon: Icons.menu_book_outlined,
             title: l10n.devotionalsPlanMissingTitle,
@@ -552,6 +556,10 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
       return Column(
         children: [
           if (isAdmin) _adminPlanCard(l10n),
+          if (_showsReview()) ...[
+            _reviewCard(l10n),
+            const SizedBox(height: 16),
+          ],
           AppEmptyState(
             icon: Icons.menu_book_outlined,
             title: l10n.devotionalsTitle,
@@ -568,12 +576,46 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
           _adminPlanCard(l10n),
           const SizedBox(height: 16),
         ],
+        if (_showsReview()) ...[
+          _reviewCard(l10n),
+          const SizedBox(height: 16),
+        ],
         _chapterCard(l10n),
         const SizedBox(height: 16),
         _journalCard(l10n),
         const SizedBox(height: 16),
         _recentCard(l10n),
       ],
+    );
+  }
+
+  bool _showsReview() {
+    final appContext = Provider.of<AppContext>(context, listen: false);
+    return DevotionalAccess.showsLeaderReview(
+      user: appContext.currentUser,
+      guest: appContext.isCurrentUserGuest,
+      groups: appContext.allCellGroups,
+    );
+  }
+
+  Widget _reviewCard(AppLocalizations l10n) {
+    return InfoSectionCard(
+      icon: Icons.calendar_view_week_outlined,
+      title: l10n.devotionalsReviewTitle,
+      subtitle: l10n.devotionalsReviewSubtitle,
+      content: Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton(
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const DevotionalReviewPage(),
+              ),
+            );
+          },
+          child: Text(l10n.devotionalsReviewOpen),
+        ),
+      ),
     );
   }
 
@@ -614,7 +656,11 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
         title: _openDate == _today
             ? l10n.devotionalsToday
             : _formatDate(_openDate),
-        content: Text(l10n.devotionalsChapterNotReady),
+        content: Text(
+          _openDate == _today
+              ? l10n.devotionalsChapterNotReady
+              : l10n.devotionalsChapterNotReadyDay,
+        ),
       );
     }
     final reference = day.reference;
@@ -748,7 +794,9 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
                               ),
                               Text(
                                 _recentDays[date]?.reference ??
-                                    l10n.devotionalsChapterNotReady,
+                                    (date == _today
+                                        ? l10n.devotionalsChapterNotReady
+                                        : l10n.devotionalsChapterNotReadyDay),
                                 style: Theme.of(context)
                                     .textTheme
                                     .bodySmall

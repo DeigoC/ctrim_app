@@ -565,8 +565,70 @@ service cloud.firestore {
           == request.auth.uid;
     }
 
+    function isDevotionalNoteReader(userId) {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/devotional_members/$(userId)) &&
+        get(/databases/$(database)/documents/devotional_members/$(userId))
+          .data.get('NoteReaderAuthIds', [])
+          .hasAny([request.auth.uid]);
+    }
+
     function isDevotionalDateId(dateId) {
       return dateId.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function pad2(n) {
+      return n < 10 ? '0' + string(n) : string(n);
+    }
+
+    function formatUtcDate(t) {
+      return string(t.year()) + '-' + pad2(t.month()) + '-' + pad2(t.day());
+    }
+
+    function epochDays(t) {
+      return int(t.toMillis() / 86400000);
+    }
+
+    // Last Sunday of [month] at 00:00 UTC. 1970-01-01 was Thursday (Sunday = 0).
+    function lastSundayMidnightUtc(year, month) {
+      let firstNext = month == 12
+        ? timestamp.date(year + 1, 1, 1)
+        : timestamp.date(year, month + 1, 1);
+      let lastDay = firstNext - duration.value(1, 'd');
+      let dow = (epochDays(lastDay) + 4) % 7;
+      return lastDay - duration.value(dow, 'd');
+    }
+
+    function isLondonBst(t) {
+      let year = t.year();
+      let start = lastSundayMidnightUtc(year, 3) + duration.value(1, 'h');
+      let end = lastSundayMidnightUtc(year, 10) + duration.value(1, 'h');
+      return t >= start && t < end;
+    }
+
+    // London calendar date of [request.time] as yyyy-MM-dd.
+    function londonTodayIso() {
+      let local = isLondonBst(request.time)
+        ? request.time + duration.value(1, 'h')
+        : request.time;
+      return formatUtcDate(local);
+    }
+
+    function isoDateToUtcMidnight(dateId) {
+      return timestamp.date(
+        int(dateId[0:4]),
+        int(dateId[5:7]),
+        int(dateId[8:10])
+      );
+    }
+
+    // Today plus the previous 7 Europe/London dates.
+    function isDevotionalLateWindow(dateId) {
+      let today = isoDateToUtcMidnight(londonTodayIso());
+      let day = isoDateToUtcMidnight(dateId);
+      return isDevotionalDateId(dateId)
+        && day <= today
+        && day >= today - duration.value(7, 'd');
     }
 
     function devotionalJournalWriteOk(dateId, isSubmit) {
@@ -610,7 +672,7 @@ service cloud.firestore {
         allow get: if request.auth != null && isDevotionalDateId(dateId);
         allow list: if request.auth != null;
         allow create: if isOwnDevotionalMember(userId)
-          && isDevotionalDateId(dateId)
+          && isDevotionalLateWindow(dateId)
           && request.resource.data.Date == dateId
           && request.resource.data.StartedAt == request.time
           && request.resource.data.UpdatedAt == request.time
@@ -624,7 +686,7 @@ service cloud.firestore {
             )
           );
         allow update: if isOwnDevotionalMember(userId)
-          && isDevotionalDateId(dateId)
+          && isDevotionalLateWindow(dateId)
           && resource.data.get('SubmittedAt', null) == null
           && request.resource.data.Date == dateId
           && request.resource.data.StartedAt == resource.data.StartedAt
@@ -644,17 +706,18 @@ service cloud.firestore {
         allow get: if request.auth != null && isDevotionalDateId(dateId) && (
           isOwnDevotionalMember(userId) ||
           isAreaAdmin() ||
-          isAdmin()
+          isAdmin() ||
+          isDevotionalNoteReader(userId)
         );
         allow list: if false;
         allow create: if isOwnDevotionalMember(userId)
-          && isDevotionalDateId(dateId)
+          && isDevotionalLateWindow(dateId)
           && (
             devotionalJournalWriteOk(dateId, false)
             || devotionalJournalWriteOk(dateId, true)
           );
         allow update: if isOwnDevotionalMember(userId)
-          && isDevotionalDateId(dateId)
+          && isDevotionalLateWindow(dateId)
           && resource.data.get('SubmittedAt', null) == null
           && (
             (

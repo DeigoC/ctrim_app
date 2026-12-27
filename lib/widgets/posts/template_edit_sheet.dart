@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../src/localization/app_localizations.dart';
 import '../common/action_sheet.dart';
 
-/// Template editor actions, styled like [PostEditSheet] / BulletinSettingSheet.
+/// Template editor actions, styled like the create-draft sheet.
 class TemplateEditSheet extends StatelessWidget {
   const TemplateEditSheet({
     super.key,
@@ -11,64 +11,57 @@ class TemplateEditSheet extends StatelessWidget {
     required this.onAddSchedule,
     required this.onArrangeSchedule,
     required this.onEditMedia,
-    required this.onSave,
   });
 
   final VoidCallback onEditAbout;
   final VoidCallback onAddSchedule;
   final VoidCallback onArrangeSchedule;
   final VoidCallback onEditMedia;
-  final VoidCallback onSave;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
     return ActionSheetShell(
-      icon: Icons.dashboard_customize_outlined,
-      title: 'Edit template',
-      subtitle: 'Update content and save this template',
+      icon: Icons.edit_note,
+      title: l10n.templateEditSheetTitle,
+      subtitle: l10n.templateEditSheetSubtitle,
       children: [
-        const ActionSheetSectionLabel('Content'),
+        ActionSheetSectionLabel(l10n.postEditContentSection),
         ActionSheetOptionGrid(
           children: [
             ActionSheetOption(
               icon: Icons.article_outlined,
-              color: Colors.blue,
-              title: 'Edit About',
-              subtitle: 'Update the template body',
+              color: colorScheme.primary,
+              title: l10n.postEditAboutTitle,
+              subtitle: l10n.templateEditAboutSubtitle,
               onTap: onEditAbout,
             ),
             ActionSheetOption(
-              icon: Icons.event,
-              color: Colors.teal,
-              title: 'Add Schedule Item',
-              subtitle: 'Add a program role or time slot',
-              onTap: onAddSchedule,
-            ),
-            ActionSheetOption(
-              icon: Icons.swap_vert,
-              color: Colors.orange,
-              title: AppLocalizations.of(context)!.scheduleArrangeTitle,
-              subtitle: AppLocalizations.of(context)!.scheduleArrangeSubtitle,
-              onTap: onArrangeSchedule,
-            ),
-            ActionSheetOption(
               icon: Icons.photo_library_outlined,
-              color: Colors.purple,
-              title: 'Edit Media',
-              subtitle: 'Manage photos and videos',
+              color: colorScheme.primary,
+              title: l10n.postEditMediaTitle,
+              subtitle: l10n.postEditMediaSubtitle,
               onTap: onEditMedia,
             ),
           ],
         ),
-        const ActionSheetSectionLabel('Save'),
+        ActionSheetSectionLabel(l10n.postEditScheduleTitle),
         ActionSheetOptionGrid(
           children: [
             ActionSheetOption(
-              icon: Icons.save_rounded,
-              color: Colors.green,
-              title: 'Save template',
-              subtitle: 'Write changes to the database',
-              onTap: onSave,
+              icon: Icons.event,
+              color: colorScheme.primary,
+              title: l10n.postEditAddScheduleTitle,
+              subtitle: l10n.postEditAddScheduleSubtitle,
+              onTap: onAddSchedule,
+            ),
+            ActionSheetOption(
+              icon: Icons.swap_vert,
+              color: colorScheme.primary,
+              title: l10n.scheduleArrangeTitle,
+              subtitle: l10n.scheduleArrangeSubtitle,
+              onTap: onArrangeSchedule,
             ),
           ],
         ),

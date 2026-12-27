@@ -71,6 +71,33 @@ void main() {
     );
   });
 
+  test('profile progress stays hidden from guests and placeholders', () {
+    expect(
+      DevotionalAccess.showsProfileProgress(
+        guest: true,
+        profileActive: true,
+        placeholder: false,
+      ),
+      isFalse,
+    );
+    expect(
+      DevotionalAccess.showsProfileProgress(
+        guest: false,
+        profileActive: true,
+        placeholder: true,
+      ),
+      isFalse,
+    );
+    expect(
+      DevotionalAccess.showsProfileProgress(
+        guest: false,
+        profileActive: true,
+        placeholder: false,
+      ),
+      isTrue,
+    );
+  });
+
   test('IsLeader and listed leaders may start without a group', () {
     expect(
       DevotionalAccess.canStart(
@@ -84,6 +111,76 @@ void main() {
     expect(
       DevotionalAccess.isListedLeader(user: leader, groups: [group]),
       isTrue,
+    );
+  });
+
+  test('listed leaders of current groups and area admins may open notes', () {
+    final areaAdmin = User(
+      id: 'admin-1',
+      forname: 'Ada',
+      surname: 'Admin',
+      authID: 'auth-admin',
+      isLeader: true,
+      isAreaAdmin: true,
+    );
+    expect(
+      DevotionalAccess.showsLeaderReview(
+        user: member,
+        guest: false,
+        groups: [group],
+      ),
+      isFalse,
+    );
+    expect(
+      DevotionalAccess.showsLeaderReview(
+        user: leader,
+        guest: false,
+        groups: [group],
+      ),
+      isTrue,
+    );
+    expect(
+      DevotionalAccess.canOpenNotes(
+        viewer: leader,
+        guest: false,
+        targetUserId: member.id,
+        targetGroups: [group],
+      ),
+      isTrue,
+    );
+    expect(
+      DevotionalAccess.canOpenNotes(
+        viewer: areaAdmin,
+        guest: false,
+        targetUserId: member.id,
+        targetGroups: const [],
+      ),
+      isTrue,
+    );
+    final otherLeader = User(
+      id: 'lead-2',
+      forname: 'Ora',
+      surname: 'Other',
+      authID: 'auth-other',
+      isLeader: true,
+    );
+    expect(
+      DevotionalAccess.canOpenNotes(
+        viewer: otherLeader,
+        guest: false,
+        targetUserId: member.id,
+        targetGroups: [group],
+      ),
+      isFalse,
+    );
+    expect(
+      DevotionalAccess.canOpenNotes(
+        viewer: member,
+        guest: true,
+        targetUserId: 'u2',
+        targetGroups: [group],
+      ),
+      isFalse,
     );
   });
 }

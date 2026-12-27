@@ -10,6 +10,7 @@ import '../../firebase/functions_manager.dart';
 import '../../models/event/event_head.dart';
 import '../../models/event/event_metadata.dart';
 import '../../models/post_template.dart';
+import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
 import '../../utility/bulk_post_dates.dart';
 import '../../utility/dialog_manager.dart';
@@ -20,6 +21,7 @@ import '../../utility/post_template_mapper.dart';
 import '../../utility/post_title_date.dart';
 import '../../utility/responsive_layout.dart';
 import '../../widgets/common/load_progress_body.dart';
+import '../../widgets/posts/bulk_create_section_card.dart';
 import '../../widgets/posts/expected_attendance_preset_picker.dart';
 import '../../widgets/posts/schedule_preset_picker.dart';
 
@@ -46,16 +48,19 @@ class BulkCreatePostsPage extends StatefulWidget {
 }
 
 class _BulkCreatePostsPageState extends State<BulkCreatePostsPage> {
-  static const _dayNames = [
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-    'Sunday'
-  ];
   final _random = Random();
+
+  AppLocalizations get _l10n => AppLocalizations.of(context)!;
+
+  List<String> get _dayNames => [
+        _l10n.weekdayMonday,
+        _l10n.weekdayTuesday,
+        _l10n.weekdayWednesday,
+        _l10n.weekdayThursday,
+        _l10n.weekdayFriday,
+        _l10n.weekdaySaturday,
+        _l10n.weekdaySunday,
+      ];
 
   late PostTemplate _template;
   int _selectedWeeks = 4;
@@ -204,14 +209,14 @@ class _BulkCreatePostsPageState extends State<BulkCreatePostsPage> {
   }
 
   String _presetName(String? id) {
-    if (id == null) return 'No schedule';
-    return _template.presetById(id)?.name ?? 'Schedule preset';
+    if (id == null) return _l10n.bulkCreateNoSchedule;
+    return _template.presetById(id)?.name ?? _l10n.bulkCreateSchedulePreset;
   }
 
   String _expectedPresetName(String? id) {
-    if (id == null) return 'No expected list';
+    if (id == null) return _l10n.bulkCreateNoExpected;
     return _template.expectedAttendancePresetById(id)?.name ??
-        'Expected attendance';
+        _l10n.bulkCreateExpectedAttendance;
   }
 
   Future<void> _pickPresetForRow(int index) async {
@@ -219,8 +224,8 @@ class _BulkCreatePostsPageState extends State<BulkCreatePostsPage> {
       context: context,
       presets: _template.schedulePresets,
       selectedId: _previews[index].schedulePresetId,
-      title: 'Schedule preset',
-      subtitle: 'Running order for this date',
+      title: _l10n.bulkCreatePresetPickerTitle,
+      subtitle: _l10n.bulkCreatePresetPickerSubtitle,
     );
     if (!mounted || selected == null) return;
     setState(() => _previews[index].schedulePresetId = selected.id);
@@ -231,20 +236,19 @@ class _BulkCreatePostsPageState extends State<BulkCreatePostsPage> {
       context: context,
       presets: _template.expectedAttendancePresets,
       selectedId: _previews[index].expectedAttendancePresetId,
-      title: 'Expected attendance preset',
-      subtitle: 'Expected members for this date',
+      title: _l10n.bulkCreateExpectedPickerTitle,
+      subtitle: _l10n.bulkCreateExpectedPickerSubtitle,
     );
     if (!mounted || selected == null) return;
-    setState(
-        () => _previews[index].expectedAttendancePresetId = selected.id);
+    setState(() => _previews[index].expectedAttendancePresetId = selected.id);
   }
 
   Future<void> _applyPresetToAll() async {
     final selected = await showSchedulePresetPicker(
       context: context,
       presets: _template.schedulePresets,
-      title: 'Apply to all',
-      subtitle: 'Use this running order on every date',
+      title: _l10n.bulkCreateApplyScheduleTitle,
+      subtitle: _l10n.bulkCreateApplyScheduleSubtitle,
     );
     if (!mounted || selected == null) return;
     setState(() {
@@ -258,8 +262,8 @@ class _BulkCreatePostsPageState extends State<BulkCreatePostsPage> {
     final selected = await showExpectedAttendancePresetPicker(
       context: context,
       presets: _template.expectedAttendancePresets,
-      title: 'Apply to all',
-      subtitle: 'Use this expected-member list on every date',
+      title: _l10n.bulkCreateApplyExpectedTitle,
+      subtitle: _l10n.bulkCreateApplyExpectedSubtitle,
     );
     if (!mounted || selected == null) return;
     setState(() {
@@ -354,8 +358,7 @@ class _BulkCreatePostsPageState extends State<BulkCreatePostsPage> {
         _isSaved = true;
         appContext.analytics.logPostBulkCreate(_createdCount);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text('${_previews.length} posts created successfully')),
+          SnackBar(content: Text(_l10n.bulkCreateSuccess(_previews.length))),
         );
         _popRouteAfterAllowing();
       }
@@ -365,7 +368,7 @@ class _BulkCreatePostsPageState extends State<BulkCreatePostsPage> {
           _isCreating = false;
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error creating posts: $e')),
+          SnackBar(content: Text(_l10n.bulkCreateError('$e'))),
         );
       }
     }
@@ -412,22 +415,23 @@ class _BulkCreatePostsPageState extends State<BulkCreatePostsPage> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = _l10n;
 
     late final Widget page;
     if (_isCreating) {
       page = Scaffold(
-        appBar: AppBar(title: const Text('Bulk Create Posts')),
+        appBar: AppBar(title: Text(l10n.bulkCreateTitle)),
         body: LoadProgressBody(
-          message: 'Creating $_createdCount of ${_previews.length} posts…',
+          message: l10n.bulkCreateCreating(_createdCount, _previews.length),
           completedSteps: _createdCount,
           totalSteps: _previews.isEmpty ? 1 : _previews.length,
         ),
       );
     } else if (_isRefreshingTemplate) {
       page = Scaffold(
-        appBar: AppBar(title: const Text('Bulk Create Posts')),
-        body: const LoadProgressBody(
-          message: 'Refreshing template…',
+        appBar: AppBar(title: Text(l10n.bulkCreateTitle)),
+        body: LoadProgressBody(
+          message: l10n.bulkCreateRefreshing,
           completedSteps: 0,
           totalSteps: 1,
         ),
@@ -435,7 +439,7 @@ class _BulkCreatePostsPageState extends State<BulkCreatePostsPage> {
     } else {
       page = Scaffold(
         appBar: AppBar(
-          title: const Text('Bulk Create Posts'),
+          title: Text(l10n.bulkCreateTitle),
           backgroundColor: colorScheme.surface,
         ),
         floatingActionButton: _previews.isEmpty
@@ -443,7 +447,7 @@ class _BulkCreatePostsPageState extends State<BulkCreatePostsPage> {
             : FloatingActionButton.extended(
                 onPressed: _createAllPosts,
                 icon: const Icon(Icons.check),
-                label: Text('Create ${_previews.length} Posts'),
+                label: Text(l10n.bulkCreateFab(_previews.length)),
               ),
         body: LayoutBuilder(
           builder: (context, constraints) {
@@ -452,44 +456,57 @@ class _BulkCreatePostsPageState extends State<BulkCreatePostsPage> {
             final maxWidth = ResponsiveLayout.maxContentWidth(contentWidth);
             final horizontalPadding = isWide
                 ? ((contentWidth - maxWidth) / 2).clamp(16.0, double.infinity)
-                : 0.0;
+                : 16.0;
 
-            return Column(
-              children: [
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-                  child: Column(
-                    children: [
+            return CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                    horizontalPadding,
+                    16,
+                    horizontalPadding,
+                    8,
+                  ),
+                  sliver: SliverList(
+                    delegate: SliverChildListDelegate([
                       _buildTemplateHeader(colorScheme),
-                      if (widget.sourcePostId != null)
-                        _buildRelationPicker(colorScheme),
-                      _buildDayOfWeekSelector(colorScheme),
-                      if (_selectedDays.isNotEmpty)
-                        _buildWeeksSelector(colorScheme),
-                    ],
+                      if (widget.sourcePostId != null) ...[
+                        const SizedBox(height: 12),
+                        _buildRelationPicker(),
+                      ],
+                      const SizedBox(height: 12),
+                      _buildDayOfWeekSelector(),
+                      if (_selectedDays.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        _buildWeeksSelector(),
+                      ],
+                    ]),
                   ),
                 ),
-                const Divider(height: 1),
-                Expanded(
-                  child: Padding(
-                    padding:
-                        EdgeInsets.symmetric(horizontal: horizontalPadding),
-                    child: _selectedDays.isEmpty
-                        ? Center(
-                            child: Text(
-                              'Choose at least one day of the week to preview posts.',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodyMedium
-                                  ?.copyWith(
+                if (_selectedDays.isEmpty)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          l10n.bulkCreateChooseDays,
+                          textAlign: TextAlign.center,
+                          style:
+                              Theme.of(context).textTheme.bodyMedium?.copyWith(
                                     color: colorScheme.onSurfaceVariant,
                                   ),
-                            ),
-                          )
-                        : _buildPreviewList(colorScheme,
-                            contentWidth: maxWidth.clamp(0, contentWidth)),
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  ..._buildPreviewSlivers(
+                    colorScheme,
+                    contentWidth: maxWidth.clamp(0, contentWidth),
+                    horizontalPadding: horizontalPadding,
                   ),
-                ),
+                const SliverToBoxAdapter(child: SizedBox(height: 88)),
               ],
             );
           },
@@ -511,196 +528,175 @@ class _BulkCreatePostsPageState extends State<BulkCreatePostsPage> {
   }
 
   Widget _buildTemplateHeader(ColorScheme colorScheme) {
-    return Container(
-      width: double.infinity,
-      color: colorScheme.surfaceContainerLow,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
+    final l10n = _l10n;
+    return BulkCreateSectionCard(
+      icon: Icons.description_outlined,
+      title: _template.title,
+      helper: _hasCoverPool
+          ? l10n.bulkCreateTemplateHelper
+          : l10n.bulkCreateTemplateHelperNoCovers,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.description_outlined, color: colorScheme.primary),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _template.title,
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w600),
-                ),
-                if (_selectedDays.isNotEmpty)
-                  Text(everyDaysOfWeekLabel(_selectedDays),
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodySmall
-                          ?.copyWith(color: colorScheme.primary)),
-                const SizedBox(height: 4),
-                Text(
-                  _hasCoverPool
-                      ? 'Cover images randomly chosen from media pool (${_coverPool.length})'
-                      : 'No cover media pool on this template — add covers under Media → Cover Image Pool',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: _hasCoverPool
-                            ? colorScheme.onSurfaceVariant
-                            : colorScheme.error,
-                      ),
-                ),
-                if (_hasMultiplePresets || _hasMultipleExpectedPresets) ...[
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      if (_hasMultiplePresets)
-                        FilledButton.tonalIcon(
-                          onPressed:
-                              _previews.isEmpty ? null : _applyPresetToAll,
-                          icon: const Icon(Icons.view_timeline_outlined,
-                              size: 18),
-                          label: const Text('Apply schedule to all'),
-                        ),
-                      if (_hasMultipleExpectedPresets)
-                        FilledButton.tonalIcon(
-                          onPressed: _previews.isEmpty
-                              ? null
-                              : _applyExpectedPresetToAll,
-                          icon: const Icon(Icons.groups_outlined, size: 18),
-                          label: const Text('Apply expected to all'),
-                        ),
-                    ],
+          if (_selectedDays.isNotEmpty)
+            Text(
+              everyDaysOfWeekLabel(_selectedDays),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
                   ),
-                ],
+            ),
+          if (_hasMultiplePresets || _hasMultipleExpectedPresets) ...[
+            if (_selectedDays.isNotEmpty) const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (_hasMultiplePresets)
+                  FilledButton.tonalIcon(
+                    onPressed: _previews.isEmpty ? null : _applyPresetToAll,
+                    icon: const Icon(Icons.view_timeline_outlined, size: 18),
+                    label: Text(l10n.bulkCreateApplyScheduleAll),
+                  ),
+                if (_hasMultipleExpectedPresets)
+                  FilledButton.tonalIcon(
+                    onPressed:
+                        _previews.isEmpty ? null : _applyExpectedPresetToAll,
+                    icon: const Icon(Icons.groups_outlined, size: 18),
+                    label: Text(l10n.bulkCreateApplyExpectedAll),
+                  ),
               ],
             ),
-          ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildDayOfWeekSelector(ColorScheme colorScheme) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Days of week',
-            style: Theme.of(context)
-                .textTheme
-                .titleSmall
-                ?.copyWith(fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            _selectedDays.isEmpty
-                ? 'Choose one or more days to create posts for.'
-                : 'A post on each selected day, every week. '
-                    '${everyDaysOfWeekLabel(_selectedDays)}.',
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall
-                ?.copyWith(color: colorScheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: List.generate(7, (i) {
-              final day = i + 1;
-              return FilterChip(
-                label: Text(_dayNames[i]),
-                selected: _selectedDays.contains(day),
-                onSelected: (_) => _toggleDay(day),
-              );
-            }),
-          ),
-        ],
+  Widget _buildDayOfWeekSelector() {
+    final l10n = _l10n;
+    return BulkCreateSectionCard(
+      icon: Icons.calendar_today_outlined,
+      title: l10n.bulkCreateDaysTitle,
+      helper: _selectedDays.isEmpty
+          ? l10n.bulkCreateDaysHelperEmpty
+          : l10n.bulkCreateDaysHelper,
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: List.generate(7, (i) {
+          final day = i + 1;
+          return FilterChip(
+            label: Text(_dayNames[i]),
+            selected: _selectedDays.contains(day),
+            onSelected: (_) => _toggleDay(day),
+          );
+        }),
       ),
     );
   }
 
-  Widget _buildWeeksSelector(ColorScheme colorScheme) {
+  Widget _buildWeeksSelector() {
+    final l10n = _l10n;
     final maxWeeks = _maxWeeks;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '$_selectedWeeks ${_selectedWeeks == 1 ? 'week' : 'weeks'} • ${_previews.length} ${_previews.length == 1 ? 'post' : 'posts'}',
-            style: Theme.of(context)
-                .textTheme
-                .titleSmall
-                ?.copyWith(fontWeight: FontWeight.w600),
-          ),
-          if (maxWeeks < maxBulkWeeks)
-            Text(
-              'Up to $maxBulkPosts posts at a time, so $maxWeeks weeks at most '
-              'with ${_selectedDays.length} days.',
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: colorScheme.onSurfaceVariant),
-            ),
-          Slider(
-            value: _selectedWeeks.toDouble(),
-            min: 1,
-            max: maxWeeks.toDouble(),
-            divisions: maxWeeks - 1,
-            label: '$_selectedWeeks weeks',
-            onChanged: (value) {
-              _selectedWeeks = value.round();
-              _regeneratePreviews();
-            },
-          ),
-        ],
+    return BulkCreateSectionCard(
+      icon: Icons.date_range_outlined,
+      title: l10n.bulkCreateWeeksTitle(_selectedWeeks, _previews.length),
+      helper: maxWeeks < maxBulkWeeks
+          ? l10n.bulkCreateWeeksHelper(
+              maxBulkPosts, maxWeeks, _selectedDays.length)
+          : null,
+      child: Slider(
+        value:
+            _selectedWeeks.toDouble().clamp(1, maxWeeks.toDouble()).toDouble(),
+        min: 1,
+        max: maxWeeks.toDouble(),
+        divisions: maxWeeks > 1 ? maxWeeks - 1 : null,
+        label: l10n.bulkCreateWeeksSlider(_selectedWeeks),
+        onChanged: (value) {
+          _selectedWeeks = value.round();
+          _regeneratePreviews();
+        },
       ),
     );
   }
 
-  Widget _buildPreviewList(ColorScheme colorScheme,
-      {required double contentWidth}) {
+  List<Widget> _buildPreviewSlivers(
+    ColorScheme colorScheme, {
+    required double contentWidth,
+    required double horizontalPadding,
+  }) {
     if (_previews.isEmpty) {
-      return Center(
-        child: Text(
-          'No upcoming dates found.',
-          style: Theme.of(context).textTheme.bodyMedium,
+      return [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              horizontalPadding,
+              24,
+              horizontalPadding,
+              0,
+            ),
+            child: Text(
+              _l10n.bulkCreateNoDates,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+            ),
+          ),
         ),
-      );
+      ];
     }
 
     final columns = ResponsiveLayout.cardCrossAxisCount(context, contentWidth);
+    final padding = EdgeInsets.fromLTRB(
+      horizontalPadding,
+      12,
+      horizontalPadding,
+      0,
+    );
 
     if (columns == 1) {
-      return ListView.builder(
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 88),
-        itemCount: _previews.length,
-        itemBuilder: (context, index) => _buildPreviewCard(
-          index,
-          colorScheme,
-          wideLayout: false,
+      return [
+        SliverPadding(
+          padding: padding,
+          sliver: SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (context, index) => Padding(
+                padding: EdgeInsets.only(top: index == 0 ? 0 : 8),
+                child: _buildPreviewCard(
+                  index,
+                  colorScheme,
+                  wideLayout: false,
+                ),
+              ),
+              childCount: _previews.length,
+            ),
+          ),
         ),
-      );
+      ];
     }
 
-    return GridView.builder(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 88),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: columns,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-        childAspectRatio: columns >= 3 ? 0.92 : 1.0,
+    return [
+      SliverPadding(
+        padding: padding,
+        sliver: SliverGrid(
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+            childAspectRatio: columns >= 3 ? 0.92 : 1.0,
+          ),
+          delegate: SliverChildBuilderDelegate(
+            (context, index) => _buildPreviewCard(
+              index,
+              colorScheme,
+              wideLayout: true,
+            ),
+            childCount: _previews.length,
+          ),
+        ),
       ),
-      itemCount: _previews.length,
-      itemBuilder: (context, index) => _buildPreviewCard(
-        index,
-        colorScheme,
-        wideLayout: true,
-      ),
-    );
+    ];
   }
 
   Widget _buildPreviewCard(int index, ColorScheme colorScheme,
@@ -708,6 +704,7 @@ class _BulkCreatePostsPageState extends State<BulkCreatePostsPage> {
     final preview = _previews[index];
     if (wideLayout) {
       return Card(
+        color: colorScheme.surfaceContainerLow,
         clipBehavior: Clip.antiAlias,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -730,7 +727,7 @@ class _BulkCreatePostsPageState extends State<BulkCreatePostsPage> {
                     Text(
                       formatPostTitlePreviewDate(preview.date),
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            color: colorScheme.primary,
+                            color: colorScheme.onSurfaceVariant,
                             fontWeight: FontWeight.w600,
                           ),
                     ),
@@ -767,7 +764,7 @@ class _BulkCreatePostsPageState extends State<BulkCreatePostsPage> {
                                 onPressed: () => _shuffleHeadMedia(index),
                                 icon:
                                     const Icon(Icons.image_outlined, size: 16),
-                                label: const Text('Cover'),
+                                label: Text(_l10n.bulkCreateCover),
                                 style: TextButton.styleFrom(
                                   visualDensity: VisualDensity.compact,
                                   padding:
@@ -778,7 +775,7 @@ class _BulkCreatePostsPageState extends State<BulkCreatePostsPage> {
                               TextButton.icon(
                                 onPressed: () => _shuffleSubtitle(index),
                                 icon: const Icon(Icons.shuffle, size: 16),
-                                label: const Text('Subtitle'),
+                                label: Text(_l10n.bulkCreateSubtitle),
                                 style: TextButton.styleFrom(
                                   visualDensity: VisualDensity.compact,
                                   padding:
@@ -825,7 +822,7 @@ class _BulkCreatePostsPageState extends State<BulkCreatePostsPage> {
     }
 
     return Card(
-      margin: const EdgeInsets.symmetric(vertical: 4),
+      color: colorScheme.surfaceContainerLow,
       clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -845,7 +842,7 @@ class _BulkCreatePostsPageState extends State<BulkCreatePostsPage> {
                   Text(
                     formatPostTitlePreviewDate(preview.date),
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: colorScheme.primary,
+                          color: colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w600,
                         ),
                   ),
@@ -865,7 +862,7 @@ class _BulkCreatePostsPageState extends State<BulkCreatePostsPage> {
                     Text(
                       _presetName(preview.schedulePresetId),
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: colorScheme.primary,
+                            color: colorScheme.onSurfaceVariant,
                           ),
                     ),
                   ],
@@ -874,7 +871,7 @@ class _BulkCreatePostsPageState extends State<BulkCreatePostsPage> {
                     Text(
                       _expectedPresetName(preview.expectedAttendancePresetId),
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: colorScheme.tertiary,
+                            color: colorScheme.onSurfaceVariant,
                           ),
                     ),
                   ],
@@ -891,13 +888,13 @@ class _BulkCreatePostsPageState extends State<BulkCreatePostsPage> {
                   if (_hasCoverPool)
                     IconButton(
                       icon: const Icon(Icons.image_outlined, size: 18),
-                      tooltip: 'Randomise cover',
+                      tooltip: _l10n.bulkCreateRandomiseCover,
                       onPressed: () => _shuffleHeadMedia(index),
                     ),
                   if (_hasSubtitles)
                     IconButton(
                       icon: const Icon(Icons.shuffle, size: 18),
-                      tooltip: 'Randomise subtitle',
+                      tooltip: _l10n.bulkCreateRandomiseSubtitle,
                       onPressed: () => _shuffleSubtitle(index),
                     ),
                   if (_hasMultiplePresets)
@@ -1009,47 +1006,39 @@ class _BulkCreatePostsPageState extends State<BulkCreatePostsPage> {
     );
   }
 
-  Widget _buildRelationPicker(ColorScheme colorScheme) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Divider(height: 1),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-          child: Text(
-            'Post relationship',
-            style: Theme.of(context)
-                .textTheme
-                .titleSmall
-                ?.copyWith(fontWeight: FontWeight.w600),
-          ),
-        ),
-        RadioListTile<_BulkPostRelation>(
-          dense: true,
-          title: const Text('Children of this post'),
-          subtitle: const Text('New posts appear under the current post'),
-          value: _BulkPostRelation.child,
-          groupValue: _selectedRelation,
-          onChanged: (value) {
-            if (value == null) return;
-            setState(() => _selectedRelation = value);
-          },
-        ),
-        if (widget.sourcePostParentId != null)
+  Widget _buildRelationPicker() {
+    final l10n = _l10n;
+    return BulkCreateSectionCard(
+      icon: Icons.account_tree_outlined,
+      title: l10n.bulkCreateRelationTitle,
+      helper: l10n.bulkCreateRelationHelper,
+      child: Column(
+        children: [
           RadioListTile<_BulkPostRelation>(
             dense: true,
-            title: const Text('Siblings of this post'),
-            subtitle: const Text(
-                'New posts share the same parent as the current post'),
-            value: _BulkPostRelation.sibling,
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.bulkCreateRelationChild),
+            value: _BulkPostRelation.child,
             groupValue: _selectedRelation,
             onChanged: (value) {
               if (value == null) return;
               setState(() => _selectedRelation = value);
             },
           ),
-        const Divider(height: 1),
-      ],
+          if (widget.sourcePostParentId != null)
+            RadioListTile<_BulkPostRelation>(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.bulkCreateRelationSibling),
+              value: _BulkPostRelation.sibling,
+              groupValue: _selectedRelation,
+              onChanged: (value) {
+                if (value == null) return;
+                setState(() => _selectedRelation = value);
+              },
+            ),
+        ],
+      ),
     );
   }
 }

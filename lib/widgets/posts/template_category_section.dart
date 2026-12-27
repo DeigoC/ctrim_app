@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/post_template.dart';
+import '../../src/localization/app_localizations.dart';
 
 /// Collapsible Cell Groups / Services block on template lists.
 ///
@@ -22,22 +23,25 @@ class TemplateCategorySection extends StatelessWidget {
   final VoidCallback onToggle;
   final Widget child;
 
-  static String countLabel(final int count) {
-    if (count == 0) return 'No templates';
-    if (count == 1) return '1 template';
-    return '$count templates';
+  static String countLabel(final AppLocalizations l10n, final int count) {
+    return l10n.templateCategoryCount(count);
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     final isServices = category == PostTemplateCategory.service;
 
     return Card(
-      elevation: 2,
+      elevation: 0,
+      color: colorScheme.surfaceContainerLow,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colorScheme.outlineVariant),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -53,7 +57,7 @@ class TemplateCategorySection extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: colorScheme.primaryContainer,
+                        color: colorScheme.primary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(
@@ -71,24 +75,22 @@ class TemplateCategorySection extends StatelessWidget {
                         children: [
                           Text(
                             category.label,
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: colorScheme.primary,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             isServices
-                                ? 'Sunday services and similar programmes'
-                                : 'Cell group meetings',
+                                ? l10n.templateCategoryServicesHelper
+                                : l10n.templateCategoryCellGroupsHelper,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: colorScheme.onSurfaceVariant,
-                              fontWeight: FontWeight.w500,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            countLabel(templateCount),
+                            countLabel(l10n, templateCount),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                             ),

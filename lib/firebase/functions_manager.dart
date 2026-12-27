@@ -396,6 +396,24 @@ class CloudFunctionManager {
     throw StateError('rebase_devotional_plan returned no data');
   }
 
+  /// Refresh listed-leader note access for one person or one cell group.
+  Future<Map<String, dynamic>> refreshDevotionalNoteReaders({
+    String? userId,
+    String? cellGroupId,
+  }) async {
+    final callable = _inst.httpsCallable('refresh_devotional_note_readers');
+    final result = await callable.call(<String, dynamic>{
+      if (userId != null && userId.isNotEmpty) 'UserId': userId,
+      if (cellGroupId != null && cellGroupId.isNotEmpty)
+        'CellGroupId': cellGroupId,
+    });
+    final data = result.data;
+    if (data is Map) {
+      return Map<String, dynamic>.from(data);
+    }
+    throw StateError('refresh_devotional_note_readers returned no data');
+  }
+
   /// Area admin: write any missing plan days through today. Same writer as cron.
   Future<Map<String, dynamic>> advanceDevotionalPlanNow() async {
     final callable = _inst.httpsCallable('advance_devotional_plan_now');
