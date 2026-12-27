@@ -12,6 +12,7 @@ import '../../../utility/cache/local_data_manager.dart';
 import '../../../utility/network_image_helper.dart';
 import '../../../utility/notifications/notification_topics.dart';
 import '../../../utility/post_template_mapper.dart';
+import '../../../utility/weekday_copy.dart';
 import '../../../utility/responsive_layout.dart';
 import '../../../utility/user_activity_messages.dart';
 import '../../../utility/user_activity_recorder.dart';
@@ -230,7 +231,7 @@ class _EditTemplatePageState extends State<EditTemplatePage>
   Widget build(BuildContext context) {
     return RoleAccessGate(
       allow: (user) => user.canManagePostTemplates,
-      deniedMessage: 'Only leaders can edit post templates.',
+      deniedMessage: AppLocalizations.of(context)!.templateEditorDenied,
       child: PopScope(
         canPop: _allowPop || _isSaved,
         onPopInvokedWithResult: (didPop, result) async {
@@ -299,6 +300,7 @@ class _EditTemplatePageState extends State<EditTemplatePage>
   Widget _buildSchedulePresetBar() {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
       child: Card(
@@ -315,36 +317,36 @@ class _EditTemplatePageState extends State<EditTemplatePage>
             style: theme.textTheme.titleSmall
                 ?.copyWith(fontWeight: FontWeight.w600),
           ),
-          subtitle: Text(schedulePresetSubtitle(_currentPreset)),
+          subtitle: Text(schedulePresetSubtitle(l10n, _currentPreset)),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
-                tooltip: 'Duplicate schedule preset',
+                tooltip: l10n.templatePresetDuplicate,
                 icon: const Icon(Icons.copy_outlined),
                 onPressed: _onDuplicatePreset,
               ),
               PopupMenuButton<_PresetMenuAction>(
-                tooltip: 'Schedule preset actions',
+                tooltip: l10n.templatePresetActions,
                 onSelected: _onPresetMenuAction,
                 itemBuilder: (context) => [
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: _PresetMenuAction.add,
-                    child: Text('Add empty preset'),
+                    child: Text(l10n.templatePresetAddEmpty),
                   ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: _PresetMenuAction.rename,
-                    child: Text('Rename'),
+                    child: Text(l10n.templateEditorRename),
                   ),
                   if (_presets.length > 1)
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: _PresetMenuAction.delete,
-                      child: Text('Delete'),
+                      child: Text(l10n.templateEditorDelete),
                     ),
                   if (_presets.length > 1)
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: _PresetMenuAction.switchPreset,
-                      child: Text('Switch preset'),
+                      child: Text(l10n.templatePresetSwitch),
                     ),
                 ],
               ),
@@ -374,12 +376,13 @@ class _EditTemplatePageState extends State<EditTemplatePage>
 
   Future<void> _onSwitchPreset() async {
     _flushSelectedPreset();
+    final l10n = AppLocalizations.of(context)!;
     final selected = await showSchedulePresetPicker(
       context: context,
       presets: _presets,
       selectedId: _currentPreset.id,
-      title: 'Schedule preset',
-      subtitle: 'Edit a different running order on this template',
+      title: l10n.schedulePresetPickerTitle,
+      subtitle: l10n.schedulePresetPickerEditSubtitle,
     );
     if (!mounted || selected == null) return;
     final index = _presets.indexWhere((p) => p.id == selected.id);
@@ -391,7 +394,7 @@ class _EditTemplatePageState extends State<EditTemplatePage>
     _flushSelectedPreset();
     final copy = _currentPreset.copy(
       id: SchedulePreset.newId(),
-      name: 'Copy of ${_currentPreset.name}',
+      name: AppLocalizations.of(context)!.templatesCopyOf(_currentPreset.name),
     );
     setState(() {
       _presets.insert(_selectedPresetIndex + 1, copy);
@@ -404,7 +407,8 @@ class _EditTemplatePageState extends State<EditTemplatePage>
     _flushSelectedPreset();
     final preset = SchedulePreset(
       id: SchedulePreset.newId(),
-      name: 'Schedule ${_presets.length + 1}',
+      name: AppLocalizations.of(context)!
+          .templatePresetDefaultName(_presets.length + 1),
     );
     setState(() {
       _presets.add(preset);
@@ -417,7 +421,7 @@ class _EditTemplatePageState extends State<EditTemplatePage>
     final name = await showDialog<String>(
       context: context,
       builder: (_) => _SchedulePresetNameDialog(
-        title: 'Rename schedule preset',
+        title: AppLocalizations.of(context)!.templatePresetRenameTitle,
         initialName: _currentPreset.name,
       ),
     );
@@ -430,12 +434,12 @@ class _EditTemplatePageState extends State<EditTemplatePage>
 
   Future<void> _onDeletePreset() async {
     if (_presets.length < 2) return;
+    final l10n = AppLocalizations.of(context)!;
     final confirm = await DialogManager.showConfirmationDialog(
       context: context,
-      title: 'Delete schedule preset?',
-      content:
-          '“${_currentPreset.name}” will be removed from this template. This does not change existing posts.',
-      confirmText: 'Delete',
+      title: l10n.templatePresetDeleteTitle,
+      content: l10n.templatePresetDeleteBody(_currentPreset.name),
+      confirmText: l10n.templateEditorDelete,
       icon: Icons.delete_outline,
     );
     if (!confirm || !mounted) return;
@@ -544,6 +548,7 @@ class _EditTemplatePageState extends State<EditTemplatePage>
   Widget _buildExpectedAttendancePresetBar() {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     return Card(
       elevation: 0,
       margin: EdgeInsets.zero,
@@ -558,37 +563,37 @@ class _EditTemplatePageState extends State<EditTemplatePage>
           style:
               theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
         ),
-        subtitle:
-            Text(expectedAttendancePresetSubtitle(_currentExpectedPreset)),
+        subtitle: Text(
+            expectedAttendancePresetSubtitle(l10n, _currentExpectedPreset)),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
-              tooltip: 'Duplicate expected preset',
+              tooltip: l10n.templateExpectedDuplicate,
               icon: const Icon(Icons.copy_outlined),
               onPressed: _onDuplicateExpectedPreset,
             ),
             PopupMenuButton<_ExpectedPresetMenuAction>(
-              tooltip: 'Expected attendance preset actions',
+              tooltip: l10n.templateExpectedActions,
               onSelected: _onExpectedPresetMenuAction,
               itemBuilder: (context) => [
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: _ExpectedPresetMenuAction.add,
-                  child: Text('Add empty preset'),
+                  child: Text(l10n.templatePresetAddEmpty),
                 ),
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: _ExpectedPresetMenuAction.rename,
-                  child: Text('Rename'),
+                  child: Text(l10n.templateEditorRename),
                 ),
                 if (_expectedPresets.length > 1)
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: _ExpectedPresetMenuAction.delete,
-                    child: Text('Delete'),
+                    child: Text(l10n.templateEditorDelete),
                   ),
                 if (_expectedPresets.length > 1)
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: _ExpectedPresetMenuAction.switchPreset,
-                    child: Text('Switch preset'),
+                    child: Text(l10n.templatePresetSwitch),
                   ),
               ],
             ),
@@ -619,12 +624,13 @@ class _EditTemplatePageState extends State<EditTemplatePage>
 
   Future<void> _onSwitchExpectedPreset() async {
     _flushSelectedExpectedPreset();
+    final l10n = AppLocalizations.of(context)!;
     final selected = await showExpectedAttendancePresetPicker(
       context: context,
       presets: _expectedPresets,
       selectedId: _currentExpectedPreset.id,
-      title: 'Expected attendance preset',
-      subtitle: 'Edit a different expected-member list on this template',
+      title: l10n.expectedPresetPickerTitle,
+      subtitle: l10n.expectedPresetPickerEditSubtitle,
     );
     if (!mounted || selected == null) return;
     final index = _expectedPresets.indexWhere((p) => p.id == selected.id);
@@ -636,7 +642,8 @@ class _EditTemplatePageState extends State<EditTemplatePage>
     _flushSelectedExpectedPreset();
     final copy = _currentExpectedPreset.copy(
       id: ExpectedAttendancePreset.newId(),
-      name: 'Copy of ${_currentExpectedPreset.name}',
+      name: AppLocalizations.of(context)!
+          .templatesCopyOf(_currentExpectedPreset.name),
     );
     setState(() {
       _expectedPresets.insert(_selectedExpectedPresetIndex + 1, copy);
@@ -649,7 +656,8 @@ class _EditTemplatePageState extends State<EditTemplatePage>
     _flushSelectedExpectedPreset();
     final preset = ExpectedAttendancePreset(
       id: ExpectedAttendancePreset.newId(),
-      name: 'Expected ${_expectedPresets.length + 1}',
+      name: AppLocalizations.of(context)!
+          .templateExpectedDefaultName(_expectedPresets.length + 1),
     );
     setState(() {
       _expectedPresets.add(preset);
@@ -662,7 +670,7 @@ class _EditTemplatePageState extends State<EditTemplatePage>
     final name = await showDialog<String>(
       context: context,
       builder: (_) => _SchedulePresetNameDialog(
-        title: 'Rename expected preset',
+        title: AppLocalizations.of(context)!.templateExpectedRenameTitle,
         initialName: _currentExpectedPreset.name,
       ),
     );
@@ -675,13 +683,12 @@ class _EditTemplatePageState extends State<EditTemplatePage>
 
   Future<void> _onDeleteExpectedPreset() async {
     if (_expectedPresets.length < 2) return;
+    final l10n = AppLocalizations.of(context)!;
     final confirm = await DialogManager.showConfirmationDialog(
       context: context,
-      title: 'Delete expected attendance preset?',
-      content:
-          '“${_currentExpectedPreset.name}” will be removed from this template. '
-          'This does not change existing posts.',
-      confirmText: 'Delete',
+      title: l10n.templateExpectedDeleteTitle,
+      content: l10n.templateExpectedDeleteBody(_currentExpectedPreset.name),
+      confirmText: l10n.templateEditorDelete,
       icon: Icons.delete_outline,
     );
     if (!confirm || !mounted) return;
@@ -744,12 +751,14 @@ class _EditTemplatePageState extends State<EditTemplatePage>
             segments: [
               ButtonSegment<PostTemplateCategory>(
                 value: PostTemplateCategory.service,
-                label: Text(PostTemplateCategory.service.label),
+                label: Text(localizedTemplateCategoryLabel(
+                    l10n, PostTemplateCategory.service)),
                 icon: const Icon(Icons.event_outlined),
               ),
               ButtonSegment<PostTemplateCategory>(
                 value: PostTemplateCategory.cellGroup,
-                label: Text(PostTemplateCategory.cellGroup.label),
+                label: Text(localizedTemplateCategoryLabel(
+                    l10n, PostTemplateCategory.cellGroup)),
                 icon: const Icon(Icons.groups_outlined),
               ),
             ],
@@ -811,7 +820,6 @@ class _EditTemplatePageState extends State<EditTemplatePage>
   }
 
   Widget _buildDayOfWeekPicker() {
-    const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -844,7 +852,7 @@ class _EditTemplatePageState extends State<EditTemplatePage>
             final day = i + 1;
             final selected = _defaultDaysOfWeek.contains(day);
             return FilterChip(
-              label: Text(dayNames[i]),
+              label: Text(weekdayShortLabel(l10n, day)),
               selected: selected,
               onSelected: (_) => setState(() {
                 _defaultDaysOfWeek = PostTemplate.normalizeDaysOfWeek(
@@ -940,7 +948,7 @@ class _EditTemplatePageState extends State<EditTemplatePage>
                 icon: const Icon(Icons.delete, size: 20),
                 color: colorScheme.error,
                 onPressed: () => _onRemoveSubtitle(index),
-                tooltip: 'Delete',
+                tooltip: AppLocalizations.of(context)!.templateEditorDelete,
               ),
             ],
           ),
@@ -951,16 +959,17 @@ class _EditTemplatePageState extends State<EditTemplatePage>
 
   void _onAddSubtitle() {
     final controller = TextEditingController();
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       builder: (context) => AppDialog(
         icon: Icons.subtitles_outlined,
-        title: 'Add Subtitle',
+        title: l10n.templateSubtitleAddTitle,
         child: TextField(
           controller: controller,
           decoration: AppDialog.inputDecoration(
-            label: 'Subtitle text',
-            hint: 'Enter subtitle text...',
+            label: l10n.templateSubtitleFieldLabel,
+            hint: l10n.templateSubtitleFieldHint,
             maxLines: 2,
           ),
           maxLines: 2,
@@ -978,7 +987,7 @@ class _EditTemplatePageState extends State<EditTemplatePage>
               Navigator.of(context).pop();
             }
           },
-          confirmLabel: 'Add',
+          confirmLabel: l10n.templateSubtitleAddAction,
         ),
       ),
     );
@@ -986,16 +995,17 @@ class _EditTemplatePageState extends State<EditTemplatePage>
 
   void _onEditSubtitle(int index, String currentSubtitle) {
     final controller = TextEditingController(text: currentSubtitle);
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       builder: (context) => AppDialog(
         icon: Icons.edit_outlined,
-        title: 'Edit Subtitle',
+        title: l10n.templateSubtitleEditTitle,
         child: TextField(
           controller: controller,
           decoration: AppDialog.inputDecoration(
-            label: 'Subtitle text',
-            hint: 'Enter subtitle text...',
+            label: l10n.templateSubtitleFieldLabel,
+            hint: l10n.templateSubtitleFieldHint,
             maxLines: 2,
           ),
           maxLines: 2,
@@ -1013,18 +1023,19 @@ class _EditTemplatePageState extends State<EditTemplatePage>
               Navigator.of(context).pop();
             }
           },
-          confirmLabel: 'Save',
+          confirmLabel: l10n.save,
         ),
       ),
     );
   }
 
   void _onRemoveSubtitle(int index) async {
+    final l10n = AppLocalizations.of(context)!;
     final confirmed = await DialogManager.showConfirmationDialog(
       context: context,
-      title: 'Delete Subtitle',
-      content: 'Are you sure you want to delete "${_subtitles[index]}"?',
-      confirmText: 'Delete',
+      title: l10n.templateSubtitleDeleteTitle,
+      content: l10n.templateSubtitleDeleteBody(_subtitles[index]),
+      confirmText: l10n.templateEditorDelete,
       icon: Icons.delete_outline,
       isDestructive: true,
     );
@@ -1037,6 +1048,7 @@ class _EditTemplatePageState extends State<EditTemplatePage>
   // * Cover Image Pool (stored as BodyMediaPool)
 
   Widget _buildCoverMediaPoolEditor() {
+    final l10n = AppLocalizations.of(context)!;
     return Card(
       margin: const EdgeInsets.fromLTRB(8, 8, 8, 0),
       child: Padding(
@@ -1049,7 +1061,7 @@ class _EditTemplatePageState extends State<EditTemplatePage>
                 const Icon(Icons.image_outlined, size: 20),
                 const SizedBox(width: 8),
                 Text(
-                  'Cover Image Pool',
+                  l10n.templateCoverPoolTitle,
                   style: Theme.of(context)
                       .textTheme
                       .titleMedium
@@ -1059,8 +1071,7 @@ class _EditTemplatePageState extends State<EditTemplatePage>
             ),
             const SizedBox(height: 8),
             Text(
-              'Add cover images that are randomly or manually picked as the post key graphic when creating posts '
-              '(including bulk create). URLs are tested first; Google Drive share links are converted automatically.',
+              l10n.templateCoverPoolHelper,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
@@ -1070,7 +1081,7 @@ class _EditTemplatePageState extends State<EditTemplatePage>
                 padding: const EdgeInsets.symmetric(vertical: 16.0),
                 child: Center(
                   child: Text(
-                    'No cover images added yet',
+                    l10n.templateCoverPoolEmpty,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
@@ -1090,7 +1101,7 @@ class _EditTemplatePageState extends State<EditTemplatePage>
             OutlinedButton.icon(
               onPressed: _onAddCoverPoolItem,
               icon: const Icon(Icons.add, size: 18),
-              label: const Text('Add Cover Image'),
+              label: Text(l10n.templateCoverPoolAdd),
             ),
           ],
         ),
@@ -1100,6 +1111,7 @@ class _EditTemplatePageState extends State<EditTemplatePage>
 
   Widget _buildPoolMediaItem(Map<String, dynamic> item,
       {required VoidCallback onDelete}) {
+    final l10n = AppLocalizations.of(context)!;
     final bool isVideo = item['type'] == 'vid';
     final String? thumbnailSrc = item['thumbnailSrc'];
     final String src = item['src'] ?? '';
@@ -1121,7 +1133,10 @@ class _EditTemplatePageState extends State<EditTemplatePage>
           ),
         ),
         title: Text(
-          title ?? (isVideo ? 'Video' : 'Image'),
+          title ??
+              (isVideo
+                  ? l10n.templateCoverPoolVideo
+                  : l10n.templateCoverPoolImage),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -1135,7 +1150,7 @@ class _EditTemplatePageState extends State<EditTemplatePage>
           icon: const Icon(Icons.delete, size: 20),
           color: Theme.of(context).colorScheme.error,
           onPressed: onDelete,
-          tooltip: 'Remove',
+          tooltip: l10n.templateCoverPoolRemove,
         ),
       ),
     );
@@ -1315,6 +1330,7 @@ class _EditTemplatePageState extends State<EditTemplatePage>
         onAddSchedule: _onAddScheduleItem,
         onArrangeSchedule: _onArrangeSchedule,
         onEditMedia: _onEditMediaTap,
+        canArrange: widget.eventContext.program.roles.isNotEmpty,
       ),
     );
   }
@@ -1390,11 +1406,12 @@ class _EditTemplatePageState extends State<EditTemplatePage>
     );
     if (logMessage == null || !mounted) return;
 
+    final l10n = AppLocalizations.of(context)!;
     final saved = await DialogManager.runWithSteppedProgressDialog(
       context: context,
-      title: 'Saving template',
-      initialMessage: 'Preparing template…',
-      errorTitle: 'Could not save template',
+      title: l10n.templateSavingTitle,
+      initialMessage: l10n.templateSavingPreparing,
+      errorTitle: l10n.templateSaveFailed,
       action: (onProgress) =>
           _performTemplateSave(onProgress, logMessage: logMessage),
     );
@@ -1408,7 +1425,9 @@ class _EditTemplatePageState extends State<EditTemplatePage>
     required String logMessage,
   }) async {
     const total = 3;
-    onProgress(completed: 0, total: total, message: 'Preparing template…');
+    final l10n = AppLocalizations.of(context)!;
+    onProgress(
+        completed: 0, total: total, message: l10n.templateSavingPreparing);
     debugPrint('---- begin converting to post template');
     _flushSelectedPreset();
     _flushSelectedExpectedPreset();
@@ -1466,7 +1485,7 @@ class _EditTemplatePageState extends State<EditTemplatePage>
     );
 
     // Save to DB
-    onProgress(completed: 1, total: total, message: 'Saving to cloud…');
+    onProgress(completed: 1, total: total, message: l10n.templateSavingCloud);
     debugPrint('---- begin saving template ID (${updatedTemplate.id}) to DB');
     final PostTemplateDBManager postTemplateDBManager = PostTemplateDBManager();
     final int lastUpdate =
@@ -1479,7 +1498,7 @@ class _EditTemplatePageState extends State<EditTemplatePage>
     );
 
     // Upsert locally — do not clear the whole box (would wipe other templates).
-    onProgress(completed: 2, total: total, message: 'Updating local copy…');
+    onProgress(completed: 2, total: total, message: l10n.templateSavingLocal);
     debugPrint('---- begin saving locally');
     final LocalDataManager localDataManager = LocalDataManager();
     await localDataManager.writePostTemplateData(updatedTemplate);
@@ -1529,6 +1548,7 @@ class _SchedulePresetNameDialogState extends State<_SchedulePresetNameDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return AppDialog(
       icon: Icons.drive_file_rename_outline,
       title: widget.title,
@@ -1539,12 +1559,12 @@ class _SchedulePresetNameDialogState extends State<_SchedulePresetNameDialog> {
           autofocus: true,
           textCapitalization: TextCapitalization.sentences,
           decoration: AppDialog.inputDecoration(
-            label: 'Name',
-            hint: 'e.g. Team A',
+            label: l10n.templatePresetNameLabel,
+            hint: l10n.templatePresetNameHint,
           ),
           validator: (value) {
             if (value == null || value.trim().isEmpty) {
-              return 'Enter a name';
+              return l10n.templatePresetNameRequired;
             }
             return null;
           },
@@ -1556,11 +1576,11 @@ class _SchedulePresetNameDialogState extends State<_SchedulePresetNameDialog> {
         children: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: _submit,
-            child: const Text('Save'),
+            child: Text(l10n.save),
           ),
         ],
       ),

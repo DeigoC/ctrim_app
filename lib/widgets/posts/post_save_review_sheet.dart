@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../src/localization/app_localizations.dart';
 import '../../utility/post_draft_review.dart';
 import '../../utility/responsive_layout.dart';
 import '../common/action_sheet.dart';
@@ -25,6 +26,7 @@ class PostSaveReviewSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     final suggestions = review.suggestionItems;
     final infos = review.infoItems;
     final readies = review.readyItems;
@@ -36,13 +38,13 @@ class PostSaveReviewSheet extends StatelessWidget {
           child: SingleChildScrollView(
             child: ActionSheetShell(
               icon: Icons.fact_check_outlined,
-              title: 'Ready to save?',
+              title: l10n.postSaveReviewTitle,
               subtitle: review.sheetSubtitle,
               scrollable: false,
               decorateSurface: false,
               children: [
                 if (suggestions.isNotEmpty) ...[
-                  const ActionSheetSectionLabel('Still optional'),
+                  ActionSheetSectionLabel(l10n.postSaveReviewOptionalSection),
                   ...suggestions.map((item) => _ReviewRow(
                         item: item,
                         onTap: item.isTappable
@@ -51,7 +53,8 @@ class PostSaveReviewSheet extends StatelessWidget {
                       )),
                 ],
                 if (infos.isNotEmpty) ...[
-                  const ActionSheetSectionLabel('Notifications'),
+                  ActionSheetSectionLabel(
+                      l10n.postSaveReviewNotificationsSection),
                   ...infos.map((item) => _ReviewRow(
                         item: item,
                         onTap: item.isTappable
@@ -77,7 +80,7 @@ class PostSaveReviewSheet extends StatelessWidget {
               Expanded(
                 child: OutlinedButton(
                   onPressed: onCancel,
-                  child: const Text('Go back'),
+                  child: Text(l10n.postSaveReviewGoBack),
                 ),
               ),
               const SizedBox(width: 12),
@@ -85,7 +88,7 @@ class PostSaveReviewSheet extends StatelessWidget {
                 child: FilledButton.icon(
                   onPressed: onSave,
                   icon: const Icon(Icons.save, size: 18),
-                  label: const Text('Save post'),
+                  label: Text(l10n.postSaveReviewSave),
                 ),
               ),
             ],
@@ -149,6 +152,7 @@ class _ReadySectionState extends State<_ReadySection> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     final count = widget.items.length;
 
     return Column(
@@ -167,7 +171,7 @@ class _ReadySectionState extends State<_ReadySection> {
                   children: [
                     Expanded(
                       child: Text(
-                        'LOOKING GOOD · $count',
+                        l10n.postSaveReviewLookingGood(count),
                         style: theme.textTheme.labelSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.8,

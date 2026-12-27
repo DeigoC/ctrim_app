@@ -5146,7 +5146,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String bulkCreateWeeksSlider(int weeks) {
-    return '$weeks weeks';
+    String _temp0 = intl.Intl.pluralLogic(
+      weeks,
+      locale: localeName,
+      other: '$weeks weeks',
+      one: '1 week',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -5227,4 +5233,630 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get weekdaySunday => 'Sunday';
+
+  @override
+  String get weekdayMon => 'Mon';
+
+  @override
+  String get weekdayTue => 'Tue';
+
+  @override
+  String get weekdayWed => 'Wed';
+
+  @override
+  String get weekdayThu => 'Thu';
+
+  @override
+  String get weekdayFri => 'Fri';
+
+  @override
+  String get weekdaySat => 'Sat';
+
+  @override
+  String get weekdaySun => 'Sun';
+
+  @override
+  String everyWeekday(String day) {
+    return 'Every $day';
+  }
+
+  @override
+  String everyWeekdaysJoin(String leading, String last) {
+    return '$leading & $last';
+  }
+
+  @override
+  String get everyDay => 'Every day';
+
+  @override
+  String get postDraftParentMissing => 'Parent post';
+
+  @override
+  String get postSaveReviewTitle => 'Ready to save?';
+
+  @override
+  String get postSaveReviewOptionalSection => 'Still optional';
+
+  @override
+  String get postSaveReviewNotificationsSection => 'Notifications';
+
+  @override
+  String postSaveReviewLookingGood(int count) {
+    return 'LOOKING GOOD · $count';
+  }
+
+  @override
+  String get postSaveReviewGoBack => 'Go back';
+
+  @override
+  String get postSaveReviewSave => 'Save post';
+
+  @override
+  String get postSaveReviewAllGood =>
+      'All common fields look good — review and save when ready';
+
+  @override
+  String postSaveReviewOptionalCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count optional items not set',
+      one: '1 optional item not set',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get postSaveReviewTitleRow => 'Title';
+
+  @override
+  String get postSaveReviewSubtitleRow => 'Subtitle';
+
+  @override
+  String get postSaveReviewLocation => 'Location';
+
+  @override
+  String get postSaveReviewEventDate => 'Event date';
+
+  @override
+  String get postSaveReviewNoDate =>
+      'No date set — tap to choose date and time';
+
+  @override
+  String postSaveReviewAllDayWhen(String when) {
+    return '$when (all day)';
+  }
+
+  @override
+  String get postSaveReviewSchedule => 'Schedule';
+
+  @override
+  String get postSaveReviewNoRoles => 'No schedule roles yet';
+
+  @override
+  String postSaveReviewRolesUnassigned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count roles, none assigned yet',
+      one: '1 role, none assigned yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String postSaveReviewRolesAssigned(int roles, int assigned) {
+    String _temp0 = intl.Intl.pluralLogic(
+      roles,
+      locale: localeName,
+      other: '$roles roles',
+      one: '1 role',
+    );
+    return '$_temp0, $assigned assigned';
+  }
+
+  @override
+  String get postSaveReviewCover => 'Cover image';
+
+  @override
+  String get postSaveReviewNoCover => 'No key graphic set';
+
+  @override
+  String get postSaveReviewCoverSet => 'Key graphic set';
+
+  @override
+  String get postSaveReviewSpeakers => 'Speakers';
+
+  @override
+  String get postSaveReviewLeadSpeaker => 'Lead speaker';
+
+  @override
+  String get postSaveReviewNotSet => 'Not set';
+
+  @override
+  String get postSaveReviewSet => 'Set';
+
+  @override
+  String get postSaveReviewPostTags => 'Post tags';
+
+  @override
+  String get postSaveReviewNoneSelected => 'None selected';
+
+  @override
+  String postSaveReviewCountSelected(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get postSaveReviewCellGroups => 'Cell groups';
+
+  @override
+  String get postSaveReviewNoneLinked => 'None linked';
+
+  @override
+  String postSaveReviewCountLinked(int count) {
+    return '$count linked';
+  }
+
+  @override
+  String get postSaveReviewWhoAttended => 'Who attended';
+
+  @override
+  String postSaveReviewAttendedCount(int count) {
+    return '$count attended';
+  }
+
+  @override
+  String get postSaveReviewExpected => 'Expected attendees';
+
+  @override
+  String get postSaveReviewNoneSet => 'None set';
+
+  @override
+  String postSaveReviewExpectedCount(int count) {
+    return '$count expected';
+  }
+
+  @override
+  String get postSaveReviewContributors => 'Contributors';
+
+  @override
+  String get postSaveReviewOnlyYou => 'Only you can edit this post';
+
+  @override
+  String postSaveReviewContributorCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count contributors',
+      one: '1 contributor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get postSaveReviewMedia => 'Media gallery';
+
+  @override
+  String get postSaveReviewNoMedia => 'No photos or videos';
+
+  @override
+  String postSaveReviewMediaCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get postSaveReviewBroadcast => 'Broadcast notify';
+
+  @override
+  String get postSaveReviewBroadcastOff => 'Off — no push on save';
+
+  @override
+  String get postSaveReviewBroadcastNoAudience =>
+      'On, but no audience — add notifiable tags';
+
+  @override
+  String postSaveReviewWillNotify(String audience) {
+    return 'Will notify: $audience';
+  }
+
+  @override
+  String get postSaveReviewScheduled => 'Scheduled notify';
+
+  @override
+  String get postSaveReviewOff => 'Off';
+
+  @override
+  String get postSaveReviewScheduledNoAssignees =>
+      'On, but no one is assigned on the schedule';
+
+  @override
+  String get postSaveReviewScheduledWillNotify =>
+      'Will notify people assigned to schedule roles';
+
+  @override
+  String get schedulePresetNoTypicalStart => 'No typical start';
+
+  @override
+  String schedulePresetRoleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count roles',
+      one: '1 role',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String schedulePresetPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get schedulePresetPickerTitle => 'Schedule preset';
+
+  @override
+  String get schedulePresetPickerSubtitle =>
+      'Choose which running order to apply';
+
+  @override
+  String get schedulePresetPickerCreateSubtitle =>
+      'Choose the running order for this post';
+
+  @override
+  String get schedulePresetPickerEditSubtitle =>
+      'Edit a different running order on this template';
+
+  @override
+  String get expectedPresetNoPeople => 'No expected people';
+
+  @override
+  String expectedPresetPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expected',
+      one: '1 expected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expectedPresetPickerTitle => 'Expected attendance preset';
+
+  @override
+  String get expectedPresetPickerSubtitle =>
+      'Choose which expected-member list to apply';
+
+  @override
+  String get expectedPresetPickerCreateSubtitle =>
+      'Choose the expected-member list for this post';
+
+  @override
+  String get expectedPresetPickerEditSubtitle =>
+      'Edit a different expected-member list on this template';
+
+  @override
+  String get templateCategoryServices => 'Services';
+
+  @override
+  String get templateCategoryCellGroups => 'Cell Groups';
+
+  @override
+  String get templatePickerTitle => 'Choose Template';
+
+  @override
+  String get templatePickerSearch => 'Search templates...';
+
+  @override
+  String get templatePickerAllLocations => 'All';
+
+  @override
+  String get templatePickerDenied =>
+      'Only leaders can create posts from templates.';
+
+  @override
+  String get templatePickerLoadError => 'Could not load templates';
+
+  @override
+  String get templatePickerCheckingCache => 'Checking local cache…';
+
+  @override
+  String get templatePickerEmptyTitle => 'No templates found';
+
+  @override
+  String get templatePickerEmptySearch =>
+      'Try adjusting your search or filters';
+
+  @override
+  String get templatePickerEmptyNone => 'No templates available at the moment';
+
+  @override
+  String get templatePickerClearFilters => 'Clear Filters';
+
+  @override
+  String templatePickerNoCategory(String category) {
+    return 'No $category templates.';
+  }
+
+  @override
+  String get templatePickerBlankBadge => 'BLANK';
+
+  @override
+  String get templatePickerBlankTitle => 'Blank Template';
+
+  @override
+  String get templatePickerBlankDescription =>
+      'A clean slate. Edit to your heart\'s content!';
+
+  @override
+  String get templatePickerBulkCreate => 'Bulk Create';
+
+  @override
+  String get templatePickerStartBlank => 'Start from Blank';
+
+  @override
+  String get templatePickerUse => 'Use Template';
+
+  @override
+  String get templatePickerAllDay => 'All Day';
+
+  @override
+  String get templatePickerOnline => 'Online';
+
+  @override
+  String templatePickerSchedulePresetCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count schedule presets',
+      one: '1 schedule preset',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String templatePickerExpectedPresetCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expected presets',
+      one: '1 expected preset',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get templatesPageTitle => 'Post Templates';
+
+  @override
+  String get templatesNew => 'New template';
+
+  @override
+  String get templatesDenied => 'Only leaders can manage post templates.';
+
+  @override
+  String get templatesEmptyTitle => 'No templates yet';
+
+  @override
+  String get templatesEmptyBody => 'Create a new template to get started.';
+
+  @override
+  String templatesNoCategoryYet(String category) {
+    return 'No $category templates yet.';
+  }
+
+  @override
+  String templatesAddCategory(String category) {
+    return 'Add $category template';
+  }
+
+  @override
+  String get templatesActions => 'Template actions';
+
+  @override
+  String get templatesEdit => 'Edit';
+
+  @override
+  String get templatesDuplicate => 'Duplicate';
+
+  @override
+  String get templatesCreatingTitle => 'Creating template';
+
+  @override
+  String get templatesCreatingMessage => 'Creating template…';
+
+  @override
+  String get templatesCreateFailed => 'Could not create template';
+
+  @override
+  String get templatesSavingLocal => 'Saving local copy…';
+
+  @override
+  String get templatesDuplicateTitle => 'Duplicate template';
+
+  @override
+  String templatesDuplicateBody(String title) {
+    return 'Create a copy of \"$title\"?';
+  }
+
+  @override
+  String get templatesDuplicatingTitle => 'Duplicating template';
+
+  @override
+  String get templatesDuplicatingMessage => 'Duplicating template…';
+
+  @override
+  String get templatesDuplicateFailed => 'Could not duplicate template';
+
+  @override
+  String templatesCopyOf(String title) {
+    return 'Copy of $title';
+  }
+
+  @override
+  String get templatesTitleLabel => 'Title';
+
+  @override
+  String get templatesTitleHint => 'e.g. Sunday Service';
+
+  @override
+  String get templatesTitleRequired => 'Enter a title';
+
+  @override
+  String get templatesDescriptionLabel => 'Description (optional)';
+
+  @override
+  String get templatesDescriptionHint => 'What this template is for';
+
+  @override
+  String get templatesCategoryLabel => 'Category';
+
+  @override
+  String get templatesCreateAction => 'Create';
+
+  @override
+  String get templatesDefaultDescription => 'New post template';
+
+  @override
+  String get templateEditorDenied => 'Only leaders can edit post templates.';
+
+  @override
+  String get templateEditorDelete => 'Delete';
+
+  @override
+  String get templateEditorRename => 'Rename';
+
+  @override
+  String get templatePresetDuplicate => 'Duplicate schedule preset';
+
+  @override
+  String get templatePresetActions => 'Schedule preset actions';
+
+  @override
+  String get templatePresetAddEmpty => 'Add empty preset';
+
+  @override
+  String get templatePresetSwitch => 'Switch preset';
+
+  @override
+  String templatePresetDefaultName(int number) {
+    return 'Schedule $number';
+  }
+
+  @override
+  String get templatePresetRenameTitle => 'Rename schedule preset';
+
+  @override
+  String get templatePresetDeleteTitle => 'Delete schedule preset?';
+
+  @override
+  String templatePresetDeleteBody(String name) {
+    return '“$name” will be removed from this template. This does not change existing posts.';
+  }
+
+  @override
+  String get templateExpectedDuplicate => 'Duplicate expected preset';
+
+  @override
+  String get templateExpectedActions => 'Expected attendance preset actions';
+
+  @override
+  String templateExpectedDefaultName(int number) {
+    return 'Expected $number';
+  }
+
+  @override
+  String get templateExpectedRenameTitle => 'Rename expected preset';
+
+  @override
+  String get templateExpectedDeleteTitle =>
+      'Delete expected attendance preset?';
+
+  @override
+  String templateExpectedDeleteBody(String name) {
+    return '“$name” will be removed from this template. This does not change existing posts.';
+  }
+
+  @override
+  String get templatePresetNameLabel => 'Name';
+
+  @override
+  String get templatePresetNameHint => 'e.g. Team A';
+
+  @override
+  String get templatePresetNameRequired => 'Enter a name';
+
+  @override
+  String get templateSubtitleAddTitle => 'Add Subtitle';
+
+  @override
+  String get templateSubtitleEditTitle => 'Edit Subtitle';
+
+  @override
+  String get templateSubtitleDeleteTitle => 'Delete Subtitle';
+
+  @override
+  String get templateSubtitleFieldLabel => 'Subtitle text';
+
+  @override
+  String get templateSubtitleFieldHint => 'Enter subtitle text...';
+
+  @override
+  String get templateSubtitleAddAction => 'Add';
+
+  @override
+  String templateSubtitleDeleteBody(String subtitle) {
+    return 'Are you sure you want to delete \"$subtitle\"?';
+  }
+
+  @override
+  String get templateCoverPoolTitle => 'Cover Image Pool';
+
+  @override
+  String get templateCoverPoolHelper =>
+      'Add cover images that are randomly or manually picked as the post key graphic when creating posts (including bulk create). URLs are tested first; Google Drive share links are converted automatically.';
+
+  @override
+  String get templateCoverPoolEmpty => 'No cover images added yet';
+
+  @override
+  String get templateCoverPoolAdd => 'Add Cover Image';
+
+  @override
+  String get templateCoverPoolVideo => 'Video';
+
+  @override
+  String get templateCoverPoolImage => 'Image';
+
+  @override
+  String get templateCoverPoolRemove => 'Remove';
+
+  @override
+  String get templateSavingTitle => 'Saving template';
+
+  @override
+  String get templateSavingPreparing => 'Preparing template…';
+
+  @override
+  String get templateSaveFailed => 'Could not save template';
+
+  @override
+  String get templateSavingCloud => 'Saving to cloud…';
+
+  @override
+  String get templateSavingLocal => 'Updating local copy…';
 }

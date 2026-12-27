@@ -404,6 +404,7 @@ class _SeasonProgrammeDetailPageState extends State<SeasonProgrammeDetailPage> {
           SeasonServiceCard(
             title: seasonTagName(widget.tags, season.lines[index].postTagId),
             subtitle: seasonLineSummary(
+              l10n: l10n,
               line: season.lines[index],
               tags: widget.tags,
               templates: widget.templates,

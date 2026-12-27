@@ -728,7 +728,7 @@ class _AddEventHeadMetaState extends State<AddEventHeadMeta> {
                   color: colorScheme.onSurfaceVariant),
               title: Text(l10n.postDraftParentLinked),
               subtitle: Text(
-                parentHead?.title ?? parentID,
+                parentHead?.title ?? l10n.postDraftParentMissing,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),

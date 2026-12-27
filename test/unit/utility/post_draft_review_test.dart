@@ -1,19 +1,41 @@
 import 'package:ctrim_app/models/event/event_attendance.dart';
 import 'package:ctrim_app/models/post_tag.dart';
+import 'package:ctrim_app/src/localization/app_localizations.dart';
 import 'package:ctrim_app/utility/event_context.dart';
 import 'package:ctrim_app/utility/post_draft_review.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  late AppLocalizations l10n;
+
+  setUpAll(() async {
+    l10n = await AppLocalizations.delegate.load(const Locale('en'));
+  });
+
+  PostDraftReview reviewFor({
+    required EventContext eventContext,
+    required String title,
+    required String subtitle,
+    List<PostTag> allTags = const [],
+  }) {
+    return buildPostDraftReview(
+      eventContext: eventContext,
+      title: title,
+      subtitle: subtitle,
+      allTags: allTags,
+      l10n: l10n,
+    );
+  }
+
   group('buildPostDraftReview', () {
     test('flags common missing fields on a minimal draft', () {
       final context = EventContext.adding(currentUserID: 'author-1');
 
-      final review = buildPostDraftReview(
+      final review = reviewFor(
         eventContext: context,
         title: 'Sunday Service',
         subtitle: 'Join us this week',
-        allTags: const [],
       );
 
       expect(review.suggestionCount, greaterThan(0));
@@ -39,11 +61,10 @@ void main() {
     test('shows ready summary for title, subtitle, and location', () {
       final context = EventContext.adding(currentUserID: 'author-1');
 
-      final review = buildPostDraftReview(
+      final review = reviewFor(
         eventContext: context,
         title: 'Youth Night',
         subtitle: 'Games and worship',
-        allTags: const [],
       );
 
       final titleItem = review.items
@@ -64,11 +85,10 @@ void main() {
     test('jumps date and location review rows to Header', () {
       final context = EventContext.adding(currentUserID: 'author-1');
 
-      final undated = buildPostDraftReview(
+      final undated = reviewFor(
         eventContext: context,
         title: 'Youth Night',
         subtitle: 'Games and worship',
-        allTags: const [],
       );
       final missingDate = undated.items
           .firstWhere((item) => item.kind == PostDraftReviewKind.eventDate);
@@ -81,11 +101,10 @@ void main() {
       );
 
       context.head.setEventDate(DateTime.now().add(const Duration(days: 7)));
-      final dated = buildPostDraftReview(
+      final dated = reviewFor(
         eventContext: context,
         title: 'Youth Night',
         subtitle: 'Games and worship',
-        allTags: const [],
       );
       expect(
         dated.items
@@ -107,11 +126,10 @@ void main() {
       context.setNotifyBroadcast(true);
       context.syncNotificationTopics(includeLocationUmbrella: true);
 
-      final review = buildPostDraftReview(
+      final review = reviewFor(
         eventContext: context,
         title: 'Youth Night',
         subtitle: 'This Friday',
-        allTags: const [],
       );
 
       final broadcast = review.items.firstWhere(
@@ -125,11 +143,10 @@ void main() {
       final context = EventContext.adding(currentUserID: 'author-1');
       context.setNotifyBroadcast(true);
 
-      final review = buildPostDraftReview(
+      final review = reviewFor(
         eventContext: context,
         title: 'Update',
         subtitle: 'Read this',
-        allTags: const [],
       );
 
       final broadcast = review.items.firstWhere(
@@ -151,11 +168,10 @@ void main() {
         id: 1,
       );
 
-      final review = buildPostDraftReview(
+      final review = reviewFor(
         eventContext: context,
         title: 'Service',
         subtitle: 'Sunday',
-        allTags: const [],
       );
 
       final scheduled = review.items.firstWhere(
@@ -186,7 +202,7 @@ void main() {
         id: 2,
       );
 
-      final review = buildPostDraftReview(
+      final review = reviewFor(
         eventContext: context,
         title: 'Service',
         subtitle: 'All welcome',
@@ -202,11 +218,10 @@ void main() {
       context.setNotifyBroadcast(true);
       context.syncNotificationTopics(includeLocationUmbrella: true);
 
-      final review = buildPostDraftReview(
+      final review = reviewFor(
         eventContext: context,
         title: 'Sunday Service',
         subtitle: 'Join us this week',
-        allTags: const [],
       );
 
       expect(
@@ -240,11 +255,10 @@ void main() {
       final context = EventContext.adding(currentUserID: 'author-1');
       context.head.setEventDate(DateTime(2020, 1, 1, 19));
 
-      final empty = buildPostDraftReview(
+      final empty = reviewFor(
         eventContext: context,
         title: 'Cell group',
         subtitle: 'January',
-        allTags: const [],
       );
       expect(
         empty.items
@@ -263,11 +277,10 @@ void main() {
           addedBy: 'author-1',
         ),
       ]);
-      final filled = buildPostDraftReview(
+      final filled = reviewFor(
         eventContext: context,
         title: 'Cell group',
         subtitle: 'January',
-        allTags: const [],
       );
       final attended = filled.items
           .firstWhere((item) => item.kind == PostDraftReviewKind.attended);
@@ -279,11 +292,10 @@ void main() {
       final context = EventContext.adding(currentUserID: 'author-1');
       context.head.setEventDate(DateTime.now().add(const Duration(days: 7)));
 
-      final review = buildPostDraftReview(
+      final review = reviewFor(
         eventContext: context,
         title: 'Sunday',
         subtitle: 'Next week',
-        allTags: const [],
       );
 
       expect(

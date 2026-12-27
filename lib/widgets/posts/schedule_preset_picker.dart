@@ -4,22 +4,20 @@ import 'package:provider/provider.dart';
 
 import '../../models/post_template.dart';
 import '../../models/user.dart';
+import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
 import '../common/action_sheet.dart';
 import '../my_avatar_stack.dart';
 
 /// Typical clock time + assigned people summary for a [SchedulePreset].
-String schedulePresetSubtitle(SchedulePreset preset) {
+String schedulePresetSubtitle(AppLocalizations l10n, SchedulePreset preset) {
   final time = preset.startTime == null
-      ? 'No typical start'
+      ? l10n.schedulePresetNoTypicalStart
       : DateFormat.jm().format(preset.startTime!);
   final assigned = SchedulePreset.assignedUserIdsOf(preset);
-  final roleCount = preset.roles.length;
-  final rolesLabel = roleCount == 1 ? '1 role' : '$roleCount roles';
+  final rolesLabel = l10n.schedulePresetRoleCount(preset.roles.length);
   if (assigned.isEmpty) return '$time · $rolesLabel';
-  final peopleLabel =
-      assigned.length == 1 ? '1 person' : '${assigned.length} people';
-  return '$time · $rolesLabel · $peopleLabel';
+  return '$time · $rolesLabel · ${l10n.schedulePresetPeopleCount(assigned.length)}';
 }
 
 /// Bottom sheet to pick one [SchedulePreset]. Returns null if dismissed.
@@ -27,10 +25,11 @@ Future<SchedulePreset?> showSchedulePresetPicker({
   required BuildContext context,
   required List<SchedulePreset> presets,
   String? selectedId,
-  String title = 'Schedule preset',
-  String subtitle = 'Choose which running order to apply',
+  String? title,
+  String? subtitle,
 }) {
   if (presets.isEmpty) return Future.value(null);
+  final l10n = AppLocalizations.of(context)!;
   return showModalBottomSheet<SchedulePreset>(
     context: context,
     showDragHandle: true,
@@ -45,8 +44,8 @@ Future<SchedulePreset?> showSchedulePresetPicker({
       final appContext = Provider.of<AppContext>(context, listen: false);
       return ActionSheetShell(
         icon: Icons.view_timeline_outlined,
-        title: title,
-        subtitle: subtitle,
+        title: title ?? l10n.schedulePresetPickerTitle,
+        subtitle: subtitle ?? l10n.schedulePresetPickerSubtitle,
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
@@ -96,11 +95,12 @@ class _SchedulePresetOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return ActionSheetOption(
       icon: Icons.schedule,
       color: Colors.teal,
       title: preset.name,
-      subtitle: schedulePresetSubtitle(preset),
+      subtitle: schedulePresetSubtitle(l10n, preset),
       selected: selected,
       showChevron: !selected,
       trailing: users.isEmpty

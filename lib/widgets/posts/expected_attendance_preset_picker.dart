@@ -3,15 +3,19 @@ import 'package:provider/provider.dart';
 
 import '../../models/post_template.dart';
 import '../../models/user.dart';
+import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
 import '../common/action_sheet.dart';
 import '../my_avatar_stack.dart';
 
 /// People count summary for an [ExpectedAttendancePreset].
-String expectedAttendancePresetSubtitle(ExpectedAttendancePreset preset) {
+String expectedAttendancePresetSubtitle(
+  AppLocalizations l10n,
+  ExpectedAttendancePreset preset,
+) {
   final count = preset.userIds.length;
-  if (count == 0) return 'No expected people';
-  return count == 1 ? '1 expected' : '$count expected';
+  if (count == 0) return l10n.expectedPresetNoPeople;
+  return l10n.expectedPresetPeopleCount(count);
 }
 
 /// Bottom sheet to pick one [ExpectedAttendancePreset]. Returns null if dismissed.
@@ -19,10 +23,11 @@ Future<ExpectedAttendancePreset?> showExpectedAttendancePresetPicker({
   required BuildContext context,
   required List<ExpectedAttendancePreset> presets,
   String? selectedId,
-  String title = 'Expected attendance preset',
-  String subtitle = 'Choose which expected-member list to apply',
+  String? title,
+  String? subtitle,
 }) {
   if (presets.isEmpty) return Future.value(null);
+  final l10n = AppLocalizations.of(context)!;
   return showModalBottomSheet<ExpectedAttendancePreset>(
     context: context,
     showDragHandle: true,
@@ -37,8 +42,8 @@ Future<ExpectedAttendancePreset?> showExpectedAttendancePresetPicker({
       final appContext = Provider.of<AppContext>(context, listen: false);
       return ActionSheetShell(
         icon: Icons.groups_outlined,
-        title: title,
-        subtitle: subtitle,
+        title: title ?? l10n.expectedPresetPickerTitle,
+        subtitle: subtitle ?? l10n.expectedPresetPickerSubtitle,
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
@@ -89,11 +94,12 @@ class _ExpectedAttendancePresetOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return ActionSheetOption(
       icon: Icons.groups_outlined,
       color: Colors.pink,
       title: preset.name,
-      subtitle: expectedAttendancePresetSubtitle(preset),
+      subtitle: expectedAttendancePresetSubtitle(l10n, preset),
       selected: selected,
       showChevron: !selected,
       trailing: users.isEmpty

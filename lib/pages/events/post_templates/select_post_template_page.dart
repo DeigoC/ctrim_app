@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../models/post_template.dart';
-import '../../../utility/app_context.dart';
+import '../../../src/localization/app_localizations.dart';
+import '../../../utility/weekday_copy.dart';
 import '../../../utility/app_links.dart';
 import '../../../utility/blank_post_template.dart';
 import '../../../utility/event_context.dart';
@@ -47,13 +48,16 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
 
   bool _loading = true;
   Object? _loadError;
-  String _loadStatusMessage = 'Checking local cache…';
+  String _loadStatusMessage = '';
   int _loadCompletedSteps = 0;
   int _loadTotalSteps = 4;
+  bool _startedLoad = false;
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_startedLoad) return;
+    _startedLoad = true;
     _loadTemplates();
   }
 
@@ -77,10 +81,11 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
   }
 
   Future<void> _loadTemplates() async {
+    final l10n = AppLocalizations.of(context)!;
     setState(() {
       _loading = true;
       _loadError = null;
-      _loadStatusMessage = 'Checking local cache…';
+      _loadStatusMessage = l10n.templatePickerCheckingCache;
       _loadCompletedSteps = 0;
       _loadTotalSteps = 4;
     });
@@ -134,15 +139,17 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return RoleAccessGate(
       allow: (user) => user.canManagePostTemplates,
-      deniedMessage: 'Only leaders can create posts from templates.',
+      deniedMessage: l10n.templatePickerDenied,
       child: Scaffold(
         backgroundColor: colorScheme.surface,
         appBar: AppBar(
-          title:
-              Text(widget.bulkMode ? 'Bulk Create Posts' : 'Choose Template'),
+          title: Text(widget.bulkMode
+              ? l10n.bulkCreateTitle
+              : l10n.templatePickerTitle),
           backgroundColor: colorScheme.surface,
           elevation: 0,
           scrolledUnderElevation: 1,
@@ -159,6 +166,7 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
   }
 
   Widget _buildSearchAndFilters(ColorScheme colorScheme) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       decoration: BoxDecoration(
         color: colorScheme.surface,
@@ -177,7 +185,7 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
             children: [
               AppSearchBar(
                 controller: _searchController,
-                hintText: 'Search templates...',
+                hintText: l10n.templatePickerSearch,
                 onChanged: _onSearchChanged,
               ),
               const SizedBox(height: 12),
@@ -190,6 +198,7 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
   }
 
   Widget _buildLocationFilter(ColorScheme colorScheme) {
+    final l10n = AppLocalizations.of(context)!;
     final locations = _getAvailableLocations();
 
     return SizedBox(
@@ -203,7 +212,8 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
           final isSelected = _selectedLocation == location;
 
           return FilterChip(
-            label: Text(location),
+            label: Text(
+                location == 'All' ? l10n.templatePickerAllLocations : location),
             selected: isSelected,
             onSelected: (selected) => _onLocationChanged(location),
             backgroundColor: colorScheme.surfaceContainerHighest,
@@ -235,7 +245,7 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
         completedSteps: _loadCompletedSteps,
         totalSteps: _loadTotalSteps,
         error: _loadError,
-        errorTitle: 'Could not load templates',
+        errorTitle: AppLocalizations.of(context)!.templatePickerLoadError,
         onRetry: _loadTemplates,
       );
     }
@@ -249,6 +259,7 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
   }
 
   Widget _buildEmptyState() {
+    final l10n = AppLocalizations.of(context)!;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -262,15 +273,15 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
             ),
             const SizedBox(height: 16),
             Text(
-              'No templates found',
+              l10n.templatePickerEmptyTitle,
               style: Theme.of(context).textTheme.headlineSmall,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
               _searchQuery.isNotEmpty
-                  ? 'Try adjusting your search or filters'
-                  : 'No templates available at the moment',
+                  ? l10n.templatePickerEmptySearch
+                  : l10n.templatePickerEmptyNone,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -281,7 +292,7 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
               OutlinedButton.icon(
                 onPressed: _clearFilters,
                 icon: const Icon(Icons.clear_all),
-                label: const Text('Clear Filters'),
+                label: Text(l10n.templatePickerClearFilters),
               ),
             ],
           ],
@@ -362,6 +373,7 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
   }) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     final expanded = _expandedCategories.contains(category);
 
     return TemplateCategorySection(
@@ -371,7 +383,9 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
       onToggle: () => _toggleCategory(category),
       child: templates.isEmpty
           ? Text(
-              'No ${category.label.toLowerCase()} templates.',
+              l10n.templatePickerNoCategory(
+                localizedTemplateCategoryLabel(l10n, category).toLowerCase(),
+              ),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -402,7 +416,13 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
   Widget _buildTemplateTile(final PostTemplate template) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     final isBlankTemplate = template.id == 'blank';
+    final title =
+        isBlankTemplate ? l10n.templatePickerBlankTitle : template.title;
+    final description = isBlankTemplate
+        ? l10n.templatePickerBlankDescription
+        : template.description;
 
     return Card(
       elevation: 0,
@@ -460,7 +480,7 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
                           children: [
                             Expanded(
                               child: Text(
-                                template.title,
+                                title,
                                 style: _cardTitleStyle.copyWith(
                                   color: colorScheme.onSurface,
                                 ),
@@ -477,7 +497,7 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Text(
-                                  'BLANK',
+                                  l10n.templatePickerBlankBadge,
                                   style: TextStyle(
                                     color: colorScheme.onPrimary,
                                     fontSize: 10,
@@ -490,7 +510,7 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          template.description,
+                          description,
                           style: _cardContentStyle.copyWith(
                             color: colorScheme.onSurfaceVariant,
                           ),
@@ -540,10 +560,10 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
                       ),
                       label: Text(
                         widget.bulkMode
-                            ? 'Bulk Create'
+                            ? l10n.templatePickerBulkCreate
                             : (isBlankTemplate
-                                ? 'Start from Blank'
-                                : 'Use Template'),
+                                ? l10n.templatePickerStartBlank
+                                : l10n.templatePickerUse),
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
@@ -566,6 +586,7 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
   }
 
   Widget _buildTemplateDetails(PostTemplate template, ColorScheme colorScheme) {
+    final l10n = AppLocalizations.of(context)!;
     return Wrap(
       spacing: 12,
       runSpacing: 8,
@@ -583,7 +604,7 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
           _buildDetailChip(
             template.allDay ? Icons.event : Icons.access_time,
             template.allDay
-                ? 'All Day'
+                ? l10n.templatePickerAllDay
                 : DateFormat.jm().format(template.startTime!),
             colorScheme,
           ),
@@ -592,19 +613,21 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
         if (template.online)
           _buildDetailChip(
             Icons.videocam,
-            'Online',
+            l10n.templatePickerOnline,
             colorScheme,
           ),
         if (template.schedulePresets.length > 1)
           _buildDetailChip(
             Icons.view_timeline_outlined,
-            '${template.schedulePresets.length} schedule presets',
+            l10n.templatePickerSchedulePresetCount(
+                template.schedulePresets.length),
             colorScheme,
           ),
         if (template.expectedAttendancePresets.length > 1)
           _buildDetailChip(
             Icons.groups_outlined,
-            '${template.expectedAttendancePresets.length} expected presets',
+            l10n.templatePickerExpectedPresetCount(
+                template.expectedAttendancePresets.length),
             colorScheme,
           ),
       ],
@@ -708,16 +731,22 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
   }
 
   List<PostTemplate> _getFilteredTemplates(List<PostTemplate> templates) {
+    final l10n = AppLocalizations.of(context)!;
     return templates.where((template) {
       final isBlank = template.id == 'blank';
+      final title = isBlank ? l10n.templatePickerBlankTitle : template.title;
+      final description =
+          isBlank ? l10n.templatePickerBlankDescription : template.description;
+      final categoryLabel =
+          localizedTemplateCategoryLabel(l10n, template.category);
 
       // Search filter
       if (_searchQuery.isNotEmpty) {
         final query = _searchQuery.toLowerCase();
-        final matchesSearch = template.title.toLowerCase().contains(query) ||
-            template.description.toLowerCase().contains(query) ||
+        final matchesSearch = title.toLowerCase().contains(query) ||
+            description.toLowerCase().contains(query) ||
             template.location.toLowerCase().contains(query) ||
-            template.category.label.toLowerCase().contains(query);
+            categoryLabel.toLowerCase().contains(query);
 
         if (!matchesSearch) return false;
       }

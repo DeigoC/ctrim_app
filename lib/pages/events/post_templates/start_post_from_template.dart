@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../models/post_template.dart';
+import '../../../src/localization/app_localizations.dart';
 import '../../../utility/app_context.dart';
 import '../../../utility/bulk_post_dates.dart';
 import '../../../utility/cell_group_meeting_setup.dart';
@@ -37,13 +38,14 @@ Future<EventContext?> preparePostFromTemplate({
     if (selectedDate == null || !context.mounted) return null;
   }
 
+  final l10n = AppLocalizations.of(context)!;
   SchedulePreset? schedulePreset;
   if (template.schedulePresets.length > 1) {
     schedulePreset = await showSchedulePresetPicker(
       context: context,
       presets: template.schedulePresets,
-      title: 'Schedule preset',
-      subtitle: 'Choose the running order for this post',
+      title: l10n.schedulePresetPickerTitle,
+      subtitle: l10n.schedulePresetPickerCreateSubtitle,
     );
     if (schedulePreset == null || !context.mounted) return null;
   }
@@ -53,8 +55,8 @@ Future<EventContext?> preparePostFromTemplate({
     expectedAttendancePreset = await showExpectedAttendancePresetPicker(
       context: context,
       presets: template.expectedAttendancePresets,
-      title: 'Expected attendance preset',
-      subtitle: 'Choose the expected-member list for this post',
+      title: l10n.expectedPresetPickerTitle,
+      subtitle: l10n.expectedPresetPickerCreateSubtitle,
     );
     if (expectedAttendancePreset == null || !context.mounted) return null;
   }

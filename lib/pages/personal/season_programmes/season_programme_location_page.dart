@@ -198,6 +198,7 @@ class _SeasonProgrammeLocationPageState
                   ),
                   Text(
                     seasonLineSummary(
+                      l10n: l10n,
                       line: line,
                       tags: tags,
                       templates: _templates,

@@ -14,6 +14,7 @@ import '../../../utility/notifications/notification_topics.dart';
 import '../../../utility/post_template_loader.dart';
 import '../../../utility/post_template_mapper.dart';
 import '../../../utility/responsive_layout.dart';
+import '../../../utility/weekday_copy.dart';
 import '../../../utility/user_activity_messages.dart';
 import '../../../utility/user_activity_recorder.dart';
 import '../../../widgets/common/load_progress_body.dart';
@@ -38,14 +39,22 @@ class _ViewTemplatesPageState extends State<ViewTemplatesPage> {
   Object? _loadError;
   List<PostTemplate> _templates = const [];
   final Set<PostTemplateCategory> _expandedCategories = {};
-  String _loadStatusMessage = 'Checking local cache…';
+  String _loadStatusMessage = '';
   int _loadCompletedSteps = 0;
   int _loadTotalSteps = 4;
+  bool _startedLoad = false;
 
   @override
   void initState() {
     super.initState();
     _appContext = Provider.of<AppContext>(context, listen: false);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_startedLoad) return;
+    _startedLoad = true;
     _loadTemplates();
   }
 
@@ -63,10 +72,11 @@ class _ViewTemplatesPageState extends State<ViewTemplatesPage> {
   }
 
   Future<void> _loadTemplates() async {
+    final l10n = AppLocalizations.of(context)!;
     setState(() {
       _loading = true;
       _loadError = null;
-      _loadStatusMessage = 'Checking local cache…';
+      _loadStatusMessage = l10n.templatePickerCheckingCache;
       _loadCompletedSteps = 0;
       _loadTotalSteps = 4;
     });
@@ -97,14 +107,15 @@ class _ViewTemplatesPageState extends State<ViewTemplatesPage> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return RoleAccessGate(
       allow: (user) => user.canManagePostTemplates,
-      deniedMessage: 'Only leaders can manage post templates.',
+      deniedMessage: l10n.templatesDenied,
       child: Scaffold(
         backgroundColor: colorScheme.surface,
         appBar: AppBar(
-          title: const Text('Post Templates'),
+          title: Text(l10n.templatesPageTitle),
           backgroundColor: colorScheme.surface,
           elevation: 0,
           scrolledUnderElevation: 1,
@@ -112,7 +123,7 @@ class _ViewTemplatesPageState extends State<ViewTemplatesPage> {
         floatingActionButton: FloatingActionButton.extended(
           onPressed: _loading ? null : () => _onCreateTemplateTap(),
           icon: const Icon(Icons.add),
-          label: const Text('New template'),
+          label: Text(l10n.templatesNew),
         ),
         body: _buildBody(),
       ),
@@ -126,7 +137,7 @@ class _ViewTemplatesPageState extends State<ViewTemplatesPage> {
         completedSteps: _loadCompletedSteps,
         totalSteps: _loadTotalSteps,
         error: _loadError,
-        errorTitle: 'Could not load templates',
+        errorTitle: AppLocalizations.of(context)!.templatePickerLoadError,
         onRetry: _loadTemplates,
       );
     }
@@ -135,6 +146,7 @@ class _ViewTemplatesPageState extends State<ViewTemplatesPage> {
 
   Widget _buildBodyWithData(final List<PostTemplate> templates) {
     if (templates.isEmpty) {
+      final l10n = AppLocalizations.of(context)!;
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(32),
@@ -146,7 +158,7 @@ class _ViewTemplatesPageState extends State<ViewTemplatesPage> {
                   color: Theme.of(context).colorScheme.onSurfaceVariant),
               const SizedBox(height: 16),
               Text(
-                'No templates yet',
+                l10n.templatesEmptyTitle,
                 style: Theme.of(context)
                     .textTheme
                     .titleMedium
@@ -154,7 +166,7 @@ class _ViewTemplatesPageState extends State<ViewTemplatesPage> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Create a new template to get started.',
+                l10n.templatesEmptyBody,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -205,6 +217,8 @@ class _ViewTemplatesPageState extends State<ViewTemplatesPage> {
   }) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    final categoryLabel = localizedTemplateCategoryLabel(l10n, category);
 
     return TemplateCategorySection(
       category: category,
@@ -216,7 +230,7 @@ class _ViewTemplatesPageState extends State<ViewTemplatesPage> {
         children: [
           if (templates.isEmpty)
             Text(
-              'No ${category.label.toLowerCase()} templates yet.',
+              l10n.templatesNoCategoryYet(categoryLabel.toLowerCase()),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -229,7 +243,7 @@ class _ViewTemplatesPageState extends State<ViewTemplatesPage> {
             child: OutlinedButton.icon(
               onPressed: () => _onCreateTemplateTap(initialCategory: category),
               icon: const Icon(Icons.add, size: 18),
-              label: Text('Add ${category.label} template'),
+              label: Text(l10n.templatesAddCategory(categoryLabel)),
             ),
           ),
         ],
@@ -269,6 +283,7 @@ class _ViewTemplatesPageState extends State<ViewTemplatesPage> {
   Widget _buildTemplateTile(final PostTemplate template) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return Card(
       elevation: 0,
@@ -328,7 +343,7 @@ class _ViewTemplatesPageState extends State<ViewTemplatesPage> {
                 ),
               ),
               PopupMenuButton<_TemplateAction>(
-                tooltip: 'Template actions',
+                tooltip: l10n.templatesActions,
                 onSelected: (action) {
                   switch (action) {
                     case _TemplateAction.edit:
@@ -343,22 +358,21 @@ class _ViewTemplatesPageState extends State<ViewTemplatesPage> {
                   }
                 },
                 itemBuilder: (_) {
-                  final l10n = AppLocalizations.of(context)!;
                   return [
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: _TemplateAction.edit,
                       child: ListTile(
                         contentPadding: EdgeInsets.zero,
-                        leading: Icon(Icons.edit_outlined),
-                        title: Text('Edit'),
+                        leading: const Icon(Icons.edit_outlined),
+                        title: Text(l10n.templatesEdit),
                       ),
                     ),
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: _TemplateAction.duplicate,
                       child: ListTile(
                         contentPadding: EdgeInsets.zero,
-                        leading: Icon(Icons.copy_outlined),
-                        title: Text('Duplicate'),
+                        leading: const Icon(Icons.copy_outlined),
+                        title: Text(l10n.templatesDuplicate),
                       ),
                     ),
                     PopupMenuItem(
@@ -401,18 +415,21 @@ class _ViewTemplatesPageState extends State<ViewTemplatesPage> {
     );
 
     PostTemplate? createdTemplate;
+    final l10n = AppLocalizations.of(context)!;
     final created = await DialogManager.runWithSteppedProgressDialog(
       context: context,
-      title: 'Creating template',
-      initialMessage: 'Creating template…',
-      errorTitle: 'Could not create template',
+      title: l10n.templatesCreatingTitle,
+      initialMessage: l10n.templatesCreatingMessage,
+      errorTitle: l10n.templatesCreateFailed,
       action: (onProgress) async {
         const total = 2;
-        onProgress(completed: 0, total: total, message: 'Creating template…');
+        onProgress(
+            completed: 0, total: total, message: l10n.templatesCreatingMessage);
         final result = await PostTemplateDBManager().addPostTemplate(draft);
         createdTemplate =
             PostTemplate.fromMap(true, result.id, draft.toJson(true));
-        onProgress(completed: 1, total: total, message: 'Saving local copy…');
+        onProgress(
+            completed: 1, total: total, message: l10n.templatesSavingLocal);
         final local = LocalDataManager();
         await local.writePostTemplateData(createdTemplate!);
         await local.writeLastPostTemplateUpdate(result.lastUpdate);
@@ -433,11 +450,12 @@ class _ViewTemplatesPageState extends State<ViewTemplatesPage> {
   }
 
   Future<void> _onDuplicateTemplateTap(final PostTemplate source) async {
+    final l10n = AppLocalizations.of(context)!;
     final confirm = await DialogManager.showConfirmationDialog(
       context: context,
-      title: 'Duplicate template',
-      content: 'Create a copy of "${source.title}"?',
-      confirmText: 'Duplicate',
+      title: l10n.templatesDuplicateTitle,
+      content: l10n.templatesDuplicateBody(source.title),
+      confirmText: l10n.templatesDuplicate,
       icon: Icons.copy_outlined,
     );
     if (!confirm || !mounted) return;
@@ -445,15 +463,17 @@ class _ViewTemplatesPageState extends State<ViewTemplatesPage> {
     PostTemplate? duplicated;
     final created = await DialogManager.runWithSteppedProgressDialog(
       context: context,
-      title: 'Duplicating template',
-      initialMessage: 'Duplicating template…',
-      errorTitle: 'Could not duplicate template',
+      title: l10n.templatesDuplicatingTitle,
+      initialMessage: l10n.templatesDuplicatingMessage,
+      errorTitle: l10n.templatesDuplicateFailed,
       action: (onProgress) async {
         const total = 2;
         onProgress(
-            completed: 0, total: total, message: 'Duplicating template…');
+            completed: 0,
+            total: total,
+            message: l10n.templatesDuplicatingMessage);
         final copyData = source.toJson(true);
-        copyData['Title'] = 'Copy of ${source.title}';
+        copyData['Title'] = l10n.templatesCopyOf(source.title);
         copyData['HeadTitle'] = copyData['Title'];
         // Fresh history for the new document — do not copy source Logs.
         copyData['Logs'] = <Map<String, dynamic>>[];
@@ -465,7 +485,8 @@ class _ViewTemplatesPageState extends State<ViewTemplatesPage> {
         );
         final result = await PostTemplateDBManager().addPostTemplate(draft);
         duplicated = PostTemplate.fromMap(true, result.id, draft.toJson(true));
-        onProgress(completed: 1, total: total, message: 'Saving local copy…');
+        onProgress(
+            completed: 1, total: total, message: l10n.templatesSavingLocal);
         final local = LocalDataManager();
         await local.writePostTemplateData(duplicated!);
         await local.writeLastPostTemplateUpdate(result.lastUpdate);
@@ -506,7 +527,9 @@ class _ViewTemplatesPageState extends State<ViewTemplatesPage> {
   }) {
     return PostTemplate.fromMap(true, 'temp', {
       'Title': title,
-      'Description': description.isEmpty ? 'New post template' : description,
+      'Description': description.isEmpty
+          ? AppLocalizations.of(context)!.templatesDefaultDescription
+          : description,
       'HeadTitle': title,
       'Body': r'[{"insert":"Hello, time to start writing!\n"}]',
       'Location': location,
@@ -649,9 +672,10 @@ class _NewTemplateDetailsDialogState extends State<_NewTemplateDetailsDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return AppDialog(
       icon: Icons.post_add_outlined,
-      title: 'New template',
+      title: l10n.templatesNew,
       child: Form(
         key: _formKey,
         child: Column(
@@ -662,12 +686,12 @@ class _NewTemplateDetailsDialogState extends State<_NewTemplateDetailsDialog> {
               autofocus: true,
               textCapitalization: TextCapitalization.sentences,
               decoration: AppDialog.inputDecoration(
-                label: 'Title',
-                hint: 'e.g. Sunday Service',
+                label: l10n.templatesTitleLabel,
+                hint: l10n.templatesTitleHint,
               ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
-                  return 'Enter a title';
+                  return l10n.templatesTitleRequired;
                 }
                 return null;
               },
@@ -679,20 +703,21 @@ class _NewTemplateDetailsDialogState extends State<_NewTemplateDetailsDialog> {
               minLines: 6,
               maxLines: null,
               decoration: AppDialog.inputDecoration(
-                label: 'Description (optional)',
-                hint: 'What this template is for',
+                label: l10n.templatesDescriptionLabel,
+                hint: l10n.templatesDescriptionHint,
                 maxLines: 6,
               ),
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<PostTemplateCategory>(
               initialValue: _category,
-              decoration: AppDialog.inputDecoration(label: 'Category'),
+              decoration:
+                  AppDialog.inputDecoration(label: l10n.templatesCategoryLabel),
               items: [
                 for (final category in PostTemplateCategory.values)
                   DropdownMenuItem<PostTemplateCategory>(
                     value: category,
-                    child: Text(category.label),
+                    child: Text(localizedTemplateCategoryLabel(l10n, category)),
                   ),
               ],
               onChanged: (selected) {
@@ -706,7 +731,7 @@ class _NewTemplateDetailsDialogState extends State<_NewTemplateDetailsDialog> {
       actions: AppDialogActions(
         onCancel: () => Navigator.of(context).pop(),
         onConfirm: _onCreate,
-        confirmLabel: 'Create',
+        confirmLabel: l10n.templatesCreateAction,
       ),
     );
   }

@@ -600,6 +600,7 @@ class _SeasonProgrammeWizardPageState extends State<SeasonProgrammeWizardPage> {
                                 _lines[index].postTagId,
                               ),
                               subtitle: seasonLineSummary(
+                                l10n: l10n,
                                 line: _lines[index],
                                 tags: widget.tags,
                                 templates: widget.templates,

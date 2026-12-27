@@ -2,6 +2,7 @@ import '../models/event/event_head.dart';
 import '../models/event/event_program.dart';
 import '../models/event/lead_speaker.dart';
 import '../models/post_tag.dart';
+import '../src/localization/app_localizations.dart';
 import 'notifications/broadcast_audience.dart';
 import 'event_context.dart';
 import 'notifications/event_notification_copy.dart';
@@ -50,9 +51,10 @@ class PostDraftReviewItem {
 }
 
 class PostDraftReview {
-  const PostDraftReview({required this.items});
+  const PostDraftReview({required this.items, required this.sheetSubtitle});
 
   final List<PostDraftReviewItem> items;
+  final String sheetSubtitle;
 
   int get suggestionCount => items
       .where((item) => item.status == PostDraftReviewStatus.suggestion)
@@ -69,14 +71,6 @@ class PostDraftReview {
   List<PostDraftReviewItem> get readyItems => items
       .where((item) => item.status == PostDraftReviewStatus.ready)
       .toList(growable: false);
-
-  String get sheetSubtitle {
-    if (suggestionCount == 0) {
-      return 'All common fields look good — review and save when ready';
-    }
-    final noun = suggestionCount == 1 ? 'item' : 'items';
-    return '$suggestionCount optional $noun not set';
-  }
 }
 
 /// Builds an advisory checklist for the add-post save confirmation sheet.
@@ -85,6 +79,7 @@ PostDraftReview buildPostDraftReview({
   required String title,
   required String subtitle,
   required List<PostTag> allTags,
+  required AppLocalizations l10n,
 }) {
   final head = eventContext.head;
   final program = eventContext.program;
@@ -103,63 +98,79 @@ PostDraftReview buildPostDraftReview({
     PostDraftReviewItem(
       kind: PostDraftReviewKind.title,
       status: PostDraftReviewStatus.ready,
-      title: 'Title',
+      title: l10n.postSaveReviewTitleRow,
       subtitle: title,
       tab: PostDraftReviewTab.header,
     ),
     PostDraftReviewItem(
       kind: PostDraftReviewKind.subtitle,
       status: PostDraftReviewStatus.ready,
-      title: 'Subtitle',
+      title: l10n.postSaveReviewSubtitleRow,
       subtitle: subtitle,
       tab: PostDraftReviewTab.header,
     ),
     PostDraftReviewItem(
       kind: PostDraftReviewKind.location,
       status: PostDraftReviewStatus.ready,
-      title: 'Location',
+      title: l10n.postSaveReviewLocation,
       subtitle: location,
       tab: PostDraftReviewTab.header,
     ),
-    _eventDateItem(head.eventDate, program),
-    _scheduleRolesItem(program),
-    _coverImageItem(head.getKeyGraphic()),
-    _leadSpeakerItem(head),
-    _postTagsItem(head.tagIDs.length),
-    _cellGroupsItem(head.cellGroupIDs.length),
+    _eventDateItem(head.eventDate, program, l10n),
+    _scheduleRolesItem(program, l10n),
+    _coverImageItem(head.getKeyGraphic(), l10n),
+    _leadSpeakerItem(head, l10n),
+    _postTagsItem(head.tagIDs.length, l10n),
+    _cellGroupsItem(head.cellGroupIDs.length, l10n),
     if (head.isRecent)
-      _attendedItem(eventContext.draftAttendees.length)
+      _attendedItem(eventContext.draftAttendees.length, l10n)
     else
-      _expectedAttendeesItem(eventContext.expectedAttendeeUserIDs.length),
-    _contributorsItem(eventContext.metadata.contributorUIDs.length),
-    _mediaGalleryItem(eventContext.media.allMedia.length),
+      _expectedAttendeesItem(eventContext.expectedAttendeeUserIDs.length, l10n),
+    _contributorsItem(eventContext.metadata.contributorUIDs.length, l10n),
+    _mediaGalleryItem(eventContext.media.allMedia.length, l10n),
     _broadcastNotifyItem(
       notifyBroadcast: eventContext.notifyBroadcast,
       audience: broadcastAudience,
+      l10n: l10n,
     ),
     _scheduledNotifyItem(
       notifyScheduledMembers: eventContext.notifyScheduledMembers,
       program: program,
+      l10n: l10n,
     ),
   ];
 
-  return PostDraftReview(items: items);
+  final suggestionCount = items
+      .where((item) => item.status == PostDraftReviewStatus.suggestion)
+      .length;
+  return PostDraftReview(
+    items: items,
+    sheetSubtitle: suggestionCount == 0
+        ? l10n.postSaveReviewAllGood
+        : l10n.postSaveReviewOptionalCount(suggestionCount),
+  );
 }
 
-PostDraftReviewItem _eventDateItem(DateTime? eventDate, EventProgram program) {
+PostDraftReviewItem _eventDateItem(
+  DateTime? eventDate,
+  EventProgram program,
+  AppLocalizations l10n,
+) {
   if (eventDate == null) {
-    return const PostDraftReviewItem(
+    return PostDraftReviewItem(
       kind: PostDraftReviewKind.eventDate,
       status: PostDraftReviewStatus.suggestion,
-      title: 'Event date',
-      subtitle: 'No date set — tap to choose date and time',
+      title: l10n.postSaveReviewEventDate,
+      subtitle: l10n.postSaveReviewNoDate,
       tab: PostDraftReviewTab.header,
     );
   }
 
   String subtitle;
   if (program.allDay) {
-    subtitle = '${EventNotificationCopy.formatEventDate(eventDate)} (all day)';
+    subtitle = l10n.postSaveReviewAllDayWhen(
+      EventNotificationCopy.formatEventDate(eventDate),
+    );
   } else if (program.finishTime != null) {
     subtitle =
         '${EventNotificationCopy.formatEventDateTime(eventDate)} – ${EventNotificationCopy.formatEventTime(program.finishTime!)}';
@@ -170,20 +181,23 @@ PostDraftReviewItem _eventDateItem(DateTime? eventDate, EventProgram program) {
   return PostDraftReviewItem(
     kind: PostDraftReviewKind.eventDate,
     status: PostDraftReviewStatus.ready,
-    title: 'Event date',
+    title: l10n.postSaveReviewEventDate,
     subtitle: subtitle,
     tab: PostDraftReviewTab.header,
   );
 }
 
-PostDraftReviewItem _scheduleRolesItem(EventProgram program) {
+PostDraftReviewItem _scheduleRolesItem(
+  EventProgram program,
+  AppLocalizations l10n,
+) {
   final roleCount = program.roles.length;
   if (roleCount == 0) {
-    return const PostDraftReviewItem(
+    return PostDraftReviewItem(
       kind: PostDraftReviewKind.scheduleRoles,
       status: PostDraftReviewStatus.suggestion,
-      title: 'Schedule',
-      subtitle: 'No schedule roles yet',
+      title: l10n.postSaveReviewSchedule,
+      subtitle: l10n.postSaveReviewNoRoles,
       tab: PostDraftReviewTab.schedule,
     );
   }
@@ -197,9 +211,8 @@ PostDraftReviewItem _scheduleRolesItem(EventProgram program) {
     return PostDraftReviewItem(
       kind: PostDraftReviewKind.scheduleRoles,
       status: PostDraftReviewStatus.suggestion,
-      title: 'Schedule',
-      subtitle:
-          '$roleCount ${roleCount == 1 ? 'role' : 'roles'}, none assigned yet',
+      title: l10n.postSaveReviewSchedule,
+      subtitle: l10n.postSaveReviewRolesUnassigned(roleCount),
       tab: PostDraftReviewTab.schedule,
     );
   }
@@ -207,40 +220,39 @@ PostDraftReviewItem _scheduleRolesItem(EventProgram program) {
   return PostDraftReviewItem(
     kind: PostDraftReviewKind.scheduleRoles,
     status: PostDraftReviewStatus.ready,
-    title: 'Schedule',
-    subtitle:
-        '$roleCount ${roleCount == 1 ? 'role' : 'roles'}, $assignedCount assigned',
+    title: l10n.postSaveReviewSchedule,
+    subtitle: l10n.postSaveReviewRolesAssigned(roleCount, assignedCount),
     tab: PostDraftReviewTab.schedule,
   );
 }
 
-PostDraftReviewItem _coverImageItem(String? keyGraphic) {
+PostDraftReviewItem _coverImageItem(String? keyGraphic, AppLocalizations l10n) {
   if (keyGraphic == null || keyGraphic.isEmpty) {
-    return const PostDraftReviewItem(
+    return PostDraftReviewItem(
       kind: PostDraftReviewKind.coverImage,
       status: PostDraftReviewStatus.suggestion,
-      title: 'Cover image',
-      subtitle: 'No key graphic set',
+      title: l10n.postSaveReviewCover,
+      subtitle: l10n.postSaveReviewNoCover,
       tab: PostDraftReviewTab.header,
     );
   }
 
-  return const PostDraftReviewItem(
+  return PostDraftReviewItem(
     kind: PostDraftReviewKind.coverImage,
     status: PostDraftReviewStatus.ready,
-    title: 'Cover image',
-    subtitle: 'Key graphic set',
+    title: l10n.postSaveReviewCover,
+    subtitle: l10n.postSaveReviewCoverSet,
     tab: PostDraftReviewTab.header,
   );
 }
 
-PostDraftReviewItem _leadSpeakerItem(EventHead head) {
+PostDraftReviewItem _leadSpeakerItem(EventHead head, AppLocalizations l10n) {
   if (!head.hasLeadSpeaker) {
-    return const PostDraftReviewItem(
+    return PostDraftReviewItem(
       kind: PostDraftReviewKind.leadSpeaker,
       status: PostDraftReviewStatus.suggestion,
-      title: 'Speakers',
-      subtitle: 'Not set',
+      title: l10n.postSaveReviewSpeakers,
+      subtitle: l10n.postSaveReviewNotSet,
       tab: PostDraftReviewTab.header,
     );
   }
@@ -251,19 +263,21 @@ PostDraftReviewItem _leadSpeakerItem(EventHead head) {
   return PostDraftReviewItem(
     kind: PostDraftReviewKind.leadSpeaker,
     status: PostDraftReviewStatus.ready,
-    title: head.leadSpeakers.length > 1 ? 'Speakers' : 'Lead speaker',
-    subtitle: joined ?? 'Set',
+    title: head.leadSpeakers.length > 1
+        ? l10n.postSaveReviewSpeakers
+        : l10n.postSaveReviewLeadSpeaker,
+    subtitle: joined ?? l10n.postSaveReviewSet,
     tab: PostDraftReviewTab.header,
   );
 }
 
-PostDraftReviewItem _postTagsItem(int tagCount) {
+PostDraftReviewItem _postTagsItem(int tagCount, AppLocalizations l10n) {
   if (tagCount == 0) {
-    return const PostDraftReviewItem(
+    return PostDraftReviewItem(
       kind: PostDraftReviewKind.postTags,
       status: PostDraftReviewStatus.suggestion,
-      title: 'Post tags',
-      subtitle: 'None selected',
+      title: l10n.postSaveReviewPostTags,
+      subtitle: l10n.postSaveReviewNoneSelected,
       tab: PostDraftReviewTab.header,
     );
   }
@@ -271,19 +285,19 @@ PostDraftReviewItem _postTagsItem(int tagCount) {
   return PostDraftReviewItem(
     kind: PostDraftReviewKind.postTags,
     status: PostDraftReviewStatus.ready,
-    title: 'Post tags',
-    subtitle: '$tagCount selected',
+    title: l10n.postSaveReviewPostTags,
+    subtitle: l10n.postSaveReviewCountSelected(tagCount),
     tab: PostDraftReviewTab.header,
   );
 }
 
-PostDraftReviewItem _cellGroupsItem(int groupCount) {
+PostDraftReviewItem _cellGroupsItem(int groupCount, AppLocalizations l10n) {
   if (groupCount == 0) {
-    return const PostDraftReviewItem(
+    return PostDraftReviewItem(
       kind: PostDraftReviewKind.cellGroups,
       status: PostDraftReviewStatus.suggestion,
-      title: 'Cell groups',
-      subtitle: 'None linked',
+      title: l10n.postSaveReviewCellGroups,
+      subtitle: l10n.postSaveReviewNoneLinked,
       tab: PostDraftReviewTab.header,
     );
   }
@@ -291,19 +305,19 @@ PostDraftReviewItem _cellGroupsItem(int groupCount) {
   return PostDraftReviewItem(
     kind: PostDraftReviewKind.cellGroups,
     status: PostDraftReviewStatus.ready,
-    title: 'Cell groups',
-    subtitle: '$groupCount linked',
+    title: l10n.postSaveReviewCellGroups,
+    subtitle: l10n.postSaveReviewCountLinked(groupCount),
     tab: PostDraftReviewTab.header,
   );
 }
 
-PostDraftReviewItem _attendedItem(int attendedCount) {
+PostDraftReviewItem _attendedItem(int attendedCount, AppLocalizations l10n) {
   if (attendedCount == 0) {
-    return const PostDraftReviewItem(
+    return PostDraftReviewItem(
       kind: PostDraftReviewKind.attended,
       status: PostDraftReviewStatus.suggestion,
-      title: 'Who attended',
-      subtitle: 'None selected',
+      title: l10n.postSaveReviewWhoAttended,
+      subtitle: l10n.postSaveReviewNoneSelected,
       tab: PostDraftReviewTab.header,
     );
   }
@@ -311,19 +325,22 @@ PostDraftReviewItem _attendedItem(int attendedCount) {
   return PostDraftReviewItem(
     kind: PostDraftReviewKind.attended,
     status: PostDraftReviewStatus.ready,
-    title: 'Who attended',
-    subtitle: '$attendedCount attended',
+    title: l10n.postSaveReviewWhoAttended,
+    subtitle: l10n.postSaveReviewAttendedCount(attendedCount),
     tab: PostDraftReviewTab.header,
   );
 }
 
-PostDraftReviewItem _expectedAttendeesItem(int expectedCount) {
+PostDraftReviewItem _expectedAttendeesItem(
+  int expectedCount,
+  AppLocalizations l10n,
+) {
   if (expectedCount == 0) {
-    return const PostDraftReviewItem(
+    return PostDraftReviewItem(
       kind: PostDraftReviewKind.expectedAttendees,
       status: PostDraftReviewStatus.suggestion,
-      title: 'Expected attendees',
-      subtitle: 'None set',
+      title: l10n.postSaveReviewExpected,
+      subtitle: l10n.postSaveReviewNoneSet,
       tab: PostDraftReviewTab.header,
     );
   }
@@ -331,19 +348,22 @@ PostDraftReviewItem _expectedAttendeesItem(int expectedCount) {
   return PostDraftReviewItem(
     kind: PostDraftReviewKind.expectedAttendees,
     status: PostDraftReviewStatus.ready,
-    title: 'Expected attendees',
-    subtitle: '$expectedCount expected',
+    title: l10n.postSaveReviewExpected,
+    subtitle: l10n.postSaveReviewExpectedCount(expectedCount),
     tab: PostDraftReviewTab.header,
   );
 }
 
-PostDraftReviewItem _contributorsItem(int contributorCount) {
+PostDraftReviewItem _contributorsItem(
+  int contributorCount,
+  AppLocalizations l10n,
+) {
   if (contributorCount == 0) {
-    return const PostDraftReviewItem(
+    return PostDraftReviewItem(
       kind: PostDraftReviewKind.contributors,
       status: PostDraftReviewStatus.suggestion,
-      title: 'Contributors',
-      subtitle: 'Only you can edit this post',
+      title: l10n.postSaveReviewContributors,
+      subtitle: l10n.postSaveReviewOnlyYou,
       tab: PostDraftReviewTab.header,
     );
   }
@@ -351,20 +371,19 @@ PostDraftReviewItem _contributorsItem(int contributorCount) {
   return PostDraftReviewItem(
     kind: PostDraftReviewKind.contributors,
     status: PostDraftReviewStatus.ready,
-    title: 'Contributors',
-    subtitle:
-        '$contributorCount contributor${contributorCount == 1 ? '' : 's'}',
+    title: l10n.postSaveReviewContributors,
+    subtitle: l10n.postSaveReviewContributorCount(contributorCount),
     tab: PostDraftReviewTab.header,
   );
 }
 
-PostDraftReviewItem _mediaGalleryItem(int mediaCount) {
+PostDraftReviewItem _mediaGalleryItem(int mediaCount, AppLocalizations l10n) {
   if (mediaCount == 0) {
-    return const PostDraftReviewItem(
+    return PostDraftReviewItem(
       kind: PostDraftReviewKind.mediaGallery,
       status: PostDraftReviewStatus.suggestion,
-      title: 'Media gallery',
-      subtitle: 'No photos or videos',
+      title: l10n.postSaveReviewMedia,
+      subtitle: l10n.postSaveReviewNoMedia,
       tab: PostDraftReviewTab.media,
     );
   }
@@ -372,8 +391,8 @@ PostDraftReviewItem _mediaGalleryItem(int mediaCount) {
   return PostDraftReviewItem(
     kind: PostDraftReviewKind.mediaGallery,
     status: PostDraftReviewStatus.ready,
-    title: 'Media gallery',
-    subtitle: '$mediaCount ${mediaCount == 1 ? 'item' : 'items'}',
+    title: l10n.postSaveReviewMedia,
+    subtitle: l10n.postSaveReviewMediaCount(mediaCount),
     tab: PostDraftReviewTab.media,
   );
 }
@@ -381,23 +400,24 @@ PostDraftReviewItem _mediaGalleryItem(int mediaCount) {
 PostDraftReviewItem _broadcastNotifyItem({
   required bool notifyBroadcast,
   required List<String> audience,
+  required AppLocalizations l10n,
 }) {
   if (!notifyBroadcast) {
-    return const PostDraftReviewItem(
+    return PostDraftReviewItem(
       kind: PostDraftReviewKind.broadcastNotify,
       status: PostDraftReviewStatus.ready,
-      title: 'Broadcast notify',
-      subtitle: 'Off — no push on save',
+      title: l10n.postSaveReviewBroadcast,
+      subtitle: l10n.postSaveReviewBroadcastOff,
       tab: PostDraftReviewTab.header,
     );
   }
 
   if (audience.isEmpty) {
-    return const PostDraftReviewItem(
+    return PostDraftReviewItem(
       kind: PostDraftReviewKind.broadcastNotify,
       status: PostDraftReviewStatus.suggestion,
-      title: 'Broadcast notify',
-      subtitle: 'On, but no audience — add notifiable tags',
+      title: l10n.postSaveReviewBroadcast,
+      subtitle: l10n.postSaveReviewBroadcastNoAudience,
       tab: PostDraftReviewTab.header,
     );
   }
@@ -405,8 +425,9 @@ PostDraftReviewItem _broadcastNotifyItem({
   return PostDraftReviewItem(
     kind: PostDraftReviewKind.broadcastNotify,
     status: PostDraftReviewStatus.info,
-    title: 'Broadcast notify',
-    subtitle: 'Will notify: ${BroadcastAudience.describe(audience)}',
+    title: l10n.postSaveReviewBroadcast,
+    subtitle:
+        l10n.postSaveReviewWillNotify(BroadcastAudience.describe(audience)),
     tab: PostDraftReviewTab.header,
   );
 }
@@ -414,13 +435,14 @@ PostDraftReviewItem _broadcastNotifyItem({
 PostDraftReviewItem _scheduledNotifyItem({
   required bool notifyScheduledMembers,
   required EventProgram program,
+  required AppLocalizations l10n,
 }) {
   if (!notifyScheduledMembers) {
-    return const PostDraftReviewItem(
+    return PostDraftReviewItem(
       kind: PostDraftReviewKind.scheduledNotify,
       status: PostDraftReviewStatus.ready,
-      title: 'Scheduled notify',
-      subtitle: 'Off',
+      title: l10n.postSaveReviewScheduled,
+      subtitle: l10n.postSaveReviewOff,
       tab: PostDraftReviewTab.header,
     );
   }
@@ -431,20 +453,20 @@ PostDraftReviewItem _scheduledNotifyItem({
   });
 
   if (!hasAssignees) {
-    return const PostDraftReviewItem(
+    return PostDraftReviewItem(
       kind: PostDraftReviewKind.scheduledNotify,
       status: PostDraftReviewStatus.suggestion,
-      title: 'Scheduled notify',
-      subtitle: 'On, but no one is assigned on the schedule',
+      title: l10n.postSaveReviewScheduled,
+      subtitle: l10n.postSaveReviewScheduledNoAssignees,
       tab: PostDraftReviewTab.schedule,
     );
   }
 
-  return const PostDraftReviewItem(
+  return PostDraftReviewItem(
     kind: PostDraftReviewKind.scheduledNotify,
     status: PostDraftReviewStatus.info,
-    title: 'Scheduled notify',
-    subtitle: 'Will notify people assigned to schedule roles',
+    title: l10n.postSaveReviewScheduled,
+    subtitle: l10n.postSaveReviewScheduledWillNotify,
     tab: PostDraftReviewTab.schedule,
   );
 }

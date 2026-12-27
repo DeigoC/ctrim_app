@@ -6518,7 +6518,7 @@
       }
     }
   },
-  "bulkCreateWeeksSlider": "{weeks} weeks",
+  "bulkCreateWeeksSlider": "{weeks, plural, =1{1 week} other{{weeks} weeks}}",
   "@bulkCreateWeeksSlider": {
     "description": "Slider label for the bulk create week count",
     "placeholders": {
@@ -6626,5 +6626,750 @@
   "weekdaySunday": "Sunday",
   "@weekdaySunday": {
     "description": "Weekday chip label"
+  },
+  "weekdayMon": "Mon",
+  "@weekdayMon": {
+    "description": "Short Monday chip label"
+  },
+  "weekdayTue": "Tue",
+  "@weekdayTue": {
+    "description": "Short Tuesday chip label"
+  },
+  "weekdayWed": "Wed",
+  "@weekdayWed": {
+    "description": "Short Wednesday chip label"
+  },
+  "weekdayThu": "Thu",
+  "@weekdayThu": {
+    "description": "Short Thursday chip label"
+  },
+  "weekdayFri": "Fri",
+  "@weekdayFri": {
+    "description": "Short Friday chip label"
+  },
+  "weekdaySat": "Sat",
+  "@weekdaySat": {
+    "description": "Short Saturday chip label"
+  },
+  "weekdaySun": "Sun",
+  "@weekdaySun": {
+    "description": "Short Sunday chip label"
+  },
+  "everyWeekday": "Every {day}",
+  "@everyWeekday": {
+    "description": "One selected weekday, for example Every Tuesday",
+    "placeholders": {
+      "day": { "type": "String" }
+    }
+  },
+  "everyWeekdaysJoin": "{leading} & {last}",
+  "@everyWeekdaysJoin": {
+    "description": "Joins the last weekday onto the earlier list",
+    "placeholders": {
+      "leading": { "type": "String" },
+      "last": { "type": "String" }
+    }
+  },
+  "everyDay": "Every day",
+  "@everyDay": {
+    "description": "Shown when all seven weekdays are selected"
+  },
+  "postDraftParentMissing": "Parent post",
+  "@postDraftParentMissing": {
+    "description": "Fallback when a linked parent post is not in the session list"
+  },
+  "postSaveReviewTitle": "Ready to save?",
+  "@postSaveReviewTitle": {
+    "description": "Title of the create-draft save review"
+  },
+  "postSaveReviewOptionalSection": "Still optional",
+  "@postSaveReviewOptionalSection": {
+    "description": "Save review section for optional gaps"
+  },
+  "postSaveReviewNotificationsSection": "Notifications",
+  "@postSaveReviewNotificationsSection": {
+    "description": "Save review section for notify choices"
+  },
+  "postSaveReviewLookingGood": "LOOKING GOOD · {count}",
+  "@postSaveReviewLookingGood": {
+    "description": "Collapsed ready-items heading on the save review",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "postSaveReviewGoBack": "Go back",
+  "@postSaveReviewGoBack": {
+    "description": "Cancel save from the review sheet"
+  },
+  "postSaveReviewSave": "Save post",
+  "@postSaveReviewSave": {
+    "description": "Confirm save from the review sheet"
+  },
+  "postSaveReviewAllGood": "All common fields look good — review and save when ready",
+  "@postSaveReviewAllGood": {
+    "description": "Save review subtitle when nothing optional is missing"
+  },
+  "postSaveReviewOptionalCount": "{count, plural, =1{1 optional item not set} other{{count} optional items not set}}",
+  "@postSaveReviewOptionalCount": {
+    "description": "Save review subtitle counting optional gaps",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "postSaveReviewTitleRow": "Title",
+  "@postSaveReviewTitleRow": {
+    "description": "Save review row for the post title"
+  },
+  "postSaveReviewSubtitleRow": "Subtitle",
+  "@postSaveReviewSubtitleRow": {
+    "description": "Save review row for the post subtitle"
+  },
+  "postSaveReviewLocation": "Location",
+  "@postSaveReviewLocation": {
+    "description": "Save review row for the post location"
+  },
+  "postSaveReviewEventDate": "Event date",
+  "@postSaveReviewEventDate": {
+    "description": "Save review row for the event date"
+  },
+  "postSaveReviewNoDate": "No date set — tap to choose date and time",
+  "@postSaveReviewNoDate": {
+    "description": "Save review when the draft has no date"
+  },
+  "postSaveReviewAllDayWhen": "{when} (all day)",
+  "@postSaveReviewAllDayWhen": {
+    "description": "Save review date line for an all-day draft",
+    "placeholders": {
+      "when": { "type": "String" }
+    }
+  },
+  "postSaveReviewSchedule": "Schedule",
+  "@postSaveReviewSchedule": {
+    "description": "Save review row for schedule roles"
+  },
+  "postSaveReviewNoRoles": "No schedule roles yet",
+  "@postSaveReviewNoRoles": {
+    "description": "Save review when the draft has no schedule roles"
+  },
+  "postSaveReviewRolesUnassigned": "{count, plural, =1{1 role, none assigned yet} other{{count} roles, none assigned yet}}",
+  "@postSaveReviewRolesUnassigned": {
+    "description": "Save review when roles exist but nobody is assigned",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "postSaveReviewRolesAssigned": "{roles, plural, =1{1 role} other{{roles} roles}}, {assigned} assigned",
+  "@postSaveReviewRolesAssigned": {
+    "description": "Save review when some schedule roles have people",
+    "placeholders": {
+      "roles": { "type": "int" },
+      "assigned": { "type": "int" }
+    }
+  },
+  "postSaveReviewCover": "Cover image",
+  "@postSaveReviewCover": {
+    "description": "Save review row for the cover image"
+  },
+  "postSaveReviewNoCover": "No key graphic set",
+  "@postSaveReviewNoCover": {
+    "description": "Save review when the draft has no cover"
+  },
+  "postSaveReviewCoverSet": "Key graphic set",
+  "@postSaveReviewCoverSet": {
+    "description": "Save review when the draft has a cover"
+  },
+  "postSaveReviewSpeakers": "Speakers",
+  "@postSaveReviewSpeakers": {
+    "description": "Save review row when more than one speaker is set, or none"
+  },
+  "postSaveReviewLeadSpeaker": "Lead speaker",
+  "@postSaveReviewLeadSpeaker": {
+    "description": "Save review row when one speaker is set"
+  },
+  "postSaveReviewNotSet": "Not set",
+  "@postSaveReviewNotSet": {
+    "description": "Save review when speakers are missing"
+  },
+  "postSaveReviewSet": "Set",
+  "@postSaveReviewSet": {
+    "description": "Save review when a speaker is set without a name"
+  },
+  "postSaveReviewPostTags": "Post tags",
+  "@postSaveReviewPostTags": {
+    "description": "Save review row for post tags"
+  },
+  "postSaveReviewNoneSelected": "None selected",
+  "@postSaveReviewNoneSelected": {
+    "description": "Save review when tags or attended people are empty"
+  },
+  "postSaveReviewCountSelected": "{count} selected",
+  "@postSaveReviewCountSelected": {
+    "description": "Save review count of selected post tags",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "postSaveReviewCellGroups": "Cell groups",
+  "@postSaveReviewCellGroups": {
+    "description": "Save review row for linked cell groups"
+  },
+  "postSaveReviewNoneLinked": "None linked",
+  "@postSaveReviewNoneLinked": {
+    "description": "Save review when no cell group is linked"
+  },
+  "postSaveReviewCountLinked": "{count} linked",
+  "@postSaveReviewCountLinked": {
+    "description": "Save review count of linked cell groups",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "postSaveReviewWhoAttended": "Who attended",
+  "@postSaveReviewWhoAttended": {
+    "description": "Save review row for a past-dated draft"
+  },
+  "postSaveReviewAttendedCount": "{count} attended",
+  "@postSaveReviewAttendedCount": {
+    "description": "Save review count of people marked attended",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "postSaveReviewExpected": "Expected attendees",
+  "@postSaveReviewExpected": {
+    "description": "Save review row for expected attendees"
+  },
+  "postSaveReviewNoneSet": "None set",
+  "@postSaveReviewNoneSet": {
+    "description": "Save review when no expected attendees are set"
+  },
+  "postSaveReviewExpectedCount": "{count} expected",
+  "@postSaveReviewExpectedCount": {
+    "description": "Save review count of expected attendees",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "postSaveReviewContributors": "Contributors",
+  "@postSaveReviewContributors": {
+    "description": "Save review row for contributors"
+  },
+  "postSaveReviewOnlyYou": "Only you can edit this post",
+  "@postSaveReviewOnlyYou": {
+    "description": "Save review when no extra contributors are listed"
+  },
+  "postSaveReviewContributorCount": "{count, plural, =1{1 contributor} other{{count} contributors}}",
+  "@postSaveReviewContributorCount": {
+    "description": "Save review count of contributors",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "postSaveReviewMedia": "Media gallery",
+  "@postSaveReviewMedia": {
+    "description": "Save review row for the media gallery"
+  },
+  "postSaveReviewNoMedia": "No photos or videos",
+  "@postSaveReviewNoMedia": {
+    "description": "Save review when the gallery is empty"
+  },
+  "postSaveReviewMediaCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@postSaveReviewMediaCount": {
+    "description": "Save review count of gallery items",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "postSaveReviewBroadcast": "Broadcast notify",
+  "@postSaveReviewBroadcast": {
+    "description": "Save review row for broadcast notify"
+  },
+  "postSaveReviewBroadcastOff": "Off — no push on save",
+  "@postSaveReviewBroadcastOff": {
+    "description": "Save review when broadcast notify is off"
+  },
+  "postSaveReviewBroadcastNoAudience": "On, but no audience — add notifiable tags",
+  "@postSaveReviewBroadcastNoAudience": {
+    "description": "Save review when broadcast is on without an audience"
+  },
+  "postSaveReviewWillNotify": "Will notify: {audience}",
+  "@postSaveReviewWillNotify": {
+    "description": "Save review when broadcast will send",
+    "placeholders": {
+      "audience": { "type": "String" }
+    }
+  },
+  "postSaveReviewScheduled": "Scheduled notify",
+  "@postSaveReviewScheduled": {
+    "description": "Save review row for scheduled-member notify"
+  },
+  "postSaveReviewOff": "Off",
+  "@postSaveReviewOff": {
+    "description": "Save review when scheduled notify is off"
+  },
+  "postSaveReviewScheduledNoAssignees": "On, but no one is assigned on the schedule",
+  "@postSaveReviewScheduledNoAssignees": {
+    "description": "Save review when scheduled notify is on with nobody assigned"
+  },
+  "postSaveReviewScheduledWillNotify": "Will notify people assigned to schedule roles",
+  "@postSaveReviewScheduledWillNotify": {
+    "description": "Save review when scheduled notify will send"
+  },
+  "schedulePresetNoTypicalStart": "No typical start",
+  "@schedulePresetNoTypicalStart": {
+    "description": "Schedule preset subtitle when no start time is stored"
+  },
+  "schedulePresetRoleCount": "{count, plural, =1{1 role} other{{count} roles}}",
+  "@schedulePresetRoleCount": {
+    "description": "How many roles a schedule preset has",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "schedulePresetPeopleCount": "{count, plural, =1{1 person} other{{count} people}}",
+  "@schedulePresetPeopleCount": {
+    "description": "How many people are assigned on a schedule preset",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "schedulePresetPickerTitle": "Schedule preset",
+  "@schedulePresetPickerTitle": {
+    "description": "Default title of the schedule preset picker"
+  },
+  "schedulePresetPickerSubtitle": "Choose which running order to apply",
+  "@schedulePresetPickerSubtitle": {
+    "description": "Default subtitle of the schedule preset picker"
+  },
+  "schedulePresetPickerCreateSubtitle": "Choose the running order for this post",
+  "@schedulePresetPickerCreateSubtitle": {
+    "description": "Wizard subtitle when creating a post"
+  },
+  "schedulePresetPickerEditSubtitle": "Edit a different running order on this template",
+  "@schedulePresetPickerEditSubtitle": {
+    "description": "Template editor subtitle when switching schedule presets"
+  },
+  "expectedPresetNoPeople": "No expected people",
+  "@expectedPresetNoPeople": {
+    "description": "Expected-attendance preset subtitle when the list is empty"
+  },
+  "expectedPresetPeopleCount": "{count, plural, =1{1 expected} other{{count} expected}}",
+  "@expectedPresetPeopleCount": {
+    "description": "How many people an expected-attendance preset has",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "expectedPresetPickerTitle": "Expected attendance preset",
+  "@expectedPresetPickerTitle": {
+    "description": "Default title of the expected-attendance preset picker"
+  },
+  "expectedPresetPickerSubtitle": "Choose which expected-member list to apply",
+  "@expectedPresetPickerSubtitle": {
+    "description": "Default subtitle of the expected-attendance preset picker"
+  },
+  "expectedPresetPickerCreateSubtitle": "Choose the expected-member list for this post",
+  "@expectedPresetPickerCreateSubtitle": {
+    "description": "Wizard subtitle when creating a post"
+  },
+  "expectedPresetPickerEditSubtitle": "Edit a different expected-member list on this template",
+  "@expectedPresetPickerEditSubtitle": {
+    "description": "Template editor subtitle when switching expected presets"
+  },
+  "templateCategoryServices": "Services",
+  "@templateCategoryServices": {
+    "description": "Services template category label"
+  },
+  "templateCategoryCellGroups": "Cell Groups",
+  "@templateCategoryCellGroups": {
+    "description": "Cell Groups template category label"
+  },
+  "templatePickerTitle": "Choose Template",
+  "@templatePickerTitle": {
+    "description": "App bar title on the create-post template picker"
+  },
+  "templatePickerSearch": "Search templates...",
+  "@templatePickerSearch": {
+    "description": "Search hint on the template picker"
+  },
+  "templatePickerAllLocations": "All",
+  "@templatePickerAllLocations": {
+    "description": "Location chip that shows every template"
+  },
+  "templatePickerDenied": "Only leaders can create posts from templates.",
+  "@templatePickerDenied": {
+    "description": "Access denied on the create-post template picker"
+  },
+  "templatePickerLoadError": "Could not load templates",
+  "@templatePickerLoadError": {
+    "description": "Load error title on template lists"
+  },
+  "templatePickerCheckingCache": "Checking local cache…",
+  "@templatePickerCheckingCache": {
+    "description": "Initial load status on template lists"
+  },
+  "templatePickerEmptyTitle": "No templates found",
+  "@templatePickerEmptyTitle": {
+    "description": "Empty state title on the template picker"
+  },
+  "templatePickerEmptySearch": "Try adjusting your search or filters",
+  "@templatePickerEmptySearch": {
+    "description": "Empty state body when search or filters hide every template"
+  },
+  "templatePickerEmptyNone": "No templates available at the moment",
+  "@templatePickerEmptyNone": {
+    "description": "Empty state body when the picker has no templates"
+  },
+  "templatePickerClearFilters": "Clear Filters",
+  "@templatePickerClearFilters": {
+    "description": "Clears search and location filters on the template picker"
+  },
+  "templatePickerNoCategory": "No {category} templates.",
+  "@templatePickerNoCategory": {
+    "description": "Empty Cell Groups or Services section on the picker",
+    "placeholders": {
+      "category": { "type": "String" }
+    }
+  },
+  "templatePickerBlankBadge": "BLANK",
+  "@templatePickerBlankBadge": {
+    "description": "Badge on the blank template tile"
+  },
+  "templatePickerBlankTitle": "Blank Template",
+  "@templatePickerBlankTitle": {
+    "description": "Title of the in-memory blank create template"
+  },
+  "templatePickerBlankDescription": "A clean slate. Edit to your heart's content!",
+  "@templatePickerBlankDescription": {
+    "description": "Description of the in-memory blank create template"
+  },
+  "templatePickerBulkCreate": "Bulk Create",
+  "@templatePickerBulkCreate": {
+    "description": "Tile action that opens bulk create for a template"
+  },
+  "templatePickerStartBlank": "Start from Blank",
+  "@templatePickerStartBlank": {
+    "description": "Tile action that starts a post from the blank template"
+  },
+  "templatePickerUse": "Use Template",
+  "@templatePickerUse": {
+    "description": "Tile action that starts a post from a template"
+  },
+  "templatePickerAllDay": "All Day",
+  "@templatePickerAllDay": {
+    "description": "All-day chip on a template tile"
+  },
+  "templatePickerOnline": "Online",
+  "@templatePickerOnline": {
+    "description": "Online chip on a template tile"
+  },
+  "templatePickerSchedulePresetCount": "{count, plural, =1{1 schedule preset} other{{count} schedule presets}}",
+  "@templatePickerSchedulePresetCount": {
+    "description": "Chip when a template has more than one schedule preset",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "templatePickerExpectedPresetCount": "{count, plural, =1{1 expected preset} other{{count} expected presets}}",
+  "@templatePickerExpectedPresetCount": {
+    "description": "Chip when a template has more than one expected-attendance preset",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "templatesPageTitle": "Post Templates",
+  "@templatesPageTitle": {
+    "description": "App bar title on the manage templates page"
+  },
+  "templatesNew": "New template",
+  "@templatesNew": {
+    "description": "FAB and dialog title for creating a template"
+  },
+  "templatesDenied": "Only leaders can manage post templates.",
+  "@templatesDenied": {
+    "description": "Access denied on the manage templates page"
+  },
+  "templatesEmptyTitle": "No templates yet",
+  "@templatesEmptyTitle": {
+    "description": "Empty state title on the manage templates page"
+  },
+  "templatesEmptyBody": "Create a new template to get started.",
+  "@templatesEmptyBody": {
+    "description": "Empty state body on the manage templates page"
+  },
+  "templatesNoCategoryYet": "No {category} templates yet.",
+  "@templatesNoCategoryYet": {
+    "description": "Empty Cell Groups or Services section on the manage page",
+    "placeholders": {
+      "category": { "type": "String" }
+    }
+  },
+  "templatesAddCategory": "Add {category} template",
+  "@templatesAddCategory": {
+    "description": "Adds a template in the open category",
+    "placeholders": {
+      "category": { "type": "String" }
+    }
+  },
+  "templatesActions": "Template actions",
+  "@templatesActions": {
+    "description": "Overflow menu tooltip on a manage-template tile"
+  },
+  "templatesEdit": "Edit",
+  "@templatesEdit": {
+    "description": "Opens the template editor from the manage list"
+  },
+  "templatesDuplicate": "Duplicate",
+  "@templatesDuplicate": {
+    "description": "Duplicates a template from the manage list"
+  },
+  "templatesCreatingTitle": "Creating template",
+  "@templatesCreatingTitle": {
+    "description": "Progress title while a new template is created"
+  },
+  "templatesCreatingMessage": "Creating template…",
+  "@templatesCreatingMessage": {
+    "description": "Progress message while a new template is created"
+  },
+  "templatesCreateFailed": "Could not create template",
+  "@templatesCreateFailed": {
+    "description": "Error title when creating a template fails"
+  },
+  "templatesSavingLocal": "Saving local copy…",
+  "@templatesSavingLocal": {
+    "description": "Progress message while a template is written locally"
+  },
+  "templatesDuplicateTitle": "Duplicate template",
+  "@templatesDuplicateTitle": {
+    "description": "Confirm dialog title for duplicating a template"
+  },
+  "templatesDuplicateBody": "Create a copy of \"{title}\"?",
+  "@templatesDuplicateBody": {
+    "description": "Confirm dialog body for duplicating a template",
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "templatesDuplicatingTitle": "Duplicating template",
+  "@templatesDuplicatingTitle": {
+    "description": "Progress title while a template is duplicated"
+  },
+  "templatesDuplicatingMessage": "Duplicating template…",
+  "@templatesDuplicatingMessage": {
+    "description": "Progress message while a template is duplicated"
+  },
+  "templatesDuplicateFailed": "Could not duplicate template",
+  "@templatesDuplicateFailed": {
+    "description": "Error title when duplicating a template fails"
+  },
+  "templatesCopyOf": "Copy of {title}",
+  "@templatesCopyOf": {
+    "description": "Title given to a duplicated template or preset",
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "templatesTitleLabel": "Title",
+  "@templatesTitleLabel": {
+    "description": "Title field on the new-template dialog"
+  },
+  "templatesTitleHint": "e.g. Sunday Service",
+  "@templatesTitleHint": {
+    "description": "Title hint on the new-template dialog"
+  },
+  "templatesTitleRequired": "Enter a title",
+  "@templatesTitleRequired": {
+    "description": "Validation when the new-template title is empty"
+  },
+  "templatesDescriptionLabel": "Description (optional)",
+  "@templatesDescriptionLabel": {
+    "description": "Description field on the new-template dialog"
+  },
+  "templatesDescriptionHint": "What this template is for",
+  "@templatesDescriptionHint": {
+    "description": "Description hint on the new-template dialog"
+  },
+  "templatesCategoryLabel": "Category",
+  "@templatesCategoryLabel": {
+    "description": "Category field on the new-template dialog"
+  },
+  "templatesCreateAction": "Create",
+  "@templatesCreateAction": {
+    "description": "Confirm button on the new-template dialog"
+  },
+  "templatesDefaultDescription": "New post template",
+  "@templatesDefaultDescription": {
+    "description": "Stored description when a new template is created without one"
+  },
+  "templateEditorDenied": "Only leaders can edit post templates.",
+  "@templateEditorDenied": {
+    "description": "Access denied on the template editor"
+  },
+  "templateEditorDelete": "Delete",
+  "@templateEditorDelete": {
+    "description": "Delete action on template subtitle and preset menus"
+  },
+  "templateEditorRename": "Rename",
+  "@templateEditorRename": {
+    "description": "Rename action on a template preset menu"
+  },
+  "templatePresetDuplicate": "Duplicate schedule preset",
+  "@templatePresetDuplicate": {
+    "description": "Tooltip that copies the current schedule preset"
+  },
+  "templatePresetActions": "Schedule preset actions",
+  "@templatePresetActions": {
+    "description": "Overflow menu tooltip on the schedule preset bar"
+  },
+  "templatePresetAddEmpty": "Add empty preset",
+  "@templatePresetAddEmpty": {
+    "description": "Adds a new empty schedule or expected preset"
+  },
+  "templatePresetSwitch": "Switch preset",
+  "@templatePresetSwitch": {
+    "description": "Opens the picker to edit a different preset"
+  },
+  "templatePresetDefaultName": "Schedule {number}",
+  "@templatePresetDefaultName": {
+    "description": "Default name for a newly added schedule preset",
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "templatePresetRenameTitle": "Rename schedule preset",
+  "@templatePresetRenameTitle": {
+    "description": "Dialog title for renaming a schedule preset"
+  },
+  "templatePresetDeleteTitle": "Delete schedule preset?",
+  "@templatePresetDeleteTitle": {
+    "description": "Confirm dialog title for deleting a schedule preset"
+  },
+  "templatePresetDeleteBody": "“{name}” will be removed from this template. This does not change existing posts.",
+  "@templatePresetDeleteBody": {
+    "description": "Confirm dialog body for deleting a schedule preset",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "templateExpectedDuplicate": "Duplicate expected preset",
+  "@templateExpectedDuplicate": {
+    "description": "Tooltip that copies the current expected-attendance preset"
+  },
+  "templateExpectedActions": "Expected attendance preset actions",
+  "@templateExpectedActions": {
+    "description": "Overflow menu tooltip on the expected-attendance preset bar"
+  },
+  "templateExpectedDefaultName": "Expected {number}",
+  "@templateExpectedDefaultName": {
+    "description": "Default name for a newly added expected-attendance preset",
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "templateExpectedRenameTitle": "Rename expected preset",
+  "@templateExpectedRenameTitle": {
+    "description": "Dialog title for renaming an expected-attendance preset"
+  },
+  "templateExpectedDeleteTitle": "Delete expected attendance preset?",
+  "@templateExpectedDeleteTitle": {
+    "description": "Confirm dialog title for deleting an expected-attendance preset"
+  },
+  "templateExpectedDeleteBody": "“{name}” will be removed from this template. This does not change existing posts.",
+  "@templateExpectedDeleteBody": {
+    "description": "Confirm dialog body for deleting an expected-attendance preset",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "templatePresetNameLabel": "Name",
+  "@templatePresetNameLabel": {
+    "description": "Name field on the preset rename dialog"
+  },
+  "templatePresetNameHint": "e.g. Team A",
+  "@templatePresetNameHint": {
+    "description": "Name hint on the preset rename dialog"
+  },
+  "templatePresetNameRequired": "Enter a name",
+  "@templatePresetNameRequired": {
+    "description": "Validation when a preset name is empty"
+  },
+  "templateSubtitleAddTitle": "Add Subtitle",
+  "@templateSubtitleAddTitle": {
+    "description": "Dialog title for adding a template subtitle"
+  },
+  "templateSubtitleEditTitle": "Edit Subtitle",
+  "@templateSubtitleEditTitle": {
+    "description": "Dialog title for editing a template subtitle"
+  },
+  "templateSubtitleDeleteTitle": "Delete Subtitle",
+  "@templateSubtitleDeleteTitle": {
+    "description": "Confirm dialog title for deleting a template subtitle"
+  },
+  "templateSubtitleFieldLabel": "Subtitle text",
+  "@templateSubtitleFieldLabel": {
+    "description": "Field label on the template subtitle dialog"
+  },
+  "templateSubtitleFieldHint": "Enter subtitle text...",
+  "@templateSubtitleFieldHint": {
+    "description": "Field hint on the template subtitle dialog"
+  },
+  "templateSubtitleAddAction": "Add",
+  "@templateSubtitleAddAction": {
+    "description": "Confirm button that adds a template subtitle"
+  },
+  "templateSubtitleDeleteBody": "Are you sure you want to delete \"{subtitle}\"?",
+  "@templateSubtitleDeleteBody": {
+    "description": "Confirm dialog body for deleting a template subtitle",
+    "placeholders": {
+      "subtitle": { "type": "String" }
+    }
+  },
+  "templateCoverPoolTitle": "Cover Image Pool",
+  "@templateCoverPoolTitle": {
+    "description": "Heading for the template cover pool on Media"
+  },
+  "templateCoverPoolHelper": "Add cover images that are randomly or manually picked as the post key graphic when creating posts (including bulk create). URLs are tested first; Google Drive share links are converted automatically.",
+  "@templateCoverPoolHelper": {
+    "description": "Helper under the template cover pool heading"
+  },
+  "templateCoverPoolEmpty": "No cover images added yet",
+  "@templateCoverPoolEmpty": {
+    "description": "Empty state for the template cover pool"
+  },
+  "templateCoverPoolAdd": "Add Cover Image",
+  "@templateCoverPoolAdd": {
+    "description": "Adds an image to the template cover pool"
+  },
+  "templateCoverPoolVideo": "Video",
+  "@templateCoverPoolVideo": {
+    "description": "Fallback title for a cover-pool video without a title"
+  },
+  "templateCoverPoolImage": "Image",
+  "@templateCoverPoolImage": {
+    "description": "Fallback title for a cover-pool image without a title"
+  },
+  "templateCoverPoolRemove": "Remove",
+  "@templateCoverPoolRemove": {
+    "description": "Removes an item from the template cover pool"
+  },
+  "templateSavingTitle": "Saving template",
+  "@templateSavingTitle": {
+    "description": "Progress title while a template is saved"
+  },
+  "templateSavingPreparing": "Preparing template…",
+  "@templateSavingPreparing": {
+    "description": "Progress message while a template save is prepared"
+  },
+  "templateSaveFailed": "Could not save template",
+  "@templateSaveFailed": {
+    "description": "Error title when saving a template fails"
+  },
+  "templateSavingCloud": "Saving to cloud…",
+  "@templateSavingCloud": {
+    "description": "Progress message while a template is written remotely"
+  },
+  "templateSavingLocal": "Updating local copy…",
+  "@templateSavingLocal": {
+    "description": "Progress message while a saved template is cached"
   }
 }

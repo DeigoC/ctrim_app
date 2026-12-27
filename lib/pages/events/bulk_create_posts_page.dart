@@ -13,6 +13,7 @@ import '../../models/post_template.dart';
 import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
 import '../../utility/bulk_post_dates.dart';
+import '../../utility/weekday_copy.dart';
 import '../../utility/dialog_manager.dart';
 import '../../utility/event_context.dart';
 import '../../utility/cache/local_data_manager.dart';
@@ -540,7 +541,7 @@ class _BulkCreatePostsPageState extends State<BulkCreatePostsPage> {
         children: [
           if (_selectedDays.isNotEmpty)
             Text(
-              everyDaysOfWeekLabel(_selectedDays),
+              localizedEveryDaysOfWeekLabel(_l10n, _selectedDays),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),

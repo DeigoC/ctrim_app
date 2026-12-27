@@ -309,6 +309,7 @@ class _AddEventPageState extends State<AddEventPage>
       title: title,
       subtitle: _tecSubtitle.text.trim(),
       allTags: _appContext.allPostTags,
+      l10n: AppLocalizations.of(context)!,
     );
     if (!mounted) return false;
 

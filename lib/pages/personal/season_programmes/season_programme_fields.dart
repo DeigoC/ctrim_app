@@ -5,8 +5,8 @@ import '../../../models/post_tag.dart';
 import '../../../models/post_template.dart';
 import '../../../models/season_programme.dart';
 import '../../../src/localization/app_localizations.dart';
-import '../../../utility/bulk_post_dates.dart';
 import '../../../utility/season_programme_wiring.dart';
+import '../../../utility/weekday_copy.dart';
 
 InputDecoration seasonFieldDecoration(
   String label, {
@@ -23,23 +23,14 @@ InputDecoration seasonFieldDecoration(
   );
 }
 
-const List<String> seasonWeekdayLabels = [
-  'Mon',
-  'Tue',
-  'Wed',
-  'Thu',
-  'Fri',
-  'Sat',
-  'Sun',
-];
-
 String seasonLineSummary({
+  required AppLocalizations l10n,
   required SeasonProgrammeLine line,
   required List<PostTag> tags,
   required List<PostTemplate> templates,
   required String weeksLabel,
 }) {
-  final days = everyDaysOfWeekLabel(line.daysOfWeek);
+  final days = localizedEveryDaysOfWeekLabel(l10n, line.daysOfWeek);
   final template = seasonTemplateTitle(templates, line.dayTemplateId);
   final parts = <String>[
     if (days.isNotEmpty) days,
@@ -382,6 +373,7 @@ class SeasonWeekdayField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -391,9 +383,9 @@ class SeasonWeekdayField extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (var index = 0; index < seasonWeekdayLabels.length; index++)
+            for (var index = 0; index < 7; index++)
               FilterChip(
-                label: Text(seasonWeekdayLabels[index]),
+                label: Text(weekdayShortLabel(l10n, index + 1)),
                 selected: days.contains(index + 1),
                 showCheckmark: false,
                 selectedColor: colorScheme.primaryContainer,

@@ -8902,7 +8902,7 @@ abstract class AppLocalizations {
   /// Slider label for the bulk create week count
   ///
   /// In en, this message translates to:
-  /// **'{weeks} weeks'**
+  /// **'{weeks, plural, =1{1 week} other{{weeks} weeks}}'**
   String bulkCreateWeeksSlider(int weeks);
 
   /// Empty preview state when no weekday is selected
@@ -9054,6 +9054,990 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sunday'**
   String get weekdaySunday;
+
+  /// Short Monday chip label
+  ///
+  /// In en, this message translates to:
+  /// **'Mon'**
+  String get weekdayMon;
+
+  /// Short Tuesday chip label
+  ///
+  /// In en, this message translates to:
+  /// **'Tue'**
+  String get weekdayTue;
+
+  /// Short Wednesday chip label
+  ///
+  /// In en, this message translates to:
+  /// **'Wed'**
+  String get weekdayWed;
+
+  /// Short Thursday chip label
+  ///
+  /// In en, this message translates to:
+  /// **'Thu'**
+  String get weekdayThu;
+
+  /// Short Friday chip label
+  ///
+  /// In en, this message translates to:
+  /// **'Fri'**
+  String get weekdayFri;
+
+  /// Short Saturday chip label
+  ///
+  /// In en, this message translates to:
+  /// **'Sat'**
+  String get weekdaySat;
+
+  /// Short Sunday chip label
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get weekdaySun;
+
+  /// One selected weekday, for example Every Tuesday
+  ///
+  /// In en, this message translates to:
+  /// **'Every {day}'**
+  String everyWeekday(String day);
+
+  /// Joins the last weekday onto the earlier list
+  ///
+  /// In en, this message translates to:
+  /// **'{leading} & {last}'**
+  String everyWeekdaysJoin(String leading, String last);
+
+  /// Shown when all seven weekdays are selected
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get everyDay;
+
+  /// Fallback when a linked parent post is not in the session list
+  ///
+  /// In en, this message translates to:
+  /// **'Parent post'**
+  String get postDraftParentMissing;
+
+  /// Title of the create-draft save review
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to save?'**
+  String get postSaveReviewTitle;
+
+  /// Save review section for optional gaps
+  ///
+  /// In en, this message translates to:
+  /// **'Still optional'**
+  String get postSaveReviewOptionalSection;
+
+  /// Save review section for notify choices
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get postSaveReviewNotificationsSection;
+
+  /// Collapsed ready-items heading on the save review
+  ///
+  /// In en, this message translates to:
+  /// **'LOOKING GOOD · {count}'**
+  String postSaveReviewLookingGood(int count);
+
+  /// Cancel save from the review sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get postSaveReviewGoBack;
+
+  /// Confirm save from the review sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Save post'**
+  String get postSaveReviewSave;
+
+  /// Save review subtitle when nothing optional is missing
+  ///
+  /// In en, this message translates to:
+  /// **'All common fields look good — review and save when ready'**
+  String get postSaveReviewAllGood;
+
+  /// Save review subtitle counting optional gaps
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 optional item not set} other{{count} optional items not set}}'**
+  String postSaveReviewOptionalCount(int count);
+
+  /// Save review row for the post title
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get postSaveReviewTitleRow;
+
+  /// Save review row for the post subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle'**
+  String get postSaveReviewSubtitleRow;
+
+  /// Save review row for the post location
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get postSaveReviewLocation;
+
+  /// Save review row for the event date
+  ///
+  /// In en, this message translates to:
+  /// **'Event date'**
+  String get postSaveReviewEventDate;
+
+  /// Save review when the draft has no date
+  ///
+  /// In en, this message translates to:
+  /// **'No date set — tap to choose date and time'**
+  String get postSaveReviewNoDate;
+
+  /// Save review date line for an all-day draft
+  ///
+  /// In en, this message translates to:
+  /// **'{when} (all day)'**
+  String postSaveReviewAllDayWhen(String when);
+
+  /// Save review row for schedule roles
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get postSaveReviewSchedule;
+
+  /// Save review when the draft has no schedule roles
+  ///
+  /// In en, this message translates to:
+  /// **'No schedule roles yet'**
+  String get postSaveReviewNoRoles;
+
+  /// Save review when roles exist but nobody is assigned
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 role, none assigned yet} other{{count} roles, none assigned yet}}'**
+  String postSaveReviewRolesUnassigned(int count);
+
+  /// Save review when some schedule roles have people
+  ///
+  /// In en, this message translates to:
+  /// **'{roles, plural, =1{1 role} other{{roles} roles}}, {assigned} assigned'**
+  String postSaveReviewRolesAssigned(int roles, int assigned);
+
+  /// Save review row for the cover image
+  ///
+  /// In en, this message translates to:
+  /// **'Cover image'**
+  String get postSaveReviewCover;
+
+  /// Save review when the draft has no cover
+  ///
+  /// In en, this message translates to:
+  /// **'No key graphic set'**
+  String get postSaveReviewNoCover;
+
+  /// Save review when the draft has a cover
+  ///
+  /// In en, this message translates to:
+  /// **'Key graphic set'**
+  String get postSaveReviewCoverSet;
+
+  /// Save review row when more than one speaker is set, or none
+  ///
+  /// In en, this message translates to:
+  /// **'Speakers'**
+  String get postSaveReviewSpeakers;
+
+  /// Save review row when one speaker is set
+  ///
+  /// In en, this message translates to:
+  /// **'Lead speaker'**
+  String get postSaveReviewLeadSpeaker;
+
+  /// Save review when speakers are missing
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get postSaveReviewNotSet;
+
+  /// Save review when a speaker is set without a name
+  ///
+  /// In en, this message translates to:
+  /// **'Set'**
+  String get postSaveReviewSet;
+
+  /// Save review row for post tags
+  ///
+  /// In en, this message translates to:
+  /// **'Post tags'**
+  String get postSaveReviewPostTags;
+
+  /// Save review when tags or attended people are empty
+  ///
+  /// In en, this message translates to:
+  /// **'None selected'**
+  String get postSaveReviewNoneSelected;
+
+  /// Save review count of selected post tags
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String postSaveReviewCountSelected(int count);
+
+  /// Save review row for linked cell groups
+  ///
+  /// In en, this message translates to:
+  /// **'Cell groups'**
+  String get postSaveReviewCellGroups;
+
+  /// Save review when no cell group is linked
+  ///
+  /// In en, this message translates to:
+  /// **'None linked'**
+  String get postSaveReviewNoneLinked;
+
+  /// Save review count of linked cell groups
+  ///
+  /// In en, this message translates to:
+  /// **'{count} linked'**
+  String postSaveReviewCountLinked(int count);
+
+  /// Save review row for a past-dated draft
+  ///
+  /// In en, this message translates to:
+  /// **'Who attended'**
+  String get postSaveReviewWhoAttended;
+
+  /// Save review count of people marked attended
+  ///
+  /// In en, this message translates to:
+  /// **'{count} attended'**
+  String postSaveReviewAttendedCount(int count);
+
+  /// Save review row for expected attendees
+  ///
+  /// In en, this message translates to:
+  /// **'Expected attendees'**
+  String get postSaveReviewExpected;
+
+  /// Save review when no expected attendees are set
+  ///
+  /// In en, this message translates to:
+  /// **'None set'**
+  String get postSaveReviewNoneSet;
+
+  /// Save review count of expected attendees
+  ///
+  /// In en, this message translates to:
+  /// **'{count} expected'**
+  String postSaveReviewExpectedCount(int count);
+
+  /// Save review row for contributors
+  ///
+  /// In en, this message translates to:
+  /// **'Contributors'**
+  String get postSaveReviewContributors;
+
+  /// Save review when no extra contributors are listed
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can edit this post'**
+  String get postSaveReviewOnlyYou;
+
+  /// Save review count of contributors
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 contributor} other{{count} contributors}}'**
+  String postSaveReviewContributorCount(int count);
+
+  /// Save review row for the media gallery
+  ///
+  /// In en, this message translates to:
+  /// **'Media gallery'**
+  String get postSaveReviewMedia;
+
+  /// Save review when the gallery is empty
+  ///
+  /// In en, this message translates to:
+  /// **'No photos or videos'**
+  String get postSaveReviewNoMedia;
+
+  /// Save review count of gallery items
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String postSaveReviewMediaCount(int count);
+
+  /// Save review row for broadcast notify
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcast notify'**
+  String get postSaveReviewBroadcast;
+
+  /// Save review when broadcast notify is off
+  ///
+  /// In en, this message translates to:
+  /// **'Off — no push on save'**
+  String get postSaveReviewBroadcastOff;
+
+  /// Save review when broadcast is on without an audience
+  ///
+  /// In en, this message translates to:
+  /// **'On, but no audience — add notifiable tags'**
+  String get postSaveReviewBroadcastNoAudience;
+
+  /// Save review when broadcast will send
+  ///
+  /// In en, this message translates to:
+  /// **'Will notify: {audience}'**
+  String postSaveReviewWillNotify(String audience);
+
+  /// Save review row for scheduled-member notify
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled notify'**
+  String get postSaveReviewScheduled;
+
+  /// Save review when scheduled notify is off
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get postSaveReviewOff;
+
+  /// Save review when scheduled notify is on with nobody assigned
+  ///
+  /// In en, this message translates to:
+  /// **'On, but no one is assigned on the schedule'**
+  String get postSaveReviewScheduledNoAssignees;
+
+  /// Save review when scheduled notify will send
+  ///
+  /// In en, this message translates to:
+  /// **'Will notify people assigned to schedule roles'**
+  String get postSaveReviewScheduledWillNotify;
+
+  /// Schedule preset subtitle when no start time is stored
+  ///
+  /// In en, this message translates to:
+  /// **'No typical start'**
+  String get schedulePresetNoTypicalStart;
+
+  /// How many roles a schedule preset has
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 role} other{{count} roles}}'**
+  String schedulePresetRoleCount(int count);
+
+  /// How many people are assigned on a schedule preset
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person} other{{count} people}}'**
+  String schedulePresetPeopleCount(int count);
+
+  /// Default title of the schedule preset picker
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule preset'**
+  String get schedulePresetPickerTitle;
+
+  /// Default subtitle of the schedule preset picker
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which running order to apply'**
+  String get schedulePresetPickerSubtitle;
+
+  /// Wizard subtitle when creating a post
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the running order for this post'**
+  String get schedulePresetPickerCreateSubtitle;
+
+  /// Template editor subtitle when switching schedule presets
+  ///
+  /// In en, this message translates to:
+  /// **'Edit a different running order on this template'**
+  String get schedulePresetPickerEditSubtitle;
+
+  /// Expected-attendance preset subtitle when the list is empty
+  ///
+  /// In en, this message translates to:
+  /// **'No expected people'**
+  String get expectedPresetNoPeople;
+
+  /// How many people an expected-attendance preset has
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 expected} other{{count} expected}}'**
+  String expectedPresetPeopleCount(int count);
+
+  /// Default title of the expected-attendance preset picker
+  ///
+  /// In en, this message translates to:
+  /// **'Expected attendance preset'**
+  String get expectedPresetPickerTitle;
+
+  /// Default subtitle of the expected-attendance preset picker
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which expected-member list to apply'**
+  String get expectedPresetPickerSubtitle;
+
+  /// Wizard subtitle when creating a post
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the expected-member list for this post'**
+  String get expectedPresetPickerCreateSubtitle;
+
+  /// Template editor subtitle when switching expected presets
+  ///
+  /// In en, this message translates to:
+  /// **'Edit a different expected-member list on this template'**
+  String get expectedPresetPickerEditSubtitle;
+
+  /// Services template category label
+  ///
+  /// In en, this message translates to:
+  /// **'Services'**
+  String get templateCategoryServices;
+
+  /// Cell Groups template category label
+  ///
+  /// In en, this message translates to:
+  /// **'Cell Groups'**
+  String get templateCategoryCellGroups;
+
+  /// App bar title on the create-post template picker
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Template'**
+  String get templatePickerTitle;
+
+  /// Search hint on the template picker
+  ///
+  /// In en, this message translates to:
+  /// **'Search templates...'**
+  String get templatePickerSearch;
+
+  /// Location chip that shows every template
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get templatePickerAllLocations;
+
+  /// Access denied on the create-post template picker
+  ///
+  /// In en, this message translates to:
+  /// **'Only leaders can create posts from templates.'**
+  String get templatePickerDenied;
+
+  /// Load error title on template lists
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load templates'**
+  String get templatePickerLoadError;
+
+  /// Initial load status on template lists
+  ///
+  /// In en, this message translates to:
+  /// **'Checking local cache…'**
+  String get templatePickerCheckingCache;
+
+  /// Empty state title on the template picker
+  ///
+  /// In en, this message translates to:
+  /// **'No templates found'**
+  String get templatePickerEmptyTitle;
+
+  /// Empty state body when search or filters hide every template
+  ///
+  /// In en, this message translates to:
+  /// **'Try adjusting your search or filters'**
+  String get templatePickerEmptySearch;
+
+  /// Empty state body when the picker has no templates
+  ///
+  /// In en, this message translates to:
+  /// **'No templates available at the moment'**
+  String get templatePickerEmptyNone;
+
+  /// Clears search and location filters on the template picker
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Filters'**
+  String get templatePickerClearFilters;
+
+  /// Empty Cell Groups or Services section on the picker
+  ///
+  /// In en, this message translates to:
+  /// **'No {category} templates.'**
+  String templatePickerNoCategory(String category);
+
+  /// Badge on the blank template tile
+  ///
+  /// In en, this message translates to:
+  /// **'BLANK'**
+  String get templatePickerBlankBadge;
+
+  /// Title of the in-memory blank create template
+  ///
+  /// In en, this message translates to:
+  /// **'Blank Template'**
+  String get templatePickerBlankTitle;
+
+  /// Description of the in-memory blank create template
+  ///
+  /// In en, this message translates to:
+  /// **'A clean slate. Edit to your heart\'s content!'**
+  String get templatePickerBlankDescription;
+
+  /// Tile action that opens bulk create for a template
+  ///
+  /// In en, this message translates to:
+  /// **'Bulk Create'**
+  String get templatePickerBulkCreate;
+
+  /// Tile action that starts a post from the blank template
+  ///
+  /// In en, this message translates to:
+  /// **'Start from Blank'**
+  String get templatePickerStartBlank;
+
+  /// Tile action that starts a post from a template
+  ///
+  /// In en, this message translates to:
+  /// **'Use Template'**
+  String get templatePickerUse;
+
+  /// All-day chip on a template tile
+  ///
+  /// In en, this message translates to:
+  /// **'All Day'**
+  String get templatePickerAllDay;
+
+  /// Online chip on a template tile
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get templatePickerOnline;
+
+  /// Chip when a template has more than one schedule preset
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 schedule preset} other{{count} schedule presets}}'**
+  String templatePickerSchedulePresetCount(int count);
+
+  /// Chip when a template has more than one expected-attendance preset
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 expected preset} other{{count} expected presets}}'**
+  String templatePickerExpectedPresetCount(int count);
+
+  /// App bar title on the manage templates page
+  ///
+  /// In en, this message translates to:
+  /// **'Post Templates'**
+  String get templatesPageTitle;
+
+  /// FAB and dialog title for creating a template
+  ///
+  /// In en, this message translates to:
+  /// **'New template'**
+  String get templatesNew;
+
+  /// Access denied on the manage templates page
+  ///
+  /// In en, this message translates to:
+  /// **'Only leaders can manage post templates.'**
+  String get templatesDenied;
+
+  /// Empty state title on the manage templates page
+  ///
+  /// In en, this message translates to:
+  /// **'No templates yet'**
+  String get templatesEmptyTitle;
+
+  /// Empty state body on the manage templates page
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new template to get started.'**
+  String get templatesEmptyBody;
+
+  /// Empty Cell Groups or Services section on the manage page
+  ///
+  /// In en, this message translates to:
+  /// **'No {category} templates yet.'**
+  String templatesNoCategoryYet(String category);
+
+  /// Adds a template in the open category
+  ///
+  /// In en, this message translates to:
+  /// **'Add {category} template'**
+  String templatesAddCategory(String category);
+
+  /// Overflow menu tooltip on a manage-template tile
+  ///
+  /// In en, this message translates to:
+  /// **'Template actions'**
+  String get templatesActions;
+
+  /// Opens the template editor from the manage list
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get templatesEdit;
+
+  /// Duplicates a template from the manage list
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get templatesDuplicate;
+
+  /// Progress title while a new template is created
+  ///
+  /// In en, this message translates to:
+  /// **'Creating template'**
+  String get templatesCreatingTitle;
+
+  /// Progress message while a new template is created
+  ///
+  /// In en, this message translates to:
+  /// **'Creating template…'**
+  String get templatesCreatingMessage;
+
+  /// Error title when creating a template fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create template'**
+  String get templatesCreateFailed;
+
+  /// Progress message while a template is written locally
+  ///
+  /// In en, this message translates to:
+  /// **'Saving local copy…'**
+  String get templatesSavingLocal;
+
+  /// Confirm dialog title for duplicating a template
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate template'**
+  String get templatesDuplicateTitle;
+
+  /// Confirm dialog body for duplicating a template
+  ///
+  /// In en, this message translates to:
+  /// **'Create a copy of \"{title}\"?'**
+  String templatesDuplicateBody(String title);
+
+  /// Progress title while a template is duplicated
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicating template'**
+  String get templatesDuplicatingTitle;
+
+  /// Progress message while a template is duplicated
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicating template…'**
+  String get templatesDuplicatingMessage;
+
+  /// Error title when duplicating a template fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not duplicate template'**
+  String get templatesDuplicateFailed;
+
+  /// Title given to a duplicated template or preset
+  ///
+  /// In en, this message translates to:
+  /// **'Copy of {title}'**
+  String templatesCopyOf(String title);
+
+  /// Title field on the new-template dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get templatesTitleLabel;
+
+  /// Title hint on the new-template dialog
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Sunday Service'**
+  String get templatesTitleHint;
+
+  /// Validation when the new-template title is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a title'**
+  String get templatesTitleRequired;
+
+  /// Description field on the new-template dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get templatesDescriptionLabel;
+
+  /// Description hint on the new-template dialog
+  ///
+  /// In en, this message translates to:
+  /// **'What this template is for'**
+  String get templatesDescriptionHint;
+
+  /// Category field on the new-template dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get templatesCategoryLabel;
+
+  /// Confirm button on the new-template dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get templatesCreateAction;
+
+  /// Stored description when a new template is created without one
+  ///
+  /// In en, this message translates to:
+  /// **'New post template'**
+  String get templatesDefaultDescription;
+
+  /// Access denied on the template editor
+  ///
+  /// In en, this message translates to:
+  /// **'Only leaders can edit post templates.'**
+  String get templateEditorDenied;
+
+  /// Delete action on template subtitle and preset menus
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get templateEditorDelete;
+
+  /// Rename action on a template preset menu
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get templateEditorRename;
+
+  /// Tooltip that copies the current schedule preset
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate schedule preset'**
+  String get templatePresetDuplicate;
+
+  /// Overflow menu tooltip on the schedule preset bar
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule preset actions'**
+  String get templatePresetActions;
+
+  /// Adds a new empty schedule or expected preset
+  ///
+  /// In en, this message translates to:
+  /// **'Add empty preset'**
+  String get templatePresetAddEmpty;
+
+  /// Opens the picker to edit a different preset
+  ///
+  /// In en, this message translates to:
+  /// **'Switch preset'**
+  String get templatePresetSwitch;
+
+  /// Default name for a newly added schedule preset
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule {number}'**
+  String templatePresetDefaultName(int number);
+
+  /// Dialog title for renaming a schedule preset
+  ///
+  /// In en, this message translates to:
+  /// **'Rename schedule preset'**
+  String get templatePresetRenameTitle;
+
+  /// Confirm dialog title for deleting a schedule preset
+  ///
+  /// In en, this message translates to:
+  /// **'Delete schedule preset?'**
+  String get templatePresetDeleteTitle;
+
+  /// Confirm dialog body for deleting a schedule preset
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” will be removed from this template. This does not change existing posts.'**
+  String templatePresetDeleteBody(String name);
+
+  /// Tooltip that copies the current expected-attendance preset
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate expected preset'**
+  String get templateExpectedDuplicate;
+
+  /// Overflow menu tooltip on the expected-attendance preset bar
+  ///
+  /// In en, this message translates to:
+  /// **'Expected attendance preset actions'**
+  String get templateExpectedActions;
+
+  /// Default name for a newly added expected-attendance preset
+  ///
+  /// In en, this message translates to:
+  /// **'Expected {number}'**
+  String templateExpectedDefaultName(int number);
+
+  /// Dialog title for renaming an expected-attendance preset
+  ///
+  /// In en, this message translates to:
+  /// **'Rename expected preset'**
+  String get templateExpectedRenameTitle;
+
+  /// Confirm dialog title for deleting an expected-attendance preset
+  ///
+  /// In en, this message translates to:
+  /// **'Delete expected attendance preset?'**
+  String get templateExpectedDeleteTitle;
+
+  /// Confirm dialog body for deleting an expected-attendance preset
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” will be removed from this template. This does not change existing posts.'**
+  String templateExpectedDeleteBody(String name);
+
+  /// Name field on the preset rename dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get templatePresetNameLabel;
+
+  /// Name hint on the preset rename dialog
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Team A'**
+  String get templatePresetNameHint;
+
+  /// Validation when a preset name is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name'**
+  String get templatePresetNameRequired;
+
+  /// Dialog title for adding a template subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Add Subtitle'**
+  String get templateSubtitleAddTitle;
+
+  /// Dialog title for editing a template subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Subtitle'**
+  String get templateSubtitleEditTitle;
+
+  /// Confirm dialog title for deleting a template subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Subtitle'**
+  String get templateSubtitleDeleteTitle;
+
+  /// Field label on the template subtitle dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle text'**
+  String get templateSubtitleFieldLabel;
+
+  /// Field hint on the template subtitle dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Enter subtitle text...'**
+  String get templateSubtitleFieldHint;
+
+  /// Confirm button that adds a template subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get templateSubtitleAddAction;
+
+  /// Confirm dialog body for deleting a template subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete \"{subtitle}\"?'**
+  String templateSubtitleDeleteBody(String subtitle);
+
+  /// Heading for the template cover pool on Media
+  ///
+  /// In en, this message translates to:
+  /// **'Cover Image Pool'**
+  String get templateCoverPoolTitle;
+
+  /// Helper under the template cover pool heading
+  ///
+  /// In en, this message translates to:
+  /// **'Add cover images that are randomly or manually picked as the post key graphic when creating posts (including bulk create). URLs are tested first; Google Drive share links are converted automatically.'**
+  String get templateCoverPoolHelper;
+
+  /// Empty state for the template cover pool
+  ///
+  /// In en, this message translates to:
+  /// **'No cover images added yet'**
+  String get templateCoverPoolEmpty;
+
+  /// Adds an image to the template cover pool
+  ///
+  /// In en, this message translates to:
+  /// **'Add Cover Image'**
+  String get templateCoverPoolAdd;
+
+  /// Fallback title for a cover-pool video without a title
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get templateCoverPoolVideo;
+
+  /// Fallback title for a cover-pool image without a title
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get templateCoverPoolImage;
+
+  /// Removes an item from the template cover pool
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get templateCoverPoolRemove;
+
+  /// Progress title while a template is saved
+  ///
+  /// In en, this message translates to:
+  /// **'Saving template'**
+  String get templateSavingTitle;
+
+  /// Progress message while a template save is prepared
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing template…'**
+  String get templateSavingPreparing;
+
+  /// Error title when saving a template fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save template'**
+  String get templateSaveFailed;
+
+  /// Progress message while a template is written remotely
+  ///
+  /// In en, this message translates to:
+  /// **'Saving to cloud…'**
+  String get templateSavingCloud;
+
+  /// Progress message while a saved template is cached
+  ///
+  /// In en, this message translates to:
+  /// **'Updating local copy…'**
+  String get templateSavingLocal;
 }
 
 class _AppLocalizationsDelegate

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/post_template.dart';
+import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
 import '../../utility/post_template_loader.dart';
 import '../../utility/responsive_layout.dart';
@@ -243,8 +244,8 @@ class _SelectSchedulePresetPageState extends State<SelectSchedulePresetPage> {
                                         color: colorScheme.outlineVariant),
                                   ),
                                   title: Text(preset.name),
-                                  subtitle:
-                                      Text(schedulePresetSubtitle(preset)),
+                                  subtitle: Text(schedulePresetSubtitle(
+                                      AppLocalizations.of(context)!, preset)),
                                   trailing: _presetAvatars(appContext, preset),
                                   onTap: () => _onSelect(template, preset),
                                 ),

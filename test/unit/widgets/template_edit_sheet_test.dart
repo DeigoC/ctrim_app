@@ -4,6 +4,34 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  Future<void> pumpSheet(
+    WidgetTester tester, {
+    required bool canArrange,
+    VoidCallback? onArrangeSchedule,
+  }) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: TemplateEditSheet(
+            onEditAbout: () {},
+            onAddSchedule: () {},
+            onArrangeSchedule: onArrangeSchedule ?? () {},
+            onEditMedia: () {},
+            canArrange: canArrange,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('template sheet keeps content and schedule, and omits Save',
       (tester) async {
     var about = 0;
@@ -26,6 +54,7 @@ void main() {
             onAddSchedule: () => added++,
             onArrangeSchedule: () => arranged++,
             onEditMedia: () => media++,
+            canArrange: true,
           ),
         ),
       ),
@@ -48,5 +77,12 @@ void main() {
     expect(media, 1);
     expect(added, 1);
     expect(arranged, 1);
+  });
+
+  testWidgets('template sheet hides Arrange until roles exist', (tester) async {
+    await pumpSheet(tester, canArrange: false);
+
+    expect(find.text('Add Schedule'), findsOneWidget);
+    expect(find.text('Arrange schedule'), findsNothing);
   });
 }

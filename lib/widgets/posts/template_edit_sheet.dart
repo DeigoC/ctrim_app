@@ -11,12 +11,14 @@ class TemplateEditSheet extends StatelessWidget {
     required this.onAddSchedule,
     required this.onArrangeSchedule,
     required this.onEditMedia,
+    required this.canArrange,
   });
 
   final VoidCallback onEditAbout;
   final VoidCallback onAddSchedule;
   final VoidCallback onArrangeSchedule;
   final VoidCallback onEditMedia;
+  final bool canArrange;
 
   @override
   Widget build(BuildContext context) {
@@ -56,13 +58,14 @@ class TemplateEditSheet extends StatelessWidget {
               subtitle: l10n.postEditAddScheduleSubtitle,
               onTap: onAddSchedule,
             ),
-            ActionSheetOption(
-              icon: Icons.swap_vert,
-              color: colorScheme.primary,
-              title: l10n.scheduleArrangeTitle,
-              subtitle: l10n.scheduleArrangeSubtitle,
-              onTap: onArrangeSchedule,
-            ),
+            if (canArrange)
+              ActionSheetOption(
+                icon: Icons.swap_vert,
+                color: colorScheme.primary,
+                title: l10n.scheduleArrangeTitle,
+                subtitle: l10n.scheduleArrangeSubtitle,
+                onTap: onArrangeSchedule,
+              ),
           ],
         ),
       ],

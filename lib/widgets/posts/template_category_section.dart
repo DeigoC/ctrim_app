@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/post_template.dart';
 import '../../src/localization/app_localizations.dart';
+import '../../utility/weekday_copy.dart';
 
 /// Collapsible Cell Groups / Services block on template lists.
 ///
@@ -74,7 +75,7 @@ class TemplateCategorySection extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            category.label,
+                            localizedTemplateCategoryLabel(l10n, category),
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
