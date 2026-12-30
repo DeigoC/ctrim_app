@@ -6,7 +6,7 @@ import '../../utility/responsive_layout.dart';
 
 /// Crest-derived brand roles for the warm editorial theme spine.
 ///
-/// Hex values stay in the families locked in `docs/visual-language.md`.
+/// Hex values stay in the families locked in `docs/ui/visual-language.md`.
 abstract final class CtrimPalette {
   /// Soft stone canvas (light).
   static const Color canvasLight = Color(0xFFF8F7F4);

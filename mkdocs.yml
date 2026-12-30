@@ -3,7 +3,7 @@ site_name: CTRIM Community
 site_description: Product overview for CTRIM Community stakeholders
 site_url: https://deigoc.github.io/ctrim_app/
 
-# Only publish audience-facing docs — never agent handoffs under docs/*.md
+# Only publish audience-facing docs — never agent handoffs under docs/
 docs_dir: docs/stakeholders
 
 # Livereload: custom_dir is outside docs_dir

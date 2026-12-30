@@ -6,7 +6,7 @@ import '../src/theme/app_theme.dart';
 ///
 /// Compact mode sits above the auth tabs on phone. Atmosphere mode fills the
 /// wide-layout photo column. Matches Personal's soft navy wash / border-first
-/// language (`docs/visual-language.md` Phase C).
+/// language (`docs/ui/visual-language.md` Phase C).
 class WelcomeHeroHeader extends StatelessWidget {
   const WelcomeHeroHeader({
     super.key,

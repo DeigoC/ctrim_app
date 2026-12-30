@@ -58,8 +58,12 @@ app.*.map.json
 /.cursor/
 /AGENTS.md
 /.github/copilot-instructions.md
-# Engineering handoffs at docs/*.md (stakeholder site under docs/stakeholders/ stays public)
-/docs/*.md
+# Engineering handoffs under docs/ (stakeholder site under docs/stakeholders/ stays public)
+/docs/**
+!/docs/stakeholders/
+!/docs/stakeholders/**
+!/docs/stakeholders-theme/
+!/docs/stakeholders-theme/**
 
 # Secrets / local credentials (never commit)
 .env

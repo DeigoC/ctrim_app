@@ -42,7 +42,7 @@ Agent-oriented notes for contributors working in Cursor: [`AGENTS.md`](AGENTS.md
 | `lib/models/` | Dart models |
 | `lib/firebase/` | Auth, functions, messaging, Firestore managers |
 | `docs/stakeholders/` | Public product docs (MkDocs) |
-| `docs/*.md` | Internal engineering handoffs (not published to the docs site) |
+| `docs/` handoffs | Internal engineering notes (not published to the docs site) |
 | `functions/` | Cloud Functions (Python) |
 
 ## Privacy note for a public GitHub repo
@@ -50,4 +50,4 @@ Agent-oriented notes for contributors working in Cursor: [`AGENTS.md`](AGENTS.md
 - Do **not** commit Firebase **Admin** / service-account keys, `.env` files, or signing keystores.
 - Client Firebase config (`lib/firebase_options.dart`, `google-services.json`, `GoogleService-Info.plist`) is normal to ship with the app; protect the project with **App Check** and API key restrictions.
 - Never commit **`emulators_data/`** or legacy **`assets/info/`** seed JSON (Information content is loaded from Firestore).
-- Cursor / agent guidance (`.cursor/`, `AGENTS.md`, top-level `docs/*.md` handoffs) is intended to stay **local-only** when the GitHub remote is public — see `.gitignore`. Stakeholder docs under `docs/stakeholders/` remain public.
+- Cursor / agent guidance (`.cursor/`, `AGENTS.md`, engineering handoffs under `docs/`) is intended to stay **local-only** when the GitHub remote is public — see `.gitignore`. Stakeholder docs under `docs/stakeholders/` remain public.

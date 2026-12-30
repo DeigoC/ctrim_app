@@ -19,7 +19,7 @@ class PersonalAction {
   final Widget? trailing;
 }
 
-/// Personal hub action layouts locked in `docs/visual-language.md` §5.
+/// Personal hub action layouts locked in `docs/ui/visual-language.md` §5.
 enum PersonalActionLayout {
   /// Phone (all sections) and wide Admin / Settings.
   groupedList,
