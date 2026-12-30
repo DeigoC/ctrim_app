@@ -88,7 +88,7 @@ Signed-in people can open a profile and see a small **Devotionals** banner: whic
 
 A listed leader of a cell group that person currently belongs to, and an area admin, can tap a started day on that banner, confirm, and read the whole journal for that day, including Personal Application. A **Leader** who does not lead that person’s current group still sees only submitted or not submitted.
 
-**Who has submitted** on Personal, and the **Devotionals** card on a cell group page, show a week grid: people down the side, recent days across. Listed leaders of that group, and area admins, can tap a started day and read the notes after the same prompt. Other Leaders see the grid without the notes.
+**Who has submitted** on Personal, **Manage devotionals**, and the **Devotionals** card on a cell group page, show a week grid: people down the side, recent days across. Listed leaders of that group, and area admins, can tap a started day and read the notes after the same prompt. Other Leaders see the grid without the notes.
 
 The public teaching page **Devotionals** on the CTRIM tab stays the explanation of the practice. It does not hold anyone’s notes.
 
