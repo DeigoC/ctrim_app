@@ -63,6 +63,20 @@ Future<void> Function({
   required String time,
 })? debugDevotionalSaveReminder;
 
+@visibleForTesting
+Future<void> Function({
+  required String userId,
+  required String date,
+  required List<dynamic> body,
+})? debugDevotionalSaveDraft;
+
+@visibleForTesting
+Future<void> Function({
+  required String userId,
+  required String date,
+  required List<dynamic> body,
+})? debugDevotionalSubmit;
+
 /// Personal journal: today's church chapter, drafts, and the late-log week.
 class DevotionalsPage extends StatefulWidget {
   const DevotionalsPage({
@@ -85,6 +99,8 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
 
   bool _loading = true;
   bool _saving = false;
+  bool _savingDraft = false;
+  bool _submitting = false;
   Object? _error;
   bool _started = false;
   bool _optedIn = false;
@@ -96,7 +112,9 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
   DevotionalJournalEntry? _journal;
   Map<String, DevotionalProgress> _progress = const {};
   Map<String, DevotionalDay> _recentDays = const {};
-  List<dynamic> _body = DevotionalJournalTemplate.defaultJson();
+  List<dynamic> _body = DevotionalJournalTemplate.defaultJson(
+    date: DevotionalLondonDate.todayIso(),
+  );
   String _translationId = DevotionalReadingLinks.defaultTranslationId;
   String _openDate = '';
 
@@ -183,6 +201,12 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
             : await _db.fetchDays(window);
       }
       if (!mounted) return;
+      final opening = journal?.submitted == true
+          ? journal!.body.toList()
+          : DevotionalJournalTemplate.openingBody(
+              date: openDate,
+              stored: journal?.body,
+            );
       setState(() {
         _canStart = canStart;
         _optedIn = optedIn;
@@ -190,12 +214,18 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
         _reminderTime = reminderTime;
         _plan = plan;
         _day = day;
-        _journal = journal;
+        _journal = journal == null
+            ? null
+            : DevotionalJournalEntry(
+                date: journal.date,
+                body: opening,
+                updatedAt: journal.updatedAt,
+                submittedAt: journal.submittedAt,
+              );
         _progress = progress;
         _recentDays = recentDays;
         _openDate = openDate;
-        _body =
-            journal?.body.toList() ?? DevotionalJournalTemplate.defaultJson();
+        _body = opening;
         _loading = false;
       });
     } catch (error, stack) {
@@ -251,19 +281,47 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
 
   Future<void> _saveDraft() async {
     final appContext = Provider.of<AppContext>(context, listen: false);
-    setState(() => _saving = true);
+    final body = _currentBody();
+    setState(() {
+      _saving = true;
+      _savingDraft = true;
+    });
     try {
-      await _db.saveDraft(
-        userId: appContext.currentUser.id,
-        date: _openDate,
-        body: _currentBody(),
-      );
+      if (debugDevotionalSaveDraft != null) {
+        await debugDevotionalSaveDraft!(
+          userId: appContext.currentUser.id,
+          date: _openDate,
+          body: body,
+        );
+      } else {
+        await _db.saveDraft(
+          userId: appContext.currentUser.id,
+          date: _openDate,
+          body: body,
+        );
+      }
       if (!mounted) return;
+      setState(() {
+        _body = body;
+        _journal = DevotionalJournalEntry(
+          date: _openDate,
+          body: body,
+          updatedAt: DateTime.now(),
+        );
+        _progress = {
+          ..._progress,
+          _openDate: DevotionalProgress(
+            date: _openDate,
+            startedAt: _progress[_openDate]?.startedAt ?? DateTime.now(),
+            submittedAt: _progress[_openDate]?.submittedAt,
+            updatedAt: DateTime.now(),
+          ),
+        };
+      });
       DialogManager.showSnackBar(
         context: context,
         message: AppLocalizations.of(context)!.devotionalsDraftSaved,
       );
-      await _load();
     } catch (error) {
       if (!mounted) return;
       DialogManager.showSnackBar(
@@ -272,14 +330,21 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
         isError: true,
       );
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _savingDraft = false;
+        });
+      }
     }
   }
 
   Future<void> _submit() async {
     final l10n = AppLocalizations.of(context)!;
     final body = _currentBody();
-    if (!DevotionalJournalTemplate.differsFromDefault(body)) return;
+    if (!DevotionalJournalTemplate.differsFromDefault(body, date: _openDate)) {
+      return;
+    }
     final confirmed = await DialogManager.showConfirmationDialog(
       context: context,
       title: l10n.devotionalsSubmitConfirmTitle,
@@ -288,20 +353,49 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
     );
     if (!confirmed || !mounted) return;
     final appContext = Provider.of<AppContext>(context, listen: false);
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _submitting = true;
+    });
     try {
-      await _db.submit(
-        userId: appContext.currentUser.id,
-        date: _openDate,
-        body: body,
-      );
+      if (debugDevotionalSubmit != null) {
+        await debugDevotionalSubmit!(
+          userId: appContext.currentUser.id,
+          date: _openDate,
+          body: body,
+        );
+      } else {
+        await _db.submit(
+          userId: appContext.currentUser.id,
+          date: _openDate,
+          body: body,
+        );
+      }
       if (!mounted) return;
       appContext.analytics.logDevotionalSubmit(_openDate);
+      final now = DateTime.now();
+      setState(() {
+        _body = body;
+        _journal = DevotionalJournalEntry(
+          date: _openDate,
+          body: body,
+          updatedAt: now,
+          submittedAt: now,
+        );
+        _progress = {
+          ..._progress,
+          _openDate: DevotionalProgress(
+            date: _openDate,
+            startedAt: _progress[_openDate]?.startedAt ?? now,
+            submittedAt: now,
+            updatedAt: now,
+          ),
+        };
+      });
       DialogManager.showSnackBar(
         context: context,
         message: l10n.devotionalsSubmittedSnack,
       );
-      await _load();
     } catch (error) {
       if (!mounted) return;
       DialogManager.showSnackBar(
@@ -310,7 +404,12 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
         isError: true,
       );
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _submitting = false;
+        });
+      }
     }
   }
 
@@ -852,21 +951,42 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
             const SizedBox(height: 12),
             FilledButton.tonal(
               onPressed: _saving ? null : _saveDraft,
-              child: Text(l10n.devotionalsSaveDraft),
+              child: _savingDraft
+                  ? _savingButtonChild(l10n.devotionalsSavingDraft)
+                  : Text(l10n.devotionalsSaveDraft),
             ),
             const SizedBox(height: 8),
             FilledButton(
               onPressed: _saving ||
                       !DevotionalJournalTemplate.differsFromDefault(
                         _currentBody(),
+                        date: _openDate,
                       )
                   ? null
                   : _submit,
-              child: Text(l10n.devotionalsSubmit),
+              child: _submitting
+                  ? _savingButtonChild(l10n.devotionalsSubmitting)
+                  : Text(l10n.devotionalsSubmit),
             ),
           ],
         ],
       ),
+    );
+  }
+
+  Widget _savingButtonChild(String label) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SizedBox(
+          width: 16,
+          height: 16,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+        const SizedBox(width: 8),
+        Text(label),
+      ],
     );
   }
 

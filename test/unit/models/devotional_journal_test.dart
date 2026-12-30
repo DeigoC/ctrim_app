@@ -3,32 +3,38 @@ import 'package:ctrim_app/utility/devotional_journal_template.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('an empty journal starts from the five-heading template', () {
-    final entry = DevotionalJournalEntry(date: '2026-12-27');
+  const date = '2026-12-27';
+
+  test('an empty journal starts from that day’s template', () {
+    final entry = DevotionalJournalEntry(date: date);
     expect(entry.canSubmit, isFalse);
     expect(
-      DevotionalJournalTemplate.differsFromDefault(entry.body),
+      DevotionalJournalTemplate.differsFromDefault(entry.body, date: date),
       isFalse,
+    );
+    expect(
+      entry.body,
+      DevotionalJournalTemplate.defaultJson(date: date),
     );
   });
 
   test('submit is allowed once the body changes, then locks', () {
-    final entry = DevotionalJournalEntry(date: '2026-12-27');
+    final entry = DevotionalJournalEntry(date: date);
     entry.setBody([
-      ...DevotionalJournalTemplate.defaultJson(),
+      ...DevotionalJournalTemplate.defaultJson(date: date),
       {'insert': 'A note\n'},
     ]);
     expect(entry.canSubmit, isTrue);
     final submitted = DevotionalJournalEntry(
-      date: '2026-12-27',
+      date: date,
       body: entry.body,
       submittedAt: DateTime.utc(2026, 12, 27, 18),
     );
     expect(submitted.submitted, isTrue);
     expect(submitted.canSubmit, isFalse);
-    submitted.setBody(DevotionalJournalTemplate.defaultJson());
+    submitted.setBody(DevotionalJournalTemplate.defaultJson(date: date));
     expect(
-      DevotionalJournalTemplate.differsFromDefault(submitted.body),
+      DevotionalJournalTemplate.differsFromDefault(submitted.body, date: date),
       isTrue,
     );
   });

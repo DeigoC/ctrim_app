@@ -133,7 +133,7 @@ class DevotionalJournalEntry {
     DateTime? submittedAt,
   }) {
     _date = date.trim();
-    _body = _copyBody(body);
+    _body = _copyBody(body, date: _date);
     _updatedAt = updatedAt;
     _submittedAt = submittedAt;
   }
@@ -142,7 +142,10 @@ class DevotionalJournalEntry {
     final String id,
     final Map<String, dynamic> data,
   )   : _date = ((data['Date'] as String?) ?? id).trim(),
-        _body = _copyBody(data['Body']),
+        _body = _copyBody(
+          data['Body'],
+          date: ((data['Date'] as String?) ?? id).trim(),
+        ),
         _updatedAt = _parseDateTime(data['UpdatedAt']),
         _submittedAt = _parseDateTime(data['SubmittedAt']);
 
@@ -158,11 +161,12 @@ class DevotionalJournalEntry {
   bool get submitted => _submittedAt != null;
 
   bool get canSubmit =>
-      !submitted && DevotionalJournalTemplate.differsFromDefault(_body);
+      !submitted &&
+      DevotionalJournalTemplate.differsFromDefault(_body, date: _date);
 
   void setBody(final List<dynamic> value) {
     if (submitted) return;
-    _body = _copyBody(value);
+    _body = _copyBody(value, date: _date);
   }
 
   Map<String, dynamic> toJson() => {
@@ -173,9 +177,9 @@ class DevotionalJournalEntry {
           'SubmittedAt': Timestamp.fromDate(_submittedAt!),
       };
 
-  static List<dynamic> _copyBody(final dynamic raw) {
+  static List<dynamic> _copyBody(final dynamic raw, {required String date}) {
     if (raw is! List || raw.isEmpty) {
-      return DevotionalJournalTemplate.defaultJson();
+      return DevotionalJournalTemplate.defaultJson(date: date);
     }
     final copy = <dynamic>[];
     for (final item in raw) {
@@ -183,7 +187,9 @@ class DevotionalJournalEntry {
         copy.add(Map<String, dynamic>.from(item));
       }
     }
-    if (copy.isEmpty) return DevotionalJournalTemplate.defaultJson();
+    if (copy.isEmpty) {
+      return DevotionalJournalTemplate.defaultJson(date: date);
+    }
     return copy;
   }
 }

@@ -4799,6 +4799,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get devotionalsSaveDraft => 'Save draft';
 
   @override
+  String get devotionalsSavingDraft => 'Saving draft…';
+
+  @override
+  String get devotionalsSubmitting => 'Submitting…';
+
+  @override
   String get devotionalsSubmit => 'Submit';
 
   @override

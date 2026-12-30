@@ -144,7 +144,9 @@ class DevotionalDBManager {
     final batch = FirebaseFirestore.instance.batch();
     batch.set(_journals(userId).doc(date), {
       'Date': date,
-      'Body': body.isEmpty ? DevotionalJournalTemplate.defaultJson() : body,
+      'Body': body.isEmpty
+          ? DevotionalJournalTemplate.defaultJson(date: date)
+          : body,
       'UpdatedAt': FieldValue.serverTimestamp(),
     });
     final progress = await fetchProgress(userId: userId, date: date);
@@ -177,7 +179,7 @@ class DevotionalDBManager {
     if (existing?.submitted == true) {
       throw StateError('This day is already submitted');
     }
-    if (!DevotionalJournalTemplate.differsFromDefault(body)) {
+    if (!DevotionalJournalTemplate.differsFromDefault(body, date: date)) {
       throw StateError('Write in the journal before submitting');
     }
     final stamp = FieldValue.serverTimestamp();

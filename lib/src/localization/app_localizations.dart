@@ -8341,6 +8341,18 @@ abstract class AppLocalizations {
   /// **'Save draft'**
   String get devotionalsSaveDraft;
 
+  /// Save draft button while the journal draft is being written
+  ///
+  /// In en, this message translates to:
+  /// **'Saving draft…'**
+  String get devotionalsSavingDraft;
+
+  /// Submit button while the journal is being locked
+  ///
+  /// In en, this message translates to:
+  /// **'Submitting…'**
+  String get devotionalsSubmitting;
+
   /// Locks the journal for that day
   ///
   /// In en, this message translates to:

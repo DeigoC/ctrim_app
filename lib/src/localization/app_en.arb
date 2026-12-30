@@ -6083,6 +6083,14 @@
   "@devotionalsSaveDraft": {
     "description": "Saves the journal without submitting"
   },
+  "devotionalsSavingDraft": "Saving draft…",
+  "@devotionalsSavingDraft": {
+    "description": "Save draft button while the journal draft is being written"
+  },
+  "devotionalsSubmitting": "Submitting…",
+  "@devotionalsSubmitting": {
+    "description": "Submit button while the journal is being locked"
+  },
   "devotionalsSubmit": "Submit",
   "@devotionalsSubmit": {
     "description": "Locks the journal for that day"

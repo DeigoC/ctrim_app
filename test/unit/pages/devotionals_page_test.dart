@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ctrim_app/models/cell_group.dart';
 import 'package:ctrim_app/models/cell_group_roster.dart';
 import 'package:ctrim_app/models/devotional_journal.dart';
@@ -80,6 +82,16 @@ void main() {
       required bool enabled,
       required String time,
     }) async {};
+    debugDevotionalSaveDraft = ({
+      required String userId,
+      required String date,
+      required List<dynamic> body,
+    }) async {};
+    debugDevotionalSubmit = ({
+      required String userId,
+      required String date,
+      required List<dynamic> body,
+    }) async {};
   });
 
   tearDown(() {
@@ -92,6 +104,8 @@ void main() {
     debugDevotionalFetchDays = null;
     debugDevotionalOptIn = null;
     debugDevotionalSaveReminder = null;
+    debugDevotionalSaveDraft = null;
+    debugDevotionalSubmit = null;
   });
 
   Future<void> pumpPage(WidgetTester tester, {required User user}) async {
@@ -158,6 +172,36 @@ void main() {
           .onPressed,
       isNull,
     );
+  });
+
+  testWidgets('saving a draft stays on the journal and shows progress',
+      (tester) async {
+    debugDevotionalFetchMember = (_) async => DevotionalMember(
+          userId: member.id,
+          authId: member.authID,
+          optedInAt: DateTime.now(),
+        );
+    final gate = Completer<void>();
+    debugDevotionalSaveDraft = ({
+      required String userId,
+      required String date,
+      required List<dynamic> body,
+    }) =>
+        gate.future;
+    await pumpPage(tester, user: member);
+    await tester.ensureVisible(find.text('Save draft'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save draft'));
+    await tester.pump();
+    expect(find.text('Saving draft…'), findsOneWidget);
+    expect(find.text('Loading your journal…'), findsNothing);
+    expect(find.text('Save draft'), findsNothing);
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Draft saved'), findsOneWidget);
+    expect(find.text('Save draft'), findsOneWidget);
+    expect(find.text('Draft'), findsWidgets);
+    expect(find.text('Loading your journal…'), findsNothing);
   });
 
   testWidgets('an opted-in member can turn the daily reminder on',
