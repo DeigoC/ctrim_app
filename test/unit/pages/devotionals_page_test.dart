@@ -10,6 +10,7 @@ import 'package:ctrim_app/src/localization/app_localizations.dart';
 import 'package:ctrim_app/utility/app_context.dart';
 import 'package:ctrim_app/utility/cell_group_roster_cache.dart';
 import 'package:ctrim_app/utility/devotional_london_date.dart';
+import 'package:ctrim_app/utility/devotional_session_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_quill/flutter_quill.dart';
@@ -45,6 +46,7 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
+    DevotionalSessionCache.resetForTesting();
     CellGroupRosterCache.put(
       group.id,
       CellGroupRoster(
@@ -102,6 +104,7 @@ void main() {
   });
 
   tearDown(() {
+    DevotionalSessionCache.resetForTesting();
     CellGroupRosterCache.invalidate();
     debugDevotionalFetchPlan = null;
     debugDevotionalFetchMember = null;
@@ -250,6 +253,56 @@ void main() {
     expect(find.text('Who has submitted'), findsNothing);
     expect(find.text('See who has submitted'), findsNothing);
     expect(find.text('Manage devotionals'), findsNothing);
+  });
+
+  testWidgets('a cached journal paints without the loading screen',
+      (tester) async {
+    debugDevotionalFetchMember = (_) async => DevotionalMember(
+          userId: member.id,
+          authId: member.authID,
+          optedInAt: DateTime.now(),
+        );
+    await pumpPage(tester, user: member);
+    expect(find.text('John 13'), findsWidgets);
+
+    final gate = Completer<DevotionalPlan?>();
+    debugDevotionalFetchPlan = () => gate.future;
+    final appContext = AppContext(
+      prefInstance: prefs,
+      cacheDir: null,
+      appDir: null,
+      user: member,
+      allCellGroups: [group],
+    );
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AppContext>.value(
+        value: appContext,
+        child: MaterialApp(
+          localizationsDelegates: const [
+            ...AppLocalizations.localizationsDelegates,
+            FlutterQuillLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DevotionalsPage(),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Loading your journal…'), findsNothing);
+    expect(find.text('John 13'), findsWidgets);
+    expect(find.text('Read John 13'), findsOneWidget);
+    gate.complete(
+      DevotionalPlan(
+        startBookIndex: 42,
+        startChapter: 13,
+        startDate: today,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('John 13'), findsWidgets);
   });
 
   testWidgets('a member with no group sees the start gate', (tester) async {

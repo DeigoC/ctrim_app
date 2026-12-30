@@ -24,6 +24,7 @@ import '../utility/notifications/web_notification_lifecycle.dart';
 import '../utility/notifications/notification_subscription_service.dart';
 import '../utility/app_links.dart';
 import '../utility/notifications/web_notification_deep_link.dart';
+import '../utility/devotional_session_cache.dart';
 import '../utility/survey_todo_cache.dart';
 import '../src/localization/app_localizations.dart';
 import '../src/theme/app_theme.dart';
@@ -806,6 +807,7 @@ class _HomePageState extends State<HomePage>
   void _refreshSurveyTodo() {
     if (_appContext.isCurrentUserGuest) {
       SurveyTodoCache.instance.clear();
+      DevotionalSessionCache.clear();
       return;
     }
     final authId = AuthManager().currentAuthUIDOrNull ?? '';

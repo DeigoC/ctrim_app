@@ -12,6 +12,7 @@ import '../../utility/notifications/web_notification_lifecycle.dart';
 import '../../utility/pwa_install_service.dart';
 import '../../utility/dialog_manager.dart';
 import '../../utility/devotional_access.dart';
+import '../../utility/devotional_session_cache.dart';
 import '../../utility/personal_hub_layout.dart';
 import '../../utility/responsive_layout.dart';
 import '../../utility/schedule_heads.dart';
@@ -254,6 +255,7 @@ class _PersonalHomeState extends State<PersonalHome> {
   void _refreshSurveyTodo() {
     if (widget.appContext.isCurrentUserGuest) {
       SurveyTodoCache.instance.clear();
+      DevotionalSessionCache.clear();
       return;
     }
     final authId = AuthManager().currentAuthUIDOrNull ?? '';
@@ -299,6 +301,7 @@ class _PersonalHomeState extends State<PersonalHome> {
       );
       if (!mounted || !signedOut) return;
       SurveyTodoCache.instance.clear();
+      DevotionalSessionCache.clear();
       Navigator.of(context)
           .push(MaterialPageRoute(builder: (_) => const LoginPage()))
           .then((_) {

@@ -16,6 +16,7 @@ import '../../utility/devotional_journal_template.dart';
 import '../../utility/devotional_london_date.dart';
 import '../../utility/devotional_reading_links.dart';
 import '../../utility/devotional_reminder.dart';
+import '../../utility/devotional_session_cache.dart';
 import '../../utility/dialog_manager.dart';
 import '../../utility/load_error_guidance.dart';
 import '../../utility/notifications/notification_permission_prompt.dart';
@@ -123,6 +124,7 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
     _started = true;
     final appContext = Provider.of<AppContext>(context, listen: false);
     _translationId = appContext.sharedPref.devotionalTranslation;
+    _hydrateFromCache();
     _load();
   }
 
@@ -134,71 +136,158 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
     return raw;
   }
 
+  String _resolvedOpenDate() {
+    var openDate = _requestedDate;
+    if (!DevotionalLondonDate.inLateWindow(openDate, today: _today)) {
+      openDate = _today;
+    }
+    return openDate;
+  }
+
+  void _bindCache(AppContext appContext) {
+    DevotionalSessionCache.bindViewer(
+      authId: appContext.currentUser.authID,
+      userId: appContext.currentUser.id,
+    );
+    DevotionalSessionCache.pruneToWindow(_today);
+  }
+
+  void _hydrateFromCache() {
+    final appContext = Provider.of<AppContext>(context, listen: false);
+    _bindCache(appContext);
+    final snapshot = DevotionalSessionCache.pageSnapshot(
+      openDate: _resolvedOpenDate(),
+      today: _today,
+    );
+    if (snapshot == null) return;
+    _applySnapshot(snapshot);
+    _loading = false;
+    _error = null;
+  }
+
+  void _applySnapshot(DevotionalPageSnapshot snapshot) {
+    final opening = snapshot.journal?.submitted == true
+        ? snapshot.journal!.body.toList()
+        : DevotionalJournalTemplate.openingBody(
+            date: snapshot.openDate,
+            stored: snapshot.journal?.body,
+          );
+    _canStart = snapshot.canStart;
+    _optedIn = snapshot.optedIn;
+    _reminderEnabled = snapshot.member?.reminderEnabled == true;
+    _reminderTime =
+        snapshot.member?.reminderTime ?? DevotionalReminder.defaultTime;
+    _plan = snapshot.plan;
+    _day = snapshot.day;
+    _journal = snapshot.journal == null
+        ? null
+        : DevotionalJournalEntry(
+            date: snapshot.journal!.date,
+            body: opening,
+            updatedAt: snapshot.journal!.updatedAt,
+            submittedAt: snapshot.journal!.submittedAt,
+          );
+    _progress = snapshot.progress;
+    _recentDays = snapshot.recentDays;
+    _openDate = snapshot.openDate;
+    _body = opening;
+  }
+
   Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+    final paintedFromCache = !_loading;
+    if (!paintedFromCache) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
     try {
       final appContext = Provider.of<AppContext>(context, listen: false);
+      _bindCache(appContext);
       final user = appContext.currentUser;
-      await CellGroupRosterCache.ensureLoaded(
-        appContext.allCellGroups.map((group) => group.id),
-      );
-      final memberGroups = CellGroupRosterCache.groupsForUser(
-        user: user,
-        catalogue: appContext.allCellGroups,
-      );
       final listedLeader = DevotionalAccess.isListedLeader(
         user: user,
         groups: appContext.allCellGroups,
       );
-      final canStart = DevotionalAccess.canStart(
+      final mayNeedRoster = !user.isLeader && !listedLeader;
+      final rosterFuture = mayNeedRoster
+          ? CellGroupRosterCache.ensureLoaded(
+              appContext.allCellGroups.map((group) => group.id),
+            )
+          : Future<void>.value();
+      final planFuture = debugDevotionalFetchPlan != null
+          ? debugDevotionalFetchPlan!()
+          : _db.fetchPlan();
+      final memberFuture = debugDevotionalFetchMember != null
+          ? debugDevotionalFetchMember!(user.id)
+          : _db.fetchMember(user.id);
+      final plan = await planFuture;
+      final member = await memberFuture;
+      final optedIn = member?.optedIn == true;
+      var canStart = DevotionalAccess.canStart(
         user: user,
         guest: appContext.isCurrentUserGuest,
-        belongsToCellGroup: memberGroups.isNotEmpty,
+        belongsToCellGroup: false,
         listedLeader: listedLeader,
       );
-      final plan = debugDevotionalFetchPlan != null
-          ? await debugDevotionalFetchPlan!()
-          : await _db.fetchPlan();
-      final member = debugDevotionalFetchMember != null
-          ? await debugDevotionalFetchMember!(user.id)
-          : await _db.fetchMember(user.id);
-      final optedIn = member?.optedIn == true;
+      if (!optedIn) {
+        await rosterFuture;
+        final memberGroups = CellGroupRosterCache.groupsForUser(
+          user: user,
+          catalogue: appContext.allCellGroups,
+        );
+        canStart = DevotionalAccess.canStart(
+          user: user,
+          guest: appContext.isCurrentUserGuest,
+          belongsToCellGroup: memberGroups.isNotEmpty,
+          listedLeader: listedLeader,
+        );
+      }
       final reminderEnabled = member?.reminderEnabled == true;
       final reminderTime =
           member?.reminderTime ?? DevotionalReminder.defaultTime;
       final window = DevotionalLondonDate.recentWindow(today: _today);
-      var openDate = _requestedDate;
-      if (!DevotionalLondonDate.inLateWindow(openDate, today: _today)) {
-        openDate = _today;
-      }
+      final openDate = _resolvedOpenDate();
       DevotionalDay? day;
       DevotionalJournalEntry? journal;
       Map<String, DevotionalProgress> progress = const {};
       Map<String, DevotionalDay> recentDays = const {};
       if (optedIn) {
-        day = debugDevotionalFetchDay != null
-            ? await debugDevotionalFetchDay!(openDate)
-            : await _db.fetchDay(openDate);
-        journal = debugDevotionalFetchJournal != null
-            ? await debugDevotionalFetchJournal!(
+        final dayFuture = debugDevotionalFetchDay != null
+            ? debugDevotionalFetchDay!(openDate)
+            : _db.fetchDay(openDate);
+        final journalFuture = debugDevotionalFetchJournal != null
+            ? debugDevotionalFetchJournal!(
                 userId: user.id,
                 date: openDate,
               )
-            : await _db.fetchJournal(userId: user.id, date: openDate);
-        progress = debugDevotionalFetchProgress != null
-            ? await debugDevotionalFetchProgress!(
+            : _db.fetchJournal(userId: user.id, date: openDate);
+        final progressFuture = debugDevotionalFetchProgress != null
+            ? debugDevotionalFetchProgress!(
                 userId: user.id,
                 dates: window,
               )
-            : await _db.fetchProgressForDates(userId: user.id, dates: window);
-        recentDays = debugDevotionalFetchDays != null
-            ? await debugDevotionalFetchDays!(window)
-            : await _db.fetchDays(window);
+            : _db.fetchProgressInWindow(userId: user.id, dates: window);
+        final daysFuture = debugDevotionalFetchDays != null
+            ? debugDevotionalFetchDays!(window)
+            : _db.fetchDays(window);
+        day = await dayFuture;
+        journal = await journalFuture;
+        progress = await progressFuture;
+        recentDays = await daysFuture;
+      }
+      DevotionalSessionCache.putPlan(plan);
+      DevotionalSessionCache.putMember(member);
+      DevotionalSessionCache.putCanStart(canStart);
+      if (optedIn) {
+        DevotionalSessionCache.putDays(recentDays, today: _today);
+        DevotionalSessionCache.putDay(openDate, day);
+        DevotionalSessionCache.putJournal(date: openDate, journal: journal);
+        DevotionalSessionCache.putProgress(progress, today: _today);
       }
       if (!mounted) return;
+      final keepLocalDraft =
+          paintedFromCache && _dirty && journal?.submitted != true;
       final opening = journal?.submitted == true
           ? journal!.body.toList()
           : DevotionalJournalTemplate.openingBody(
@@ -212,22 +301,26 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
         _reminderTime = reminderTime;
         _plan = plan;
         _day = day;
-        _journal = journal == null
-            ? null
-            : DevotionalJournalEntry(
-                date: journal.date,
-                body: opening,
-                updatedAt: journal.updatedAt,
-                submittedAt: journal.submittedAt,
-              );
+        if (!keepLocalDraft) {
+          _journal = journal == null
+              ? null
+              : DevotionalJournalEntry(
+                  date: journal.date,
+                  body: opening,
+                  updatedAt: journal.updatedAt,
+                  submittedAt: journal.submittedAt,
+                );
+          _body = opening;
+        }
         _progress = progress;
         _recentDays = recentDays;
         _openDate = openDate;
-        _body = opening;
         _loading = false;
+        _error = null;
       });
     } catch (error, stack) {
       if (!mounted) return;
+      if (paintedFromCache) return;
       setState(() {
         _error = LoadFailure.capture(error, stack);
         _loading = false;
@@ -264,6 +357,13 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
       Provider.of<AppContext>(context, listen: false)
           .analytics
           .logDevotionalOptIn();
+      DevotionalSessionCache.invalidateMember();
+      if (mounted) {
+        setState(() {
+          _loading = true;
+          _error = null;
+        });
+      }
       await _load();
     } catch (error) {
       if (!mounted) return;
@@ -299,21 +399,29 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
         );
       }
       if (!mounted) return;
+      final now = DateTime.now();
+      final progress = DevotionalProgress(
+        date: _openDate,
+        startedAt: _progress[_openDate]?.startedAt ?? now,
+        submittedAt: _progress[_openDate]?.submittedAt,
+        updatedAt: now,
+      );
+      final journal = DevotionalJournalEntry(
+        date: _openDate,
+        body: body,
+        updatedAt: now,
+      );
+      DevotionalSessionCache.putJournal(date: _openDate, journal: journal);
+      DevotionalSessionCache.putProgress(
+        {..._progress, _openDate: progress},
+        today: _today,
+      );
       setState(() {
         _body = body;
-        _journal = DevotionalJournalEntry(
-          date: _openDate,
-          body: body,
-          updatedAt: DateTime.now(),
-        );
+        _journal = journal;
         _progress = {
           ..._progress,
-          _openDate: DevotionalProgress(
-            date: _openDate,
-            startedAt: _progress[_openDate]?.startedAt ?? DateTime.now(),
-            submittedAt: _progress[_openDate]?.submittedAt,
-            updatedAt: DateTime.now(),
-          ),
+          _openDate: progress,
         };
       });
       DialogManager.showSnackBar(
@@ -372,22 +480,29 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
       if (!mounted) return;
       appContext.analytics.logDevotionalSubmit(_openDate);
       final now = DateTime.now();
+      final journal = DevotionalJournalEntry(
+        date: _openDate,
+        body: body,
+        updatedAt: now,
+        submittedAt: now,
+      );
+      final progress = DevotionalProgress(
+        date: _openDate,
+        startedAt: _progress[_openDate]?.startedAt ?? now,
+        submittedAt: now,
+        updatedAt: now,
+      );
+      DevotionalSessionCache.putJournal(date: _openDate, journal: journal);
+      DevotionalSessionCache.putProgress(
+        {..._progress, _openDate: progress},
+        today: _today,
+      );
       setState(() {
         _body = body;
-        _journal = DevotionalJournalEntry(
-          date: _openDate,
-          body: body,
-          updatedAt: now,
-          submittedAt: now,
-        );
+        _journal = journal;
         _progress = {
           ..._progress,
-          _openDate: DevotionalProgress(
-            date: _openDate,
-            startedAt: _progress[_openDate]?.startedAt ?? now,
-            submittedAt: now,
-            updatedAt: now,
-          ),
+          _openDate: progress,
         };
       });
       DialogManager.showSnackBar(
@@ -469,11 +584,17 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
     try {
       if (enabled && debugDevotionalSaveReminder == null && mounted) {
         final appContext = Provider.of<AppContext>(context, listen: false);
-        await NotificationPermissionPrompt.maybePromptAfterAuth(
-          context: context,
-          prefs: appContext.sharedPref,
-          authId: appContext.currentUser.authID,
-        );
+        try {
+          await NotificationPermissionPrompt.maybePromptAfterAuth(
+            context: context,
+            prefs: appContext.sharedPref,
+            authId: appContext.currentUser.authID,
+          );
+        } catch (error) {
+          debugPrint(
+            'Devotional reminder permission prompt failed: $error',
+          );
+        }
       }
       if (debugDevotionalSaveReminder != null) {
         await debugDevotionalSaveReminder!(enabled: enabled, time: clock);
@@ -487,6 +608,19 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
       Provider.of<AppContext>(context, listen: false)
           .analytics
           .logDevotionalReminder(enabled: enabled);
+      final previous = DevotionalSessionCache.member;
+      if (previous != null) {
+        DevotionalSessionCache.putMember(
+          DevotionalMember(
+            userId: previous.userId,
+            authId: previous.authId,
+            optedInAt: previous.optedInAt,
+            noteReaderAuthIds: previous.noteReaderAuthIds,
+            reminderEnabled: enabled,
+            reminderTime: clock,
+          ),
+        );
+      }
       setState(() {
         _reminderEnabled = enabled;
         _reminderTime = clock;
