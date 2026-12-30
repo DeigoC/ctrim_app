@@ -90,8 +90,9 @@ class NotificationDeviceStatusService {
     required AppSharedPreferences prefs,
     String? webAuthId,
   }) async {
-    final settings = await FirebaseMessaging.instance.getNotificationSettings();
-    final permission = settings.authorizationStatus;
+    final settings = await _messagingManager.getNotificationSettings();
+    final permission =
+        settings?.authorizationStatus ?? AuthorizationStatus.denied;
 
     String? token;
     if (permission == AuthorizationStatus.authorized ||

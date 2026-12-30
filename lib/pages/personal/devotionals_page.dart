@@ -584,11 +584,17 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
     try {
       if (enabled && debugDevotionalSaveReminder == null && mounted) {
         final appContext = Provider.of<AppContext>(context, listen: false);
-        await NotificationPermissionPrompt.maybePromptAfterAuth(
-          context: context,
-          prefs: appContext.sharedPref,
-          authId: appContext.currentUser.authID,
-        );
+        try {
+          await NotificationPermissionPrompt.maybePromptAfterAuth(
+            context: context,
+            prefs: appContext.sharedPref,
+            authId: appContext.currentUser.authID,
+          );
+        } catch (error) {
+          debugPrint(
+            'Devotional reminder permission prompt failed: $error',
+          );
+        }
       }
       if (debugDevotionalSaveReminder != null) {
         await debugDevotionalSaveReminder!(enabled: enabled, time: clock);

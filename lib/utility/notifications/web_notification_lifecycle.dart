@@ -31,10 +31,11 @@ class WebNotificationLifecycle {
         token =
             await _messagingManager.requestPermissionAndToken(authId: authId);
       } else {
-        final settings =
-            await FirebaseMessaging.instance.getNotificationSettings();
-        if (settings.authorizationStatus != AuthorizationStatus.authorized &&
-            settings.authorizationStatus != AuthorizationStatus.provisional) {
+        final settings = await _messagingManager.getNotificationSettings();
+        if (settings == null ||
+            (settings.authorizationStatus != AuthorizationStatus.authorized &&
+                settings.authorizationStatus !=
+                    AuthorizationStatus.provisional)) {
           NotificationDebug.warn('Web notification permission not granted');
           return null;
         }

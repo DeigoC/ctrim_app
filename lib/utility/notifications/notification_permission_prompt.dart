@@ -48,8 +48,8 @@ class NotificationPermissionPrompt {
 
   /// Whether the OS/browser has not yet decided on notification permission.
   static Future<bool> isPermissionUndecided() async {
-    final settings = await FirebaseMessaging.instance.getNotificationSettings();
-    return settings.authorizationStatus == AuthorizationStatus.notDetermined;
+    final settings = await MessagingManager().getNotificationSettings();
+    return settings?.authorizationStatus == AuthorizationStatus.notDetermined;
   }
 
   /// Soft-ask sheet. Returns `true` only when the user taps Enable.

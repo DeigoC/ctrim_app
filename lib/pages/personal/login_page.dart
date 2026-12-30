@@ -450,10 +450,11 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
       }
     } else if (!appContext.sharedPref.isFirstOpen && kIsWeb) {
       // If permission was already granted earlier, sync token without prompting.
-      final settings =
-          await FirebaseMessaging.instance.getNotificationSettings();
-      if (settings.authorizationStatus == AuthorizationStatus.authorized ||
-          settings.authorizationStatus == AuthorizationStatus.provisional) {
+      final settings = await MessagingManager().getNotificationSettings();
+      if (settings != null &&
+          (settings.authorizationStatus == AuthorizationStatus.authorized ||
+              settings.authorizationStatus ==
+                  AuthorizationStatus.provisional)) {
         await WebNotificationLifecycle().register(
           authId: authID,
           onTokenSaved: appContext.sharedPref.saveFCMToken,

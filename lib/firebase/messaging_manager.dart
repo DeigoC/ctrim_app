@@ -12,6 +12,21 @@ class MessagingManager {
   static const String _vapidKey =
       'BA_LUkYRR60mG5nEYSRe4B260xxJFVSYRjxqDksn7DT8u0MvvVUZM6hln9W4acuiY7sbBjLQ3170UJFqiC0J7MI';
 
+  /// Browser/OS notification settings, or `null` when they cannot be read.
+  ///
+  /// Flutter Chrome debug launches with `--disable-notifications`, which leaves
+  /// `window.Notification` undefined. `firebase_messaging_web` then throws
+  /// `TypeError: Cannot read properties of undefined (reading 'permission')`.
+  /// Some browsers without the Notifications API fail the same way.
+  Future<NotificationSettings?> getNotificationSettings() async {
+    try {
+      return await _instance.getNotificationSettings();
+    } catch (e) {
+      NotificationDebug.error('Error reading notification settings', e);
+      return null;
+    }
+  }
+
   Future<String?> requestPermissionAndToken({String? authId}) async {
     try {
       final settings = await _instance.requestPermission(
