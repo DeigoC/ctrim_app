@@ -34,6 +34,13 @@ void main() {
     surname: 'Member',
     authID: 'auth-member',
   );
+  final admin = User(
+    id: 'admin-1',
+    forname: 'Ada',
+    surname: 'Admin',
+    authID: 'auth-admin',
+    isAreaAdmin: true,
+  );
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -228,6 +235,21 @@ void main() {
     expect(savedTime, '07:00');
     expect(find.text('On at 07:00'), findsOneWidget);
     expect(find.text('Remind me at 07:00'), findsOneWidget);
+  });
+
+  testWidgets('an area admin journal page stays on writing', (tester) async {
+    debugDevotionalFetchMember = (_) async => DevotionalMember(
+          userId: admin.id,
+          authId: admin.authID,
+          optedInAt: DateTime.now(),
+        );
+    await pumpPage(tester, user: admin);
+    expect(find.text('Your notes'), findsOneWidget);
+    expect(find.text('Reading plan'), findsNothing);
+    expect(find.text('Set the reading plan'), findsNothing);
+    expect(find.text('Who has submitted'), findsNothing);
+    expect(find.text('See who has submitted'), findsNothing);
+    expect(find.text('Manage devotionals'), findsNothing);
   });
 
   testWidgets('a member with no group sees the start gate', (tester) async {

@@ -8419,6 +8419,30 @@ abstract class AppLocalizations {
   /// **'Journal submitted'**
   String get devotionalsSubmittedSnack;
 
+  /// Area-admin page for the reading plan and submitted-days review
+  ///
+  /// In en, this message translates to:
+  /// **'Manage devotionals'**
+  String get devotionalsManageTitle;
+
+  /// Personal hub subtitle for the area-admin devotionals page
+  ///
+  /// In en, this message translates to:
+  /// **'Reading plan and who has submitted'**
+  String get devotionalsManageSubtitle;
+
+  /// Shown while the area-admin devotionals page loads the plan
+  ///
+  /// In en, this message translates to:
+  /// **'Loading devotionals admin…'**
+  String get devotionalsManageLoading;
+
+  /// Shown when a non-admin opens the devotionals manage page
+  ///
+  /// In en, this message translates to:
+  /// **'Only an area admin can manage devotionals.'**
+  String get devotionalsManageDenied;
+
   /// Area-admin plan control title
   ///
   /// In en, this message translates to:

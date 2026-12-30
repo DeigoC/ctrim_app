@@ -14,11 +14,11 @@ Personal uses a warmer, calmer look than a typical form screen: soft bordered pa
 |---------|----------------|
 | **Profile** (or guest welcome) | Greeting, location, and photo — the visual “you are here” for signed-in people |
 | **Surveys** *(signed in, with a community profile)* | **Surveys** — questions asked of you, and surveys you run. A count shows how many you still need to submit |
-| **Devotionals** *(signed in, with a community profile)* | **Devotionals** — today’s church chapter and your private journal. Listed leaders, Leaders, and area admins also see **Who has submitted** |
+| **Devotionals** *(signed in, with a community profile)* | **Devotionals** — today’s church chapter and your private journal. Listed leaders, Leaders, and area admins also see **Who has submitted**. Area admins also see **Manage devotionals** |
 | **For You** | Everyday shortcuts: **My Posts**, **Post Tags**, and the **Product Guide**. Guests see sign-in and the Product Guide. **Donations** is on the wide-screen menu; on a phone, About opens it. Guests open this site’s home for the Product Guide. Signed-in people open [For servers & leaders](servers-and-leaders.md) |
 | **People & Teams** | **Who's Who**, **Ministry Schedule**, and **View Ministries**. View Ministries stays available to guests; the directory and Ministry Schedule are for signed-in people |
 | **Dashboard cards** *(signed in)* | **My Schedule** (up to three upcoming posts), **Cell Groups** (your groups and upcoming meetings in the next eight weeks), and **Ministry Schedule** (a square for each of your ministries). These sit below the shortcuts |
-| **Admin / Leader tools** | Post templates and locations — only when your role allows. Post Tags are browsed from **For You**. Ministries are edited from **People & Teams** |
+| **Admin / Leader tools** | Post templates, locations, and **Manage devotionals** — only when your role allows. Post Tags are browsed from **For You**. Ministries are edited from **People & Teams** |
 | **Settings** | One row that opens the Settings page. Signed-in people see appearance, startup tab, **full surname for guests**, **profile picture**, **push notifications**, **Share Web App**, slide deck utils, privacy/terms, and account deletion. Guests see appearance, Share Web App, slide deck utils, and the legal rows |
 | **Sign out** | Leave the signed-in session |
 
@@ -78,7 +78,9 @@ Signed-in people with an active profile open **Devotionals** on Personal. The ch
 
 The journal stays empty until you **Start my journal**. An ordinary member needs to belong to a cell group to begin. A listed cell-group leader, and anyone marked as a Leader, can start without a group. After you begin, you can keep writing even if you later leave every group. Guests and placeholder names cannot take part.
 
-Notes use five headings: Message Of God, Commands To Obey, Sins to avoid, Promises To Claim, and Personal Application. Each heading starts with a short sentence you can finish, and the whole church sees the same starters on a given day. You can save a draft; the page stays put and shows **Saving draft…** while that write finishes. **Submit** is available once the notes differ from that day’s starting page. After you submit, that day stays locked. You can still log today and the previous seven days. An area admin sets the first chapter in the app, and can later set today’s chapter to the one the church is on. Past days keep the chapter already stored.
+Notes use five headings: Message Of God, Commands To Obey, Sins to avoid, Promises To Claim, and Personal Application. Each heading starts with a short sentence you can finish, and the whole church sees the same starters on a given day. You can save a draft; the page stays put and shows **Saving draft…** while that write finishes. **Submit** is available once the notes differ from that day’s starting page. After you submit, that day stays locked. You can still log today and the previous seven days. The writing page stays on the chapter and your notes.
+
+An area admin opens **Manage devotionals** from Personal, or from **Admin Tools**, to set the first chapter and later set today’s chapter to the one the church is on. Past days keep the chapter already stored. The same page also opens **Who has submitted**.
 
 After you start the journal, you can turn on a **Daily reminder** and choose a London time. The reminder is skipped if you have already submitted that day. Tapping it opens today’s journal. The notice never includes your notes. It needs notifications on this device.
 

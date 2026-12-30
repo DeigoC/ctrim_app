@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../pages/personal/devotional_manage_page.dart';
 import '../../pages/personal/devotional_review_page.dart';
 import '../../src/localization/app_localizations.dart';
 import '../../utility/app_links.dart';
@@ -10,9 +11,11 @@ class PersonalDevotionalsSection extends StatelessWidget {
   const PersonalDevotionalsSection({
     super.key,
     this.showReview = false,
+    this.showManage = false,
   });
 
   final bool showReview;
+  final bool showManage;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +40,20 @@ class PersonalDevotionalsSection extends StatelessWidget {
               Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const DevotionalReviewPage(),
+                ),
+              );
+            },
+            iconColor: colorScheme.primary,
+          ),
+        if (showManage)
+          PersonalAction(
+            icon: Icons.tune_rounded,
+            title: l10n.devotionalsManageTitle,
+            subtitle: l10n.devotionalsManageSubtitle,
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const DevotionalManagePage(),
                 ),
               );
             },

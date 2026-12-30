@@ -26,8 +26,6 @@ import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../widgets/information/info_section_card.dart';
 import '../../widgets/quill_editor_wrapper.dart';
 import '../../widgets/responsive_content.dart';
-import 'devotional_review_page.dart';
-import 'edit_devotional_plan_page.dart';
 
 @visibleForTesting
 Future<DevotionalPlan?> Function()? debugDevotionalFetchPlan;
@@ -462,43 +460,6 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
     );
   }
 
-  Future<void> _openPlanEditor({required bool rebase}) async {
-    final saved = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => EditDevotionalPlanPage(
-          rebase: rebase,
-          initialBookIndex: _day?.bookIndex ?? _plan?.currentBookIndex ?? 0,
-          initialChapter: _day?.chapter ?? _plan?.currentChapter ?? 1,
-        ),
-      ),
-    );
-    if (saved == true && mounted) {
-      DialogManager.showSnackBar(
-        context: context,
-        message: AppLocalizations.of(context)!.devotionalsPlanSaved,
-      );
-      await _load();
-    }
-  }
-
-  Future<void> _writeToday() async {
-    setState(() => _saving = true);
-    try {
-      await _functions.advanceDevotionalPlanNow();
-      if (!mounted) return;
-      await _load();
-    } catch (error) {
-      if (!mounted) return;
-      DialogManager.showSnackBar(
-        context: context,
-        message: '$error',
-        isError: true,
-      );
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
-  }
-
   Future<void> _saveReminder({
     required bool enabled,
     required String time,
@@ -588,9 +549,7 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final appContext = Provider.of<AppContext>(context, listen: false);
     context.select((AppContext c) => c.sessionEpoch);
-    final isAdmin = appContext.currentUser.canManageVolunteers;
     final requested = _requestedDate;
     final outsideWindow = requested.isNotEmpty &&
         widget.date != null &&
@@ -645,7 +604,6 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
                     child: _buildBody(
                       l10n: l10n,
-                      isAdmin: isAdmin,
                       outsideWindow: outsideWindow,
                     ),
                   ),
@@ -659,7 +617,6 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
 
   Widget _buildBody({
     required AppLocalizations l10n,
-    required bool isAdmin,
     required bool outsideWindow,
   }) {
     final user = Provider.of<AppContext>(context, listen: false).currentUser;
@@ -682,79 +639,42 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
       );
     }
     if (!_optedIn) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (isAdmin) _adminPlanCard(l10n),
-          if (_showsReview()) ...[
-            _reviewCard(l10n),
-            const SizedBox(height: 16),
-          ],
-          AppEmptyState(
-            icon: Icons.menu_book_outlined,
-            title: _canStart
-                ? l10n.devotionalsOptInTitle
-                : l10n.devotionalsNeedGroupTitle,
-            body: _canStart
-                ? l10n.devotionalsOptInBody
-                : l10n.devotionalsNeedGroupBody,
-            action: _canStart
-                ? FilledButton(
-                    onPressed: _saving ? null : _optIn,
-                    child: Text(l10n.devotionalsOptInAction),
-                  )
-                : null,
-          ),
-        ],
+      return AppEmptyState(
+        icon: Icons.menu_book_outlined,
+        title: _canStart
+            ? l10n.devotionalsOptInTitle
+            : l10n.devotionalsNeedGroupTitle,
+        body: _canStart
+            ? l10n.devotionalsOptInBody
+            : l10n.devotionalsNeedGroupBody,
+        action: _canStart
+            ? FilledButton(
+                onPressed: _saving ? null : _optIn,
+                child: Text(l10n.devotionalsOptInAction),
+              )
+            : null,
       );
     }
 
     final plan = _plan;
     if (plan == null) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (isAdmin) _adminPlanCard(l10n),
-          if (_showsReview()) ...[
-            _reviewCard(l10n),
-            const SizedBox(height: 16),
-          ],
-          AppEmptyState(
-            icon: Icons.menu_book_outlined,
-            title: l10n.devotionalsPlanMissingTitle,
-            body: l10n.devotionalsPlanMissingBody,
-          ),
-        ],
+      return AppEmptyState(
+        icon: Icons.menu_book_outlined,
+        title: l10n.devotionalsPlanMissingTitle,
+        body: l10n.devotionalsPlanMissingBody,
       );
     }
     if (DevotionalLondonDate.daysBetween(_today, plan.startDate) > 0) {
-      return Column(
-        children: [
-          if (isAdmin) _adminPlanCard(l10n),
-          if (_showsReview()) ...[
-            _reviewCard(l10n),
-            const SizedBox(height: 16),
-          ],
-          AppEmptyState(
-            icon: Icons.menu_book_outlined,
-            title: l10n.devotionalsTitle,
-            body: l10n.devotionalsPlanStartsOn(_formatDate(plan.startDate)),
-          ),
-        ],
+      return AppEmptyState(
+        icon: Icons.menu_book_outlined,
+        title: l10n.devotionalsTitle,
+        body: l10n.devotionalsPlanStartsOn(_formatDate(plan.startDate)),
       );
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (isAdmin) ...[
-          _adminPlanCard(l10n),
-          const SizedBox(height: 16),
-        ],
-        if (_showsReview()) ...[
-          _reviewCard(l10n),
-          const SizedBox(height: 16),
-        ],
         _chapterCard(l10n),
         const SizedBox(height: 16),
         _reminderCard(l10n),
@@ -763,65 +683,6 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
         const SizedBox(height: 16),
         _recentCard(l10n),
       ],
-    );
-  }
-
-  bool _showsReview() {
-    final appContext = Provider.of<AppContext>(context, listen: false);
-    return DevotionalAccess.showsLeaderReview(
-      user: appContext.currentUser,
-      guest: appContext.isCurrentUserGuest,
-      groups: appContext.allCellGroups,
-    );
-  }
-
-  Widget _reviewCard(AppLocalizations l10n) {
-    return InfoSectionCard(
-      icon: Icons.calendar_view_week_outlined,
-      title: l10n.devotionalsReviewTitle,
-      subtitle: l10n.devotionalsReviewSubtitle,
-      content: Align(
-        alignment: Alignment.centerLeft,
-        child: TextButton(
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const DevotionalReviewPage(),
-              ),
-            );
-          },
-          child: Text(l10n.devotionalsReviewOpen),
-        ),
-      ),
-    );
-  }
-
-  Widget _adminPlanCard(AppLocalizations l10n) {
-    final started = _plan?.hasStart == true;
-    return InfoSectionCard(
-      icon: Icons.tune_rounded,
-      title: l10n.devotionalsPlanTitle,
-      content: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          if (!started)
-            FilledButton.tonal(
-              onPressed: _saving ? null : () => _openPlanEditor(rebase: false),
-              child: Text(l10n.devotionalsSetPlan),
-            )
-          else ...[
-            FilledButton.tonal(
-              onPressed: _saving ? null : () => _openPlanEditor(rebase: true),
-              child: Text(l10n.devotionalsRebasePlan),
-            ),
-            OutlinedButton(
-              onPressed: _saving ? null : _writeToday,
-              child: Text(l10n.devotionalsWriteToday),
-            ),
-          ],
-        ],
-      ),
     );
   }
 

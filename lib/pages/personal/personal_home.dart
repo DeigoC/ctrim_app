@@ -31,6 +31,7 @@ import '../events/edit_shared_media_folders_page.dart';
 import '../events/post_templates/view_templates_page.dart';
 import 'guest_registration_page.dart';
 import 'login_page.dart';
+import 'devotional_manage_page.dart';
 import 'manage_user_locations_page.dart';
 import 'notification_schedules_page.dart';
 import 'season_programmes/season_programmes_page.dart';
@@ -208,6 +209,7 @@ class _PersonalHomeState extends State<PersonalHome> {
             guest: appContext.isCurrentUserGuest,
             groups: appContext.allCellGroups,
           ),
+          showManage: appContext.currentUser.canManageVolunteers,
         );
       case PersonalHubSection.forYou:
         return PersonalForYouSection(
@@ -240,6 +242,7 @@ class _PersonalHomeState extends State<PersonalHome> {
           onNotificationSchedules: _openNotificationSchedulesClick,
           onSeasonProgrammes: _openSeasonProgrammesClick,
           onSharedMediaFolders: _openSharedMediaFoldersClick,
+          onManageDevotionals: _openManageDevotionalsClick,
         );
       case PersonalHubSection.settings:
         return const PersonalSettingsEntry();
@@ -399,6 +402,13 @@ class _PersonalHomeState extends State<PersonalHome> {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const SeasonProgrammesPage()),
+    );
+  }
+
+  void _openManageDevotionalsClick() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const DevotionalManagePage()),
     );
   }
 

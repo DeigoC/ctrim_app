@@ -4840,6 +4840,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get devotionalsSubmittedSnack => 'Journal submitted';
 
   @override
+  String get devotionalsManageTitle => 'Manage devotionals';
+
+  @override
+  String get devotionalsManageSubtitle => 'Reading plan and who has submitted';
+
+  @override
+  String get devotionalsManageLoading => 'Loading devotionals admin…';
+
+  @override
+  String get devotionalsManageDenied =>
+      'Only an area admin can manage devotionals.';
+
+  @override
   String get devotionalsPlanTitle => 'Reading plan';
 
   @override

@@ -6135,6 +6135,22 @@
   "@devotionalsSubmittedSnack": {
     "description": "Snack after submitting a day"
   },
+  "devotionalsManageTitle": "Manage devotionals",
+  "@devotionalsManageTitle": {
+    "description": "Area-admin page for the reading plan and submitted-days review"
+  },
+  "devotionalsManageSubtitle": "Reading plan and who has submitted",
+  "@devotionalsManageSubtitle": {
+    "description": "Personal hub subtitle for the area-admin devotionals page"
+  },
+  "devotionalsManageLoading": "Loading devotionals admin…",
+  "@devotionalsManageLoading": {
+    "description": "Shown while the area-admin devotionals page loads the plan"
+  },
+  "devotionalsManageDenied": "Only an area admin can manage devotionals.",
+  "@devotionalsManageDenied": {
+    "description": "Shown when a non-admin opens the devotionals manage page"
+  },
   "devotionalsPlanTitle": "Reading plan",
   "@devotionalsPlanTitle": {
     "description": "Area-admin plan control title"

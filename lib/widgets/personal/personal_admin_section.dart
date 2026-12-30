@@ -13,6 +13,7 @@ class PersonalAdminSection extends StatelessWidget {
     required this.onNotificationSchedules,
     required this.onSeasonProgrammes,
     required this.onSharedMediaFolders,
+    required this.onManageDevotionals,
   });
 
   final AppContext appContext;
@@ -21,6 +22,7 @@ class PersonalAdminSection extends StatelessWidget {
   final VoidCallback onNotificationSchedules;
   final VoidCallback onSeasonProgrammes;
   final VoidCallback onSharedMediaFolders;
+  final VoidCallback onManageDevotionals;
 
   @override
   Widget build(BuildContext context) {
@@ -85,6 +87,15 @@ class PersonalAdminSection extends StatelessWidget {
           title: l10n.seasonProgrammesMenuTitle,
           subtitle: l10n.seasonProgrammesMenuSubtitle,
           onTap: onSeasonProgrammes,
+          iconColor: colorScheme.primary,
+        ),
+      );
+      actions.add(
+        PersonalAction(
+          icon: Icons.menu_book_outlined,
+          title: l10n.devotionalsManageTitle,
+          subtitle: l10n.devotionalsManageSubtitle,
+          onTap: onManageDevotionals,
           iconColor: colorScheme.primary,
         ),
       );
