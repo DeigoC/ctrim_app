@@ -952,7 +952,7 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
               expands: false,
               minHeight: 220,
               maxHeight: 420,
-              showImageButton: false,
+              showImageButton: true,
               onDocumentChanged: (json) => _body = json,
             ),
           if (!submitted) ...[

@@ -18,6 +18,28 @@ void main() {
     );
   });
 
+  test('an inserted picture counts as a journal change', () {
+    final entry = DevotionalJournalEntry(date: date);
+    entry.setBody([
+      ...DevotionalJournalTemplate.defaultJson(date: date),
+      {
+        'insert': {'image': 'https://lh3.googleusercontent.com/d/abc'},
+      },
+      {'insert': '\n'},
+    ]);
+    expect(entry.canSubmit, isTrue);
+    expect(
+      entry.body.any(
+        (op) =>
+            op is Map &&
+            op['insert'] is Map &&
+            (op['insert'] as Map)['image'] ==
+                'https://lh3.googleusercontent.com/d/abc',
+      ),
+      isTrue,
+    );
+  });
+
   test('submit is allowed once the body changes, then locks', () {
     final entry = DevotionalJournalEntry(date: date);
     entry.setBody([

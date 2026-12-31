@@ -165,6 +165,11 @@ void main() {
     expect(find.text('Read John 13'), findsOneWidget);
     expect(find.text('NIVUK'), findsOneWidget);
     expect(find.text('Your notes'), findsOneWidget);
+    expect(
+      find.byTooltip('Insert image').evaluate().isNotEmpty ||
+          find.byTooltip('Insert image from URL').evaluate().isNotEmpty,
+      isTrue,
+    );
     expect(find.text('Daily reminder'), findsOneWidget);
     expect(find.text('Off'), findsOneWidget);
 

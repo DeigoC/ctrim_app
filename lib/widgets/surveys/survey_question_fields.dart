@@ -172,6 +172,7 @@ class _QuillAnswer extends StatelessWidget {
         expands: false,
         minHeight: 160,
         maxHeight: 360,
+        showImageButton: true,
         placeholder: l10n.surveysAnswerHint,
         onDocumentChanged: (next) => onChanged?.call(
           SurveyAnswer(

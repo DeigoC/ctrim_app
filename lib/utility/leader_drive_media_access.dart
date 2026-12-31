@@ -69,7 +69,7 @@ Future<String?> ensureLeaderMonthFolderId({
       title: 'Create your photo folder',
       content:
           'Photos you upload stay in your own Drive folder, grouped by month. '
-          'You can add them to any post, a write-up, or a survey answer. '
+          'You can add them to any post, a write-up, a survey answer, or a journal. '
           'Other people cannot browse this folder.',
       confirmText: 'Create folder',
       cancelText: 'Not now',
