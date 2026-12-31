@@ -4,6 +4,7 @@ import '../../pages/personal/devotional_manage_page.dart';
 import '../../pages/personal/devotional_review_page.dart';
 import '../../src/localization/app_localizations.dart';
 import '../../utility/app_links.dart';
+import '../../utility/landing_photo_urls.dart';
 import 'personal_action_section.dart';
 
 /// Hub entry for the Personal devotionals journal.
@@ -23,6 +24,7 @@ class PersonalDevotionalsSection extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     return PersonalActionSection(
       title: l10n.personalDevotionalsSectionTitle,
+      headingPhotoUrl: LandingPhotoUrls.personalDevotionals,
       actions: [
         PersonalAction(
           icon: Icons.menu_book_outlined,

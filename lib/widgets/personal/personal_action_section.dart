@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../media/landing_photo_band.dart';
+
 class PersonalAction {
   const PersonalAction({
     required this.icon,
@@ -37,6 +39,7 @@ class PersonalActionSection extends StatelessWidget {
     this.gridColumns = 2,
     this.titleIcon,
     this.showTitle = true,
+    this.headingPhotoUrl,
   });
 
   final String title;
@@ -45,6 +48,9 @@ class PersonalActionSection extends StatelessWidget {
   final int gridColumns;
   final IconData? titleIcon;
   final bool showTitle;
+
+  /// Short landscape band under the section title, above the rows or tiles.
+  final String? headingPhotoUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -75,6 +81,13 @@ class PersonalActionSection extends StatelessWidget {
               ],
             ),
           ),
+          if (headingPhotoUrl != null && headingPhotoUrl!.isNotEmpty) ...[
+            LandingPhotoBand(
+              imageUrl: headingPhotoUrl!,
+              height: LandingPhotoBand.headingHeightOf(context),
+            ),
+            const SizedBox(height: 8),
+          ],
           const SizedBox(height: 8),
         ],
         if (layout == PersonalActionLayout.iconGrid)

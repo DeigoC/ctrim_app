@@ -12,6 +12,8 @@ import '../../utility/app_links.dart';
 import '../../utility/cache/directory_cache.dart';
 import '../../utility/cell_group_activity_stats.dart';
 import '../../utility/cell_group_roster_cache.dart';
+import '../../utility/landing_photo_urls.dart';
+import '../../utility/load_error_guidance.dart';
 import '../../utility/personal_cell_group_meetings.dart';
 import '../../utility/responsive_layout.dart';
 import '../../utility/shell_nav_scroll.dart';
@@ -20,9 +22,8 @@ import '../../widgets/common/activity_trend_section.dart';
 import '../../widgets/common/load_error_inline.dart';
 import '../../widgets/information/hub_intro_panel.dart';
 import '../../widgets/information/info_section_card.dart';
-import '../../widgets/media/cached_image_widget.dart';
+import '../../widgets/media/landing_photo_band.dart';
 import '../../widgets/user_avatar.dart';
-import '../../utility/load_error_guidance.dart';
 
 /// Cell Groups Overview: short hero, Find a group first, optional Activity
 /// for people who serve, then quieter teaching / scripture.
@@ -39,11 +40,6 @@ class CellGroupsOverviewTab extends StatefulWidget {
   /// Bulletin meetings for the activity card. Tests supply this so the
   /// overview does not query Firestore.
   final Future<List<EventHead>> Function()? loadActivityMeetings;
-
-  /// Same Drive `uc?id=` form as Information → About hardcoded images.
-  /// [CachedImageWidget] applies the web CORS proxy and local byte cache.
-  static const String _overviewImage =
-      'https://drive.google.com/uc?id=1nG1r-fbzkxJxD6qa9jsvcubqCbye2DOS';
 
   @override
   State<CellGroupsOverviewTab> createState() => _CellGroupsOverviewTabState();
@@ -308,6 +304,13 @@ class _CellGroupsOverviewTabState extends State<CellGroupsOverviewTab> {
                       ),
                     ),
                     const SizedBox(height: 24),
+                    LandingPhotoBand(
+                      imageUrl: LandingPhotoUrls.cellGroupsOverview,
+                      height: LandingPhotoBand.overviewHeight(
+                        wide: isWideScreen,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
                     InfoSectionCard(
                       icon: Icons.search,
                       title: l10n.cellGroupsFindTitle,
@@ -353,16 +356,6 @@ class _CellGroupsOverviewTabState extends State<CellGroupsOverviewTab> {
                             height: 1.4,
                           ),
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
-                      child: CachedImageWidget(
-                        imageUrl: CellGroupsOverviewTab._overviewImage,
-                        height: isWideScreen ? 250 : 200,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
                       ),
                     ),
                     const SizedBox(height: 24),

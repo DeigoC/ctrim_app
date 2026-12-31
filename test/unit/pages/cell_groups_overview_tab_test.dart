@@ -10,6 +10,9 @@ import 'package:ctrim_app/pages/cell_groups/cell_groups_overview_tab.dart';
 import 'package:ctrim_app/src/localization/app_localizations.dart';
 import 'package:ctrim_app/utility/app_context.dart';
 import 'package:ctrim_app/utility/cell_group_roster_cache.dart';
+import 'package:ctrim_app/utility/landing_photo_urls.dart';
+import 'package:ctrim_app/widgets/media/cached_image_widget.dart';
+import 'package:ctrim_app/widgets/media/landing_photo_band.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -78,6 +81,11 @@ void main() {
     );
 
     expect(find.text('Life in small groups'), findsOneWidget);
+    expect(find.byType(LandingPhotoBand), findsOneWidget);
+    expect(
+      tester.widget<CachedImageWidget>(find.byType(CachedImageWidget)).imageUrl,
+      LandingPhotoUrls.cellGroupsOverview,
+    );
     expect(find.text('Find a group'), findsOneWidget);
     expect(find.text('See active groups in the catalogue.'), findsOneWidget);
     expect(find.text('What a meeting is like'), findsOneWidget);
@@ -90,10 +98,18 @@ void main() {
     expect(find.text('Meetings over time'), findsNothing);
     expect(find.text('More activity'), findsNothing);
 
+    final introIndex = tester.getTopLeft(find.text('Life in small groups')).dy;
+    final photoIndex = tester.getTopLeft(find.byType(LandingPhotoBand)).dy;
     final findIndex = tester.getTopLeft(find.text('Find a group')).dy;
     final meetingLikeIndex =
         tester.getTopLeft(find.text('What a meeting is like')).dy;
+    expect(introIndex < photoIndex, isTrue);
+    expect(photoIndex < findIndex, isTrue);
     expect(findIndex < meetingLikeIndex, isTrue);
+    expect(
+      tester.getSize(find.byType(LandingPhotoBand)).height,
+      LandingPhotoBand.overviewPhoneHeight,
+    );
 
     await tester.ensureVisible(find.text('What a meeting is like'));
     await tester.pump();
