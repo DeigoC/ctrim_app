@@ -32,7 +32,7 @@ Save under `assets/images/`.
 | [ ] | `home-cell-groups.png` | Cell Groups → Groups catalogue | Cell Groups |
 | [ ] | `home-cell-groups-overview.png` | Cell Groups → Overview: Life in small groups intro, photo, then Find a group | Cell Groups |
 | [ ] | `home-personal.png` | Personal signed in: profile, then square heading photos beside Surveys, Devotionals, For You, and People & Teams, then dashboard cards | Personal |
-| [ ] | `personal-devotionals.png` | Personal → Devotionals: today’s chapter, translation chips, Read, daily reminder, starter lines, and the journal | Personal |
+| [ ] | `personal-devotionals.png` | Personal → Devotionals: large title, photo hero, today’s chapter, translation chips, Read, daily reminder, starter lines, and the journal | Personal |
 | [ ] | `personal-devotionals-manage.png` | Area admin → Manage devotionals: reading plan and who has submitted | Personal |
 | [ ] | `profile-devotionals.png` | Signed-in profile: Devotionals banner with submitted / not submitted days | Personal |
 | [ ] | `devotionals-week-grid.png` | Cell group or Personal **Who has submitted**: week grid of recent journal days | Personal / Cell Groups |
@@ -120,7 +120,7 @@ Save under `assets/images/`. Skip a row if a **Home** shot already covers it.
 | [ ] | `notifications-settings.png` | Push Notifications: This device + a location switch | Notifications |
 | [ ] | `cell-groups-add-meeting.png` *(optional)* | Group page: Add meeting and Copy link beside Recent meetings, with the parent post title underneath | Cell Groups |
 | [ ] | `cell-groups-survey.png` | A cell group’s Surveys card, the replies list with who has submitted, one person’s answers, or Preview of the answer form | Cell Groups |
-| [ ] | `personal-survey.png` | Personal → Surveys (to answer, surveys you run, or shared with Leaders), or an open survey showing who can read the answers, including a choice or ranking question, and submitted answers from other people after you submit | Personal |
+| [ ] | `personal-survey.png` | Personal → Surveys: large title and photo hero, then to answer / surveys you run / shared with Leaders — or an open survey showing who can read the answers, including a choice or ranking question, and submitted answers from other people after you submit | Personal |
 | [ ] | `donations-bank-transfer.png` | Donations page: bank details and notes | Information |
 | [ ] | `startup-progress.png` | Opening screen: logo, progress bar, and a step such as “Getting the app ready…” or “Loading churches and groups…” | Platforms |
 

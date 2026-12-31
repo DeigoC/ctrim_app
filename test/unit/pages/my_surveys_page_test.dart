@@ -90,7 +90,9 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
   }
 
   testWidgets('a member sees assigned surveys and cannot create',
@@ -192,7 +194,8 @@ void main() {
     expect(find.text('Loading surveys…'), findsNothing);
 
     hold.complete([assigned]);
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     expect(find.text('Assigned night'), findsOneWidget);
   });
 
@@ -218,7 +221,6 @@ void main() {
     unawaited(refresh.show());
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    await tester.pumpAndSettle();
 
     expect(fetches, 2);
     expect(find.text('Assigned night'), findsOneWidget);

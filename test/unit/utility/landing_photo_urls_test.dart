@@ -26,4 +26,26 @@ void main() {
       isNot(contains('1nG1r-fbzkxJxD6qa9jsvcubqCbye2DOS')),
     );
   });
+
+  test('slice 2 landing URLs use the Drive download form', () {
+    const urls = [
+      LandingPhotoUrls.surveysLanding,
+      LandingPhotoUrls.devotionalsLanding,
+    ];
+
+    for (final url in urls) {
+      expect(url, startsWith('https://drive.google.com/uc?id='));
+      expect(url, isNot(contains('/file/d/')));
+      expect(url, isNot(contains('/view')));
+    }
+
+    expect(
+      LandingPhotoUrls.surveysLanding,
+      contains('163dJCmTKT88_BPbfOIRIDG4LvqmR1D2c'),
+    );
+    expect(
+      LandingPhotoUrls.devotionalsLanding,
+      contains('1UjUJihE9gc7JnCcnTsls7_fs5ML6fofm'),
+    );
+  });
 }

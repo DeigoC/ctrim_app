@@ -23,4 +23,12 @@ abstract final class LandingPhotoUrls {
   /// Personal → People & Teams heading. People serving / handing food.
   static const String personalPeopleAndTeams =
       'https://drive.google.com/uc?id=1tRgTLNfI60d086RP6DqwzL17VC4FRkuA';
+
+  /// `/personal/surveys` landing. Two people talking, clipboard. Crop left.
+  static const String surveysLanding =
+      'https://drive.google.com/uc?id=163dJCmTKT88_BPbfOIRIDG4LvqmR1D2c';
+
+  /// `/personal/devotionals` landing. Open Bible and coffee. Crop centre.
+  static const String devotionalsLanding =
+      'https://drive.google.com/uc?id=1UjUJihE9gc7JnCcnTsls7_fs5ML6fofm';
 }

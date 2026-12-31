@@ -9,6 +9,7 @@ import '../../models/survey_request.dart';
 import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
 import '../../utility/app_links.dart';
+import '../../utility/landing_photo_urls.dart';
 import '../../utility/load_error_guidance.dart';
 import '../../utility/personal_survey_lists.dart';
 import '../../utility/survey_access.dart';
@@ -17,6 +18,7 @@ import '../../utility/survey_todo_cache.dart';
 import '../../widgets/catalog/colored_chip.dart';
 import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/common/permalink_app_bar_leading.dart';
+import '../../widgets/media/landing_photo_band.dart';
 import '../../widgets/responsive_content.dart';
 import '../../widgets/surveys/survey_empty_state.dart';
 import '../cell_groups/edit_cell_group_survey_page.dart';
@@ -327,97 +329,114 @@ class _MySurveysPageState extends State<MySurveysPage> {
                   onRetry: _load,
                 ),
               )
-            else if (_lists.isEmpty)
+            else ...[
               SliverToBoxAdapter(
                 child: ResponsiveContent(
                   child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      16,
-                      8,
-                      16,
-                      canCreate ? 96 : 32,
-                    ),
-                    child: SurveyEmptyState(
-                      icon: Icons.edit_note_rounded,
-                      title: canCreate
-                          ? l10n.surveysEmptyTitle
-                          : l10n.surveysInboxEmptyTitle,
-                      body: canCreate
-                          ? l10n.surveysPersonalEmptyManageBody
-                          : l10n.surveysInboxEmptyBody,
-                      action: canCreate
-                          ? FilledButton.tonalIcon(
-                              onPressed: _create,
-                              icon: const Icon(Icons.add),
-                              label: Text(l10n.surveysNew),
-                            )
-                          : null,
-                    ),
-                  ),
-                ),
-              )
-            else
-              SliverToBoxAdapter(
-                child: ResponsiveContent(
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      16,
-                      8,
-                      16,
-                      canCreate ? 96 : 32,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (_assigned.isNotEmpty) ...[
-                          _SectionHeading(l10n.surveysAssignedTitle),
-                          const SizedBox(height: 12),
-                          for (var i = 0; i < _assigned.length; i++) ...[
-                            if (i > 0) const SizedBox(height: 12),
-                            _InboxCard(
-                              row: _assigned[i],
-                              onTap: () => _openAssigned(_assigned[i].survey),
-                            ),
-                          ],
-                        ] else if (!showManageLists) ...[
-                          SurveyEmptyState(
-                            icon: Icons.edit_note_rounded,
-                            title: l10n.surveysInboxEmptyTitle,
-                            body: l10n.surveysInboxEmptyBody,
-                          ),
-                        ],
-                        if (_lists.managed.isNotEmpty) ...[
-                          if (_assigned.isNotEmpty) const SizedBox(height: 24),
-                          _SectionHeading(l10n.surveysManagedTitle),
-                          const SizedBox(height: 12),
-                          for (var i = 0; i < _lists.managed.length; i++) ...[
-                            if (i > 0) const SizedBox(height: 12),
-                            _ManageCard(
-                              survey: _lists.managed[i],
-                              onTap: () => _openReview(_lists.managed[i]),
-                            ),
-                          ],
-                        ],
-                        if (_lists.sharedReview.isNotEmpty) ...[
-                          if (_assigned.isNotEmpty || _lists.managed.isNotEmpty)
-                            const SizedBox(height: 24),
-                          _SectionHeading(l10n.surveysSharedReviewTitle),
-                          const SizedBox(height: 12),
-                          for (var i = 0;
-                              i < _lists.sharedReview.length;
-                              i++) ...[
-                            if (i > 0) const SizedBox(height: 12),
-                            _ManageCard(
-                              survey: _lists.sharedReview[i],
-                              onTap: () => _openReview(_lists.sharedReview[i]),
-                            ),
-                          ],
-                        ],
-                      ],
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    child: LandingPhotoBand.hero(
+                      imageUrl: LandingPhotoUrls.surveysLanding,
+                      height: LandingPhotoBand.landingHeroHeightOf(context),
+                      alignment: Alignment.centerLeft,
                     ),
                   ),
                 ),
               ),
+              if (_lists.isEmpty)
+                SliverToBoxAdapter(
+                  child: ResponsiveContent(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        16,
+                        24,
+                        16,
+                        canCreate ? 96 : 32,
+                      ),
+                      child: SurveyEmptyState(
+                        icon: Icons.edit_note_rounded,
+                        title: canCreate
+                            ? l10n.surveysEmptyTitle
+                            : l10n.surveysInboxEmptyTitle,
+                        body: canCreate
+                            ? l10n.surveysPersonalEmptyManageBody
+                            : l10n.surveysInboxEmptyBody,
+                        action: canCreate
+                            ? FilledButton.tonalIcon(
+                                onPressed: _create,
+                                icon: const Icon(Icons.add),
+                                label: Text(l10n.surveysNew),
+                              )
+                            : null,
+                      ),
+                    ),
+                  ),
+                )
+              else
+                SliverToBoxAdapter(
+                  child: ResponsiveContent(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        16,
+                        24,
+                        16,
+                        canCreate ? 96 : 32,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (_assigned.isNotEmpty) ...[
+                            _SectionHeading(l10n.surveysAssignedTitle),
+                            const SizedBox(height: 12),
+                            for (var i = 0; i < _assigned.length; i++) ...[
+                              if (i > 0) const SizedBox(height: 12),
+                              _InboxCard(
+                                row: _assigned[i],
+                                onTap: () => _openAssigned(_assigned[i].survey),
+                              ),
+                            ],
+                          ] else if (!showManageLists) ...[
+                            SurveyEmptyState(
+                              icon: Icons.edit_note_rounded,
+                              title: l10n.surveysInboxEmptyTitle,
+                              body: l10n.surveysInboxEmptyBody,
+                            ),
+                          ],
+                          if (_lists.managed.isNotEmpty) ...[
+                            if (_assigned.isNotEmpty)
+                              const SizedBox(height: 24),
+                            _SectionHeading(l10n.surveysManagedTitle),
+                            const SizedBox(height: 12),
+                            for (var i = 0; i < _lists.managed.length; i++) ...[
+                              if (i > 0) const SizedBox(height: 12),
+                              _ManageCard(
+                                survey: _lists.managed[i],
+                                onTap: () => _openReview(_lists.managed[i]),
+                              ),
+                            ],
+                          ],
+                          if (_lists.sharedReview.isNotEmpty) ...[
+                            if (_assigned.isNotEmpty ||
+                                _lists.managed.isNotEmpty)
+                              const SizedBox(height: 24),
+                            _SectionHeading(l10n.surveysSharedReviewTitle),
+                            const SizedBox(height: 12),
+                            for (var i = 0;
+                                i < _lists.sharedReview.length;
+                                i++) ...[
+                              if (i > 0) const SizedBox(height: 12),
+                              _ManageCard(
+                                survey: _lists.sharedReview[i],
+                                onTap: () =>
+                                    _openReview(_lists.sharedReview[i]),
+                              ),
+                            ],
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ],
         ),
       ),

@@ -142,7 +142,9 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
   }
 
   testWidgets('a member who has not opted in can start the journal',
@@ -174,7 +176,8 @@ void main() {
       isNull,
     );
     await tester.tap(find.text('NKJV'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.ensureVisible(find.text('Submit'));
     expect(
       tester
@@ -200,14 +203,15 @@ void main() {
         gate.future;
     await pumpPage(tester, user: member);
     await tester.ensureVisible(find.text('Save draft'));
-    await tester.pumpAndSettle();
+    await tester.pump();
     await tester.tap(find.text('Save draft'));
     await tester.pump();
     expect(find.text('Saving draft…'), findsOneWidget);
     expect(find.text('Loading your journal…'), findsNothing);
     expect(find.text('Save draft'), findsNothing);
     gate.complete();
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Draft saved'), findsOneWidget);
     expect(find.text('Save draft'), findsOneWidget);
     expect(find.text('Draft'), findsWidgets);
@@ -231,9 +235,11 @@ void main() {
       savedTime = time;
     };
     await pumpPage(tester, user: member);
-    await tester.ensureVisible(find.text('Daily reminder'));
+    await tester.ensureVisible(find.byType(Switch));
+    await tester.pump();
     await tester.tap(find.byType(Switch));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     expect(savedEnabled, isTrue);
     expect(savedTime, '07:00');
     expect(find.text('On at 07:00'), findsOneWidget);
@@ -301,7 +307,8 @@ void main() {
         startDate: today,
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     expect(find.text('John 13'), findsWidgets);
   });
 

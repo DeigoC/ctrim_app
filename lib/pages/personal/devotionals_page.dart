@@ -18,6 +18,7 @@ import '../../utility/devotional_reading_links.dart';
 import '../../utility/devotional_reminder.dart';
 import '../../utility/devotional_session_cache.dart';
 import '../../utility/dialog_manager.dart';
+import '../../utility/landing_photo_urls.dart';
 import '../../utility/load_error_guidance.dart';
 import '../../utility/notifications/notification_permission_prompt.dart';
 import '../../widgets/catalog/colored_chip.dart';
@@ -25,6 +26,7 @@ import '../../widgets/common/app_empty_state.dart';
 import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../widgets/information/info_section_card.dart';
+import '../../widgets/media/landing_photo_band.dart';
 import '../../widgets/quill_editor_wrapper.dart';
 import '../../widgets/responsive_content.dart';
 
@@ -736,9 +738,20 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
                 child: ResponsiveContent(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-                    child: _buildBody(
-                      l10n: l10n,
-                      outsideWindow: outsideWindow,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        LandingPhotoBand.hero(
+                          imageUrl: LandingPhotoUrls.devotionalsLanding,
+                          height: LandingPhotoBand.landingHeroHeightOf(context),
+                          alignment: Alignment.center,
+                        ),
+                        const SizedBox(height: 24),
+                        _buildBody(
+                          l10n: l10n,
+                          outsideWindow: outsideWindow,
+                        ),
+                      ],
                     ),
                   ),
                 ),
