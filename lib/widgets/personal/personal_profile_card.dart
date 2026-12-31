@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../utility/app_context.dart';
+import '../../utility/landing_photo_urls.dart';
+import '../media/landing_photo_band.dart';
 import '../user_avatar.dart';
 
 class PersonalProfileCard extends StatelessWidget {
@@ -19,30 +21,53 @@ class PersonalProfileCard extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     if (appContext.isCurrentUserGuest) {
-      return _buildGuestWelcomeCard(theme, colorScheme);
+      return _buildGreetingPanel(
+        colorScheme,
+        child: _buildGuestWelcome(theme, colorScheme),
+      );
     }
-    return _buildUserProfileCard(theme, colorScheme);
+    return _buildGreetingPanel(
+      colorScheme,
+      child: _buildUserProfile(theme, colorScheme),
+    );
   }
 
-  BoxDecoration _panelDecoration(ColorScheme colorScheme) {
-    return BoxDecoration(
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: colorScheme.outlineVariant),
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          colorScheme.primary.withValues(alpha: 0.07),
-          colorScheme.surfaceContainerLow,
+  Widget _buildGreetingPanel(
+    ColorScheme colorScheme, {
+    required Widget child,
+  }) {
+    return Container(
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colorScheme.outlineVariant),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            colorScheme.primary.withValues(alpha: 0.07),
+            colorScheme.surfaceContainerLow,
+          ],
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LandingPhotoBand(
+            imageUrl: LandingPhotoUrls.personalHub,
+            height: LandingPhotoBand.personalHubHeight(wide: wide),
+            showWarmBottomGradient: true,
+            borderRadius: 0,
+          ),
+          child,
         ],
       ),
     );
   }
 
-  Widget _buildGuestWelcomeCard(ThemeData theme, ColorScheme colorScheme) {
-    return Container(
-      width: double.infinity,
-      decoration: _panelDecoration(colorScheme),
+  Widget _buildGuestWelcome(ThemeData theme, ColorScheme colorScheme) {
+    return Padding(
       padding: wide
           ? const EdgeInsets.symmetric(horizontal: 28, vertical: 28)
           : const EdgeInsets.all(24),
@@ -80,15 +105,13 @@ class PersonalProfileCard extends StatelessWidget {
     );
   }
 
-  Widget _buildUserProfileCard(ThemeData theme, ColorScheme colorScheme) {
+  Widget _buildUserProfile(ThemeData theme, ColorScheme colorScheme) {
     final double avatarRadius = wide ? 40 : 28;
     final EdgeInsets padding = wide
         ? const EdgeInsets.symmetric(horizontal: 28, vertical: 24)
         : const EdgeInsets.all(20);
 
-    return Container(
-      width: double.infinity,
-      decoration: _panelDecoration(colorScheme),
+    return Padding(
       padding: padding,
       child: Row(
         children: [

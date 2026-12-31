@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
 import '../../utility/app_links.dart';
-import '../../utility/landing_photo_urls.dart';
 import 'personal_action_section.dart';
 
 /// Who's Who, Ministry Schedule, and View Ministries.
@@ -24,7 +23,6 @@ class PersonalPeopleSection extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     return PersonalActionSection(
       title: l10n.peopleAndTeamsSectionTitle,
-      headingPhotoUrl: LandingPhotoUrls.personalPeopleAndTeams,
       actions: _actions(context, l10n),
       layout: layout,
       gridColumns: gridColumns,

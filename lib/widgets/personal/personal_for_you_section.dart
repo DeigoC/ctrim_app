@@ -4,7 +4,6 @@ import 'package:url_launcher/url_launcher_string.dart';
 import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
 import '../../utility/app_links.dart';
-import '../../utility/landing_photo_urls.dart';
 import 'personal_action_section.dart';
 import 'personal_settings_section.dart';
 
@@ -28,7 +27,6 @@ class PersonalForYouSection extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     return PersonalActionSection(
       title: l10n.personalForYouSectionTitle,
-      headingPhotoUrl: LandingPhotoUrls.personalForYou,
       actions: _actions(context, l10n),
       layout: layout,
       gridColumns: gridColumns,

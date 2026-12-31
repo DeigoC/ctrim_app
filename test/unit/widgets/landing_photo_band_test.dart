@@ -16,23 +16,11 @@ void main() {
     expect(LandingPhotoBand.landingHeroWideHeight, 320);
   });
 
-  test('Personal heading squares follow the 1b size lock', () {
-    expect(
-      LandingPhotoBand.headingSquareSide(wide: false, sectionWidth: 400),
-      LandingPhotoBand.headingSquarePhoneSide,
-    );
-    expect(LandingPhotoBand.headingSquarePhoneSide, 120);
-    expect(
-      LandingPhotoBand.headingSquareSide(wide: true, sectionWidth: 600),
-      200,
-    );
-    expect(
-      LandingPhotoBand.headingSquareSide(wide: true, sectionWidth: 900),
-      LandingPhotoBand.headingSquareWideMax,
-    );
-    expect(LandingPhotoBand.headingSquareWideMax, 240);
-    expect(LandingPhotoBand.headingSquareGap(wide: false), 12);
-    expect(LandingPhotoBand.headingSquareGap(wide: true), 16);
+  test('Personal hub greeting photo stays 180 phone / 240 wide', () {
+    expect(LandingPhotoBand.personalHubHeight(wide: false), 180);
+    expect(LandingPhotoBand.personalHubHeight(wide: true), 240);
+    expect(LandingPhotoBand.personalHubPhoneHeight, 180);
+    expect(LandingPhotoBand.personalHubWideHeight, 240);
   });
 
   testWidgets('paints a cover-cropped cached image at the given height',
@@ -58,32 +46,6 @@ void main() {
     expect(image.height, 96);
     expect(image.fit, BoxFit.cover);
     expect(tester.getSize(find.byType(LandingPhotoBand)).height, 96);
-  });
-
-  testWidgets('square constructor paints equal sides', (tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(
-          body: LandingPhotoBand.square(
-            imageUrl: 'https://example.com/square.jpg',
-            side: 120,
-          ),
-        ),
-      ),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pump(const Duration(seconds: 2));
-    await tester.pump(const Duration(seconds: 3));
-
-    final size = tester.getSize(find.byType(LandingPhotoBand));
-    expect(size.width, 120);
-    expect(size.height, 120);
-    final image =
-        tester.widget<CachedImageWidget>(find.byType(CachedImageWidget));
-    expect(image.width, 120);
-    expect(image.height, 120);
-    expect(image.fit, BoxFit.cover);
   });
 
   testWidgets('hero paints cover crop, alignment, and a warm bottom wash',

@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
 import '../../utility/app_links.dart';
-import '../../utility/landing_photo_urls.dart';
 import '../../utility/survey_access.dart';
 import '../../utility/survey_todo_cache.dart';
 import 'personal_action_section.dart';
@@ -33,7 +32,6 @@ class PersonalSurveysSection extends StatelessWidget {
         final count = SurveyTodoCache.instance.count;
         return PersonalActionSection(
           title: l10n.personalSurveysSectionTitle,
-          headingPhotoUrl: LandingPhotoUrls.personalSurveys,
           actions: [
             PersonalAction(
               icon: Icons.edit_note_rounded,

@@ -2,13 +2,10 @@ import 'package:ctrim_app/utility/landing_photo_urls.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('slice 1 URLs use the Drive download form', () {
+  test('hub URLs use the Drive download form', () {
     const urls = [
       LandingPhotoUrls.cellGroupsOverview,
-      LandingPhotoUrls.personalSurveys,
-      LandingPhotoUrls.personalDevotionals,
-      LandingPhotoUrls.personalForYou,
-      LandingPhotoUrls.personalPeopleAndTeams,
+      LandingPhotoUrls.personalHub,
     ];
 
     for (final url in urls) {
@@ -24,6 +21,10 @@ void main() {
     expect(
       LandingPhotoUrls.cellGroupsOverview,
       isNot(contains('1nG1r-fbzkxJxD6qa9jsvcubqCbye2DOS')),
+    );
+    expect(
+      LandingPhotoUrls.personalHub,
+      contains('1tRgTLNfI60d086RP6DqwzL17VC4FRkuA'),
     );
   });
 

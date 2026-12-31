@@ -9,6 +9,7 @@ import 'package:ctrim_app/widgets/personal/personal_admin_section.dart';
 import 'package:ctrim_app/widgets/personal/personal_devotionals_section.dart';
 import 'package:ctrim_app/widgets/personal/personal_for_you_section.dart';
 import 'package:ctrim_app/widgets/personal/personal_people_section.dart';
+import 'package:ctrim_app/widgets/personal/personal_profile_card.dart';
 import 'package:ctrim_app/widgets/personal/personal_settings_entry.dart';
 import 'package:ctrim_app/widgets/personal/personal_surveys_section.dart';
 import 'package:flutter/material.dart';
@@ -82,122 +83,100 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
   }
 
-  void expectHeadingSquare({
-    required WidgetTester tester,
-    required String title,
-    required String rowMarker,
-    required String url,
-    required double side,
-  }) {
+  void expectHubPhoto(WidgetTester tester, {required double height}) {
     expect(find.byType(LandingPhotoBand), findsOneWidget);
     expect(
       tester.widget<CachedImageWidget>(find.byType(CachedImageWidget)).imageUrl,
-      url,
+      LandingPhotoUrls.personalHub,
     );
     final photo = tester.getRect(find.byType(LandingPhotoBand));
-    expect(photo.width, side);
-    expect(photo.height, side);
-    expect(
-      tester.getTopLeft(find.text(title).first).dy < photo.top,
-      isTrue,
-    );
-    expect(photo.left < tester.getTopLeft(find.text(rowMarker)).dx, isTrue);
-    expect(photo.top <= tester.getTopLeft(find.text(rowMarker)).dy, isTrue);
+    expect(photo.height, height);
+    expect(photo.width, greaterThan(height));
   }
 
-  testWidgets('Surveys heading square sits left of the row', (tester) async {
+  testWidgets('signed-in profile paints one greeting photo above Hi',
+      (tester) async {
+    final appContext = signedInAdminContext();
     await pumpSection(
       tester,
-      appContext: guestContext(),
-      child: const PersonalSurveysSection(),
+      appContext: appContext,
+      child: PersonalProfileCard(appContext: appContext, wide: false),
     );
-    expectHeadingSquare(
-      tester: tester,
-      title: 'Surveys',
-      rowMarker: 'Questions asked of you',
-      url: LandingPhotoUrls.personalSurveys,
-      side: LandingPhotoBand.headingSquarePhoneSide,
+
+    expectHubPhoto(
+      tester,
+      height: LandingPhotoBand.personalHubPhoneHeight,
+    );
+    expect(find.text('Hi, Ada!'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.byType(LandingPhotoBand)).dy <
+          tester.getTopLeft(find.text('Hi, Ada!')).dy,
+      isTrue,
     );
   });
 
-  testWidgets('Devotionals heading square sits left of the row',
-      (tester) async {
-    await pumpSection(
-      tester,
-      child: const PersonalDevotionalsSection(),
-    );
-    expectHeadingSquare(
-      tester: tester,
-      title: 'Devotionals',
-      rowMarker: "Today's chapter and your notes",
-      url: LandingPhotoUrls.personalDevotionals,
-      side: LandingPhotoBand.headingSquarePhoneSide,
-    );
-  });
-
-  testWidgets('For You heading square sits left of the guest list',
-      (tester) async {
+  testWidgets('guest profile paints the same greeting photo', (tester) async {
     final appContext = guestContext();
     await pumpSection(
       tester,
       appContext: appContext,
-      child: PersonalForYouSection(
-        appContext: appContext,
-        layout: PersonalActionLayout.groupedList,
-        onSignIn: () {},
-      ),
+      child: PersonalProfileCard(appContext: appContext, wide: false),
     );
-    expectHeadingSquare(
-      tester: tester,
-      title: 'For You',
-      rowMarker: 'Sign In or Create Account',
-      url: LandingPhotoUrls.personalForYou,
-      side: LandingPhotoBand.headingSquarePhoneSide,
-    );
-  });
 
-  testWidgets('People & Teams heading square sits left of the guest list',
-      (tester) async {
-    final appContext = guestContext();
-    await pumpSection(
+    expectHubPhoto(
       tester,
-      appContext: appContext,
-      child: PersonalPeopleSection(
-        appContext: appContext,
-        layout: PersonalActionLayout.groupedList,
-      ),
+      height: LandingPhotoBand.personalHubPhoneHeight,
     );
-    expectHeadingSquare(
-      tester: tester,
-      title: 'People & Teams',
-      rowMarker: 'View Ministries',
-      url: LandingPhotoUrls.personalPeopleAndTeams,
-      side: LandingPhotoBand.headingSquarePhoneSide,
-    );
+    expect(find.text('Welcome to CTRIM'), findsOneWidget);
   });
 
-  testWidgets('wide heading square is min(⅓ of the section, 240)',
-      (tester) async {
+  testWidgets('wide greeting photo is 240 tall', (tester) async {
+    final appContext = signedInAdminContext();
     await pumpSection(
       tester,
       size: const Size(800, 900),
-      child: const PersonalDevotionalsSection(),
+      appContext: appContext,
+      child: PersonalProfileCard(appContext: appContext, wide: true),
     );
-    final expected = LandingPhotoBand.headingSquareSide(
-      wide: true,
-      sectionWidth: 800,
-    );
-    expect(expected, 240);
-    expectHeadingSquare(
-      tester: tester,
-      title: 'Devotionals',
-      rowMarker: "Today's chapter and your notes",
-      url: LandingPhotoUrls.personalDevotionals,
-      side: expected,
+
+    expectHubPhoto(
+      tester,
+      height: LandingPhotoBand.personalHubWideHeight,
     );
   });
 
-  testWidgets('wide For You keeps the icon grid beside the square',
+  testWidgets('Surveys, Devotionals, For You, and People stay lists',
+      (tester) async {
+    final guest = guestContext();
+    await pumpSection(
+      tester,
+      appContext: guest,
+      child: Column(
+        children: [
+          const PersonalSurveysSection(),
+          const PersonalDevotionalsSection(),
+          PersonalForYouSection(
+            appContext: guest,
+            layout: PersonalActionLayout.groupedList,
+            onSignIn: () {},
+          ),
+          PersonalPeopleSection(
+            appContext: guest,
+            layout: PersonalActionLayout.groupedList,
+          ),
+        ],
+      ),
+    );
+
+    expect(find.text('Surveys'), findsWidgets);
+    expect(find.text('Devotionals'), findsWidgets);
+    expect(find.text('For You'), findsOneWidget);
+    expect(find.text('People & Teams'), findsOneWidget);
+    expect(find.byType(LandingPhotoBand), findsNothing);
+    expect(find.byType(PersonalActionListTile), findsWidgets);
+  });
+
+  testWidgets('wide For You keeps the icon grid without a heading photo',
       (tester) async {
     final appContext = guestContext();
     await pumpSection(
@@ -210,16 +189,9 @@ void main() {
         onSignIn: () {},
       ),
     );
-    expectHeadingSquare(
-      tester: tester,
-      title: 'For You',
-      rowMarker: 'Sign In or Create Account',
-      url: LandingPhotoUrls.personalForYou,
-      side: LandingPhotoBand.headingSquareSide(
-        wide: true,
-        sectionWidth: 800,
-      ),
-    );
+
+    expect(find.text('For You'), findsOneWidget);
+    expect(find.byType(LandingPhotoBand), findsNothing);
     expect(find.byType(PersonalActionListTile), findsNothing);
   });
 

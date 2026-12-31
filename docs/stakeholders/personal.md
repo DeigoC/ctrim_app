@@ -6,17 +6,17 @@ Definitions for **guest**, **community profile**, **My Schedule**, and related t
 
 The page is organised into clear sections so everyday options stay separate from admin tools and app settings.
 
-Personal uses a warmer, calmer look than a typical form screen: soft bordered panels, a quiet greeting at the top, and lists or flat tiles for shortcuts instead of a stack of heavy cards. Surveys, Devotionals, For You, and People & Teams each keep the heading on top, then a square photo on the left with the shortcuts on the right. Profile, admin tools, Settings, and Sign out stay without that photo.
+Personal uses a warmer, calmer look than a typical form screen: soft bordered panels, a greeting at the top with one wide photograph, and lists or flat tiles for shortcuts instead of a stack of heavy cards. Surveys, Devotionals, For You, and People & Teams keep their headings and full-width shortcuts. Admin tools, Settings, and Sign out stay without a photo.
 
 ## Layout
 
 | Section | What it holds |
 |---------|----------------|
-| **Profile** (or guest welcome) | Greeting, location, and photo — the visual “you are here” for signed-in people |
-| **Surveys** *(signed in, with a community profile)* | A square photo on the left, then **Surveys** — questions asked of you, and surveys you run. A count shows how many you still need to submit |
-| **Devotionals** *(signed in, with a community profile)* | A square photo on the left, then **Devotionals** — today’s church chapter and your private journal. Listed leaders, Leaders, and area admins also see **Who has submitted**. Area admins also see **Manage devotionals** |
-| **For You** | A square photo on the left, then everyday shortcuts: **My Posts**, **Post Tags**, and the **Product Guide**. Guests see sign-in and the Product Guide. **Donations** is on the wide-screen menu; on a phone, About opens it. Guests open this site’s home for the Product Guide. Signed-in people open [For servers & leaders](servers-and-leaders.md) |
-| **People & Teams** | A square photo on the left, then **Who's Who**, **Ministry Schedule**, and **View Ministries**. View Ministries stays available to guests; the directory and Ministry Schedule are for signed-in people |
+| **Profile** (or guest welcome) | A wide photograph, then the greeting, location, and your picture — the visual “you are here” for signed-in people |
+| **Surveys** *(signed in, with a community profile)* | **Surveys** — questions asked of you, and surveys you run. A count shows how many you still need to submit |
+| **Devotionals** *(signed in, with a community profile)* | **Devotionals** — today’s church chapter and your private journal. Listed leaders, Leaders, and area admins also see **Who has submitted**. Area admins also see **Manage devotionals** |
+| **For You** | Everyday shortcuts: **My Posts**, **Post Tags**, and the **Product Guide**. Guests see sign-in and the Product Guide. **Donations** is on the wide-screen menu; on a phone, About opens it. Guests open this site’s home for the Product Guide. Signed-in people open [For servers & leaders](servers-and-leaders.md) |
+| **People & Teams** | **Who's Who**, **Ministry Schedule**, and **View Ministries**. View Ministries stays available to guests; the directory and Ministry Schedule are for signed-in people |
 | **Dashboard cards** *(signed in)* | **My Schedule** (up to three upcoming posts), **Cell Groups** (your groups and upcoming meetings in the next eight weeks), and **Ministry Schedule** (a square for each of your ministries). These sit below the shortcuts |
 | **Admin / Leader tools** | Post templates, locations, and **Manage devotionals** — only when your role allows. Post Tags are browsed from **For You**. Ministries are edited from **People & Teams** |
 | **Settings** | One row that opens the Settings page. Signed-in people see appearance, startup tab, **full surname for guests**, **profile picture**, **push notifications**, **Share Web App**, slide deck utils, privacy/terms, and account deletion. Guests see appearance, Share Web App, slide deck utils, and the legal rows |
