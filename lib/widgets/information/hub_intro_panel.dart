@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Soft navy-wash intro block for hub tabs (About, Cell Groups, Donations).
+/// Soft navy-wash intro block for hub tabs (About, Donations).
 ///
 /// Card-light: border-first panel with a very soft primary wash — not a
 /// Material `primaryContainer` gradient card.

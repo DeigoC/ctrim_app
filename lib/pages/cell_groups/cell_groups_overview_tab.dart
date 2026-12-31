@@ -6,6 +6,7 @@ import '../../models/cell_group.dart';
 import '../../models/event/event_head.dart';
 import '../../models/user.dart';
 import '../../src/localization/app_localizations.dart';
+import '../../src/theme/app_theme.dart';
 import '../../utility/activity_time_series.dart';
 import '../../utility/app_context.dart';
 import '../../utility/app_links.dart';
@@ -20,12 +21,11 @@ import '../../utility/shell_nav_scroll.dart';
 import '../../utility/volunteer_role_helpers.dart';
 import '../../widgets/common/activity_trend_section.dart';
 import '../../widgets/common/load_error_inline.dart';
-import '../../widgets/information/hub_intro_panel.dart';
 import '../../widgets/information/info_section_card.dart';
 import '../../widgets/media/landing_photo_band.dart';
 import '../../widgets/user_avatar.dart';
 
-/// Cell Groups Overview: short hero, Find a group first, optional Activity
+/// Cell Groups Overview: photo-led hero, Find a group first, optional Activity
 /// for people who serve, then quieter teaching / scripture.
 class CellGroupsOverviewTab extends StatefulWidget {
   const CellGroupsOverviewTab({
@@ -261,54 +261,10 @@ class _CellGroupsOverviewTabState extends State<CellGroupsOverviewTab> {
                 constraints: BoxConstraints(maxWidth: maxWidth),
                 child: Column(
                   children: [
-                    HubIntroPanel(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 20,
-                      ),
-                      child: Column(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: colorScheme.primary.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Icon(
-                              Icons.groups,
-                              size: 28,
-                              color: colorScheme.primary,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            l10n.cellGroupsOverviewHeadline,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.headlineSmall?.copyWith(
-                              fontFamily:
-                                  theme.textTheme.displaySmall?.fontFamily,
-                              fontWeight: FontWeight.w600,
-                              color: colorScheme.onSurface,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            l10n.cellGroupsOverviewIntro,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              height: 1.4,
-                              color: colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    LandingPhotoBand(
-                      imageUrl: LandingPhotoUrls.cellGroupsOverview,
-                      height: LandingPhotoBand.overviewHeight(
-                        wide: isWideScreen,
-                      ),
+                    _OverviewHero(
+                      wide: isWideScreen,
+                      headline: l10n.cellGroupsOverviewHeadline,
+                      intro: l10n.cellGroupsOverviewIntro,
                     ),
                     const SizedBox(height: 24),
                     InfoSectionCard(
@@ -1007,6 +963,86 @@ class _ActivitySecondaryMetric extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Photo-led Overview hero: living-room picture, warm wash, serif headline.
+class _OverviewHero extends StatelessWidget {
+  const _OverviewHero({
+    required this.wide,
+    required this.headline,
+    required this.intro,
+  });
+
+  final bool wide;
+  final String headline;
+  final String intro;
+
+  static const LinearGradient _wash = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [
+      Color(0x331C1917),
+      Color(0xE61C1917),
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final height = LandingPhotoBand.overviewHeight(wide: wide);
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(LandingPhotoBand.radius),
+      child: SizedBox(
+        height: height,
+        width: double.infinity,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            LandingPhotoBand(
+              imageUrl: LandingPhotoUrls.cellGroupsOverview,
+              height: height,
+              borderRadius: 0,
+            ),
+            const DecoratedBox(
+              decoration: BoxDecoration(gradient: _wash),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                wide ? 32 : 20,
+                20,
+                wide ? 32 : 20,
+                wide ? 28 : 20,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Text(
+                    headline,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontFamily: theme.textTheme.displaySmall?.fontFamily,
+                      fontWeight: FontWeight.w600,
+                      color: CtrimPalette.canvasLight,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    intro,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      height: 1.4,
+                      color: CtrimPalette.canvasLight.withValues(alpha: 0.88),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

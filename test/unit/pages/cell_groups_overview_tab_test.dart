@@ -11,6 +11,7 @@ import 'package:ctrim_app/src/localization/app_localizations.dart';
 import 'package:ctrim_app/utility/app_context.dart';
 import 'package:ctrim_app/utility/cell_group_roster_cache.dart';
 import 'package:ctrim_app/utility/landing_photo_urls.dart';
+import 'package:ctrim_app/widgets/information/hub_intro_panel.dart';
 import 'package:ctrim_app/widgets/media/cached_image_widget.dart';
 import 'package:ctrim_app/widgets/media/landing_photo_band.dart';
 
@@ -31,8 +32,9 @@ void main() {
     WidgetTester tester, {
     required AppContext appContext,
     required VoidCallback onBrowseGroups,
+    Size size = const Size(400, 1200),
   }) async {
-    tester.view.physicalSize = const Size(400, 1200);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -98,18 +100,22 @@ void main() {
     expect(find.text('Meetings over time'), findsNothing);
     expect(find.text('More activity'), findsNothing);
 
-    final introIndex = tester.getTopLeft(find.text('Life in small groups')).dy;
-    final photoIndex = tester.getTopLeft(find.byType(LandingPhotoBand)).dy;
+    final photo = tester.getRect(find.byType(LandingPhotoBand));
+    final headline = tester.getRect(find.text('Life in small groups'));
+    final intro = tester.getRect(
+      find.text(
+        'Small gatherings outside the main service — Bible study, care, prayer, and discipleship, usually in homes.',
+      ),
+    );
     final findIndex = tester.getTopLeft(find.text('Find a group')).dy;
     final meetingLikeIndex =
         tester.getTopLeft(find.text('What a meeting is like')).dy;
-    expect(introIndex < photoIndex, isTrue);
-    expect(photoIndex < findIndex, isTrue);
+    expect(headline.top >= photo.top, isTrue);
+    expect(intro.bottom <= photo.bottom, isTrue);
+    expect(photo.bottom < findIndex, isTrue);
     expect(findIndex < meetingLikeIndex, isTrue);
-    expect(
-      tester.getSize(find.byType(LandingPhotoBand)).height,
-      LandingPhotoBand.overviewPhoneHeight,
-    );
+    expect(photo.height, LandingPhotoBand.overviewPhoneHeight);
+    expect(find.byType(HubIntroPanel), findsNothing);
 
     await tester.ensureVisible(find.text('What a meeting is like'));
     await tester.pump();
@@ -213,5 +219,33 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Meetings over time'), findsOneWidget);
     expect(find.text('Active groups'), findsOneWidget);
+  });
+
+  testWidgets('wide overview hero is 320 tall with the headline on the photo',
+      (tester) async {
+    final appContext = AppContext(
+      prefInstance: prefs,
+      cacheDir: null,
+      appDir: null,
+    );
+
+    await pumpOverview(
+      tester,
+      appContext: appContext,
+      onBrowseGroups: () {},
+      size: const Size(900, 1200),
+    );
+
+    final photo = tester.getRect(find.byType(LandingPhotoBand));
+    expect(photo.height, LandingPhotoBand.overviewWideHeight);
+    expect(
+      tester.getTopLeft(find.text('Life in small groups')).dy >= photo.top,
+      isTrue,
+    );
+    expect(find.byType(HubIntroPanel), findsNothing);
+    expect(
+      photo.bottom < tester.getTopLeft(find.text('Find a group')).dy,
+      isTrue,
+    );
   });
 }

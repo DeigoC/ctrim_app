@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('overview heights stay 200 phone / 250 wide', () {
-    expect(LandingPhotoBand.overviewHeight(wide: false), 200);
-    expect(LandingPhotoBand.overviewHeight(wide: true), 250);
+  test('overview hero heights stay 240 phone / 320 wide', () {
+    expect(LandingPhotoBand.overviewHeight(wide: false), 240);
+    expect(LandingPhotoBand.overviewHeight(wide: true), 320);
   });
 
   test('landing hero heights stay 240 phone / 320 wide', () {

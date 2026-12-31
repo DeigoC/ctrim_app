@@ -5,9 +5,9 @@ import 'cached_image_widget.dart';
 
 /// Photo band for hub landings.
 ///
-/// Overview keeps a full-width landscape band. Personal paints one landscape
-/// photo on the profile greeting. Surveys and Devotionals landings use a taller
-/// photo-led hero with a warm bottom wash.
+/// Overview paints a photo-led hero with the Life in small groups copy.
+/// Personal paints one landscape photo on the profile greeting. Surveys and
+/// Devotionals landings use a taller photo-led hero with a warm bottom wash.
 class LandingPhotoBand extends StatelessWidget {
   const LandingPhotoBand({
     super.key,
@@ -29,11 +29,11 @@ class LandingPhotoBand extends StatelessWidget {
         showWarmBottomGradient = true,
         borderRadius = radius;
 
-  /// About / Cell Groups Overview — phone.
-  static const double overviewPhoneHeight = 200;
+  /// Cell Groups Overview hero — phone.
+  static const double overviewPhoneHeight = 240;
 
-  /// About / Cell Groups Overview — wide.
-  static const double overviewWideHeight = 250;
+  /// Cell Groups Overview hero — wide.
+  static const double overviewWideHeight = 320;
 
   /// Personal profile greeting photo — phone.
   static const double personalHubPhoneHeight = 180;
