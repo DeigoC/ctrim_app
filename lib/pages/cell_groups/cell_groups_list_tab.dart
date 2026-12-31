@@ -12,6 +12,7 @@ import '../../utility/catalog/volunteer_locations.dart';
 import '../../utility/network_image_helper.dart';
 import '../../utility/map_area.dart';
 import '../../utility/responsive_layout.dart';
+import '../../utility/shell_nav_scroll.dart';
 import '../../utility/uk_postcode_lookup.dart';
 import '../../utility/app_links.dart';
 import '../../widgets/app_search_bar.dart';
@@ -290,8 +291,16 @@ class _CellGroupsListTabState extends State<CellGroupsListTab> {
     }
 
     final isGuest = appContext.isCurrentUserGuest;
-    final padding =
-        EdgeInsets.fromLTRB(horizontalPadding, 12, horizontalPadding, 88);
+    final bottomInset = ShellNavScroll.listBottomInset(
+      wide: isWideScreen,
+      bottomPadding: MediaQuery.paddingOf(context).bottom,
+    );
+    final padding = EdgeInsets.fromLTRB(
+      horizontalPadding,
+      12,
+      horizontalPadding,
+      88 + bottomInset,
+    );
     final nearest = _origin != null &&
         UkPostcodeLookup.classify(_query) != UkPostcodeKind.none;
 

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../utility/app_context.dart';
 import '../../utility/load_error_guidance.dart';
 import '../../utility/responsive_layout.dart';
+import '../../utility/shell_nav_scroll.dart';
 import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/media/cached_image_widget.dart';
 
@@ -503,12 +504,16 @@ class _InfoSectionListTabState<T> extends State<InfoSectionListTab<T>> {
             final int crossAxisCount =
                 ResponsiveLayout.cardCrossAxisCount(context, contentWidth);
             final int itemCount = items.length + (canManageInfo ? 1 : 0);
+            final bottomInset = ShellNavScroll.listBottomInset(
+              wide: isWideScreen,
+              bottomPadding: MediaQuery.paddingOf(context).bottom,
+            );
 
             if (isWideScreen) {
               return GridView.builder(
                 key: PageStorageKey<String>(widget.storageKey),
                 padding: EdgeInsets.fromLTRB(
-                    horizontalPadding, 16, horizontalPadding, 24),
+                    horizontalPadding, 16, horizontalPadding, 24 + bottomInset),
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: crossAxisCount,
                   childAspectRatio: widget.gridAspectRatio(crossAxisCount),
@@ -535,7 +540,7 @@ class _InfoSectionListTabState<T> extends State<InfoSectionListTab<T>> {
               child: ListView.separated(
                 key: PageStorageKey<String>(widget.storageKey),
                 padding: EdgeInsets.fromLTRB(
-                    horizontalPadding, 8, horizontalPadding, 24),
+                    horizontalPadding, 8, horizontalPadding, 24 + bottomInset),
                 itemCount: itemCount,
                 separatorBuilder: (_, __) => const SizedBox(height: 12),
                 itemBuilder: (context, index) {

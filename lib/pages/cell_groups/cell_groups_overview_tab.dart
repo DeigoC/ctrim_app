@@ -14,6 +14,7 @@ import '../../utility/cell_group_activity_stats.dart';
 import '../../utility/cell_group_roster_cache.dart';
 import '../../utility/personal_cell_group_meetings.dart';
 import '../../utility/responsive_layout.dart';
+import '../../utility/shell_nav_scroll.dart';
 import '../../utility/volunteer_role_helpers.dart';
 import '../../widgets/common/activity_trend_section.dart';
 import '../../widgets/common/load_error_inline.dart';
@@ -244,14 +245,20 @@ class _CellGroupsOverviewTabState extends State<CellGroupsOverviewTab> {
         final horizontalPadding =
             screenWidth < ResponsiveLayout.compact ? 16.0 : 32.0;
         final isWideScreen = ResponsiveLayout.isWideScreenOf(context);
+        final bottomInset = ShellNavScroll.listBottomInset(
+          wide: isWideScreen,
+          bottomPadding: MediaQuery.paddingOf(context).bottom,
+        );
 
         return RefreshIndicator(
           onRefresh: () => _loadMembership(force: true),
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.symmetric(
-              horizontal: horizontalPadding,
-              vertical: 16,
+            padding: EdgeInsets.fromLTRB(
+              horizontalPadding,
+              16,
+              horizontalPadding,
+              16 + bottomInset,
             ),
             child: Center(
               child: ConstrainedBox(

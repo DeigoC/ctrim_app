@@ -228,13 +228,11 @@ class _HomePageState extends State<HomePage>
           final useRail = ResponsiveLayout.isWideScreen(constraints.maxWidth);
           final nestCtrimSections =
               constraints.maxWidth >= ResponsiveLayout.desktop;
-          final phoneNavSlot =
-              _PhoneShellNav.slotHeight + MediaQuery.paddingOf(context).bottom;
           return Scaffold(
             extendBody: !useRail,
             body: useRail
                 ? _buildWideBody(nestCtrimSections: nestCtrimSections)
-                : _buildPhoneBody(phoneNavSlot: phoneNavSlot),
+                : _buildPhoneBody(),
             floatingActionButton: _selectedIndex == 0
                 ? _PhoneChromeSlide(
                     visible: useRail || _phoneNavVisible,
@@ -364,21 +362,14 @@ class _HomePageState extends State<HomePage>
     );
   }
 
-  Widget _buildPhoneBody({required double phoneNavSlot}) {
+  Widget _buildPhoneBody() {
+    // Hub lists paint behind the pill. Each list adds [ShellNavScroll.listBottomInset]
+    // so the last item can still scroll clear of the bar.
     return NotificationListener<ScrollMetricsNotification>(
       onNotification: _onPhoneScrollMetrics,
       child: NotificationListener<ScrollNotification>(
         onNotification: _onPhoneScroll,
-        child: AnimatedPadding(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOutCubic,
-          padding: EdgeInsets.only(
-            bottom: _phoneNavVisible
-                ? phoneNavSlot
-                : MediaQuery.paddingOf(context).bottom,
-          ),
-          child: _buildFadingBody(),
-        ),
+        child: _buildFadingBody(),
       ),
     );
   }
@@ -878,7 +869,8 @@ class _PhoneChromeSlide extends StatelessWidget {
 /// Phone shell tabs: Bulletin, CTRIM, Cell Groups, and Personal.
 ///
 /// A floating pill leaves Donations off the row. Donations stays on About
-/// and on the wide rail.
+/// and on the wide rail. The surround is transparent so the hub page shows
+/// around the bar.
 class _PhoneShellNav extends StatelessWidget {
   const _PhoneShellNav({
     required this.destinations,
@@ -892,9 +884,6 @@ class _PhoneShellNav extends StatelessWidget {
   static const double _topGap = 8;
   static const double _bottomGap = 12;
 
-  /// Height of the pill and its gaps, without the home-indicator inset.
-  static const double slotHeight = barHeight + _topGap + _bottomGap;
-
   final List<_NavDestination> destinations;
   final int selectedIndex;
   final String personalLabel;
@@ -905,7 +894,7 @@ class _PhoneShellNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     return Material(
-      color: Colors.transparent,
+      type: MaterialType.transparency,
       child: SafeArea(
         top: false,
         child: Padding(
@@ -970,7 +959,8 @@ class _PhoneShellNavItem extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
       child: Material(
-        color: selected ? selectedFill : Colors.transparent,
+        type: selected ? MaterialType.canvas : MaterialType.transparency,
+        color: selected ? selectedFill : null,
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           onTap: onTap,

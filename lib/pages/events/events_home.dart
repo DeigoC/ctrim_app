@@ -10,6 +10,7 @@ import '../../utility/bulletin_undated_top_up.dart';
 import '../../utility/event_heads_repository.dart';
 import '../../utility/cache/refresh_cooldown.dart';
 import '../../utility/responsive_layout.dart';
+import '../../utility/shell_nav_scroll.dart';
 import '../../widgets/two_column_masonry.dart';
 import '../../widgets/bulletin/bulletin_first_time_dialog.dart';
 import '../../widgets/bulletin/bulletin_setting_sheet.dart';
@@ -174,6 +175,10 @@ class _ViewEventsHomeState extends State<ViewEventsHome> {
           final double horizontalPadding = isWideScreen
               ? ((contentWidth - maxWidth) / 2).clamp(16.0, double.infinity)
               : 8.0;
+          final double bottomInset = ShellNavScroll.listBottomInset(
+            wide: isWideScreen,
+            bottomPadding: MediaQuery.paddingOf(context).bottom,
+          );
 
           return CustomScrollView(
             controller: widget.scrollController,
@@ -273,7 +278,7 @@ class _ViewEventsHomeState extends State<ViewEventsHome> {
                   ),
                 ),
               ),
-              const SliverToBoxAdapter(child: SizedBox(height: 80)),
+              SliverToBoxAdapter(child: SizedBox(height: 80 + bottomInset)),
             ],
           );
         },

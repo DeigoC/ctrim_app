@@ -5,6 +5,7 @@ import '../../models/info/ctrim_info.dart';
 import '../../utility/app_context.dart';
 import '../../utility/app_links.dart';
 import '../../utility/responsive_layout.dart';
+import '../../utility/shell_nav_scroll.dart';
 import '../../widgets/information/info_section_card.dart';
 import '../../widgets/common/load_progress_body.dart';
 import 'edit_info_body_page.dart';
@@ -113,6 +114,10 @@ class _CtrimInfoListTabState extends State<CtrimInfoListTab> {
                 : 16.0;
             final int crossAxisCount =
                 ResponsiveLayout.cardCrossAxisCount(context, contentWidth);
+            final bottomInset = ShellNavScroll.listBottomInset(
+              wide: isWideScreen,
+              bottomPadding: MediaQuery.paddingOf(context).bottom,
+            );
 
             return ListView(
               key: const PageStorageKey<String>('information_ctrim_tab'),
@@ -120,7 +125,7 @@ class _CtrimInfoListTabState extends State<CtrimInfoListTab> {
                 horizontalPadding,
                 isWideScreen ? 16 : 8,
                 horizontalPadding,
-                24,
+                24 + bottomInset,
               ),
               children: [
                 for (var i = 0; i < CtrimInfoListTab._sections.length; i++) ...[

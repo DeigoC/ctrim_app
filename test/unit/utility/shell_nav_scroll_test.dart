@@ -98,4 +98,20 @@ void main() {
       );
     });
   });
+
+  group('ShellNavScroll.listBottomInset', () {
+    test('uses the scaffold body inset on a phone', () {
+      expect(
+        ShellNavScroll.listBottomInset(wide: false, bottomPadding: 84),
+        84,
+      );
+    });
+
+    test('adds no extra inset on a wide shell', () {
+      expect(
+        ShellNavScroll.listBottomInset(wide: true, bottomPadding: 84),
+        0,
+      );
+    });
+  });
 }

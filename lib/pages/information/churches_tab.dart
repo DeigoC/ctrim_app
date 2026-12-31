@@ -7,6 +7,7 @@ import '../../utility/app_context.dart';
 import '../../utility/app_links.dart';
 import '../../utility/church_hierarchy.dart';
 import '../../utility/responsive_layout.dart';
+import '../../utility/shell_nav_scroll.dart';
 import '../../widgets/common/load_progress_body.dart';
 import 'edit_info_body_page.dart';
 import 'info_tab_widgets.dart';
@@ -96,6 +97,10 @@ class ChurchesTab extends StatelessWidget {
                 : 16.0;
             final crossAxisCount =
                 ResponsiveLayout.cardCrossAxisCount(context, contentWidth);
+            final bottomInset = ShellNavScroll.listBottomInset(
+              wide: isWideScreen,
+              bottomPadding: MediaQuery.paddingOf(context).bottom,
+            );
 
             return CustomScrollView(
               key: const PageStorageKey<String>('information_churches_tab'),
@@ -136,7 +141,7 @@ class ChurchesTab extends StatelessWidget {
                     trailingAdd: false,
                   ),
                 ],
-                const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                SliverToBoxAdapter(child: SizedBox(height: 24 + bottomInset)),
               ],
             );
           },

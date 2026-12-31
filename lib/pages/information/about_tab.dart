@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../src/localization/app_localizations.dart';
 import '../../utility/app_links.dart';
 import '../../utility/responsive_layout.dart';
+import '../../utility/shell_nav_scroll.dart';
 import '../../widgets/media/cached_image_widget.dart';
 import '../../widgets/information/hub_intro_panel.dart';
 import '../../widgets/information/info_section_card.dart';
@@ -63,10 +64,18 @@ class InformationAboutTab extends StatelessWidget {
         final horizontalPadding =
             screenWidth < ResponsiveLayout.compact ? 16.0 : 32.0;
         final isWideScreen = ResponsiveLayout.isWideScreenOf(context);
+        final bottomInset = ShellNavScroll.listBottomInset(
+          wide: isWideScreen,
+          bottomPadding: MediaQuery.paddingOf(context).bottom,
+        );
 
         return SingleChildScrollView(
-          padding:
-              EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: 16),
+          padding: EdgeInsets.fromLTRB(
+            horizontalPadding,
+            16,
+            horizontalPadding,
+            16 + bottomInset,
+          ),
           child: Center(
             child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: maxWidth),

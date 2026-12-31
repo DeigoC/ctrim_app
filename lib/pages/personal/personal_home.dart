@@ -15,6 +15,7 @@ import '../../utility/devotional_access.dart';
 import '../../utility/devotional_session_cache.dart';
 import '../../utility/personal_hub_layout.dart';
 import '../../utility/responsive_layout.dart';
+import '../../utility/shell_nav_scroll.dart';
 import '../../utility/schedule_heads.dart';
 import '../../utility/survey_todo_cache.dart';
 import '../../widgets/personal/add_to_home_screen_dialog.dart';
@@ -86,6 +87,10 @@ class _PersonalHomeState extends State<PersonalHome> {
         final double horizontalPadding = isWideScreen
             ? ((contentWidth - maxWidth) / 2).clamp(16.0, double.infinity)
             : 16.0;
+        final double bottomInset = ShellNavScroll.listBottomInset(
+          wide: isWideScreen,
+          bottomPadding: MediaQuery.paddingOf(context).bottom,
+        );
 
         return CustomScrollView(
           slivers: [
@@ -134,7 +139,7 @@ class _PersonalHomeState extends State<PersonalHome> {
             ),
             SliverPadding(
               padding: EdgeInsets.fromLTRB(
-                  horizontalPadding, 8, horizontalPadding, 32),
+                  horizontalPadding, 8, horizontalPadding, 32 + bottomInset),
               sliver: SliverToBoxAdapter(
                 child: Align(
                   alignment: Alignment.topCenter,

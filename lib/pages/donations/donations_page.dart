@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../models/donation_details.dart';
 import '../../src/localization/app_localizations.dart';
 import '../../utility/responsive_layout.dart';
+import '../../utility/shell_nav_scroll.dart';
 import '../../widgets/information/hub_intro_panel.dart';
 import '../../widgets/information/info_section_card.dart';
 import '../../widgets/paired_row_list.dart';
@@ -28,6 +29,10 @@ class DonationsPage extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final lines = details.bankLines;
     final notes = details.notes;
+    final bottomInset = ShellNavScroll.listBottomInset(
+      wide: ResponsiveLayout.isWideScreenOf(context),
+      bottomPadding: MediaQuery.paddingOf(context).bottom,
+    );
 
     return CustomScrollView(
       slivers: [
@@ -44,7 +49,7 @@ class DonationsPage extends StatelessWidget {
           automaticallyImplyLeading: false,
         ),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(0, 0, 0, 24),
+          padding: EdgeInsets.fromLTRB(0, 0, 0, 24 + bottomInset),
           sliver: SliverToBoxAdapter(
             child: ResponsiveContent(
               narrowPadding: 16,
