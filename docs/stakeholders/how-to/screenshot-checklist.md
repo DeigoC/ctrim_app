@@ -31,7 +31,7 @@ Save under `assets/images/`.
 | [ ] | `home-information.png` | CTRIM tab — Churches list or a church hub | Information |
 | [ ] | `home-cell-groups.png` | Cell Groups → Groups catalogue | Cell Groups |
 | [ ] | `home-cell-groups-overview.png` | Cell Groups → Overview: Life in small groups intro, photo, then Find a group | Cell Groups |
-| [ ] | `home-personal.png` | Personal signed in: profile, then heading photos on Surveys, Devotionals, For You, and People & Teams, then dashboard cards | Personal |
+| [ ] | `home-personal.png` | Personal signed in: profile, then square heading photos beside Surveys, Devotionals, For You, and People & Teams, then dashboard cards | Personal |
 | [ ] | `personal-devotionals.png` | Personal → Devotionals: today’s chapter, translation chips, Read, daily reminder, starter lines, and the journal | Personal |
 | [ ] | `personal-devotionals-manage.png` | Area admin → Manage devotionals: reading plan and who has submitted | Personal |
 | [ ] | `profile-devotionals.png` | Signed-in profile: Devotionals banner with submitted / not submitted days | Personal |

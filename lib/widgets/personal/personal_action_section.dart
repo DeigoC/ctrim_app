@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../utility/responsive_layout.dart';
 import '../media/landing_photo_band.dart';
 
 class PersonalAction {
@@ -49,7 +50,7 @@ class PersonalActionSection extends StatelessWidget {
   final IconData? titleIcon;
   final bool showTitle;
 
-  /// Short landscape band under the section title, above the rows or tiles.
+  /// Square heading photo on the left of the rows or tiles. Title stays above.
   final String? headingPhotoUrl;
 
   @override
@@ -58,9 +59,14 @@ class PersonalActionSection extends StatelessWidget {
 
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final actionBody = layout == PersonalActionLayout.iconGrid
+        ? _buildActionGrid(actions, theme, colorScheme, columns: gridColumns)
+        : _buildActionList(actions, colorScheme);
+    final photoUrl = headingPhotoUrl;
+    final showPhoto = showTitle && photoUrl != null && photoUrl.isNotEmpty;
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (showTitle) ...[
           Padding(
@@ -81,20 +87,44 @@ class PersonalActionSection extends StatelessWidget {
               ],
             ),
           ),
-          if (headingPhotoUrl != null && headingPhotoUrl!.isNotEmpty) ...[
-            LandingPhotoBand(
-              imageUrl: headingPhotoUrl!,
-              height: LandingPhotoBand.headingHeightOf(context),
-            ),
-            const SizedBox(height: 8),
-          ],
           const SizedBox(height: 8),
         ],
-        if (layout == PersonalActionLayout.iconGrid)
-          _buildActionGrid(actions, theme, colorScheme, columns: gridColumns)
+        if (showPhoto)
+          _buildHeadingPair(
+            context,
+            imageUrl: photoUrl,
+            actions: actionBody,
+          )
         else
-          _buildActionList(actions, colorScheme),
+          actionBody,
       ],
+    );
+  }
+
+  Widget _buildHeadingPair(
+    BuildContext context, {
+    required String imageUrl,
+    required Widget actions,
+  }) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = ResponsiveLayout.isWideScreenOf(context);
+        final side = LandingPhotoBand.headingSquareSide(
+          wide: wide,
+          sectionWidth: constraints.maxWidth,
+        );
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            LandingPhotoBand.square(
+              imageUrl: imageUrl,
+              side: side,
+            ),
+            SizedBox(width: LandingPhotoBand.headingSquareGap(wide: wide)),
+            Expanded(child: actions),
+          ],
+        );
+      },
     );
   }
 

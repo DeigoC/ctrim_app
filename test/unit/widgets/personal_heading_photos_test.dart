@@ -82,59 +82,60 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
   }
 
-  void expectHeadingPhoto({
+  void expectHeadingSquare({
     required WidgetTester tester,
     required String title,
     required String rowMarker,
     required String url,
-    double height = LandingPhotoBand.headingPhoneHeight,
+    required double side,
   }) {
     expect(find.byType(LandingPhotoBand), findsOneWidget);
     expect(
       tester.widget<CachedImageWidget>(find.byType(CachedImageWidget)).imageUrl,
       url,
     );
+    final photo = tester.getRect(find.byType(LandingPhotoBand));
+    expect(photo.width, side);
+    expect(photo.height, side);
     expect(
-      tester.getTopLeft(find.text(title).first).dy <
-          tester.getTopLeft(find.byType(LandingPhotoBand)).dy,
+      tester.getTopLeft(find.text(title).first).dy < photo.top,
       isTrue,
     );
-    expect(
-      tester.getTopLeft(find.byType(LandingPhotoBand)).dy <
-          tester.getTopLeft(find.text(rowMarker)).dy,
-      isTrue,
-    );
-    expect(tester.getSize(find.byType(LandingPhotoBand)).height, height);
+    expect(photo.left < tester.getTopLeft(find.text(rowMarker)).dx, isTrue);
+    expect(photo.top <= tester.getTopLeft(find.text(rowMarker)).dy, isTrue);
   }
 
-  testWidgets('Surveys heading photo sits under the title', (tester) async {
+  testWidgets('Surveys heading square sits left of the row', (tester) async {
     await pumpSection(
       tester,
       appContext: guestContext(),
       child: const PersonalSurveysSection(),
     );
-    expectHeadingPhoto(
+    expectHeadingSquare(
       tester: tester,
       title: 'Surveys',
       rowMarker: 'Questions asked of you',
       url: LandingPhotoUrls.personalSurveys,
+      side: LandingPhotoBand.headingSquarePhoneSide,
     );
   });
 
-  testWidgets('Devotionals heading photo sits under the title', (tester) async {
+  testWidgets('Devotionals heading square sits left of the row',
+      (tester) async {
     await pumpSection(
       tester,
       child: const PersonalDevotionalsSection(),
     );
-    expectHeadingPhoto(
+    expectHeadingSquare(
       tester: tester,
       title: 'Devotionals',
       rowMarker: "Today's chapter and your notes",
       url: LandingPhotoUrls.personalDevotionals,
+      side: LandingPhotoBand.headingSquarePhoneSide,
     );
   });
 
-  testWidgets('For You heading photo sits under the title for a guest',
+  testWidgets('For You heading square sits left of the guest list',
       (tester) async {
     final appContext = guestContext();
     await pumpSection(
@@ -146,15 +147,16 @@ void main() {
         onSignIn: () {},
       ),
     );
-    expectHeadingPhoto(
+    expectHeadingSquare(
       tester: tester,
       title: 'For You',
       rowMarker: 'Sign In or Create Account',
       url: LandingPhotoUrls.personalForYou,
+      side: LandingPhotoBand.headingSquarePhoneSide,
     );
   });
 
-  testWidgets('People & Teams heading photo sits under the title for a guest',
+  testWidgets('People & Teams heading square sits left of the guest list',
       (tester) async {
     final appContext = guestContext();
     await pumpSection(
@@ -165,24 +167,60 @@ void main() {
         layout: PersonalActionLayout.groupedList,
       ),
     );
-    expectHeadingPhoto(
+    expectHeadingSquare(
       tester: tester,
       title: 'People & Teams',
       rowMarker: 'View Ministries',
       url: LandingPhotoUrls.personalPeopleAndTeams,
+      side: LandingPhotoBand.headingSquarePhoneSide,
     );
   });
 
-  testWidgets('wide heading photos use the taller band', (tester) async {
+  testWidgets('wide heading square is min(⅓ of the section, 240)',
+      (tester) async {
     await pumpSection(
       tester,
       size: const Size(800, 900),
       child: const PersonalDevotionalsSection(),
     );
-    expect(
-      tester.getSize(find.byType(LandingPhotoBand)).height,
-      LandingPhotoBand.headingWideHeight,
+    final expected = LandingPhotoBand.headingSquareSide(
+      wide: true,
+      sectionWidth: 800,
     );
+    expect(expected, 240);
+    expectHeadingSquare(
+      tester: tester,
+      title: 'Devotionals',
+      rowMarker: "Today's chapter and your notes",
+      url: LandingPhotoUrls.personalDevotionals,
+      side: expected,
+    );
+  });
+
+  testWidgets('wide For You keeps the icon grid beside the square',
+      (tester) async {
+    final appContext = guestContext();
+    await pumpSection(
+      tester,
+      size: const Size(800, 900),
+      appContext: appContext,
+      child: PersonalForYouSection(
+        appContext: appContext,
+        layout: PersonalActionLayout.iconGrid,
+        onSignIn: () {},
+      ),
+    );
+    expectHeadingSquare(
+      tester: tester,
+      title: 'For You',
+      rowMarker: 'Sign In or Create Account',
+      url: LandingPhotoUrls.personalForYou,
+      side: LandingPhotoBand.headingSquareSide(
+        wide: true,
+        sectionWidth: 800,
+      ),
+    );
+    expect(find.byType(PersonalActionListTile), findsNothing);
   });
 
   testWidgets('Admin and Settings keep titles without a heading photo',

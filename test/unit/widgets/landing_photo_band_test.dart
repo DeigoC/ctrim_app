@@ -4,17 +4,28 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('overview and heading heights stay in the locked bands', () {
+  test('overview heights stay 200 phone / 250 wide', () {
     expect(LandingPhotoBand.overviewHeight(wide: false), 200);
     expect(LandingPhotoBand.overviewHeight(wide: true), 250);
+  });
+
+  test('Personal heading squares follow the 1b size lock', () {
     expect(
-        LandingPhotoBand.headingHeight(wide: false), inInclusiveRange(96, 120));
-    expect(
-        LandingPhotoBand.headingHeight(wide: true), inInclusiveRange(96, 120));
-    expect(
-      LandingPhotoBand.headingHeight(wide: true),
-      greaterThan(LandingPhotoBand.headingHeight(wide: false)),
+      LandingPhotoBand.headingSquareSide(wide: false, sectionWidth: 400),
+      LandingPhotoBand.headingSquarePhoneSide,
     );
+    expect(LandingPhotoBand.headingSquarePhoneSide, 120);
+    expect(
+      LandingPhotoBand.headingSquareSide(wide: true, sectionWidth: 600),
+      200,
+    );
+    expect(
+      LandingPhotoBand.headingSquareSide(wide: true, sectionWidth: 900),
+      LandingPhotoBand.headingSquareWideMax,
+    );
+    expect(LandingPhotoBand.headingSquareWideMax, 240);
+    expect(LandingPhotoBand.headingSquareGap(wide: false), 12);
+    expect(LandingPhotoBand.headingSquareGap(wide: true), 16);
   });
 
   testWidgets('paints a cover-cropped cached image at the given height',
@@ -40,5 +51,31 @@ void main() {
     expect(image.height, 96);
     expect(image.fit, BoxFit.cover);
     expect(tester.getSize(find.byType(LandingPhotoBand)).height, 96);
+  });
+
+  testWidgets('square constructor paints equal sides', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: LandingPhotoBand.square(
+            imageUrl: 'https://example.com/square.jpg',
+            side: 120,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 3));
+
+    final size = tester.getSize(find.byType(LandingPhotoBand));
+    expect(size.width, 120);
+    expect(size.height, 120);
+    final image =
+        tester.widget<CachedImageWidget>(find.byType(CachedImageWidget));
+    expect(image.width, 120);
+    expect(image.height, 120);
+    expect(image.fit, BoxFit.cover);
   });
 }
