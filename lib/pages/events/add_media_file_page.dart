@@ -18,9 +18,9 @@ import '../../utility/leader_drive_media_access.dart';
 import '../../utility/network_image_helper.dart';
 import '../../utility/responsive_layout.dart';
 import '../../widgets/common/app_dialog.dart';
+import '../../widgets/media/drive_existing_photo_sheet.dart';
 import 'add_media_drive_helpers.dart';
 import 'add_media_drive_help.dart';
-import 'drive_existing_photo_sheet.dart';
 import 'add_media_image_test.dart';
 import 'add_media_source_form.dart';
 import 'add_media_video_test.dart';
@@ -72,8 +72,7 @@ class _AddMediaFilePageState extends State<AddMediaFilePage> {
     );
   }
 
-  bool get _hasPreviewableMedia =>
-      _isTesting || _canSave || _src.isNotEmpty;
+  bool get _hasPreviewableMedia => _isTesting || _canSave || _src.isNotEmpty;
 
   void _popRouteAfterAllowing({Object? result}) {
     setState(() => _allowPop = true);

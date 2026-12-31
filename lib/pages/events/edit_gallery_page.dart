@@ -10,17 +10,17 @@ import '../../utility/drive_upload_service.dart';
 import '../../utility/event_context.dart';
 import '../../utility/cache/local_data_manager.dart';
 import '../../utility/leader_drive_media_access.dart';
-import '../../widgets/media/cached_image_widget.dart';
-import '../../widgets/media/image_media_slot.dart';
-import '../../widgets/media/video_media_slot.dart';
+import '../../utility/responsive_layout.dart';
 import '../../widgets/common/action_sheet.dart';
 import '../../widgets/common/app_dialog.dart';
+import '../../widgets/media/cached_image_widget.dart';
+import '../../widgets/media/drive_existing_photo_sheet.dart';
+import '../../widgets/media/image_media_slot.dart';
+import '../../widgets/media/video_media_slot.dart';
 import '../../widgets/paired_row_list.dart';
 import 'add_media_file_page.dart';
 import 'bulk_add_media_page.dart';
-import 'drive_existing_photo_sheet.dart';
 import 'select_template_cover_page.dart';
-import '../../utility/responsive_layout.dart';
 
 class EditGalleryPage extends StatefulWidget {
   const EditGalleryPage({super.key, required this.eventContext});
@@ -615,8 +615,8 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
     final String src = thisEntry['src'] as String? ?? '';
     final bool isVideo = thisEntry['type'] == 'vid';
     final bool onCard = widget.eventContext.head.containsMediaItem(src);
-    final bool isCover =
-        thisEntry['type'] == 'img' && src == widget.eventContext.head.getKeyGraphic();
+    final bool isCover = thisEntry['type'] == 'img' &&
+        src == widget.eventContext.head.getKeyGraphic();
     final String caption = (thisEntry['title'] as String?) ?? '';
 
     return Card(
@@ -761,8 +761,8 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
   }) {
     final l10n = AppLocalizations.of(context)!;
     final bool isImage = entry['type'] == 'img';
-    final bool isCover = isImage &&
-        entry['src'] == widget.eventContext.head.getKeyGraphic();
+    final bool isCover =
+        isImage && entry['src'] == widget.eventContext.head.getKeyGraphic();
     final int count = widget.eventContext.head.media.length;
 
     showModalBottomSheet<void>(
@@ -972,8 +972,7 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
     if (src.isEmpty) return;
 
     if (head.containsMediaItem(src)) {
-      final index =
-          head.media.indexWhere((item) => item['src'] == src);
+      final index = head.media.indexWhere((item) => item['src'] == src);
       if (index > 0) {
         _reorderOnCard(from: index, to: 0);
       }
@@ -1320,8 +1319,7 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
       await DialogManager.showAlertDialog(
         context: context,
         title: 'No photos yet',
-        content:
-            'Use Upload photos first, or add one with More ways to add.',
+        content: 'Use Upload photos first, or add one with More ways to add.',
       );
       return;
     }
@@ -1477,8 +1475,8 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
         setState(() {
           widget.eventContext.media.removeMediaFile(thisEntry);
           if (src.isNotEmpty) {
-            final onCard = widget.eventContext.head.media
-                .where((e) => e['src'] == src);
+            final onCard =
+                widget.eventContext.head.media.where((e) => e['src'] == src);
             if (onCard.isNotEmpty) {
               widget.eventContext.head.removeMediaItem(onCard.first);
             }
@@ -1533,8 +1531,7 @@ class _EditGalleryPageState extends State<EditGalleryPage> {
       context: context,
       icon: Icons.photo_outlined,
       title: 'On the post card',
-      content:
-          'These photos appear on the bulletin card.\n\n'
+      content: 'These photos appear on the bulletin card.\n\n'
           '• The first image is the cover\n'
           '• Tap a small thumb to make cover, reorder, or remove from the card\n'
           '• Up to ${EventHead.maxKeyMediaItems} items\n'

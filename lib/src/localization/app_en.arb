@@ -4140,6 +4140,78 @@
   "@addMediaChooseExisting": {
     "description": "Secondary add-image action to pick from the leader month folder"
   },
+  "quillInsertImageTitle": "Insert image",
+  "@quillInsertImageTitle": {
+    "description": "Title of the Quill image insert chooser and paste dialog"
+  },
+  "quillInsertImageTooltip": "Insert image",
+  "@quillInsertImageTooltip": {
+    "description": "Toolbar tooltip when Quill can upload or choose a personal-folder photo"
+  },
+  "quillInsertImageChooserSubtitle": "Upload a photo, choose one from your folder, or paste a link",
+  "@quillInsertImageChooserSubtitle": {
+    "description": "Subtitle on the Quill insert-image chooser"
+  },
+  "quillInsertImageUploadSubtitle": "Add a new photo to this month’s folder",
+  "@quillInsertImageUploadSubtitle": {
+    "description": "Chooser row for uploading a photo into the personal Drive folder"
+  },
+  "quillInsertImageChooseSubtitle": "Photos already in your folder",
+  "@quillInsertImageChooseSubtitle": {
+    "description": "Chooser row for picking a photo already in the personal Drive folder"
+  },
+  "quillInsertImagePasteSubtitle": "A public HTTPS link, including a Drive share",
+  "@quillInsertImagePasteSubtitle": {
+    "description": "Chooser row that opens the paste-URL insert dialog"
+  },
+  "quillNoPhotosYetTitle": "No photos yet",
+  "@quillNoPhotosYetTitle": {
+    "description": "Title when the personal Drive folder has no photos to insert"
+  },
+  "quillNoPhotosYetOfferUpload": "Your folder does not have any photos yet. Upload one now?",
+  "@quillNoPhotosYetOfferUpload": {
+    "description": "Asks whether to upload after Choose existing finds an empty folder"
+  },
+  "personalDriveCouldNotOpenPhoto": "Could not open that photo",
+  "@personalDriveCouldNotOpenPhoto": {
+    "description": "Error title when the device photo picker fails"
+  },
+  "personalDrivePhotoTooLargeTitle": "Photo is too large",
+  "@personalDrivePhotoTooLargeTitle": {
+    "description": "Error title when a picked photo is over the Drive upload cap"
+  },
+  "personalDrivePhotoTooLargeBody": "This photo is over 15 MB. Choose a smaller one.",
+  "@personalDrivePhotoTooLargeBody": {
+    "description": "Error body when a picked photo is over the Drive upload cap"
+  },
+  "personalDriveCouldNotOpenFolder": "Could not open your photo folder",
+  "@personalDriveCouldNotOpenFolder": {
+    "description": "Error title when creating or opening the personal Drive folder fails"
+  },
+  "personalDriveCompressing": "Compressing…",
+  "@personalDriveCompressing": {
+    "description": "Progress message while a Drive photo is compressed"
+  },
+  "personalDriveUploading": "Uploading…",
+  "@personalDriveUploading": {
+    "description": "Progress message while a Drive photo is uploaded"
+  },
+  "personalDriveUploadFailed": "Upload failed",
+  "@personalDriveUploadFailed": {
+    "description": "Error title when a Drive photo upload fails"
+  },
+  "personalDriveUploadDone": "Done",
+  "@personalDriveUploadDone": {
+    "description": "Progress message after a Drive photo upload finishes"
+  },
+  "personalDriveLoadingPhotos": "Loading photos…",
+  "@personalDriveLoadingPhotos": {
+    "description": "Progress subtitle while personal Drive photos are listed"
+  },
+  "personalDriveCouldNotLoadPhotos": "Could not load photos",
+  "@personalDriveCouldNotLoadPhotos": {
+    "description": "Error title when listing personal Drive photos fails"
+  },
   "addMediaUrlLabel": "Media URL",
   "@addMediaUrlLabel": {
     "description": "Label for the paste-URL field on Add image / Add video"

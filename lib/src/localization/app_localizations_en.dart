@@ -3213,6 +3213,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addMediaChooseExisting => 'Choose existing';
 
   @override
+  String get quillInsertImageTitle => 'Insert image';
+
+  @override
+  String get quillInsertImageTooltip => 'Insert image';
+
+  @override
+  String get quillInsertImageChooserSubtitle =>
+      'Upload a photo, choose one from your folder, or paste a link';
+
+  @override
+  String get quillInsertImageUploadSubtitle =>
+      'Add a new photo to this month’s folder';
+
+  @override
+  String get quillInsertImageChooseSubtitle => 'Photos already in your folder';
+
+  @override
+  String get quillInsertImagePasteSubtitle =>
+      'A public HTTPS link, including a Drive share';
+
+  @override
+  String get quillNoPhotosYetTitle => 'No photos yet';
+
+  @override
+  String get quillNoPhotosYetOfferUpload =>
+      'Your folder does not have any photos yet. Upload one now?';
+
+  @override
+  String get personalDriveCouldNotOpenPhoto => 'Could not open that photo';
+
+  @override
+  String get personalDrivePhotoTooLargeTitle => 'Photo is too large';
+
+  @override
+  String get personalDrivePhotoTooLargeBody =>
+      'This photo is over 15 MB. Choose a smaller one.';
+
+  @override
+  String get personalDriveCouldNotOpenFolder =>
+      'Could not open your photo folder';
+
+  @override
+  String get personalDriveCompressing => 'Compressing…';
+
+  @override
+  String get personalDriveUploading => 'Uploading…';
+
+  @override
+  String get personalDriveUploadFailed => 'Upload failed';
+
+  @override
+  String get personalDriveUploadDone => 'Done';
+
+  @override
+  String get personalDriveLoadingPhotos => 'Loading photos…';
+
+  @override
+  String get personalDriveCouldNotLoadPhotos => 'Could not load photos';
+
+  @override
   String get addMediaUrlLabel => 'Media URL';
 
   @override

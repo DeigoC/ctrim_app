@@ -29,6 +29,12 @@ Work through whichever sections apply. Add a screenshot under each heading as yo
 2. Update the title, about text, and related fields. If people are already marked as attended, **Add who attended** fills the title with shuffled shortened names (for example John D.) and `+N` when every name will not fit.  
 3. Save.  
 
+### About write-up
+
+1. Open **About** from the edit menu.  
+2. Write the description. To add a picture, use the image button. When you are signed in, you can **Upload photo** or **Choose existing** from the same **Your photos** folder used on Media, or **Paste a link** if you already have a public address.  
+3. Save.  
+
 ### Schedule & roles
 
 In the edit menu, open **Schedule** for add, reorder, and apply a preset (not on the first page with About / Media).

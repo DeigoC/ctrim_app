@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 
+import '../src/localization/app_localizations.dart';
 import '../utility/quill_image.dart';
 import 'quill_image_embed.dart';
 
@@ -65,7 +66,9 @@ class QuillViewerWidget extends StatelessWidget {
 
     final sanitized = <dynamic>[];
     for (final op in content) {
-      if (op is Map && op['insert'] is String && (op['insert'] as String).isEmpty) {
+      if (op is Map &&
+          op['insert'] is String &&
+          (op['insert'] as String).isEmpty) {
         continue;
       }
       sanitized.add(op);
@@ -86,7 +89,8 @@ class QuillViewerWidget extends StatelessWidget {
     return sanitized;
   }
 
-  static const List<Map<String, dynamic>> _fallbackDelta = <Map<String, dynamic>>[
+  static const List<Map<String, dynamic>> _fallbackDelta =
+      <Map<String, dynamic>>[
     <String, dynamic>{'insert': '\n'}
   ];
 }
@@ -210,7 +214,10 @@ class QuillEditorWidgetState extends State<QuillEditorWidget> {
           if (widget.showImageButton)
             quill.QuillToolbarCustomButtonOptions(
               icon: const Icon(Icons.image_outlined),
-              tooltip: 'Insert image from URL',
+              tooltip: quillUsesPersonalPhotoFolder(context)
+                  ? (AppLocalizations.of(context)?.quillInsertImageTooltip ??
+                      'Insert image')
+                  : 'Insert image from URL',
               onPressed: () => insertQuillImageFromUrl(
                 context: context,
                 controller: _controller,
@@ -256,7 +263,8 @@ class QuillEditorWidgetState extends State<QuillEditorWidget> {
 
   /// Get the document as plain text without embed replacement characters.
   String getPlainText() {
-    return QuillImage.stripEmbedsFromPlainText(_controller.document.toPlainText());
+    return QuillImage.stripEmbedsFromPlainText(
+        _controller.document.toPlainText());
   }
 
   /// Exposes the controller for advanced use cases
@@ -282,7 +290,9 @@ class QuillEditorWidgetState extends State<QuillEditorWidget> {
 
     final sanitized = <dynamic>[];
     for (final op in content) {
-      if (op is Map && op['insert'] is String && (op['insert'] as String).isEmpty) {
+      if (op is Map &&
+          op['insert'] is String &&
+          (op['insert'] as String).isEmpty) {
         continue;
       }
       sanitized.add(op);
@@ -303,7 +313,8 @@ class QuillEditorWidgetState extends State<QuillEditorWidget> {
     return sanitized;
   }
 
-  static const List<Map<String, dynamic>> _fallbackDelta = <Map<String, dynamic>>[
+  static const List<Map<String, dynamic>> _fallbackDelta =
+      <Map<String, dynamic>>[
     <String, dynamic>{'insert': '\n'}
   ];
 }

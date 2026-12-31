@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../utility/drive_upload_service.dart';
-import '../../widgets/common/action_sheet.dart';
+import '../common/action_sheet.dart';
 
 /// Returns the public URL of the photo the user taps, or null if they dismiss.
 Future<String?> showDriveExistingPhotoSheet({
@@ -195,7 +195,9 @@ class _DriveExistingPhotoMultiBodyState
         overflow: TextOverflow.ellipsis,
       ),
       subtitle: Text(
-        alreadyAdded ? 'Already in this post' : _createdCaption(image.createdTime),
+        alreadyAdded
+            ? 'Already in this post'
+            : _createdCaption(image.createdTime),
       ),
       trailing: alreadyAdded
           ? Icon(Icons.check, color: theme.colorScheme.primary)

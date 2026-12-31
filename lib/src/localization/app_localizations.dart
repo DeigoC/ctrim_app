@@ -5653,6 +5653,114 @@ abstract class AppLocalizations {
   /// **'Choose existing'**
   String get addMediaChooseExisting;
 
+  /// Title of the Quill image insert chooser and paste dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Insert image'**
+  String get quillInsertImageTitle;
+
+  /// Toolbar tooltip when Quill can upload or choose a personal-folder photo
+  ///
+  /// In en, this message translates to:
+  /// **'Insert image'**
+  String get quillInsertImageTooltip;
+
+  /// Subtitle on the Quill insert-image chooser
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a photo, choose one from your folder, or paste a link'**
+  String get quillInsertImageChooserSubtitle;
+
+  /// Chooser row for uploading a photo into the personal Drive folder
+  ///
+  /// In en, this message translates to:
+  /// **'Add a new photo to this month’s folder'**
+  String get quillInsertImageUploadSubtitle;
+
+  /// Chooser row for picking a photo already in the personal Drive folder
+  ///
+  /// In en, this message translates to:
+  /// **'Photos already in your folder'**
+  String get quillInsertImageChooseSubtitle;
+
+  /// Chooser row that opens the paste-URL insert dialog
+  ///
+  /// In en, this message translates to:
+  /// **'A public HTTPS link, including a Drive share'**
+  String get quillInsertImagePasteSubtitle;
+
+  /// Title when the personal Drive folder has no photos to insert
+  ///
+  /// In en, this message translates to:
+  /// **'No photos yet'**
+  String get quillNoPhotosYetTitle;
+
+  /// Asks whether to upload after Choose existing finds an empty folder
+  ///
+  /// In en, this message translates to:
+  /// **'Your folder does not have any photos yet. Upload one now?'**
+  String get quillNoPhotosYetOfferUpload;
+
+  /// Error title when the device photo picker fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open that photo'**
+  String get personalDriveCouldNotOpenPhoto;
+
+  /// Error title when a picked photo is over the Drive upload cap
+  ///
+  /// In en, this message translates to:
+  /// **'Photo is too large'**
+  String get personalDrivePhotoTooLargeTitle;
+
+  /// Error body when a picked photo is over the Drive upload cap
+  ///
+  /// In en, this message translates to:
+  /// **'This photo is over 15 MB. Choose a smaller one.'**
+  String get personalDrivePhotoTooLargeBody;
+
+  /// Error title when creating or opening the personal Drive folder fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open your photo folder'**
+  String get personalDriveCouldNotOpenFolder;
+
+  /// Progress message while a Drive photo is compressed
+  ///
+  /// In en, this message translates to:
+  /// **'Compressing…'**
+  String get personalDriveCompressing;
+
+  /// Progress message while a Drive photo is uploaded
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading…'**
+  String get personalDriveUploading;
+
+  /// Error title when a Drive photo upload fails
+  ///
+  /// In en, this message translates to:
+  /// **'Upload failed'**
+  String get personalDriveUploadFailed;
+
+  /// Progress message after a Drive photo upload finishes
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get personalDriveUploadDone;
+
+  /// Progress subtitle while personal Drive photos are listed
+  ///
+  /// In en, this message translates to:
+  /// **'Loading photos…'**
+  String get personalDriveLoadingPhotos;
+
+  /// Error title when listing personal Drive photos fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load photos'**
+  String get personalDriveCouldNotLoadPhotos;
+
   /// Label for the paste-URL field on Add image / Add video
   ///
   /// In en, this message translates to:

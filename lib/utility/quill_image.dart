@@ -2,10 +2,11 @@ import 'package:flutter_quill/flutter_quill.dart' as quill;
 
 import 'network_image_helper.dart';
 
-/// URL-only image embeds for Quill body JSON.
+/// Image embeds for Quill body JSON.
 ///
-/// Images are stored as `{insert: {image: '<https url>'}}`. Device uploads are
-/// not supported — paste a public HTTPS or Google Drive share link.
+/// Images are stored as `{insert: {image: '<https url>'}}`. A signed-in person
+/// with a configured Drive folder can upload or choose a photo; paste of a
+/// public HTTPS or Google Drive share link remains the fallback.
 abstract final class QuillImage {
   static const String embedType = 'image';
 

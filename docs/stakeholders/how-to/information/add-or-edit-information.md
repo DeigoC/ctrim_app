@@ -42,7 +42,7 @@ Only **area admins** see this control.
 
 1. Open the item from the list (or open an outreach from its parent hub).  
 2. Choose **Edit**.  
-3. Update the content. For full churches, location is required and cannot match another church. For Information topics, you can move a page between **Principles** and **Teachings** with the **Section** field. Extra church pages are edited from the page itself (area admins).  
+3. Update the content. For full churches, location is required and cannot match another church. For Information topics, you can move a page between **Principles** and **Teachings** with the **Section** field. Extra church pages are edited from the page itself (area admins). In the write-up, the image button can **Upload photo** or **Choose existing** from your own photo folder (the same folder as post pictures), or **Paste a link**.  
 4. Save.  
 
 ## Hide or show a church

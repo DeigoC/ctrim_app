@@ -20,6 +20,11 @@ void main() {
         'https://example.com/a.png',
       );
     });
+
+    test('leaves a script lh3 Drive url unchanged', () {
+      const url = 'https://lh3.googleusercontent.com/d/abc123FileId';
+      expect(QuillImage.sanitizeUrl(url), url);
+    });
   });
 
   group('QuillImage.isHttpUrl', () {
@@ -59,8 +64,7 @@ void main() {
         {'insert': 'Hello\n'},
         {
           'insert': {
-            'image':
-                'https://drive.google.com/file/d/1abcXYZ/view?usp=sharing',
+            'image': 'https://drive.google.com/file/d/1abcXYZ/view?usp=sharing',
           }
         },
         {'insert': '\n'},

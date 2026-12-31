@@ -1,10 +1,26 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:http/http.dart' as http;
+import 'package:provider/provider.dart';
 
+import 'media/drive_existing_photo_sheet.dart';
+import '../src/localization/app_localizations.dart';
+import '../utility/app_context.dart';
+import '../utility/dialog_manager.dart';
+import '../utility/drive_upload_config.dart';
+import '../utility/leader_drive_media_access.dart';
 import '../utility/network_image_helper.dart';
+import '../utility/personal_drive_photo_actions.dart';
 import '../utility/quill_image.dart';
+import 'common/action_sheet.dart';
 import 'common/app_dialog.dart';
+
+/// Forces the personal-folder chooser on or off in widget tests.
+///
+/// Production leaves this null and uses the gallery Drive gate.
+@visibleForTesting
+bool? debugQuillPersonalPhotoFolderEnabled;
 
 List<quill.EmbedBuilder> quillEmbedBuilders() {
   return const <quill.EmbedBuilder>[
@@ -129,15 +145,173 @@ class QuillNetworkImage extends StatelessWidget {
   }
 }
 
+/// True when Insert image should offer the personal Drive folder.
+///
+/// Same gallery gate: configured dart-defines, signed in, any platform.
+/// Missing [AppContext] (widget tests) stays on paste.
+bool quillUsesPersonalPhotoFolder(final BuildContext context) {
+  final override = debugQuillPersonalPhotoFolderEnabled;
+  if (override != null) {
+    return override;
+  }
+  if (!DriveUploadConfig.isConfigured) {
+    return false;
+  }
+  final appContext = _appContextOrNull(context);
+  if (appContext == null) {
+    return false;
+  }
+  return LeaderDriveMediaAccess.canUsePersonalPhotoFolder(appContext);
+}
+
+AppContext? _appContextOrNull(final BuildContext context) {
+  try {
+    return Provider.of<AppContext>(context, listen: false);
+  } catch (_) {
+    return null;
+  }
+}
+
 Future<void> insertQuillImageFromUrl({
   required final BuildContext context,
   required final quill.QuillController controller,
 }) async {
-  final url = await showQuillImageUrlDialog(context);
+  final url = quillUsesPersonalPhotoFolder(context)
+      ? await _urlFromPersonalFolderOrPaste(context)
+      : await showQuillImageUrlDialog(context);
   if (url == null || !context.mounted) {
     return;
   }
   QuillImage.insertUrl(controller: controller, url: url);
+}
+
+enum _QuillInsertImageChoice { upload, chooseExisting, paste }
+
+Future<String?> _urlFromPersonalFolderOrPaste(
+    final BuildContext context) async {
+  final choice = await _showQuillInsertImageSheet(context);
+  if (choice == null || !context.mounted) {
+    return null;
+  }
+  switch (choice) {
+    case _QuillInsertImageChoice.paste:
+      return showQuillImageUrlDialog(context);
+    case _QuillInsertImageChoice.upload:
+      return _uploadQuillPersonalPhoto(context);
+    case _QuillInsertImageChoice.chooseExisting:
+      return _chooseExistingQuillPersonalPhoto(context);
+  }
+}
+
+Future<String?> _uploadQuillPersonalPhoto(final BuildContext context) async {
+  final appContext = _appContextOrNull(context);
+  if (appContext == null) {
+    return null;
+  }
+  return uploadPersonalDrivePhoto(
+    context: context,
+    user: appContext.currentUser,
+  );
+}
+
+Future<String?> _chooseExistingQuillPersonalPhoto(
+  final BuildContext context,
+) async {
+  final appContext = _appContextOrNull(context);
+  if (appContext == null) {
+    return null;
+  }
+  final images = await loadPersonalDrivePhotosForPicker(
+    context: context,
+    user: appContext.currentUser,
+  );
+  if (images == null || !context.mounted) {
+    return null;
+  }
+  if (images.isEmpty) {
+    final l10n = AppLocalizations.of(context);
+    final uploadNow = await DialogManager.showConfirmationDialog(
+      context: context,
+      icon: Icons.photo_library_outlined,
+      title: l10n?.quillNoPhotosYetTitle ?? 'No photos yet',
+      content: l10n?.quillNoPhotosYetOfferUpload ??
+          'Your folder does not have any photos yet. Upload one now?',
+      confirmText: l10n?.addMediaUploadPhoto ?? 'Upload photo',
+      cancelText: l10n?.cancel ?? 'Cancel',
+    );
+    if (!uploadNow || !context.mounted) {
+      return null;
+    }
+    return uploadPersonalDrivePhoto(
+      context: context,
+      user: appContext.currentUser,
+    );
+  }
+  return showDriveExistingPhotoSheet(
+    context: context,
+    images: images,
+  );
+}
+
+Future<_QuillInsertImageChoice?> _showQuillInsertImageSheet(
+  final BuildContext context,
+) {
+  final l10n = AppLocalizations.of(context);
+  final colorScheme = Theme.of(context).colorScheme;
+  return showModalBottomSheet<_QuillInsertImageChoice>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    backgroundColor: colorScheme.surface,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+    ),
+    builder: (sheetContext) {
+      final maxHeight = MediaQuery.sizeOf(sheetContext).height * 0.7;
+      return ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxHeight),
+        child: ActionSheetShell(
+          icon: Icons.image_outlined,
+          title: l10n?.quillInsertImageTitle ?? 'Insert image',
+          subtitle: l10n?.quillInsertImageChooserSubtitle ??
+              'Upload a photo, choose one from your folder, or paste a link',
+          children: [
+            ActionSheetOptionGrid(
+              children: [
+                ActionSheetOption(
+                  icon: Icons.upload_outlined,
+                  color: colorScheme.primary,
+                  title: l10n?.addMediaUploadPhoto ?? 'Upload photo',
+                  subtitle: l10n?.quillInsertImageUploadSubtitle ??
+                      'Add a new photo to this month’s folder',
+                  onTap: () => Navigator.of(sheetContext)
+                      .pop(_QuillInsertImageChoice.upload),
+                ),
+                ActionSheetOption(
+                  icon: Icons.photo_library_outlined,
+                  color: colorScheme.primary,
+                  title: l10n?.addMediaChooseExisting ?? 'Choose existing',
+                  subtitle: l10n?.quillInsertImageChooseSubtitle ??
+                      'Photos already in your folder',
+                  onTap: () => Navigator.of(sheetContext)
+                      .pop(_QuillInsertImageChoice.chooseExisting),
+                ),
+                ActionSheetOption(
+                  icon: Icons.link,
+                  color: colorScheme.primary,
+                  title: l10n?.addMediaPasteALink ?? 'Paste a link',
+                  subtitle: l10n?.quillInsertImagePasteSubtitle ??
+                      'A public HTTPS link, including a Drive share',
+                  onTap: () => Navigator.of(sheetContext)
+                      .pop(_QuillInsertImageChoice.paste),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    },
+  );
 }
 
 /// URL-only image picker. Gallery and camera are not offered.
