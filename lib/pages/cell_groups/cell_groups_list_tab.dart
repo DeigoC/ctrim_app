@@ -15,8 +15,10 @@ import '../../utility/responsive_layout.dart';
 import '../../utility/shell_nav_scroll.dart';
 import '../../utility/uk_postcode_lookup.dart';
 import '../../utility/app_links.dart';
+import '../../utility/listing_motion_key.dart';
 import '../../widgets/app_search_bar.dart';
 import '../../widgets/maps/area_map.dart';
+import '../../widgets/common/listing_feed_fade.dart';
 import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/my_avatar_stack.dart';
 import '../../widgets/two_column_masonry.dart';
@@ -31,6 +33,7 @@ class CellGroupsListTab extends StatefulWidget {
     this.onRetry,
     this.rosterUsersByGroupId = const {},
     this.locationFilter,
+    this.postcodeLookup,
   });
 
   final bool loading;
@@ -44,19 +47,33 @@ class CellGroupsListTab extends StatefulWidget {
   /// When set, only groups at this church / volunteer location are listed.
   final String? locationFilter;
 
+  /// Override for tests that hold a postcode lookup in flight.
+  final UkPostcodeLookup? postcodeLookup;
+
   @override
   State<CellGroupsListTab> createState() => _CellGroupsListTabState();
 }
 
 class _CellGroupsListTabState extends State<CellGroupsListTab> {
   final TextEditingController _searchController = TextEditingController();
-  final UkPostcodeLookup _postcodeLookup = UkPostcodeLookup();
+  late final UkPostcodeLookup _postcodeLookup;
   Timer? _debounce;
   String _query = '';
   bool _lookingUp = false;
   UkPostcodeGeo? _origin;
   UkPostcodeLookupFailure? _lookupFailure;
   int _lookupGeneration = 0;
+  List<_VisibleGroup> _heldVisible = const [];
+  String _heldMotionKey = 'browse|hits';
+
+  bool get _pendingPostcodeLookup {
+    final trimmed = _query.trim();
+    if (trimmed.isEmpty) return false;
+    if (UkPostcodeLookup.classify(trimmed) == UkPostcodeKind.none) {
+      return false;
+    }
+    return _lookingUp && _origin == null && _lookupFailure == null;
+  }
 
   String? get _locationFilter {
     final value = widget.locationFilter?.trim();
@@ -64,6 +81,12 @@ class _CellGroupsListTabState extends State<CellGroupsListTab> {
       return null;
     }
     return value;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _postcodeLookup = widget.postcodeLookup ?? UkPostcodeLookup();
   }
 
   @override
@@ -242,6 +265,11 @@ class _CellGroupsListTabState extends State<CellGroupsListTab> {
     }
 
     final resolved = _resolveVisibleGroups(catalogue);
+    final motionKey = _listMotionKey(resolved);
+    if (!_pendingPostcodeLookup) {
+      _heldVisible = resolved;
+      _heldMotionKey = motionKey;
+    }
     final slivers = <Widget>[
       SliverPadding(
         padding:
@@ -264,88 +292,127 @@ class _CellGroupsListTabState extends State<CellGroupsListTab> {
         ),
     ];
 
-    if (resolved.isEmpty) {
-      slivers.add(SliverFillRemaining(
-        hasScrollBody: false,
-        child: _buildSearchEmptyState(context, l10n),
-      ));
-      return slivers;
-    }
-
     final origin = _origin;
     final showNearestMap = origin != null &&
         UkPostcodeLookup.classify(_query) != UkPostcodeKind.none;
-    if (showNearestMap) {
-      slivers.add(
-        SliverPadding(
-          padding:
-              EdgeInsets.fromLTRB(horizontalPadding, 12, horizontalPadding, 0),
-          sliver: SliverToBoxAdapter(
-            child: _NearestGroupsMap(
-              origin: origin,
-              groups: [for (final entry in resolved) entry.group],
-            ),
-          ),
-        ),
-      );
-    }
-
-    final isGuest = appContext.isCurrentUserGuest;
-    final bottomInset = ShellNavScroll.listBottomInset(
-      wide: isWideScreen,
-      bottomPadding: MediaQuery.paddingOf(context).bottom,
-    );
-    final padding = EdgeInsets.fromLTRB(
-      horizontalPadding,
-      12,
-      horizontalPadding,
-      88 + bottomInset,
-    );
-    final nearest = _origin != null &&
-        UkPostcodeLookup.classify(_query) != UkPostcodeKind.none;
-
-    if (isWideScreen) {
-      slivers.add(
-        SliverPadding(
-          padding: padding,
-          sliver: SliverToBoxAdapter(
-            child: TwoColumnMasonry(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                for (final entry in resolved)
-                  _buildCard(
-                    appContext: appContext,
-                    l10n: l10n,
-                    entry: entry,
-                    isGuest: isGuest,
-                    showNearest: nearest,
+    final resultSlivers = <Widget>[
+      SliverToBoxAdapter(
+        child: AnimatedSize(
+          duration: const Duration(milliseconds: 280),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: showNearestMap
+              ? Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    horizontalPadding,
+                    12,
+                    horizontalPadding,
+                    0,
                   ),
-              ],
+                  child: _NearestGroupsMap(
+                    origin: origin,
+                    groups: [for (final entry in resolved) entry.group],
+                  ),
+                )
+              : const SizedBox(width: double.infinity),
+        ),
+      ),
+    ];
+
+    if (resolved.isEmpty) {
+      resultSlivers.add(SliverFillRemaining(
+        hasScrollBody: false,
+        child: _buildSearchEmptyState(context, l10n),
+      ));
+    } else {
+      final isGuest = appContext.isCurrentUserGuest;
+      final bottomInset = ShellNavScroll.listBottomInset(
+        wide: isWideScreen,
+        bottomPadding: MediaQuery.paddingOf(context).bottom,
+      );
+      final padding = EdgeInsets.fromLTRB(
+        horizontalPadding,
+        12,
+        horizontalPadding,
+        88 + bottomInset,
+      );
+      final nearest = _origin != null &&
+          UkPostcodeLookup.classify(_query) != UkPostcodeKind.none;
+
+      if (isWideScreen) {
+        resultSlivers.add(
+          SliverPadding(
+            padding: padding,
+            sliver: SliverToBoxAdapter(
+              child: TwoColumnMasonry(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  for (final entry in resolved)
+                    _buildCard(
+                      appContext: appContext,
+                      l10n: l10n,
+                      entry: entry,
+                      isGuest: isGuest,
+                      showNearest: nearest,
+                    ),
+                ],
+              ),
             ),
           ),
-        ),
-      );
-      return slivers;
+        );
+      } else {
+        resultSlivers.add(
+          SliverPadding(
+            padding: padding,
+            sliver: SliverList.separated(
+              itemCount: resolved.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              itemBuilder: (context, index) => _buildCard(
+                appContext: appContext,
+                l10n: l10n,
+                entry: resolved[index],
+                isGuest: isGuest,
+                showNearest: nearest,
+              ),
+            ),
+          ),
+        );
+      }
     }
 
     slivers.add(
-      SliverPadding(
-        padding: padding,
-        sliver: SliverList.separated(
-          itemCount: resolved.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 12),
-          itemBuilder: (context, index) => _buildCard(
-            appContext: appContext,
-            l10n: l10n,
-            entry: resolved[index],
-            isGuest: isGuest,
-            showNearest: nearest,
-          ),
-        ),
+      ListingFeedFade(
+        motionKey: motionKey,
+        sliver: SliverMainAxisGroup(slivers: resultSlivers),
       ),
     );
     return slivers;
+  }
+
+  String _listMotionKey(final List<_VisibleGroup> resolved) {
+    if (_pendingPostcodeLookup) return _heldMotionKey;
+    final trimmed = _query.trim();
+    if (trimmed.isEmpty) {
+      return ListingMotionKey.cellGroups(
+        mode: 'browse',
+        empty: resolved.isEmpty,
+      );
+    }
+    final kind = UkPostcodeLookup.classify(trimmed);
+    if (kind == UkPostcodeKind.none) {
+      return ListingMotionKey.cellGroups(
+        mode: 'name',
+        empty: resolved.isEmpty,
+      );
+    }
+    if (_lookupFailure != null) {
+      return ListingMotionKey.cellGroups(mode: 'postcode-fail', empty: true);
+    }
+    return ListingMotionKey.cellGroups(
+      mode: 'postcode',
+      empty: resolved.isEmpty,
+    );
   }
 
   List<_VisibleGroup> _resolveVisibleGroups(final List<CellGroup> catalogue) {
@@ -362,7 +429,10 @@ class _CellGroupsListTabState extends State<CellGroupsListTab> {
       ).map((group) => _VisibleGroup(group: group)).toList();
     }
 
-    if (_lookingUp && _origin == null) return const [];
+    if (_pendingPostcodeLookup) {
+      if (_heldVisible.isNotEmpty) return _heldVisible;
+      return catalogue.map((group) => _VisibleGroup(group: group)).toList();
+    }
     if (_lookupFailure != null) return const [];
     final origin = _origin;
     if (origin == null) return const [];
@@ -383,7 +453,7 @@ class _CellGroupsListTabState extends State<CellGroupsListTab> {
     final trimmed = _query.trim();
     final kind = UkPostcodeLookup.classify(trimmed);
     if (kind != UkPostcodeKind.none) {
-      if (_lookingUp && _origin == null) {
+      if (_pendingPostcodeLookup) {
         return const SizedBox.shrink();
       }
       if (_lookupFailure == UkPostcodeLookupFailure.invalid) {

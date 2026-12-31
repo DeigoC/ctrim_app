@@ -14,6 +14,7 @@ import '../../utility/user_schedule_service.dart';
 import '../../widgets/bulletin/bulletin_setting_sheet.dart';
 import '../../widgets/common/app_empty_state.dart';
 import '../../widgets/common/filter_app_bar_button.dart';
+import '../../widgets/common/listing_feed_fade.dart';
 import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../widgets/common/showing_filter_banner.dart';
@@ -67,8 +68,12 @@ class _ViewMyPostsPageState extends State<ViewMyPostsPage> {
 
   String _feedMotionKey(BulletinListingQuery query) {
     final tags = query.selectedTagIDs.toList()..sort();
+    final loaded = !_loading &&
+        _loadError == null &&
+        _appContext.currentUser.posts != null;
     return '${query.sort.name}|${query.timeFilter.name}|'
-        '${query.locationFilter}|${tags.join(',')}';
+        '${query.locationFilter}|${tags.join(',')}|'
+        '${loaded ? 'ready' : 'loading'}';
   }
 
   BulletinListingQuery _listingQuery() {
@@ -153,7 +158,7 @@ class _ViewMyPostsPageState extends State<ViewMyPostsPage> {
   }
 
   Widget _buildBody(AppLocalizations l10n, BulletinListingQuery query) {
-    if (_loading || _loadError != null) {
+    if (_loadError != null && !_loading) {
       return LoadProgressBody(
         message: _statusMessage.isEmpty ? l10n.myPostsLoading : _statusMessage,
         completedSteps: _completedSteps,
@@ -164,16 +169,19 @@ class _ViewMyPostsPageState extends State<ViewMyPostsPage> {
       );
     }
 
-    if (_appContext.currentUser.posts == null) {
-      return LoadProgressBody(
-        message: l10n.myPostsLoading,
-        completedSteps: 0,
-        totalSteps: 1,
-        onRetry: _loadPosts,
-      );
-    }
-
-    return _buildBodyWithData(l10n, query);
+    final loaded = !_loading && _appContext.currentUser.posts != null;
+    return ListingFeedFadeBox(
+      motionKey: _feedMotionKey(query),
+      child: loaded
+          ? _buildBodyWithData(l10n, query)
+          : LoadProgressBody(
+              message:
+                  _statusMessage.isEmpty ? l10n.myPostsLoading : _statusMessage,
+              completedSteps: _completedSteps,
+              totalSteps: _loading ? _totalSteps : 1,
+              onRetry: _loadPosts,
+            ),
+    );
   }
 
   Widget _buildBodyWithData(AppLocalizations l10n, BulletinListingQuery query) {
@@ -224,31 +232,28 @@ class _ViewMyPostsPageState extends State<ViewMyPostsPage> {
                 horizontal: horizontalPadding,
                 vertical: 8,
               ),
-              sliver: _ListingFeedFade(
-                motionKey: _feedMotionKey(query),
-                sliver: heads.isEmpty
-                    ? SliverToBoxAdapter(
-                        child: _buildEmptyState(
-                          l10n: l10n,
-                          hasAnyPosts: hasAnyPosts,
-                        ),
-                      )
-                    : isWideScreen
-                        ? SliverToBoxAdapter(
-                            child: TwoColumnMasonry(
-                              children: [
-                                for (final head in heads) _buildPostCard(head),
-                              ],
-                            ),
-                          )
-                        : SliverList.separated(
-                            itemCount: heads.length,
-                            itemBuilder: (_, index) =>
-                                _buildPostCard(heads[index]),
-                            separatorBuilder: (_, __) =>
-                                const SizedBox(height: 8),
+              sliver: heads.isEmpty
+                  ? SliverToBoxAdapter(
+                      child: _buildEmptyState(
+                        l10n: l10n,
+                        hasAnyPosts: hasAnyPosts,
+                      ),
+                    )
+                  : isWideScreen
+                      ? SliverToBoxAdapter(
+                          child: TwoColumnMasonry(
+                            children: [
+                              for (final head in heads) _buildPostCard(head),
+                            ],
                           ),
-              ),
+                        )
+                      : SliverList.separated(
+                          itemCount: heads.length,
+                          itemBuilder: (_, index) =>
+                              _buildPostCard(heads[index]),
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 8),
+                        ),
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 24)),
           ],
@@ -432,60 +437,6 @@ class _ViewMyPostsPageState extends State<ViewMyPostsPage> {
     await _scheduleService.pruneStalePostInvolvements(
       user: _appContext.currentUser,
       eventHeads: _appContext.eventHeads,
-    );
-  }
-}
-
-/// Fades the post list in when the filter signature changes.
-///
-/// The first frame stays fully visible. Head-list updates keep the same
-/// [motionKey], so a refresh does not replay the fade.
-class _ListingFeedFade extends StatefulWidget {
-  const _ListingFeedFade({
-    required this.motionKey,
-    required this.sliver,
-  });
-
-  final String motionKey;
-  final Widget sliver;
-
-  @override
-  State<_ListingFeedFade> createState() => _ListingFeedFadeState();
-}
-
-class _ListingFeedFadeState extends State<_ListingFeedFade>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 200),
-      value: 1,
-    );
-  }
-
-  @override
-  void didUpdateWidget(covariant _ListingFeedFade oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.motionKey != widget.motionKey) {
-      _controller.forward(from: 0);
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SliverFadeTransition(
-      opacity: _controller,
-      sliver: widget.sliver,
     );
   }
 }

@@ -17,6 +17,7 @@ import '../../widgets/bulletin/bulletin_setting_sheet.dart';
 import '../../widgets/common/app_empty_state.dart';
 import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/common/filter_app_bar_button.dart';
+import '../../widgets/common/listing_feed_fade.dart';
 import '../../widgets/common/showing_filter_banner.dart';
 import '../../widgets/posts/post_head.dart';
 import '../../utility/catalog/post_tag_helpers.dart';
@@ -79,7 +80,8 @@ class _ViewEventsHomeState extends State<ViewEventsHome> {
   String _feedMotionKey(BulletinListingQuery query) {
     final tags = query.selectedTagIDs.toList()..sort();
     return '${query.sort.name}|${query.timeFilter.name}|'
-        '${query.bookmarksOnly}|${query.locationFilter}|${tags.join(',')}';
+        '${query.bookmarksOnly}|${query.locationFilter}|${tags.join(',')}|'
+        '${_appContext.eventHeadsSettled ? 'settled' : 'loading'}';
   }
 
   BulletinListingQuery _listingQuery() {
@@ -265,7 +267,7 @@ class _ViewEventsHomeState extends State<ViewEventsHome> {
                   horizontal: horizontalPadding,
                   vertical: 8,
                 ),
-                sliver: _ListingFeedFade(
+                sliver: ListingFeedFade(
                   motionKey: _feedMotionKey(query),
                   sliver: _buildListingSliver(
                     isWideScreen: isWideScreen,
@@ -621,59 +623,5 @@ class _ViewEventsHomeState extends State<ViewEventsHome> {
       _undatedSnippetLoaded = true;
       _undatedSnippetLoading = false;
     });
-  }
-}
-
-/// Fades the bulletin feed in when the filter signature changes.
-///
-/// The first frame stays fully visible. Head-list updates keep the same
-/// [motionKey], so a refresh does not replay the fade.
-class _ListingFeedFade extends StatefulWidget {
-  const _ListingFeedFade({
-    required this.motionKey,
-    required this.sliver,
-  });
-
-  final String motionKey;
-  final Widget sliver;
-
-  @override
-  State<_ListingFeedFade> createState() => _ListingFeedFadeState();
-}
-
-class _ListingFeedFadeState extends State<_ListingFeedFade>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 200),
-      value: 1,
-    );
-  }
-
-  @override
-  void didUpdateWidget(covariant _ListingFeedFade oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.motionKey != widget.motionKey) {
-      _controller.forward(from: 0);
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SliverFadeTransition(
-      opacity: _controller,
-      sliver: widget.sliver,
-    );
   }
 }

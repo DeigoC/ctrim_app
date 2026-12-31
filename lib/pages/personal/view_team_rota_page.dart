@@ -12,11 +12,13 @@ import '../../utility/app_context.dart';
 import '../../utility/catalog/user_tag_helpers.dart';
 import '../../utility/catalog/volunteer_locations.dart';
 import '../../utility/dialog_manager.dart';
+import '../../utility/listing_motion_key.dart';
 import '../../utility/responsive_layout.dart';
 import '../../utility/team_rota.dart';
 import '../../widgets/common/action_sheet.dart';
 import '../../widgets/common/app_empty_state.dart';
 import '../../widgets/common/filter_app_bar_button.dart';
+import '../../widgets/common/listing_feed_fade.dart';
 import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../widgets/common/refine_sheet_primitives.dart';
@@ -253,20 +255,34 @@ class _ViewTeamRotaPageState extends State<ViewTeamRotaPage> {
               headsStrip,
               const SizedBox(height: 16),
             ],
-            if (groups.isEmpty)
-              _buildEmptyState(
-                l10n: l10n,
-                icon: Icons.event_note,
-                title: l10n.teamRotaEmptyTitle,
-                body: l10n.teamRotaEmptyBody,
-              )
-            else
-              for (var i = 0; i < groups.length; i++) ...[
-                if (i > 0) const SizedBox(height: 28),
-                _buildMonthHeader(theme, groups[i]),
-                const SizedBox(height: 8),
-                _buildPostGrid(groups[i].posts, isWide: isWide),
-              ],
+            ListingFeedFadeBox(
+              motionKey: ListingMotionKey.teamRota(
+                location: _locationFilter,
+                tagIDs: _selectedTagIDs,
+                needsPeople: _needsPeople,
+                sharedResponsibilities: _showSharedResponsibilities,
+                empty: groups.isEmpty,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (groups.isEmpty)
+                    _buildEmptyState(
+                      l10n: l10n,
+                      icon: Icons.event_note,
+                      title: l10n.teamRotaEmptyTitle,
+                      body: l10n.teamRotaEmptyBody,
+                    )
+                  else
+                    for (var i = 0; i < groups.length; i++) ...[
+                      if (i > 0) const SizedBox(height: 28),
+                      _buildMonthHeader(theme, groups[i]),
+                      const SizedBox(height: 8),
+                      _buildPostGrid(groups[i].posts, isWide: isWide),
+                    ],
+                ],
+              ),
+            ),
           ],
         );
       },

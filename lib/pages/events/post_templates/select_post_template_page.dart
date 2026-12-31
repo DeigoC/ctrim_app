@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -7,9 +8,11 @@ import '../../../utility/weekday_copy.dart';
 import '../../../utility/app_links.dart';
 import '../../../utility/blank_post_template.dart';
 import '../../../utility/event_context.dart';
+import '../../../utility/listing_motion_key.dart';
 import '../../../utility/post_template_loader.dart';
 import '../../../utility/responsive_layout.dart';
 import '../../../widgets/app_search_bar.dart';
+import '../../../widgets/common/listing_feed_fade.dart';
 import '../../../widgets/common/load_progress_body.dart';
 import '../../../widgets/paired_row_list.dart';
 import '../../../widgets/posts/template_category_section.dart';
@@ -18,6 +21,10 @@ import '../../../widgets/responsive_content.dart';
 import '../../../widgets/role_access_gate.dart';
 import '../bulk_create_posts_page.dart';
 import '../../../utility/load_error_guidance.dart';
+
+/// Test hook so the picker can paint without Hive or Firestore.
+@visibleForTesting
+Future<List<PostTemplate>> Function()? debugLoadPostTemplates;
 
 class SelectPostTemplatePage extends StatefulWidget {
   const SelectPostTemplatePage({
@@ -91,12 +98,18 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
     });
 
     try {
-      final templates = await PostTemplateLoader.load(
-        forceRemote: widget.bulkMode,
-        onProgress: ({required completed, required total, required message}) {
-          _updateLoadProgress(
-              completed: completed, total: total, message: message);
-        },
+      final debugLoad = debugLoadPostTemplates;
+      final templates = List<PostTemplate>.from(
+        debugLoad != null
+            ? await debugLoad()
+            : await PostTemplateLoader.load(
+                forceRemote: widget.bulkMode,
+                onProgress: (
+                    {required completed, required total, required message}) {
+                  _updateLoadProgress(
+                      completed: completed, total: total, message: message);
+                },
+              ),
       );
       if (!mounted) return;
 
@@ -251,11 +264,15 @@ class _SelectPostTemplatePageState extends State<SelectPostTemplatePage> {
     }
 
     final filtered = _getFilteredTemplates(_allTemplates);
-    if (filtered.isEmpty) {
-      return _buildEmptyState();
-    }
-
-    return _buildBodyWithData(filtered);
+    return ListingFeedFadeBox(
+      motionKey: ListingMotionKey.templates(
+        searching: _searchQuery.isNotEmpty,
+        empty: filtered.isEmpty,
+        location: _selectedLocation,
+      ),
+      child:
+          filtered.isEmpty ? _buildEmptyState() : _buildBodyWithData(filtered),
+    );
   }
 
   Widget _buildEmptyState() {

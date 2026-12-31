@@ -16,6 +16,7 @@ import '../../utility/cell_group_roster_helpers.dart';
 import '../../utility/dialog_manager.dart';
 import '../../utility/cache/persist_users_local_cache.dart';
 import '../../utility/placeholder_user_permissions.dart';
+import '../../utility/listing_motion_key.dart';
 import '../../utility/people_directory_query.dart';
 import '../../utility/people_directory_sections.dart';
 import '../../utility/responsive_layout.dart';
@@ -31,6 +32,7 @@ import '../../widgets/user_avatar.dart';
 import '../../widgets/catalog/user_tag_chip.dart';
 import '../../widgets/common/action_sheet.dart';
 import '../../widgets/common/filter_app_bar_button.dart';
+import '../../widgets/common/listing_feed_fade.dart';
 import '../../widgets/common/people_refine_sheet_body.dart';
 import '../../widgets/common/showing_filter_banner.dart';
 import 'view_user_roles_page.dart';
@@ -328,91 +330,122 @@ class _SelectUsersPageState extends State<SelectUsersPage> {
                   ),
                 ),
               ),
-              _buildActiveFiltersBanner(
-                l10n: l10n,
-                appContext: appContext,
-                horizontalPadding: filterHorizontalPadding,
-              ),
-              if (showingUnfilteredSearchFallback)
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    filterHorizontalPadding,
-                    0,
-                    filterHorizontalPadding,
-                    8,
-                  ),
-                  child: Material(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .tertiary
-                        .withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(16),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.volunteersSearchWithoutFiltersBanner(
-                              unfilteredSearchMatches.length,
-                            ),
-                            style:
-                                Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                          ),
-                          TextButton(
-                            onPressed: _widenSearchFilters,
-                            style: TextButton.styleFrom(
-                              padding: EdgeInsets.zero,
-                              minimumSize: const Size(0, 32),
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ),
-                            child: Text(l10n.volunteersWidenSearch),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 280),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topCenter,
+                child: _buildActiveFiltersBanner(
+                  l10n: l10n,
+                  appContext: appContext,
+                  horizontalPadding: filterHorizontalPadding,
                 ),
-              Expanded(
-                child: listUsers.isEmpty
-                    ? Center(
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: horizontalPadding + 16),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                _emptyMessage(l10n),
-                                style: Theme.of(context).textTheme.bodyLarge,
-                                textAlign: TextAlign.center,
-                              ),
-                              if (showCreate) ...[
-                                const SizedBox(height: 16),
-                                FilledButton.tonalIcon(
-                                  onPressed: () => _onCreatePlaceholder(
-                                    appContext,
-                                    seedFromSearch: true,
+              ),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 280),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topCenter,
+                child: showingUnfilteredSearchFallback
+                    ? Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          filterHorizontalPadding,
+                          0,
+                          filterHorizontalPadding,
+                          8,
+                        ),
+                        child: Material(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .tertiary
+                              .withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(16),
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l10n.volunteersSearchWithoutFiltersBanner(
+                                    unfilteredSearchMatches.length,
                                   ),
-                                  icon: const Icon(Icons.person_add_alt),
-                                  label:
-                                      Text(l10n.selectUsersCreatePlaceholder),
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodySmall
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                ),
+                                TextButton(
+                                  onPressed: _widenSearchFilters,
+                                  style: TextButton.styleFrom(
+                                    padding: EdgeInsets.zero,
+                                    minimumSize: const Size(0, 32),
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                  child: Text(l10n.volunteersWidenSearch),
                                 ),
                               ],
-                            ],
+                            ),
                           ),
                         ),
                       )
-                    : _buildSectionedUserList(
-                        users: listUsers,
-                        allTags: appContext.allTags,
-                        horizontalPadding: horizontalPadding,
-                        isWide: isWide,
-                        l10n: l10n,
-                        appContext: appContext,
-                      ),
+                    : const SizedBox(width: double.infinity),
+              ),
+              Expanded(
+                child: ListingFeedFadeBox(
+                  motionKey: ListingMotionKey.people(
+                    searching: _searchQuery.isNotEmpty,
+                    empty: listUsers.isEmpty,
+                    fallback: showingUnfilteredSearchFallback,
+                    refine: ListingMotionKey.peopleRefine(
+                      location: _locationFilter,
+                      servingOnly: _servingOnly,
+                      placeholdersOnly: _placeholdersOnly,
+                      showInactive: false,
+                      sort: 'surname',
+                      roles: const [],
+                      tagIDs: _selectedTagIDs,
+                      selectedOnly: _selectedOnly,
+                    ),
+                  ),
+                  child: listUsers.isEmpty
+                      ? Center(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                                horizontal: horizontalPadding + 16),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  _emptyMessage(l10n),
+                                  style: Theme.of(context).textTheme.bodyLarge,
+                                  textAlign: TextAlign.center,
+                                ),
+                                if (showCreate) ...[
+                                  const SizedBox(height: 16),
+                                  FilledButton.tonalIcon(
+                                    onPressed: () => _onCreatePlaceholder(
+                                      appContext,
+                                      seedFromSearch: true,
+                                    ),
+                                    icon: const Icon(Icons.person_add_alt),
+                                    label:
+                                        Text(l10n.selectUsersCreatePlaceholder),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        )
+                      : _buildSectionedUserList(
+                          users: listUsers,
+                          allTags: appContext.allTags,
+                          horizontalPadding: horizontalPadding,
+                          isWide: isWide,
+                          l10n: l10n,
+                          appContext: appContext,
+                        ),
+                ),
               ),
             ],
           ),
@@ -923,7 +956,9 @@ class _SelectUsersPageState extends State<SelectUsersPage> {
     required double horizontalPadding,
   }) {
     final parts = _scopeSummaryParts(l10n);
-    if (parts.isEmpty) return const SizedBox.shrink();
+    if (parts.isEmpty) {
+      return const SizedBox(width: double.infinity);
+    }
 
     final canClear = _activeFilterCount(appContext) > 0;
 

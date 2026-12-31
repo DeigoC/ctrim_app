@@ -9,10 +9,12 @@ import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
 import '../../utility/bulletin_listing.dart';
 import '../../utility/catalog/volunteer_locations.dart';
+import '../../utility/listing_motion_key.dart';
 import '../../utility/event_context.dart';
 import '../../utility/responsive_layout.dart';
 import '../bulletin/bulletin_setting_sheet.dart';
 import '../common/filter_app_bar_button.dart';
+import '../common/listing_feed_fade.dart';
 import '../common/load_progress_body.dart';
 import '../common/showing_filter_banner.dart';
 import '../two_column_masonry.dart';
@@ -340,45 +342,62 @@ class _ViewRelatedPostsTabState extends State<ViewRelatedPostsTab> {
     final l10n = AppLocalizations.of(context)!;
     final List<PostHead> relatedPosts = _getFilteredPosts(query);
 
-    if (relatedPosts.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.filter_list_off,
-              size: 64,
-              color: Theme.of(context)
-                  .colorScheme
-                  .onSurfaceVariant
-                  .withValues(alpha: 0.5),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              l10n.relatedPostsEmptyCategory,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-            ),
-            if (query.showsNonDefaultBanner) ...[
-              const SizedBox(height: 24),
-              FilledButton.tonal(
-                onPressed: () => _showFilterSheet(context),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.filter_alt, size: 20),
-                    const SizedBox(width: 8),
-                    Text(l10n.bulletinChangeFilter),
-                  ],
-                ),
-              ),
-            ],
-          ],
-        ),
-      );
-    }
+    return ListingFeedFadeBox(
+      motionKey: ListingMotionKey.related(
+        relation: _currentFilter.name,
+        sort: query.sort.name,
+        time: query.timeFilter.name,
+        empty: relatedPosts.isEmpty,
+      ),
+      child: relatedPosts.isEmpty
+          ? _buildRelatedEmpty(l10n, query)
+          : _buildRelatedList(relatedPosts),
+    );
+  }
 
+  Widget _buildRelatedEmpty(
+    AppLocalizations l10n,
+    BulletinListingQuery query,
+  ) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.filter_list_off,
+            size: 64,
+            color: Theme.of(context)
+                .colorScheme
+                .onSurfaceVariant
+                .withValues(alpha: 0.5),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            l10n.relatedPostsEmptyCategory,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+          ),
+          if (query.showsNonDefaultBanner) ...[
+            const SizedBox(height: 24),
+            FilledButton.tonal(
+              onPressed: () => _showFilterSheet(context),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.filter_alt, size: 20),
+                  const SizedBox(width: 8),
+                  Text(l10n.bulletinChangeFilter),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRelatedList(List<PostHead> relatedPosts) {
     return ResponsiveLayout.isWideScreenOf(context)
         ? SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 16),

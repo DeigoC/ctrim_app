@@ -12,6 +12,7 @@ import '../../utility/placeholder_user_permissions.dart';
 import '../../utility/cell_group_roster_cache.dart';
 import '../../utility/cell_group_roster_helpers.dart';
 import '../../utility/cache/refresh_cooldown.dart';
+import '../../utility/listing_motion_key.dart';
 import '../../utility/people_directory_query.dart';
 import '../../utility/people_directory_sections.dart';
 import '../../utility/responsive_layout.dart';
@@ -22,6 +23,7 @@ import '../../utility/volunteer_role_helpers.dart';
 import '../../utility/app_links.dart';
 import '../../widgets/common/action_sheet.dart';
 import '../../widgets/common/filter_app_bar_button.dart';
+import '../../widgets/common/listing_feed_fade.dart';
 import '../../widgets/common/people_refine_sheet_body.dart';
 import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../widgets/common/showing_filter_banner.dart';
@@ -610,62 +612,95 @@ class _ViewAllUsersPageState extends State<ViewAllUsersPage> {
             appContext: appContext,
           ),
         ),
-        if (_hasNonDefaultFilters(appContext))
-          SliverToBoxAdapter(
-            child: _buildActiveFiltersBanner(
-              l10n: l10n,
-              horizontalPadding: headerPadding,
-              appContext: appContext,
+        SliverToBoxAdapter(
+          child: AnimatedSize(
+            duration: const Duration(milliseconds: 280),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: _hasNonDefaultFilters(appContext)
+                ? _buildActiveFiltersBanner(
+                    l10n: l10n,
+                    horizontalPadding: headerPadding,
+                    appContext: appContext,
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: AnimatedSize(
+            duration: const Duration(milliseconds: 280),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: showingUnfilteredSearchFallback
+                ? _buildUnfilteredSearchBanner(
+                    l10n: l10n,
+                    count: unfilteredMatchCount,
+                    horizontalPadding: headerPadding,
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
+        ),
+        ListingFeedFade(
+          motionKey: ListingMotionKey.people(
+            searching: _searchQuery.isNotEmpty,
+            empty: users.isEmpty,
+            fallback: showingUnfilteredSearchFallback,
+            refine: ListingMotionKey.peopleRefine(
+              location: _locationFilter,
+              servingOnly: _servingOnly,
+              placeholdersOnly: _placeholdersOnly,
+              showInactive: _showInactive,
+              sort: _sortMode.name,
+              roles: _selectedRoles.map((role) => role.name),
+              tagIDs: _selectedTagIDs,
             ),
           ),
-        if (showingUnfilteredSearchFallback)
-          SliverToBoxAdapter(
-            child: _buildUnfilteredSearchBanner(
-              l10n: l10n,
-              count: unfilteredMatchCount,
-              horizontalPadding: headerPadding,
-            ),
-          ),
-        if (users.isEmpty)
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: Center(
-              child: Padding(
-                padding:
-                    EdgeInsets.symmetric(horizontal: horizontalPadding + 16),
-                child: Text(
-                  _emptyMessage(l10n),
-                  style: Theme.of(context).textTheme.bodyLarge,
-                  textAlign: TextAlign.center,
+          sliver: SliverMainAxisGroup(
+            slivers: [
+              if (users.isEmpty)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: horizontalPadding + 16,
+                      ),
+                      child: Text(
+                        _emptyMessage(l10n),
+                        style: Theme.of(context).textTheme.bodyLarge,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                )
+              else ...[
+                SliverList(
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) => _buildDirectoryLine(
+                      line: lines[index],
+                      spacedBelow: isWide &&
+                          index + 1 < lines.length &&
+                          lines[index + 1].isPeople,
+                      allTags: allTags,
+                      cellGroupLeaders: cellGroupLeaders,
+                      ledMemberIds: ledMemberIds,
+                      appContext: appContext,
+                      horizontalPadding: horizontalPadding,
+                      crossAxisExtent: crossAxisExtent.toDouble(),
+                      isWide: isWide,
+                      l10n: l10n,
+                    ),
+                    childCount: lines.length,
+                    addAutomaticKeepAlives: false,
+                    findChildIndexCallback: (key) =>
+                        PeopleDirectorySections.indexForKey(lines, key),
+                  ),
                 ),
-              ),
-            ),
-          )
-        else ...[
-          SliverList(
-            delegate: SliverChildBuilderDelegate(
-              (context, index) => _buildDirectoryLine(
-                line: lines[index],
-                spacedBelow: isWide &&
-                    index + 1 < lines.length &&
-                    lines[index + 1].isPeople,
-                allTags: allTags,
-                cellGroupLeaders: cellGroupLeaders,
-                ledMemberIds: ledMemberIds,
-                appContext: appContext,
-                horizontalPadding: horizontalPadding,
-                crossAxisExtent: crossAxisExtent.toDouble(),
-                isWide: isWide,
-                l10n: l10n,
-              ),
-              childCount: lines.length,
-              addAutomaticKeepAlives: false,
-              findChildIndexCallback: (key) =>
-                  PeopleDirectorySections.indexForKey(lines, key),
-            ),
+                const SliverPadding(padding: EdgeInsets.only(bottom: 88)),
+              ],
+            ],
           ),
-          const SliverPadding(padding: EdgeInsets.only(bottom: 88)),
-        ],
+        ),
       ],
     );
   }
@@ -973,8 +1008,7 @@ class _ViewAllUsersPageState extends State<ViewAllUsersPage> {
                     });
                   },
                   sortMode: _sortMode,
-                  onSortChanged: (mode) =>
-                      refreshSheet(() => _sortMode = mode),
+                  onSortChanged: (mode) => refreshSheet(() => _sortMode = mode),
                   selectedRoles: _selectedRoles,
                   onRolesChanged: (roles) =>
                       refreshSheet(() => _selectedRoles = roles),
