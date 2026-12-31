@@ -659,8 +659,15 @@ service cloud.firestore {
     }
 
     match /devotional_members/{userId} {
+      // A missing opt-in doc has a null resource. The writing page reads this
+      // before start, so the owner must be allowed to learn it is absent.
       allow get: if request.auth != null && (
-        resource.data.AuthID == request.auth.uid ||
+        (
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.AuthID
+            == request.auth.uid
+        ) ||
+        (resource != null && resource.data.AuthID == request.auth.uid) ||
         isAreaAdmin() ||
         isAdmin()
       );
