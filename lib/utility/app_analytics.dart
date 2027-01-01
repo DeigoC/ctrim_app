@@ -109,16 +109,20 @@ class AppAnalytics {
   static const String shellCtrimInformation = 'ctrim_information';
   static const String shellCellGroupsOverview = 'cell_groups_overview';
   static const String shellCellGroupsList = 'cell_groups_list';
+  static const String shellDevotionalsOverview = 'devotionals_overview';
+  static const String shellDevotionalsJournal = 'devotionals_journal';
 
   static const String _authState = 'auth_state';
   static const String _role = 'role';
   static const String _homeLocation = 'home_location';
 
-  /// Home destination 0–4 plus the nested CTRIM or Cell Groups section.
+  /// Home destination 0–5 plus the nested CTRIM, Cell Groups, or Devotionals
+  /// section.
   static String homeScreenName({
     required int destinationIndex,
     required int ctrimSection,
     required int cellGroupsSection,
+    int devotionalsSection = 0,
   }) {
     switch (destinationIndex) {
       case 0:
@@ -129,7 +133,11 @@ class AppAnalytics {
         return cellGroupsSection == 0
             ? shellCellGroupsOverview
             : shellCellGroupsList;
-      case 4:
+      case 3:
+        return devotionalsSection == 0
+            ? shellDevotionalsOverview
+            : shellDevotionalsJournal;
+      case 5:
         return shellDonations;
       default:
         return shellPersonal;
@@ -179,11 +187,13 @@ class AppAnalytics {
     required int destinationIndex,
     required int ctrimSection,
     required int cellGroupsSection,
+    int devotionalsSection = 0,
   }) {
     _screen(homeScreenName(
       destinationIndex: destinationIndex,
       ctrimSection: ctrimSection,
       cellGroupsSection: cellGroupsSection,
+      devotionalsSection: devotionalsSection,
     ));
   }
 

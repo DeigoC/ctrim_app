@@ -19,83 +19,72 @@ import '../../utility/devotional_journal_template.dart';
 import '../../utility/devotional_london_date.dart';
 import '../../utility/devotional_page_layout.dart';
 import '../../utility/devotional_reading_links.dart';
-import '../../utility/devotional_reminder.dart';
 import '../../utility/devotional_session_cache.dart';
 import '../../utility/dialog_manager.dart';
-import '../../utility/landing_photo_urls.dart';
 import '../../utility/pdf_file_share.dart';
 import '../../utility/quill_pdf_export.dart';
 import '../../utility/load_error_guidance.dart';
-import '../../utility/notifications/notification_permission_prompt.dart';
 import '../../widgets/catalog/colored_chip.dart';
 import '../../widgets/common/app_empty_state.dart';
 import '../../widgets/common/load_progress_body.dart';
 import '../../widgets/common/permalink_app_bar_leading.dart';
 import '../../widgets/information/info_section_card.dart';
-import '../../widgets/media/landing_photo_band.dart';
 import '../../widgets/quill_editor_wrapper.dart';
 import '../../widgets/responsive_content.dart';
 
-@visibleForTesting
 Future<DevotionalPlan?> Function()? debugDevotionalFetchPlan;
 
-@visibleForTesting
 Future<DevotionalDay?> Function(String date)? debugDevotionalFetchDay;
 
-@visibleForTesting
 Future<DevotionalMember?> Function(String userId)? debugDevotionalFetchMember;
 
-@visibleForTesting
 Future<DevotionalJournalEntry?> Function({
   required String userId,
   required String date,
 })? debugDevotionalFetchJournal;
 
-@visibleForTesting
 Future<Map<String, DevotionalProgress>> Function({
   required String userId,
   required Iterable<String> dates,
 })? debugDevotionalFetchProgress;
 
-@visibleForTesting
 Future<Map<String, DevotionalDay>> Function(Iterable<String> dates)?
     debugDevotionalFetchDays;
 
-@visibleForTesting
 Future<void> Function()? debugDevotionalOptIn;
 
-@visibleForTesting
 Future<void> Function({
   required bool enabled,
   required String time,
 })? debugDevotionalSaveReminder;
 
-@visibleForTesting
 Future<void> Function({
   required String userId,
   required String date,
   required List<dynamic> body,
 })? debugDevotionalSaveDraft;
 
-@visibleForTesting
 Future<void> Function({
   required String userId,
   required String date,
   required List<dynamic> body,
 })? debugDevotionalSubmit;
 
-@visibleForTesting
 Future<bool> Function({required bool gateway})? debugDevotionalOpenChapter;
 
-/// Personal journal: today's church chapter, drafts, and the late-log week.
+/// Member journal: today's church chapter, drafts, and the late-log week.
 class DevotionalsPage extends StatefulWidget {
   const DevotionalsPage({
     super.key,
     this.date,
+    this.embedded = false,
   });
 
   /// London `yyyy-MM-dd`. Null opens today.
   final String? date;
+
+  /// True when Journal sits inside the Devotionals shell.
+  final bool embedded;
 
   @override
   State<DevotionalsPage> createState() => _DevotionalsPageState();
@@ -118,8 +107,6 @@ class _DevotionalsPageState extends State<DevotionalsPage>
   bool _started = false;
   bool _optedIn = false;
   bool _canStart = false;
-  bool _reminderEnabled = false;
-  String _reminderTime = DevotionalReminder.defaultTime;
   DevotionalPlan? _plan;
   DevotionalDay? _day;
   DevotionalJournalEntry? _journal;
@@ -132,7 +119,6 @@ class _DevotionalsPageState extends State<DevotionalsPage>
   String _openDate = '';
   bool _openedChapter = false;
   bool _displayOpenedChapter = false;
-  bool _displayReminderEnabled = false;
   bool _recentDaysExpanded = false;
   bool _layoutAnimating = false;
   late final AnimationController _layoutFade;
@@ -172,6 +158,14 @@ class _DevotionalsPageState extends State<DevotionalsPage>
     _started = true;
     final appContext = Provider.of<AppContext>(context, listen: false);
     _translationId = appContext.sharedPref.devotionalTranslation;
+    _hydrateFromCache();
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(covariant DevotionalsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.date == widget.date) return;
     _hydrateFromCache();
     _load();
   }
@@ -231,9 +225,6 @@ class _DevotionalsPageState extends State<DevotionalsPage>
           );
     _canStart = snapshot.canStart;
     _optedIn = snapshot.optedIn;
-    _reminderEnabled = snapshot.member?.reminderEnabled == true;
-    _reminderTime =
-        snapshot.member?.reminderTime ?? DevotionalReminder.defaultTime;
     _plan = snapshot.plan;
     _day = snapshot.day;
     _journal = snapshot.journal == null
@@ -257,7 +248,6 @@ class _DevotionalsPageState extends State<DevotionalsPage>
 
   void _snapLayoutFlags() {
     _displayOpenedChapter = _openedChapter;
-    _displayReminderEnabled = _reminderEnabled;
   }
 
   Future<void> _load() async {
@@ -310,9 +300,6 @@ class _DevotionalsPageState extends State<DevotionalsPage>
           listedLeader: listedLeader,
         );
       }
-      final reminderEnabled = member?.reminderEnabled == true;
-      final reminderTime =
-          member?.reminderTime ?? DevotionalReminder.defaultTime;
       final window = DevotionalLondonDate.recentWindow(today: _today);
       final openDate = _resolvedOpenDate();
       DevotionalDay? day;
@@ -365,8 +352,6 @@ class _DevotionalsPageState extends State<DevotionalsPage>
       setState(() {
         _canStart = canStart;
         _optedIn = optedIn;
-        _reminderEnabled = reminderEnabled;
-        _reminderTime = reminderTime;
         _plan = plan;
         _day = day;
         if (!keepLocalDraft) {
@@ -724,92 +709,11 @@ class _DevotionalsPageState extends State<DevotionalsPage>
     );
   }
 
-  Future<void> _saveReminder({
-    required bool enabled,
-    required String time,
-  }) async {
-    final clock = DevotionalReminder.normalizeTime(time);
-    setState(() => _saving = true);
-    try {
-      if (enabled && debugDevotionalSaveReminder == null && mounted) {
-        final appContext = Provider.of<AppContext>(context, listen: false);
-        try {
-          await NotificationPermissionPrompt.maybePromptAfterAuth(
-            context: context,
-            prefs: appContext.sharedPref,
-            authId: appContext.currentUser.authID,
-          );
-        } catch (error) {
-          debugPrint(
-            'Devotional reminder permission prompt failed: $error',
-          );
-        }
-      }
-      if (debugDevotionalSaveReminder != null) {
-        await debugDevotionalSaveReminder!(enabled: enabled, time: clock);
-      } else {
-        await _functions.setDevotionalReminder(
-          enabled: enabled,
-          time: clock,
-        );
-      }
-      if (!mounted) return;
-      Provider.of<AppContext>(context, listen: false)
-          .analytics
-          .logDevotionalReminder(enabled: enabled);
-      final previous = DevotionalSessionCache.member;
-      if (previous != null) {
-        DevotionalSessionCache.putMember(
-          DevotionalMember(
-            userId: previous.userId,
-            authId: previous.authId,
-            optedInAt: previous.optedInAt,
-            noteReaderAuthIds: previous.noteReaderAuthIds,
-            reminderEnabled: enabled,
-            reminderTime: clock,
-          ),
-        );
-      }
-      setState(() {
-        _reminderEnabled = enabled;
-        _reminderTime = clock;
-      });
-      await _animateLayoutIfNeeded();
-    } catch (error) {
-      if (!mounted) return;
-      DialogManager.showSnackBar(
-        context: context,
-        message: '$error',
-        isError: true,
-      );
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
-  }
-
-  Future<void> _pickReminderTime() async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: DevotionalReminder.timeOfDay(_reminderTime),
-      builder: (context, child) {
-        return MediaQuery(
-          data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-          child: child ?? const SizedBox.shrink(),
-        );
-      },
-    );
-    if (picked == null || !mounted) return;
-    await _saveReminder(
-      enabled: true,
-      time: DevotionalReminder.fromTimeOfDay(picked),
-    );
-  }
-
   Future<void> _openPlanDate(String date) async {
     if (date == _openDate) return;
     if (!await _confirmLeave()) return;
     if (!mounted) return;
-    await AppLinks.openPersonalDevotionalDay(context, date: date);
+    AppLinks.openDevotionalsJournal(context, date: date);
     if (mounted) _load();
   }
 
@@ -844,6 +748,13 @@ class _DevotionalsPageState extends State<DevotionalsPage>
       outsideWindow: outsideWindow,
     );
 
+    final body = _journalScroll(
+      l10n: l10n,
+      colorScheme: colorScheme,
+      canExport: canExport,
+      outsideWindow: outsideWindow,
+    );
+    if (widget.embedded) return body;
     return PopScope(
       canPop: !_dirty,
       onPopInvokedWithResult: (didPop, _) async {
@@ -855,72 +766,86 @@ class _DevotionalsPageState extends State<DevotionalsPage>
       },
       child: Scaffold(
         backgroundColor: colorScheme.surface,
-        body: CustomScrollView(
-          slivers: [
-            SliverAppBar.large(
-              backgroundColor: colorScheme.surface,
-              surfaceTintColor: colorScheme.surfaceTint,
-              leading: PermalinkAppBarLeading.homeOrNull(
-                context,
-                onLeave: _confirmLeave,
-              ),
-              title: Text(l10n.devotionalsTitle),
-              actions: [
-                if (canExport)
-                  IconButton(
-                    key: _sharePdfButtonKey,
-                    tooltip: l10n.devotionalsSharePdfTooltip,
-                    onPressed: _exportJournalPdf,
-                    icon: const Icon(Icons.picture_as_pdf_outlined),
-                  ),
-              ],
-            ),
-            if (_loading)
-              SliverFillRemaining(
-                hasScrollBody: false,
-                child: LoadProgressBody(
-                  message: l10n.devotionalsLoading,
-                  completedSteps: 0,
-                  totalSteps: 1,
-                ),
-              )
-            else if (_error != null)
-              SliverFillRemaining(
-                hasScrollBody: false,
-                child: LoadProgressBody(
-                  message: l10n.devotionalsLoading,
-                  completedSteps: 0,
-                  totalSteps: 1,
-                  error: _error,
-                  onRetry: _load,
-                ),
-              )
-            else
-              SliverToBoxAdapter(
-                child: ResponsiveContent(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        LandingPhotoBand.hero(
-                          imageUrl: LandingPhotoUrls.devotionalsLanding,
-                          height: LandingPhotoBand.landingHeroHeightOf(context),
-                          alignment: Alignment.center,
-                        ),
-                        const SizedBox(height: 24),
-                        _buildBody(
-                          l10n: l10n,
-                          outsideWindow: outsideWindow,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
+        body: body,
       ),
+    );
+  }
+
+  Widget _journalScroll({
+    required AppLocalizations l10n,
+    required ColorScheme colorScheme,
+    required bool canExport,
+    required bool outsideWindow,
+  }) {
+    return CustomScrollView(
+      slivers: [
+        if (!widget.embedded)
+          SliverAppBar.large(
+            backgroundColor: colorScheme.surface,
+            surfaceTintColor: colorScheme.surfaceTint,
+            leading: PermalinkAppBarLeading.homeOrNull(
+              context,
+              onLeave: _confirmLeave,
+            ),
+            title: Text(l10n.devotionalsTitle),
+            actions: [
+              if (canExport)
+                IconButton(
+                  key: _sharePdfButtonKey,
+                  tooltip: l10n.devotionalsSharePdfTooltip,
+                  onPressed: _exportJournalPdf,
+                  icon: const Icon(Icons.picture_as_pdf_outlined),
+                ),
+            ],
+          ),
+        if (_loading)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: LoadProgressBody(
+              message: l10n.devotionalsLoading,
+              completedSteps: 0,
+              totalSteps: 1,
+            ),
+          )
+        else if (_error != null)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: LoadProgressBody(
+              message: l10n.devotionalsLoading,
+              completedSteps: 0,
+              totalSteps: 1,
+              error: _error,
+              onRetry: _load,
+            ),
+          )
+        else
+          SliverToBoxAdapter(
+            child: ResponsiveContent(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (widget.embedded && canExport)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: IconButton(
+                          key: _sharePdfButtonKey,
+                          tooltip: l10n.devotionalsSharePdfTooltip,
+                          onPressed: _exportJournalPdf,
+                          icon: const Icon(Icons.picture_as_pdf_outlined),
+                        ),
+                      ),
+                    _buildBody(
+                      l10n: l10n,
+                      outsideWindow: outsideWindow,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 
@@ -983,7 +908,6 @@ class _DevotionalsPageState extends State<DevotionalsPage>
 
     final sections = DevotionalPageLayout.sections(
       openedChapter: _displayOpenedChapter,
-      reminderEnabled: _displayReminderEnabled,
     );
     final cards = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1010,15 +934,12 @@ class _DevotionalsPageState extends State<DevotionalsPage>
   Future<void> _animateLayoutIfNeeded() async {
     final targetKey = DevotionalPageLayout.orderKey(
       openedChapter: _openedChapter,
-      reminderEnabled: _reminderEnabled,
     );
     final displayKey = DevotionalPageLayout.orderKey(
       openedChapter: _displayOpenedChapter,
-      reminderEnabled: _displayReminderEnabled,
     );
     if (targetKey == displayKey) {
       _displayOpenedChapter = _openedChapter;
-      _displayReminderEnabled = _reminderEnabled;
       return;
     }
     if (_layoutAnimating) return;
@@ -1038,11 +959,9 @@ class _DevotionalsPageState extends State<DevotionalsPage>
     _layoutAnimating = false;
     final stillPending = DevotionalPageLayout.orderKey(
           openedChapter: _openedChapter,
-          reminderEnabled: _reminderEnabled,
         ) !=
         DevotionalPageLayout.orderKey(
           openedChapter: _displayOpenedChapter,
-          reminderEnabled: _displayReminderEnabled,
         );
     if (stillPending) await _animateLayoutIfNeeded();
   }
@@ -1051,8 +970,6 @@ class _DevotionalsPageState extends State<DevotionalsPage>
     switch (section) {
       case DevotionalPageSection.chapter:
         return _chapterCard(l10n);
-      case DevotionalPageSection.reminder:
-        return _reminderCard(l10n);
       case DevotionalPageSection.journal:
         return KeyedSubtree(
           key: _journalCardKey,
@@ -1130,47 +1047,6 @@ class _DevotionalsPageState extends State<DevotionalsPage>
             onPressed: () => _openChapter(gateway: true),
             child: Text(l10n.devotionalsBibleGateway),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _reminderCard(AppLocalizations l10n) {
-    return InfoSectionCard(
-      icon: Icons.notifications_outlined,
-      title: l10n.devotionalsReminderTitle,
-      subtitle: _reminderEnabled
-          ? l10n.devotionalsReminderOn(_reminderTime)
-          : l10n.devotionalsReminderOff,
-      content: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.devotionalsReminderHelp,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-          ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Switch(
-              value: _reminderEnabled,
-              onChanged: _saving
-                  ? null
-                  : (value) => _saveReminder(
-                        enabled: value,
-                        time: _reminderTime,
-                      ),
-            ),
-          ),
-          if (_reminderEnabled) ...[
-            const SizedBox(height: 8),
-            OutlinedButton(
-              onPressed: _saving ? null : _pickReminderTime,
-              child: Text(l10n.devotionalsReminderTime(_reminderTime)),
-            ),
-          ],
         ],
       ),
     );

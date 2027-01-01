@@ -317,6 +317,7 @@ These two sit near each other and do different jobs.
       <ul>
         <li><a href="information/">Information</a> — churches, testimonials, longer pages</li>
         <li><a href="cell-groups/">Cell Groups</a> — small groups</li>
+        <li><a href="devotionals/">Devotionals</a> — daily chapter and journal</li>
         <li><a href="key-concepts/">Key concepts</a> — short definitions of the words on this page</li>
         <li><a href="overview/">Product overview</a> — the wider picture</li>
       </ul>

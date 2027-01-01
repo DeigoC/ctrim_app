@@ -33,15 +33,27 @@ import '../widgets/personal/personal_nav_icon.dart';
 import 'events/post_templates/select_post_template_page.dart';
 import 'events/events_home.dart';
 import 'cell_groups/cell_groups_home.dart';
+import 'devotionals/devotionals_home.dart';
 import 'donations/donations_page.dart';
 import 'information/information_home.dart';
 import 'personal/personal_home.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, required this.tabIndex});
+  const HomePage({
+    super.key,
+    required this.tabIndex,
+    this.devotionalsSection = 0,
+    this.journalDate,
+  });
 
   /// Shell tab from the address (`AppLinks.bulletinTab` … `donationsTab`).
   final int tabIndex;
+
+  /// Devotionals Overview (0) or Journal (1).
+  final int devotionalsSection;
+
+  /// London date when Journal is open on `/devotionals/journal/:date`.
+  final String? journalDate;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -60,6 +72,7 @@ class _HomePageState extends State<HomePage>
     _NavDestination(icon: Icons.library_books, label: 'Bulletin'),
     _NavDestination(icon: Icons.church, label: 'CTRIM'),
     _NavDestination(icon: Icons.groups, label: 'Cell Groups'),
+    _NavDestination(icon: Icons.menu_book_outlined, label: 'Devotionals'),
     _NavDestination(icon: Icons.person, label: 'Personal'),
     _NavDestination(
       icon: Icons.volunteer_activism_outlined,
@@ -74,6 +87,7 @@ class _HomePageState extends State<HomePage>
 
   late final TabController _informationTabController;
   late final TabController _cellGroupsTabController;
+  late final TabController _devotionalsTabController;
   late int _selectedIndex;
   bool _phoneNavVisible = true;
   String? _loggedShellScreen;
@@ -82,7 +96,8 @@ class _HomePageState extends State<HomePage>
   bool _localPostCleanupStarted = false;
   final ScrollController _postsScrollController = ScrollController(),
       _informationScrollController = ScrollController(),
-      _cellGroupsScrollController = ScrollController();
+      _cellGroupsScrollController = ScrollController(),
+      _devotionalsScrollController = ScrollController();
 
   @override
   void initState() {
@@ -101,6 +116,12 @@ class _HomePageState extends State<HomePage>
     _informationTabController.addListener(_onInformationSectionChanged);
     _cellGroupsTabController = TabController(length: 2, vsync: this);
     _cellGroupsTabController.addListener(_onCellGroupsSectionChanged);
+    _devotionalsTabController = TabController(
+      length: 2,
+      vsync: this,
+      initialIndex: widget.devotionalsSection.clamp(0, 1),
+    );
+    _devotionalsTabController.addListener(_onDevotionalsSectionChanged);
     _logShellScreen();
     _appContext.sharedPref.setPostRefreshTime();
     _setupCloudOnMessage();
@@ -185,6 +206,9 @@ class _HomePageState extends State<HomePage>
       _phoneNavVisible = true;
       _logShellScreen();
     }
+    if (widget.devotionalsSection != _devotionalsTabController.index) {
+      _devotionalsTabController.index = widget.devotionalsSection.clamp(0, 1);
+    }
   }
 
   void _scheduleLocalPostCleanup() {
@@ -213,9 +237,12 @@ class _HomePageState extends State<HomePage>
     _informationTabController.dispose();
     _cellGroupsTabController.removeListener(_onCellGroupsSectionChanged);
     _cellGroupsTabController.dispose();
+    _devotionalsTabController.removeListener(_onDevotionalsSectionChanged);
+    _devotionalsTabController.dispose();
     _postsScrollController.dispose();
     _informationScrollController.dispose();
     _cellGroupsScrollController.dispose();
+    _devotionalsScrollController.dispose();
     super.dispose();
   }
 
@@ -275,6 +302,21 @@ class _HomePageState extends State<HomePage>
               selectedSection: _cellGroupsTabController.index,
               onSectionSelected: _selectCellGroupSection,
             ),
+            _NavSectionGroup(
+              destinationIndex: AppLinks.devotionalsTab,
+              sections: [
+                (
+                  label: l10n.devotionalsTabOverview,
+                  icon: Icons.info_outline,
+                ),
+                (
+                  label: l10n.devotionalsTabJournal,
+                  icon: Icons.menu_book_outlined,
+                ),
+              ],
+              selectedSection: _devotionalsTabController.index,
+              onSectionSelected: _selectDevotionalSection,
+            ),
           ],
           onDestinationSelected: _onNavigationItemTap,
           width: nestCtrimSections ? _labeledRailWidth : _iconRailWidth,
@@ -297,11 +339,40 @@ class _HomePageState extends State<HomePage>
     if (mounted) setState(() {});
   }
 
+  void _onDevotionalsSectionChanged() {
+    if (_devotionalsTabController.indexIsChanging) return;
+    _syncDevotionalsAddress();
+    _logShellScreen();
+    if (mounted) setState(() {});
+  }
+
+  void _syncDevotionalsAddress() {
+    if (_selectedIndex != AppLinks.devotionalsTab) return;
+    final router = GoRouter.maybeOf(context);
+    if (router == null) return;
+    final path = router.state.uri.path;
+    final section = _devotionalsTabController.index;
+    if (section == 0) {
+      if (path != AppLinks.devotionalsPath) {
+        router.go(AppLinks.devotionalsPath);
+      }
+      return;
+    }
+    final journalPath = (widget.journalDate ?? '').trim().isEmpty
+        ? AppLinks.devotionalsJournalPath
+        : AppLinks.devotionalsJournalDayPath(widget.journalDate!.trim());
+    if (path != journalPath &&
+        AppLinks.devotionalsSectionForPath(path) != 1) {
+      router.go(journalPath);
+    }
+  }
+
   void _logShellScreen() {
     final name = AppAnalytics.homeScreenName(
       destinationIndex: _selectedIndex,
       ctrimSection: _informationTabController.index,
       cellGroupsSection: _cellGroupsTabController.index,
+      devotionalsSection: _devotionalsTabController.index,
     );
     if (name == _loggedShellScreen) return;
     _loggedShellScreen = name;
@@ -309,6 +380,7 @@ class _HomePageState extends State<HomePage>
       destinationIndex: _selectedIndex,
       ctrimSection: _informationTabController.index,
       cellGroupsSection: _cellGroupsTabController.index,
+      devotionalsSection: _devotionalsTabController.index,
     );
   }
 
@@ -326,6 +398,15 @@ class _HomePageState extends State<HomePage>
       section: section,
       controller: _cellGroupsTabController,
     );
+  }
+
+  void _selectDevotionalSection(int section) {
+    _selectNestedSection(
+      destinationIndex: AppLinks.devotionalsTab,
+      section: section,
+      controller: _devotionalsTabController,
+    );
+    _syncDevotionalsAddress();
   }
 
   void _selectNestedSection({
@@ -348,7 +429,7 @@ class _HomePageState extends State<HomePage>
   }
 
   Widget _buildBottomNavigationBar() {
-    // Donations stays on the wide rail and About. Phone keeps the four
+    // Donations stays on the wide rail and About. Phone keeps the five
     // section tabs so that row is not crowded.
     return _PhoneChromeSlide(
       visible: _phoneNavVisible,
@@ -453,6 +534,12 @@ class _HomePageState extends State<HomePage>
         tabController: _cellGroupsTabController,
         scrollController: _cellGroupsScrollController,
       );
+    } else if (_selectedIndex == AppLinks.devotionalsTab) {
+      return DevotionalsHome(
+        tabController: _devotionalsTabController,
+        scrollController: _devotionalsScrollController,
+        journalDate: widget.journalDate,
+      );
     } else if (_selectedIndex == AppLinks.donationsTab) {
       return const DonationsPage();
     }
@@ -495,6 +582,9 @@ class _HomePageState extends State<HomePage>
             duration: const Duration(milliseconds: 300), curve: Curves.easeIn);
       } else if (index == 2) {
         _cellGroupsScrollController.animateTo(0,
+            duration: const Duration(milliseconds: 300), curve: Curves.easeIn);
+      } else if (index == AppLinks.devotionalsTab) {
+        _devotionalsScrollController.animateTo(0,
             duration: const Duration(milliseconds: 300), curve: Curves.easeIn);
       }
     }
@@ -661,7 +751,7 @@ class _HomePageState extends State<HomePage>
 
     if (WebNotificationDeepLink.wantsDevotionalJournal(appData)) {
       if (!mounted) return;
-      AppLinks.openPersonalDevotionals(context);
+      AppLinks.openDevotionalsJournal(context);
     }
   }
 
@@ -696,7 +786,7 @@ class _HomePageState extends State<HomePage>
     } else if (WebNotificationDeepLink.wantsDevotionalJournal(appData) &&
         openPage &&
         mounted) {
-      AppLinks.openPersonalDevotionals(context);
+      AppLinks.openDevotionalsJournal(context);
     }
   }
 
@@ -866,7 +956,7 @@ class _PhoneChromeSlide extends StatelessWidget {
   }
 }
 
-/// Phone shell tabs: Bulletin, CTRIM, Cell Groups, and Personal.
+/// Phone shell tabs: Bulletin, CTRIM, Cell Groups, Devotionals, and Personal.
 ///
 /// A floating pill leaves Donations off the row. Donations stays on About
 /// and on the wide rail. The surround is transparent so the hub page shows

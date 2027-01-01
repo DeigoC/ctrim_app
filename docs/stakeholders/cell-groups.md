@@ -34,7 +34,7 @@ More on posts: [Events & bulletin](events-and-bulletin.md).
 
 ## Devotionals
 
-A listed leader of a cell group, a **Leader**, and an area admin can open **Devotionals** on the group page and see a week grid of who has submitted. Listed leaders of that group, and area admins, can tap a started day, confirm, and read that person’s notes. Other Leaders see submitted or not submitted only. Guests do not see the grid.
+A listed leader of a cell group, a **Leader**, and an area admin can open **Devotionals** on the group page and see a week grid of who has submitted. Day columns keep **Submitted**, **Not submitted**, and **Draft** as whole words. Listed leaders of that group, and area admins, can tap a started day, confirm, and read that person’s notes. Other Leaders see submitted or not submitted only. Guests do not see the grid. Leaders can also open **Who has submitted** from Devotionals **Overview**, where groups they lead come first. More on the daily journal: [Devotionals](devotionals.md).
 
 ## Surveys
 

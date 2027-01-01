@@ -6,6 +6,7 @@ import 'package:ctrim_app/models/devotional_journal.dart';
 import 'package:ctrim_app/models/devotional_plan.dart';
 import 'package:ctrim_app/models/survey_request.dart';
 import 'package:ctrim_app/models/user.dart';
+import 'package:ctrim_app/pages/devotionals/devotionals_overview_tab.dart';
 import 'package:ctrim_app/pages/personal/devotionals_page.dart';
 import 'package:ctrim_app/pages/personal/my_surveys_page.dart';
 import 'package:ctrim_app/src/localization/app_localizations.dart';
@@ -191,7 +192,16 @@ void main() {
             GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: DevotionalsPage(),
+          home: Scaffold(
+            body: CustomScrollView(
+              slivers: [
+                const SliverAppBar(title: Text('Devotionals')),
+                SliverFillRemaining(
+                  child: DevotionalsOverviewTab(onOpenJournal: () {}),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -316,7 +326,7 @@ void main() {
     );
   });
 
-  testWidgets('Devotionals landing keeps the hero on the journal',
+  testWidgets('Devotionals landing keeps the hero when opted in',
       (tester) async {
     debugDevotionalFetchMember = (_) async => DevotionalMember(
           userId: member.id,
@@ -332,7 +342,7 @@ void main() {
       title: 'Devotionals',
     );
     expect(find.text('John 13'), findsWidgets);
-    expect(find.text('Your notes'), findsOneWidget);
+    expect(find.text('Read John 13'), findsOneWidget);
   });
 
   testWidgets('Devotionals landing skips the hero while loading',
@@ -341,7 +351,7 @@ void main() {
     debugDevotionalFetchPlan = () => hold.future;
     await pumpDevotionals(tester, settle: false);
     await tester.pump();
-    expect(find.text('Loading your journal…'), findsOneWidget);
+    expect(find.text('Loading devotionals…'), findsOneWidget);
     expect(find.byType(LandingPhotoBand), findsNothing);
     hold.complete(
       DevotionalPlan(

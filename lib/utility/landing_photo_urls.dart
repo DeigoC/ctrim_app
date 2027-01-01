@@ -16,7 +16,7 @@ abstract final class LandingPhotoUrls {
   static const String surveysLanding =
       'https://drive.google.com/uc?id=163dJCmTKT88_BPbfOIRIDG4LvqmR1D2c';
 
-  /// `/personal/devotionals` landing. Open Bible and coffee. Crop centre.
+  /// Devotionals Overview landing. Open Bible and coffee. Crop centre.
   static const String devotionalsLanding =
       'https://drive.google.com/uc?id=1UjUJihE9gc7JnCcnTsls7_fs5ML6fofm';
 }

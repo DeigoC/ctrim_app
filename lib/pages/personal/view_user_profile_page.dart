@@ -450,7 +450,7 @@ class _ViewUserProfilePageState extends State<ViewUserProfilePage> {
                 DevotionalProgressBanner(
                   summary: _devotionalProgress!,
                   onOpenJournal: _user.id == _appContext.currentUser.id
-                      ? () => AppLinks.openPersonalDevotionals(context)
+                      ? () => AppLinks.openDevotionalsJournal(context)
                       : null,
                   onOpenDay: _canOpenDevotionalNotes()
                       ? (day) => openDevotionalNotes(

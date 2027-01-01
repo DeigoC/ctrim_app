@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'bulletin_listing.dart';
 import 'cache/refresh_cooldown.dart';
+import 'startup_tab_migration.dart';
 
 class AppSharedPreferences {
   late final SharedPreferences _pref;
@@ -24,6 +25,7 @@ class AppSharedPreferences {
       _lastCellGroupsRefresh = 'lastCellGroupsRefresh',
       _showMultirowTools = 'showMultirowTools',
       _preferredStartupTab = 'preferredStartupTab',
+      _preferredStartupTabSchema = 'preferredStartupTabSchema',
       _dismissedGuestBanner = 'dismissedGuestBanner',
       _guestFcmToken = 'guestFcmToken',
       _hasSeenBulletinDialog = 'hasSeenBulletinDialog',
@@ -134,6 +136,7 @@ class AppSharedPreferences {
   int get preferredStartupTab {
     // Handle corrupted data - if wrong type is stored, remove it and return default
     try {
+      _migratePreferredStartupTab();
       return _pref.getInt(_preferredStartupTab) ?? 1;
     } catch (e) {
       _pref.remove(_preferredStartupTab);
@@ -141,8 +144,29 @@ class AppSharedPreferences {
     }
   }
 
-  void setPreferredStartupTab(final int tabIndex) =>
-      _pref.setInt(_preferredStartupTab, tabIndex);
+  void setPreferredStartupTab(final int tabIndex) {
+    _pref.setInt(
+      _preferredStartupTabSchema,
+      StartupTabMigration.schemaWithDevotionals,
+    );
+    _pref.setInt(_preferredStartupTab, tabIndex);
+  }
+
+  void _migratePreferredStartupTab() {
+    final schema = _pref.getInt(_preferredStartupTabSchema) ?? 1;
+    if (schema >= StartupTabMigration.schemaWithDevotionals) return;
+    final stored = _pref.getInt(_preferredStartupTab);
+    if (stored != null) {
+      _pref.setInt(
+        _preferredStartupTab,
+        StartupTabMigration.migrate(stored: stored, schema: schema),
+      );
+    }
+    _pref.setInt(
+      _preferredStartupTabSchema,
+      StartupTabMigration.schemaWithDevotionals,
+    );
+  }
 
   // * Guest related
   bool get dismissedGuestBanner =>

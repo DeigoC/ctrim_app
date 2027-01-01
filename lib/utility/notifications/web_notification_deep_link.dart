@@ -103,7 +103,7 @@ class WebNotificationDeepLink {
       );
     }
     if (wantsDevotionalJournal(appData)) {
-      return AppLinks.personalDevotionalsPath;
+      return AppLinks.devotionalsJournalPath;
     }
     return '/';
   }

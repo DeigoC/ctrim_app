@@ -6131,7 +6131,51 @@
   },
   "devotionalsTitle": "Devotionals",
   "@devotionalsTitle": {
-    "description": "Personal journal page title"
+    "description": "Devotionals section title"
+  },
+  "devotionalsTabOverview": "Overview",
+  "@devotionalsTabOverview": {
+    "description": "Devotionals section tab: landing with today's chapter and status"
+  },
+  "devotionalsTabJournal": "Journal",
+  "@devotionalsTabJournal": {
+    "description": "Devotionals section tab: the member writing page"
+  },
+  "devotionalsOverviewLoading": "Loading devotionals…",
+  "@devotionalsOverviewLoading": {
+    "description": "Load while Overview reads today's chapter and status"
+  },
+  "devotionalsOverviewGuestTitle": "Read one chapter a day",
+  "@devotionalsOverviewGuestTitle": {
+    "description": "Guest Overview heading"
+  },
+  "devotionalsOverviewGuestBody": "The church reads one Bible chapter together each day. Sign in to keep a private journal for today's chapter.",
+  "@devotionalsOverviewGuestBody": {
+    "description": "Guest Overview teaching"
+  },
+  "devotionalsOverviewSignIn": "Sign in to write",
+  "@devotionalsOverviewSignIn": {
+    "description": "Guest Overview button that asks the person to sign in"
+  },
+  "devotionalsOverviewTodayStatus": "Today",
+  "@devotionalsOverviewTodayStatus": {
+    "description": "Overview card title for the member's own journal status"
+  },
+  "devotionalsOverviewOpenJournal": "Open journal",
+  "@devotionalsOverviewOpenJournal": {
+    "description": "Overview button that opens the Journal tab"
+  },
+  "devotionalsOverviewTeaching": "About daily devotionals",
+  "@devotionalsOverviewTeaching": {
+    "description": "Overview link to the CTRIM teaching page"
+  },
+  "devotionalsJournalSignInTitle": "Sign in to write",
+  "@devotionalsJournalSignInTitle": {
+    "description": "Journal tab title when a guest opens Journal"
+  },
+  "devotionalsJournalSignInBody": "The journal is for signed-in members. Sign in or create an account to write today's notes.",
+  "@devotionalsJournalSignInBody": {
+    "description": "Journal tab body when a guest opens Journal"
   },
   "devotionalsHomeSubtitle": "Today's chapter and your notes",
   "@devotionalsHomeSubtitle": {

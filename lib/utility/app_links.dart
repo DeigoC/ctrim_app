@@ -45,25 +45,29 @@ class AppLinks {
   static const String webOrigin = 'https://ctrim.org';
 
   /// Main shell tabs, in home-page order (Bulletin, CTRIM, Cell Groups,
-  /// Personal, Donations).
+  /// Devotionals, Personal, Donations).
   ///
-  /// One route (`/:homeTab`) owns all five so the page key stays stable and
-  /// the shell keeps its scroll position when the address changes.
-  /// Donations stays last so stored `preferredStartupTab` indices 0–3 keep
-  /// their meaning.
+  /// One route (`/:homeTab`) owns the section roots so the page key stays
+  /// stable and the shell keeps its scroll position when the address changes.
+  /// Journal permalinks reuse that same shell page.
   static const int bulletinTab = 0;
   static const int ctrimTab = 1;
   static const int cellGroupsTab = 2;
-  static const int personalTab = 3;
-  static const int donationsTab = 4;
+  static const int devotionalsTab = 3;
+  static const int personalTab = 4;
+  static const int donationsTab = 5;
 
   static const List<String> homeTabSegments = <String>[
     'bulletin',
     'ctrim',
     'cell-groups',
+    'devotionals',
     'personal',
     'donations',
   ];
+
+  static const ValueKey<String> homeShellPageKey =
+      ValueKey<String>('home-shell');
 
   static const Map<String, String> _legacyInfoIds = {
     'assets/info/ctrim_info/core_values.json': 'core_values',
@@ -153,10 +157,20 @@ class AppLinks {
   /// Personal Surveys home: assigned answers, and surveys this person runs.
   static const String personalSurveysPath = '/personal/surveys';
 
-  /// Personal devotionals journal. Member-only.
-  static const String personalDevotionalsPath = '/personal/devotionals';
+  /// Devotionals shell, Overview.
+  static const String devotionalsPath = '/devotionals';
+
+  /// Devotionals Journal for today. Member-only.
+  static const String devotionalsJournalPath = '/devotionals/journal';
 
   /// One London plan date of the member journal.
+  static String devotionalsJournalDayPath(String date) =>
+      '$devotionalsJournalPath/${_seg(date)}';
+
+  /// Legacy Personal journal path. Redirects to [devotionalsJournalPath].
+  static const String personalDevotionalsPath = '/personal/devotionals';
+
+  /// Legacy dated journal path. Redirects to [devotionalsJournalDayPath].
   static String personalDevotionalDayPath(String date) =>
       '$personalDevotionalsPath/${_seg(date)}';
 
@@ -209,15 +223,20 @@ class AppLinks {
             : homeTabPath(ctrimTab);
       case 'people':
         return homeTabPath(personalTab);
+      case 'devotionals':
+        if (parts.length >= 3 && parts[1] == 'journal') {
+          return devotionalsJournalPath;
+        }
+        if (parts.length >= 2 && parts[1] == 'journal') {
+          return devotionalsPath;
+        }
+        return homeTabPath(devotionalsTab);
       case 'personal':
         if (parts.length >= 3 && parts[1] == 'post-tags') {
           return personalPostTagsPath;
         }
         if (parts.length >= 3 && parts[1] == 'surveys') {
           return personalSurveysPath;
-        }
-        if (parts.length >= 3 && parts[1] == 'devotionals') {
-          return personalDevotionalsPath;
         }
         if (parts.length >= 2) return homeTabPath(personalTab);
         return homeTabPath(personalTab);
@@ -241,14 +260,56 @@ class AppLinks {
     return index < 0 ? null : index;
   }
 
-  /// Index when [path] is exactly one shell tab, otherwise null.
+  /// Index when [path] is a shell tab or a Devotionals journal permalink.
   ///
   /// Record links such as `/cell-groups/:id` stay null so they are not
   /// treated as the Cell Groups tab.
   static int? homeTabIndexForPath(String path) {
     final uri = path.startsWith('/') ? Uri(path: path) : Uri.parse(path);
+    if (uri.pathSegments.isEmpty) return null;
+    if (uri.pathSegments.first == 'devotionals') {
+      if (uri.pathSegments.length == 1) return devotionalsTab;
+      if (uri.pathSegments.length >= 2 && uri.pathSegments[1] == 'journal') {
+        return devotionalsTab;
+      }
+      return null;
+    }
     if (uri.pathSegments.length != 1) return null;
     return homeTabIndexForSegment(uri.pathSegments.first);
+  }
+
+  /// Overview is 0. Journal, including a dated journal, is 1.
+  static int devotionalsSectionForPath(String path) {
+    final uri = path.startsWith('/') ? Uri(path: path) : Uri.parse(path);
+    if (uri.pathSegments.length >= 2 &&
+        uri.pathSegments.first == 'devotionals' &&
+        uri.pathSegments[1] == 'journal') {
+      return 1;
+    }
+    return 0;
+  }
+
+  /// London date on `/devotionals/journal/:date`, otherwise null.
+  static String? journalDateForPath(String path) {
+    final uri = path.startsWith('/') ? Uri(path: path) : Uri.parse(path);
+    if (uri.pathSegments.length >= 3 &&
+        uri.pathSegments.first == 'devotionals' &&
+        uri.pathSegments[1] == 'journal') {
+      return Uri.decodeComponent(uri.pathSegments[2]);
+    }
+    return null;
+  }
+
+  /// Old Personal journal links open the Journal section.
+  static String? redirectLegacyDevotionalPath(String path) {
+    if (path == personalDevotionalsPath) return devotionalsJournalPath;
+    const prefix = '$personalDevotionalsPath/';
+    if (path.startsWith(prefix) && path.length > prefix.length) {
+      return devotionalsJournalDayPath(
+        Uri.decodeComponent(path.substring(prefix.length)),
+      );
+    }
+    return null;
   }
 
   /// Opens the new post after create.
@@ -353,6 +414,8 @@ class AppLinks {
   static String? redirectLocation(Uri uri, {required int preferredHomeTab}) {
     final legacy = redirectFromUri(uri);
     if (legacy != null) return legacy;
+    final devotionals = redirectLegacyDevotionalPath(uri.path);
+    if (devotionals != null) return devotionals;
     if (uri.path == '/' || uri.path.isEmpty) {
       return homeTabPath(preferredHomeTab);
     }
@@ -576,16 +639,28 @@ class AppLinks {
     return context.push<T>(personalSurveyPath(id, review: review));
   }
 
-  static Future<T?> openPersonalDevotionals<T extends Object?>(
-    BuildContext context,
-  ) {
-    return context.push<T>(personalDevotionalsPath);
+  static void openDevotionals(BuildContext context) {
+    context.go(devotionalsPath);
   }
 
-  static Future<T?> openPersonalDevotionalDay<T extends Object?>(
+  static void openDevotionalsJournal(
+    BuildContext context, {
+    String? date,
+  }) {
+    final day = date?.trim() ?? '';
+    context.go(
+      day.isEmpty ? devotionalsJournalPath : devotionalsJournalDayPath(day),
+    );
+  }
+
+  static void openPersonalDevotionals(BuildContext context) {
+    openDevotionalsJournal(context);
+  }
+
+  static void openPersonalDevotionalDay(
     BuildContext context, {
     required String date,
   }) {
-    return context.push<T>(personalDevotionalDayPath(date));
+    openDevotionalsJournal(context, date: date);
   }
 }

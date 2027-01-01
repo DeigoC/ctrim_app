@@ -51,7 +51,7 @@ function targetUrlFromData(data) {
   }
   const devotionals = String(data.Devotional || '').trim().toLowerCase();
   if (devotionals === '1' || devotionals === 'true') {
-    return `${origin}/personal/devotionals`;
+    return `${origin}/devotionals/journal`;
   }
   return '';
 }

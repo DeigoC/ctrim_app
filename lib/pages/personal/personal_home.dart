@@ -11,7 +11,6 @@ import '../../utility/user_schedule_service.dart';
 import '../../utility/notifications/web_notification_lifecycle.dart';
 import '../../utility/pwa_install_service.dart';
 import '../../utility/dialog_manager.dart';
-import '../../utility/devotional_access.dart';
 import '../../utility/devotional_session_cache.dart';
 import '../../utility/personal_hub_layout.dart';
 import '../../utility/responsive_layout.dart';
@@ -27,7 +26,6 @@ import '../../widgets/personal/personal_people_section.dart';
 import '../../widgets/personal/personal_profile_card.dart';
 import '../../widgets/personal/personal_schedule_panels.dart';
 import '../../widgets/personal/personal_settings_entry.dart';
-import '../../widgets/personal/personal_devotionals_section.dart';
 import '../../widgets/personal/personal_surveys_section.dart';
 import '../events/edit_shared_media_folders_page.dart';
 import '../events/post_templates/view_templates_page.dart';
@@ -201,22 +199,6 @@ class _PersonalHomeState extends State<PersonalHome> {
           return null;
         }
         return const PersonalSurveysSection();
-      case PersonalHubSection.devotionals:
-        if (!PersonalHubLayout.showDevotionals(
-          guest: appContext.isCurrentUserGuest,
-          profileActive: appContext.currentUser.isProfileActive,
-          placeholder: appContext.currentUser.isPlaceholder,
-        )) {
-          return null;
-        }
-        return PersonalDevotionalsSection(
-          showReview: DevotionalAccess.showsLeaderReview(
-            user: appContext.currentUser,
-            guest: appContext.isCurrentUserGuest,
-            groups: appContext.allCellGroups,
-          ),
-          showManage: appContext.currentUser.canManageVolunteers,
-        );
       case PersonalHubSection.forYou:
         return PersonalForYouSection(
           appContext: appContext,

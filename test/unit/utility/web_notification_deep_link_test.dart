@@ -118,7 +118,7 @@ void main() {
       );
       expect(
         WebNotificationDeepLink.pathFromData({'Devotional': '1'}),
-        '/personal/devotionals',
+        '/devotionals/journal',
       );
     });
 

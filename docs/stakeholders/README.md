@@ -34,6 +34,7 @@ Open http://127.0.0.1:8000 — only files under this folder are published (`docs
 | [key-concepts.md](key-concepts.md) | Current | Glossary (post, serving, interest, …) |
 | [events-and-bulletin.md](events-and-bulletin.md) | Current | Events & bulletin (filters, bookmarks, related) |
 | [personal.md](personal.md) | Current | Profile, schedule, prefs, share / slide decks |
+| [devotionals.md](devotionals.md) | Current | Daily chapter, journal, reminder, and who has submitted |
 | [information.md](information.md) | Current | Churches, testimonials, CTRIM info |
 | [cell-groups.md](cell-groups.md) | Current | Cell Groups (in development) |
 | [people-and-roles.md](people-and-roles.md) | Current | Guest → community profile / serving → Leader / Area admin (+ capability grid) |

@@ -4845,6 +4845,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get devotionalsTitle => 'Devotionals';
 
   @override
+  String get devotionalsTabOverview => 'Overview';
+
+  @override
+  String get devotionalsTabJournal => 'Journal';
+
+  @override
+  String get devotionalsOverviewLoading => 'Loading devotionals…';
+
+  @override
+  String get devotionalsOverviewGuestTitle => 'Read one chapter a day';
+
+  @override
+  String get devotionalsOverviewGuestBody =>
+      'The church reads one Bible chapter together each day. Sign in to keep a private journal for today\'s chapter.';
+
+  @override
+  String get devotionalsOverviewSignIn => 'Sign in to write';
+
+  @override
+  String get devotionalsOverviewTodayStatus => 'Today';
+
+  @override
+  String get devotionalsOverviewOpenJournal => 'Open journal';
+
+  @override
+  String get devotionalsOverviewTeaching => 'About daily devotionals';
+
+  @override
+  String get devotionalsJournalSignInTitle => 'Sign in to write';
+
+  @override
+  String get devotionalsJournalSignInBody =>
+      'The journal is for signed-in members. Sign in or create an account to write today\'s notes.';
+
+  @override
   String get devotionalsHomeSubtitle => 'Today\'s chapter and your notes';
 
   @override

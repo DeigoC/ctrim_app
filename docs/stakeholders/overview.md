@@ -157,6 +157,21 @@ Each card is a doorway into one part of the product. Expand for a quick feel of 
 
 <details class="ctrim-expand-card">
   <summary>
+    <span class="ctrim-expand-eyebrow">Together</span>
+    <span class="ctrim-expand-title">Devotionals</span>
+    <span class="ctrim-expand-summary">One Bible chapter a day, then a private journal.</span>
+    <span class="ctrim-expand-indicator" aria-hidden="true"></span>
+  </summary>
+  <div class="ctrim-expand-body">
+    <div class="ctrim-expand-inner">
+      <p>Overview shows today’s chapter. Journal is where signed-in members write. Guests can read what the practice is, then sign in to take part.</p>
+      <p><a class="ctrim-expand-more" href="devotionals/">Devotionals →</a></p>
+    </div>
+  </div>
+</details>
+
+<details class="ctrim-expand-card">
+  <summary>
     <span class="ctrim-expand-eyebrow">You</span>
     <span class="ctrim-expand-title">Personal</span>
     <span class="ctrim-expand-summary">Sign-in, profile, schedule, notifications, people directory.</span>

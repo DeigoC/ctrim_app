@@ -163,6 +163,20 @@ Hover or tap a topic — or use the directory below for a quick jump.
 
 <details class="ctrim-expand-card">
   <summary>
+    <span class="ctrim-expand-eyebrow">Together</span>
+    <span class="ctrim-expand-title">Devotionals</span>
+    <span class="ctrim-expand-summary">One Bible chapter a day, and a private journal for members.</span>
+    <span class="ctrim-expand-indicator" aria-hidden="true"></span>
+  </summary>
+  <div class="ctrim-expand-body">
+    <div class="ctrim-expand-inner">
+      <p><a class="ctrim-expand-more" href="devotionals/">Devotionals →</a></p>
+    </div>
+  </div>
+</details>
+
+<details class="ctrim-expand-card">
+  <summary>
     <span class="ctrim-expand-eyebrow">Access</span>
     <span class="ctrim-expand-title">People &amp; roles</span>
     <span class="ctrim-expand-summary">Guests, members, leaders, and area admins.</span>

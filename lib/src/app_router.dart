@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -22,7 +22,6 @@ import '../pages/information/ctrim_info_page.dart';
 import '../pages/information/testimonial_info_page.dart';
 import '../pages/personal/manage_post_tags_page.dart';
 import '../pages/personal/manage_user_tags_page.dart';
-import '../pages/personal/devotionals_page.dart';
 import '../pages/personal/my_surveys_page.dart';
 import '../pages/personal/open_survey_page.dart';
 import '../pages/personal/notification_management_page.dart';
@@ -42,6 +41,21 @@ import 'localization/app_localizations.dart';
 
 String _routeId(GoRouterState state, [String key = 'id']) {
   return Uri.decodeComponent(state.pathParameters[key] ?? '');
+}
+
+NoTransitionPage<void> _homeShellPage({
+  required int tabIndex,
+  int devotionalsSection = 0,
+  String? journalDate,
+}) {
+  return NoTransitionPage<void>(
+    key: AppLinks.homeShellPageKey,
+    child: HomePage(
+      tabIndex: tabIndex,
+      devotionalsSection: devotionalsSection,
+      journalDate: journalDate,
+    ),
+  );
 }
 
 GoRouter createAppRouter({int Function()? preferredHomeTab}) {
@@ -320,24 +334,29 @@ GoRouter createAppRouter({int Function()? preferredHomeTab}) {
             },
           ),
           GoRoute(
+            path: 'devotionals/journal/:date',
+            pageBuilder: (context, state) => _homeShellPage(
+              tabIndex: AppLinks.devotionalsTab,
+              devotionalsSection: 1,
+              journalDate: _routeId(state, 'date'),
+            ),
+          ),
+          GoRoute(
+            path: 'devotionals/journal',
+            pageBuilder: (context, state) => _homeShellPage(
+              tabIndex: AppLinks.devotionalsTab,
+              devotionalsSection: 1,
+            ),
+          ),
+          GoRoute(
             path: 'personal/devotionals',
-            builder: (context, state) {
-              final l10n = AppLocalizations.of(context)!;
-              return SignedInPermalinkGate(
-                pageTitle: l10n.devotionalsTitle,
-                builder: (_) => const DevotionalsPage(),
-              );
-            },
+            redirect: (context, state) => AppLinks.devotionalsJournalPath,
           ),
           GoRoute(
             path: 'personal/devotionals/:date',
-            builder: (context, state) {
-              final l10n = AppLocalizations.of(context)!;
-              return SignedInPermalinkGate(
-                pageTitle: l10n.devotionalsTitle,
-                builder: (_) => DevotionalsPage(date: _routeId(state, 'date')),
-              );
-            },
+            redirect: (context, state) => AppLinks.devotionalsJournalDayPath(
+              _routeId(state, 'date'),
+            ),
           ),
           GoRoute(
             path: 'personal/surveys/:id',
@@ -352,21 +371,21 @@ GoRouter createAppRouter({int Function()? preferredHomeTab}) {
               );
             },
           ),
-          // Last so record routes win. One route keeps a stable page key
-          // (`/:homeTab`) across Bulletin, CTRIM, Cell Groups, Personal, and
-          // Donations.
+          // Last so record routes win. Home shell pages share one key so
+          // Bulletin, CTRIM, Cell Groups, Devotionals, Personal, Donations,
+          // and Journal permalinks keep HomePage state.
           GoRoute(
             path: ':homeTab',
             redirect: (context, state) => AppLinks.redirectHomeTabSegment(
               state.pathParameters['homeTab'] ?? '',
               preferredHomeTab: homeTab(),
             ),
-            builder: (context, state) {
+            pageBuilder: (context, state) {
               final index = AppLinks.homeTabIndexForSegment(
                     state.pathParameters['homeTab'] ?? '',
                   ) ??
                   homeTab();
-              return HomePage(tabIndex: index);
+              return _homeShellPage(tabIndex: index);
             },
           ),
         ],

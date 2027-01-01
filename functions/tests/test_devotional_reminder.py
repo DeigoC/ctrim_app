@@ -80,7 +80,7 @@ class DevotionalReminderTests(unittest.TestCase):
         self.assertNotIn('Body', payload)
         self.assertEqual(
             web_click_link(payload),
-            'https://ctrim.org/personal/devotionals',
+            'https://ctrim.org/devotionals/journal',
         )
         self.assertEqual(
             reminder_copy('John 13'),
@@ -133,7 +133,7 @@ class DevotionalReminderTests(unittest.TestCase):
         )
         self.assertEqual(
             sent[0].webpush.fcm_options.link,
-            'https://ctrim.org/personal/devotionals',
+            'https://ctrim.org/devotionals/journal',
         )
         self.assertEqual(
             db.store['devotional_members/u1']['LastReminderStatus'],

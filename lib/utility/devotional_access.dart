@@ -89,8 +89,18 @@ class DevotionalAccess {
         groups.add(group);
       }
     }
-    groups.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    groups.sort((a, b) {
+      final aLed = _viewerLeads(viewer, a);
+      final bLed = _viewerLeads(viewer, b);
+      if (aLed != bLed) return aLed ? -1 : 1;
+      return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+    });
     return List<CellGroup>.unmodifiable(groups);
+  }
+
+  static bool _viewerLeads(User viewer, CellGroup group) {
+    if (group.isLeaderUser(viewer.id)) return true;
+    return viewer.authID.isNotEmpty && group.isLeaderAuth(viewer.authID);
   }
 
   /// Area admins, and listed leaders of a group [target] currently belongs to.

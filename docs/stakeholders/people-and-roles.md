@@ -36,7 +36,7 @@ These are not five separate “apps” — they stack:
 
 | Capability | Guest | Signed in | Community profile | Leader | Area admin |
 |------------|:-----:|:---------:|:-----------------:|:------:|:----------:|
-| Browse bulletin, Information, public cell-group cards | Yes | Yes | Yes | Yes | Yes |
+| Browse bulletin, Information, public cell-group cards, Devotionals Overview | Yes | Yes | Yes | Yes | Yes |
 | See interest / attendance **counts** on posts | Yes | Yes | Yes | Yes | Yes |
 | Mark interest (“follow updates”) and see who is interested | — | Yes | Yes | Yes | Yes |
 | Richer people / member details on posts and groups | — | Yes | Yes | Yes | Yes |
@@ -50,6 +50,7 @@ These are not five separate “apps” — they stack:
 | Edit Information (church overview, testimonials, CTRIM pages) | — | — | — | Yes | Yes |
 | Extra pages on a church hub | — | — | — | — | Yes |
 | Manage tags, locations, cell-group **catalogue** | — | — | — | — | Yes |
+| Devotionals Overview | Yes | Yes | Yes | Yes | Yes |
 | Devotionals journal | — | When they have an active profile | Yes | Yes | Yes |
 | Devotional progress on a profile (submitted / not submitted, no notes) | — | Yes | Yes | Yes | Yes |
 | Devotional week grid (submitted / not submitted) | — | — | If listed for that group | Yes | Yes |
@@ -74,7 +75,7 @@ Leaders should be able to:
 
 They are not a catch-all for every admin control; area-scoped settings (tags, locations, cell-group catalogue admin, and similar) stay with **Area admin** / **Site admin**.
 
-A **Leader** can start the Personal **Devotionals** journal without belonging to a cell group. Listed cell-group leaders can do the same. They still write only their own notes. A listed leader of a person’s current cell group, and an area admin, can open that person’s notes after a prompt. A Leader who does not lead that person’s group sees submitted or not submitted, not the notes. If the person leaves a group, that group’s listed leaders lose note access.
+A **Leader** can start the **Devotionals** journal without belonging to a cell group. Listed cell-group leaders can do the same. They still write only their own notes. On **Who has submitted**, groups they lead come first. A listed leader of a person’s current cell group, and an area admin, can open that person’s notes after a prompt. A Leader who does not lead that person’s group sees submitted or not submitted, not the notes. If the person leaves a group, that group’s listed leaders lose note access.
 
 A **cell group leader** can also ask that group for written answers (a **survey**), including people who do not have an account yet. They can start it from the group page or from **Personal → Surveys**. Saving the survey notifies people who have an account. When someone submits, the listed leaders can get a notification and open the replies page. On the replies page the leader can remind anyone who has not submitted, including people who need to submit again after an unlock. Saving an edit asks whether to let people submit again. Each question can be required or optional, and can ask for a short answer, a longer formatted answer, a choice, or a ranking. The list shows who has started or submitted; tap a person to read their answers. **Preview** shows the form people fill in. They read who has replied and the answers for their own group. A **Leader** who does not lead that group reads those answers only when the group has chosen to share them. People answering that survey can read each other’s submitted answers only when the leader has turned that on, and only after they themselves have submitted.
 

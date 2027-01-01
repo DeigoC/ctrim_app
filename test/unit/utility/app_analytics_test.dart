@@ -170,11 +170,28 @@ void main() {
           ctrimSection: 0,
           cellGroupsSection: 0,
         ),
-        'personal',
+        'devotionals_overview',
+      );
+      expect(
+        AppAnalytics.homeScreenName(
+          destinationIndex: 3,
+          ctrimSection: 0,
+          cellGroupsSection: 0,
+          devotionalsSection: 1,
+        ),
+        'devotionals_journal',
       );
       expect(
         AppAnalytics.homeScreenName(
           destinationIndex: 4,
+          ctrimSection: 0,
+          cellGroupsSection: 0,
+        ),
+        'personal',
+      );
+      expect(
+        AppAnalytics.homeScreenName(
+          destinationIndex: 5,
           ctrimSection: 0,
           cellGroupsSection: 0,
         ),

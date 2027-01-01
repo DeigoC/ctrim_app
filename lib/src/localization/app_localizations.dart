@@ -8419,11 +8419,77 @@ abstract class AppLocalizations {
   /// **'Devotionals'**
   String get personalDevotionalsSectionTitle;
 
-  /// Personal journal page title
+  /// Devotionals section title
   ///
   /// In en, this message translates to:
   /// **'Devotionals'**
   String get devotionalsTitle;
+
+  /// Devotionals section tab: landing with today's chapter and status
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get devotionalsTabOverview;
+
+  /// Devotionals section tab: the member writing page
+  ///
+  /// In en, this message translates to:
+  /// **'Journal'**
+  String get devotionalsTabJournal;
+
+  /// Load while Overview reads today's chapter and status
+  ///
+  /// In en, this message translates to:
+  /// **'Loading devotionals…'**
+  String get devotionalsOverviewLoading;
+
+  /// Guest Overview heading
+  ///
+  /// In en, this message translates to:
+  /// **'Read one chapter a day'**
+  String get devotionalsOverviewGuestTitle;
+
+  /// Guest Overview teaching
+  ///
+  /// In en, this message translates to:
+  /// **'The church reads one Bible chapter together each day. Sign in to keep a private journal for today\'s chapter.'**
+  String get devotionalsOverviewGuestBody;
+
+  /// Guest Overview button that asks the person to sign in
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to write'**
+  String get devotionalsOverviewSignIn;
+
+  /// Overview card title for the member's own journal status
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get devotionalsOverviewTodayStatus;
+
+  /// Overview button that opens the Journal tab
+  ///
+  /// In en, this message translates to:
+  /// **'Open journal'**
+  String get devotionalsOverviewOpenJournal;
+
+  /// Overview link to the CTRIM teaching page
+  ///
+  /// In en, this message translates to:
+  /// **'About daily devotionals'**
+  String get devotionalsOverviewTeaching;
+
+  /// Journal tab title when a guest opens Journal
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to write'**
+  String get devotionalsJournalSignInTitle;
+
+  /// Journal tab body when a guest opens Journal
+  ///
+  /// In en, this message translates to:
+  /// **'The journal is for signed-in members. Sign in or create an account to write today\'s notes.'**
+  String get devotionalsJournalSignInBody;
 
   /// Personal hub subtitle for the journal
   ///

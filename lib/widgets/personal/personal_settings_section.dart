@@ -103,8 +103,9 @@ class _PersonalSettingsSectionState extends State<PersonalSettingsSection> {
       final tabName = switch (currentTab) {
         0 => 'Events',
         2 => 'Cell Groups',
-        3 => 'Personal',
-        4 => 'Donations',
+        3 => 'Devotionals',
+        4 => 'Personal',
+        5 => 'Donations',
         _ => 'Information',
       };
       actions.add(
@@ -260,14 +261,19 @@ class _PersonalSettingsSectionState extends State<PersonalSettingsSection> {
                   value: 2,
                 ),
                 RadioListTile<int>(
+                  title: Text('Devotionals'),
+                  subtitle: Text('Open to the Devotionals tab'),
+                  value: 3,
+                ),
+                RadioListTile<int>(
                   title: Text('Personal'),
                   subtitle: Text('Open to the Personal tab'),
-                  value: 3,
+                  value: 4,
                 ),
                 RadioListTile<int>(
                   title: Text('Donations'),
                   subtitle: Text('Open to bank-transfer giving details'),
-                  value: 4,
+                  value: 5,
                 ),
               ],
             ),

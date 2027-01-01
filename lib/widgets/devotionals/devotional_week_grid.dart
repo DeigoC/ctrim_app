@@ -27,7 +27,34 @@ class DevotionalWeekGrid extends StatelessWidget {
   final void Function(DevotionalReviewPerson person)? onOpenProfile;
 
   static const double _nameWidth = 148;
-  static const double _cellWidth = 72;
+
+  /// Day columns fit **Submitted** on one line, so **Not submitted** wraps
+  /// only on the space.
+  @visibleForTesting
+  static double dayColumnWidth(BuildContext context) {
+    final theme = Theme.of(context);
+    final style = theme.textTheme.bodySmall?.copyWith(
+          fontWeight: FontWeight.w600,
+        ) ??
+        const TextStyle(fontSize: 12, fontWeight: FontWeight.w600);
+    final scaler = MediaQuery.textScalerOf(context);
+    double measure(String text) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      return painter.width;
+    }
+
+    final longest = [
+      measure('Submitted'),
+      measure('submitted'),
+      measure('Draft'),
+    ].reduce((a, b) => a > b ? a : b);
+    return longest + 16;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +62,7 @@ class DevotionalWeekGrid extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final todayIso = today ?? DevotionalLondonDate.todayIso();
+    final cellWidth = dayColumnWidth(context);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -46,7 +74,7 @@ class DevotionalWeekGrid extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _headerRow(l10n, theme, colorScheme, todayIso),
+            _headerRow(l10n, theme, colorScheme, todayIso, cellWidth),
             for (var i = 0; i < people.length; i++)
               _personRow(
                 context,
@@ -55,6 +83,7 @@ class DevotionalWeekGrid extends StatelessWidget {
                 colorScheme,
                 people[i],
                 todayIso,
+                cellWidth,
                 striped: i.isOdd,
               ),
           ],
@@ -68,6 +97,7 @@ class DevotionalWeekGrid extends StatelessWidget {
     ThemeData theme,
     ColorScheme colorScheme,
     String todayIso,
+    double cellWidth,
   ) {
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -92,7 +122,7 @@ class DevotionalWeekGrid extends StatelessWidget {
           ),
           for (final date in dates)
             SizedBox(
-              width: _cellWidth,
+              width: cellWidth,
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: Text(
@@ -118,7 +148,8 @@ class DevotionalWeekGrid extends StatelessWidget {
     ThemeData theme,
     ColorScheme colorScheme,
     DevotionalReviewPerson person,
-    String todayIso, {
+    String todayIso,
+    double cellWidth, {
     required bool striped,
   }) {
     final name = person.user?.fullname ?? l10n.devotionalsUnknownPerson;
@@ -169,6 +200,7 @@ class DevotionalWeekGrid extends StatelessWidget {
               theme: theme,
               colorScheme: colorScheme,
               day: _dayFor(person.summary, date),
+              cellWidth: cellWidth,
               onTap: canOpen &&
                       onOpenNotes != null &&
                       _dayFor(person.summary, date).started
@@ -185,6 +217,7 @@ class DevotionalWeekGrid extends StatelessWidget {
     required ThemeData theme,
     required ColorScheme colorScheme,
     required DevotionalProgressDay day,
+    required double cellWidth,
     required VoidCallback? onTap,
   }) {
     final submitted = day.submitted;
@@ -212,7 +245,7 @@ class DevotionalWeekGrid extends StatelessWidget {
       ),
     );
     return SizedBox(
-      width: _cellWidth,
+      width: cellWidth,
       child: onTap == null
           ? child
           : InkWell(

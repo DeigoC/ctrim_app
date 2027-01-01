@@ -68,7 +68,7 @@ class FcmPayloadTests(unittest.TestCase):
         )
         self.assertEqual(
             web_click_link({'Devotional': '1'}),
-            'https://ctrim.org/personal/devotionals',
+            'https://ctrim.org/devotionals/journal',
         )
         self.assertEqual(web_click_link({}), 'https://ctrim.org/')
         self.assertEqual(web_click_link(None), 'https://ctrim.org/')

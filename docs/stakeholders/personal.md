@@ -6,7 +6,7 @@ Definitions for **guest**, **community profile**, **My Schedule**, and related t
 
 The page is organised into clear sections so everyday options stay separate from admin tools and app settings.
 
-Personal uses a warmer, calmer look than a typical form screen: soft bordered panels, a greeting at the top with one wide photograph, and lists or flat tiles for shortcuts instead of a stack of heavy cards. Surveys, Devotionals, For You, and People & Teams keep their headings and full-width shortcuts. Admin tools, Settings, and Sign out stay without a photo.
+Personal uses a warmer, calmer look than a typical form screen: soft bordered panels, a greeting at the top with one wide photograph, and lists or flat tiles for shortcuts instead of a stack of heavy cards. Surveys, For You, and People & Teams keep their headings and full-width shortcuts. Admin tools, Settings, and Sign out stay without a photo. The daily journal lives on the **Devotionals** tab.
 
 ## Layout
 
@@ -14,11 +14,10 @@ Personal uses a warmer, calmer look than a typical form screen: soft bordered pa
 |---------|----------------|
 | **Profile** (or guest welcome) | A wide photograph, then the greeting, location, and your picture — the visual “you are here” for signed-in people |
 | **Surveys** *(signed in, with a community profile)* | **Surveys** — questions asked of you, and surveys you run. A count shows how many you still need to submit |
-| **Devotionals** *(signed in, with a community profile)* | **Devotionals** — today’s church chapter and your private journal. Listed leaders, Leaders, and area admins also see **Who has submitted**. Area admins also see **Manage devotionals** |
 | **For You** | Everyday shortcuts: **My Posts**, **Post Tags**, and the **Product Guide**. Guests see sign-in and the Product Guide. **Donations** is on the wide-screen menu; on a phone, About opens it. Guests open this site’s home for the Product Guide. Signed-in people open [For servers & leaders](servers-and-leaders.md) |
 | **People & Teams** | **Who's Who**, **Ministry Schedule**, and **View Ministries**. View Ministries stays available to guests; the directory and Ministry Schedule are for signed-in people |
 | **Dashboard cards** *(signed in)* | **My Schedule** (up to three upcoming posts), **Cell Groups** (your groups and upcoming meetings in the next eight weeks), and **Ministry Schedule** (a square for each of your ministries). These sit below the shortcuts |
-| **Admin / Leader tools** | Post templates, locations, and **Manage devotionals** — only when your role allows. Post Tags are browsed from **For You**. Ministries are edited from **People & Teams** |
+| **Admin / Leader tools** | Post templates, locations, and **Manage devotionals** — only when your role allows. Post Tags are browsed from **For You**. Ministries are edited from **People & Teams**. Area admins can also open **Manage devotionals** from the Devotionals **Overview** |
 | **Settings** | One row that opens the Settings page. Signed-in people see appearance, startup tab, **full surname for guests**, **profile picture**, **push notifications**, **Share Web App**, slide deck utils, privacy/terms, and account deletion. Guests see appearance, Share Web App, slide deck utils, and the legal rows |
 | **Sign out** | Leave the signed-in session |
 
@@ -30,7 +29,7 @@ Personal uses a warmer, calmer look than a typical form screen: soft bordered pa
 | Mark interest (“follow updates”) | No (prompted to sign in) | Yes |
 | My Schedule / My Posts | No | Yes (when they have a community profile) |
 | Surveys | No | Yes (when they have an active profile) |
-| Devotionals | No | Yes (when they have an active profile) |
+| Devotionals journal | No (the tab itself is public) | Yes (when they have an active profile) |
 | Post Tags | No | Yes |
 | Who's Who / Ministry Schedule | No | Yes (when they have a community profile) |
 | View Ministries | Yes (People & Teams) | Yes |
@@ -39,7 +38,7 @@ Personal uses a warmer, calmer look than a typical form screen: soft bordered pa
 | Donations | Yes (wide-screen menu, and About on the CTRIM tab) | Yes |
 | Full surname on public pages | Sees a first name and surname initial, unless that person has chosen otherwise | Chooses this for their own name under Settings |
 | Create account / Sign in | Offered under **For You** | Profile header and account options |
-| Shared Personal links | Opening a My Schedule, Ministry Schedule, My Posts, Who's Who, notifications, Post Tags, Surveys, one survey, or Devotionals link asks guests to sign in; members open the page. **Share Web App** and **Settings** work for everyone | Same links work while signed in |
+| Shared Personal links | Opening a My Schedule, Ministry Schedule, My Posts, Who's Who, notifications, Post Tags, Surveys, or one survey link asks guests to sign in; members open the page. **Share Web App** and **Settings** work for everyone | Same links work while signed in |
 
 Signed-in Personal shortcuts also update the address bar (for example My Schedule under `/personal/schedule`), so a member can bookmark or share that page.
 
@@ -74,23 +73,7 @@ When someone submits a survey you run, you can get a notification with their nam
 
 ## Devotionals
 
-Signed-in people with an active profile open **Devotionals** on Personal. The page keeps the large **Devotionals** title, then opens with a wide photograph before the start prompt, today’s chapter, and the journal. The church reads one Bible chapter together each day. The page names today’s chapter, for example **John 13**. Quiet chips choose **NIVUK**, **NKJV**, or **NLT**. **Read John 13** opens that chapter on YouVersion; **Bible Gateway** is the fallback. After that chapter opens, **Your notes** moves to the top of the page so you can start writing, and the chapter card moves to the bottom. The journal stays on this page.
-
-The journal stays empty until you **Start my journal**. An ordinary member needs to belong to a cell group to begin. A listed cell-group leader, and anyone marked as a Leader, can start without a group. After you begin, you can keep writing even if you later leave every group. Guests and placeholder names cannot take part.
-
-Notes open with that day’s chapter as a centred title and the date as ordinary text. **Recent days** lists the past three dates; **Show more days** opens the rest of the late-log week. Five headings follow: Message Of God, Commands To Obey, Sins to avoid, Promises To Claim, and Personal Application. Each heading starts with a short sentence you can finish, and the whole church sees the same starters on a given day. A line at the bottom of the starting page says you can insert an image with the insert image button in the toolbar. That button can add a picture from your photo folder, an upload, or a pasted link. You can save a draft; the page stays put and shows **Saving draft…** while that write finishes. **Submit** is available once the notes differ from that day’s starting page. After you submit, that day stays locked. You can still log today and the previous seven days. The writing page stays on the chapter and your notes. Once that day’s journal is on the page, **Share PDF** in the top bar saves those notes as a file, including unsaved typing. The app asks you to confirm first, because the file holds private notes and sharing it takes them outside the app. A leader reading someone else’s journal does not get that export.
-
-An area admin opens **Manage devotionals** from Personal, or from **Admin Tools**, to set the first chapter and later set today’s chapter to the one the church is on. Past days keep the chapter already stored. The same page also opens **Who has submitted**.
-
-After you start the journal, you can turn on a **Daily reminder** and choose a London time. While the reminder is off, that card stays near the top of the page. Once it is on, the card moves to the bottom. The reminder is skipped if you have already submitted that day. Tapping it opens today’s journal. The notice never includes your notes. It needs notifications on this device.
-
-Signed-in people can open a profile and see a small **Devotionals** banner: which of those recent days were submitted, and which were not. Guests do not see it. The banner never shows the written notes.
-
-A listed leader of a cell group that person currently belongs to, and an area admin, can tap a started day on that banner, confirm, and read the whole journal for that day, including Personal Application. A **Leader** who does not lead that person’s current group still sees only submitted or not submitted.
-
-**Who has submitted** on Personal, **Manage devotionals**, and the **Devotionals** card on a cell group page, show a week grid: people down the side, recent days across. Listed leaders of that group, and area admins, can tap a started day and read the notes after the same prompt. Other Leaders see the grid without the notes.
-
-The public teaching page **Devotionals** on the CTRIM tab stays the explanation of the practice. It does not hold anyone’s notes.
+The daily chapter and private journal live on the **Devotionals** tab, with **Overview** then **Journal**. Signed-in profiles still show a small banner of submitted and not-submitted days. Area admins can still open **Manage devotionals** from **Admin Tools**. Full detail: [Devotionals](devotionals.md).
 
 ## My Schedule
 
@@ -162,6 +145,7 @@ Step-by-step notes: [Platforms](platforms.md).
 ## Related pages
 
 - [Key concepts](key-concepts.md)  
+- [Devotionals](devotionals.md)  
 - [Events & bulletin](events-and-bulletin.md)  
 - [Cell Groups](cell-groups.md)  
 - [Notifications](notifications.md)  

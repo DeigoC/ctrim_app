@@ -52,5 +52,12 @@ void main() {
     expect(find.text('Submitted'), findsOneWidget);
     expect(find.text('Not submitted'), findsNWidgets(7));
     expect(find.text('Your notes'), findsNothing);
+
+    final submitted = tester.getSize(find.text('Submitted'));
+    expect(submitted.height, lessThan(22));
+    final width = DevotionalWeekGrid.dayColumnWidth(
+      tester.element(find.byType(DevotionalWeekGrid)),
+    );
+    expect(width, greaterThanOrEqualTo(submitted.width + 8));
   });
 }

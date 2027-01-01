@@ -181,15 +181,9 @@ void main() {
           find.byTooltip('Insert image from URL').evaluate().isNotEmpty,
       isTrue,
     );
-    expect(find.text('Daily reminder'), findsOneWidget);
-    expect(find.text('Off'), findsOneWidget);
+    expect(find.text('Daily reminder'), findsNothing);
     expect(
       tester.getTopLeft(find.text('Read John 13')).dy <
-          tester.getTopLeft(find.text('Daily reminder')).dy,
-      isTrue,
-    );
-    expect(
-      tester.getTopLeft(find.text('Daily reminder')).dy <
           tester.getTopLeft(find.text('Your notes')).dy,
       isTrue,
     );
@@ -244,66 +238,6 @@ void main() {
     expect(find.text('Loading your journal…'), findsNothing);
   });
 
-  testWidgets('an opted-in member can turn the daily reminder on',
-      (tester) async {
-    debugDevotionalFetchMember = (_) async => DevotionalMember(
-          userId: member.id,
-          authId: member.authID,
-          optedInAt: DateTime.now(),
-        );
-    var savedEnabled = false;
-    var savedTime = '';
-    debugDevotionalSaveReminder = ({
-      required bool enabled,
-      required String time,
-    }) async {
-      savedEnabled = enabled;
-      savedTime = time;
-    };
-    await pumpPage(tester, user: member);
-    await tester.ensureVisible(find.byType(Switch));
-    await tester.pump();
-    await tester.tap(find.byType(Switch));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(savedEnabled, isTrue);
-    expect(savedTime, '07:00');
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
-    await tester.pump(const Duration(milliseconds: 200));
-    expect(find.text('On at 07:00'), findsOneWidget);
-    expect(find.text('Remind me at 07:00'), findsOneWidget);
-    await tester.ensureVisible(find.text('Daily reminder'));
-    expect(
-      tester.getTopLeft(find.text('Your notes')).dy <
-          tester.getTopLeft(find.text('Daily reminder')).dy,
-      isTrue,
-    );
-  });
-
-  testWidgets('a set daily reminder sits below the journal', (tester) async {
-    debugDevotionalFetchMember = (_) async => DevotionalMember(
-          userId: member.id,
-          authId: member.authID,
-          optedInAt: DateTime.now(),
-          reminderEnabled: true,
-          reminderTime: '07:00',
-        );
-    await pumpPage(tester, user: member);
-    expect(find.text('On at 07:00'), findsOneWidget);
-    expect(
-      tester.getTopLeft(find.text('Read John 13')).dy <
-          tester.getTopLeft(find.text('Your notes')).dy,
-      isTrue,
-    );
-    await tester.ensureVisible(find.text('Daily reminder'));
-    expect(
-      tester.getTopLeft(find.text('Your notes')).dy <
-          tester.getTopLeft(find.text('Daily reminder')).dy,
-      isTrue,
-    );
-  });
-
   testWidgets('opening the chapter brings Your notes above Read',
       (tester) async {
     debugDevotionalFetchMember = (_) async => DevotionalMember(
@@ -325,16 +259,6 @@ void main() {
     await tester.pump();
     expect(
       tester.getTopLeft(find.text('Your notes')).dy <
-          tester.getTopLeft(find.text('Read John 13')).dy,
-      isTrue,
-    );
-    expect(
-      tester.getTopLeft(find.text('Your notes')).dy <
-          tester.getTopLeft(find.text('Daily reminder')).dy,
-      isTrue,
-    );
-    expect(
-      tester.getTopLeft(find.text('Daily reminder')).dy <
           tester.getTopLeft(find.text('Read John 13')).dy,
       isTrue,
     );

@@ -9,7 +9,6 @@ void main() {
         [
           PersonalHubSection.profile,
           PersonalHubSection.surveys,
-          PersonalHubSection.devotionals,
           PersonalHubSection.forYou,
           PersonalHubSection.peopleAndTeams,
           PersonalHubSection.schedules,
@@ -42,7 +41,6 @@ void main() {
     test('guest layout omits surveys, schedules, and sign out', () {
       final sections = PersonalHubLayout.sections(guest: true, wide: true);
       expect(sections, isNot(contains(PersonalHubSection.surveys)));
-      expect(sections, isNot(contains(PersonalHubSection.devotionals)));
       expect(sections, isNot(contains(PersonalHubSection.schedules)));
       expect(sections, isNot(contains(PersonalHubSection.signOut)));
       expect(sections, isNot(contains(PersonalHubSection.adminTools)));

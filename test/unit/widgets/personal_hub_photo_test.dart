@@ -6,7 +6,6 @@ import 'package:ctrim_app/widgets/media/cached_image_widget.dart';
 import 'package:ctrim_app/widgets/media/landing_photo_band.dart';
 import 'package:ctrim_app/widgets/personal/personal_action_section.dart';
 import 'package:ctrim_app/widgets/personal/personal_admin_section.dart';
-import 'package:ctrim_app/widgets/personal/personal_devotionals_section.dart';
 import 'package:ctrim_app/widgets/personal/personal_for_you_section.dart';
 import 'package:ctrim_app/widgets/personal/personal_people_section.dart';
 import 'package:ctrim_app/widgets/personal/personal_profile_card.dart';
@@ -145,7 +144,7 @@ void main() {
     );
   });
 
-  testWidgets('Surveys, Devotionals, For You, and People stay lists',
+  testWidgets('Surveys, For You, and People stay lists',
       (tester) async {
     final guest = guestContext();
     await pumpSection(
@@ -154,7 +153,6 @@ void main() {
       child: Column(
         children: [
           const PersonalSurveysSection(),
-          const PersonalDevotionalsSection(),
           PersonalForYouSection(
             appContext: guest,
             layout: PersonalActionLayout.groupedList,
@@ -169,7 +167,7 @@ void main() {
     );
 
     expect(find.text('Surveys'), findsWidgets);
-    expect(find.text('Devotionals'), findsWidgets);
+    expect(find.text('Devotionals'), findsNothing);
     expect(find.text('For You'), findsOneWidget);
     expect(find.text('People & Teams'), findsOneWidget);
     expect(find.byType(LandingPhotoBand), findsNothing);

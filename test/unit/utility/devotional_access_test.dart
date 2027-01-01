@@ -183,4 +183,26 @@ void main() {
       isFalse,
     );
   });
+
+  test('review lists put groups the viewer leads first', () {
+    final other = CellGroup(
+      id: 'cg-2',
+      name: 'Alpha',
+      leaderUserIds: const ['someone'],
+      leaderAuthIds: const ['auth-someone'],
+    );
+    final led = CellGroup(
+      id: 'cg-3',
+      name: 'Zulu',
+      leaderUserIds: const ['lead-1'],
+      leaderAuthIds: const ['auth-lead'],
+    );
+    expect(
+      DevotionalAccess.reviewGroups(
+        viewer: leader,
+        catalogue: [other, group, led],
+      ).map((item) => item.name),
+      ['Tuesday', 'Zulu', 'Alpha'],
+    );
+  });
 }

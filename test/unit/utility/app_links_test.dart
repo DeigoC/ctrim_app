@@ -100,11 +100,13 @@ void main() {
       expect(AppLinks.personalSharePath, '/personal/share');
       expect(AppLinks.personalSettingsPath, '/personal/settings');
       expect(AppLinks.personalSurveysPath, '/personal/surveys');
-      expect(AppLinks.personalDevotionalsPath, '/personal/devotionals');
+      expect(AppLinks.devotionalsPath, '/devotionals');
+      expect(AppLinks.devotionalsJournalPath, '/devotionals/journal');
       expect(
-        AppLinks.personalDevotionalDayPath('2026-12-27'),
-        '/personal/devotionals/2026-12-27',
+        AppLinks.devotionalsJournalDayPath('2026-12-27'),
+        '/devotionals/journal/2026-12-27',
       );
+      expect(AppLinks.personalDevotionalsPath, '/personal/devotionals');
       expect(AppLinks.personalSurveyPath('s-1'), '/personal/surveys/s-1');
       expect(AppLinks.personalSurveyPath('a b'), '/personal/surveys/a%20b');
       expect(
@@ -205,7 +207,9 @@ void main() {
       expect(AppLinks.homeTabPath(AppLinks.bulletinTab), '/bulletin');
       expect(AppLinks.homeTabPath(AppLinks.ctrimTab), '/ctrim');
       expect(AppLinks.homeTabPath(AppLinks.cellGroupsTab), '/cell-groups');
+      expect(AppLinks.homeTabPath(AppLinks.devotionalsTab), '/devotionals');
       expect(AppLinks.homeTabPath(AppLinks.personalTab), '/personal');
+      expect(AppLinks.homeTabPath(AppLinks.donationsTab), '/donations');
     });
 
     test('clamps an unknown startup tab to CTRIM', () {
@@ -215,6 +219,14 @@ void main() {
 
     test('reads a section path and ignores record links', () {
       expect(AppLinks.homeTabIndexForPath('/personal'), AppLinks.personalTab);
+      expect(
+        AppLinks.homeTabIndexForPath('/devotionals'),
+        AppLinks.devotionalsTab,
+      );
+      expect(
+        AppLinks.homeTabIndexForPath('/devotionals/journal'),
+        AppLinks.devotionalsTab,
+      );
       expect(
         AppLinks.homeTabIndexForPath('/cell-groups'),
         AppLinks.cellGroupsTab,
@@ -244,6 +256,23 @@ void main() {
           preferredHomeTab: AppLinks.ctrimTab,
         ),
         isNull,
+      );
+    });
+
+    test('redirects old Personal journal links to Journal', () {
+      expect(
+        AppLinks.redirectLocation(
+          Uri.parse('https://ctrim.org/personal/devotionals'),
+          preferredHomeTab: AppLinks.ctrimTab,
+        ),
+        '/devotionals/journal',
+      );
+      expect(
+        AppLinks.redirectLocation(
+          Uri.parse('https://ctrim.org/personal/devotionals/2026-12-27'),
+          preferredHomeTab: AppLinks.ctrimTab,
+        ),
+        '/devotionals/journal/2026-12-27',
       );
     });
 
@@ -288,10 +317,11 @@ void main() {
       expect(AppLinks.upPath('/personal/settings'), '/personal');
       expect(AppLinks.upPath('/personal/surveys'), '/personal');
       expect(AppLinks.upPath('/personal/surveys/s-1'), '/personal/surveys');
-      expect(AppLinks.upPath('/personal/devotionals'), '/personal');
+      expect(AppLinks.upPath('/devotionals'), '/devotionals');
+      expect(AppLinks.upPath('/devotionals/journal'), '/devotionals');
       expect(
-        AppLinks.upPath('/personal/devotionals/2026-12-27'),
-        '/personal/devotionals',
+        AppLinks.upPath('/devotionals/journal/2026-12-27'),
+        '/devotionals/journal',
       );
     });
 

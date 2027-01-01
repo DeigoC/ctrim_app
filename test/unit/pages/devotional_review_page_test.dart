@@ -124,6 +124,8 @@ void main() {
     expect(find.text('Mel Member'), findsOneWidget);
     expect(find.text('Submitted'), findsWidgets);
 
+    await tester.ensureVisible(find.text('Submitted').first);
+    await tester.pump();
     await tester.tap(find.text('Submitted').first);
     await tester.pumpAndSettle();
     expect(find.text('Open these notes?'), findsOneWidget);
@@ -145,6 +147,8 @@ void main() {
     );
     await pumpReview(tester, current: otherLeader);
     expect(find.text('Mel Member'), findsOneWidget);
+    await tester.ensureVisible(find.text('Submitted').first);
+    await tester.pump();
     await tester.tap(find.text('Submitted').first);
     await tester.pumpAndSettle();
     expect(find.text('Open these notes?'), findsNothing);
