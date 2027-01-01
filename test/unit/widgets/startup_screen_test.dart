@@ -10,8 +10,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const _firstSnippet = 'Placeholder verse one for the opening screen.';
-const _secondSnippet = 'Placeholder quote one for the opening screen.';
+const _firstSnippet = 'The Lord is my shepherd; I shall not want.';
+const _secondSnippet =
+    'Thou hast made us for thyself, O Lord, and our heart is restless until it rests in thee.';
 
 Widget _localizedApp({
   required Widget home,
@@ -266,7 +267,7 @@ void main() {
 
     await tester.pump(StartupSnippets.appearAfter);
     expect(find.text(_firstSnippet), findsOneWidget);
-    expect(find.text('Placeholder 1:1'), findsOneWidget);
+    expect(find.text('Psalm 23:1'), findsOneWidget);
     expect(find.text('Opening CTRIM…'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
 
@@ -303,7 +304,7 @@ void main() {
     await tester.pump();
 
     expect(find.text(_secondSnippet), findsOneWidget);
-    expect(find.text('Placeholder source A'), findsOneWidget);
+    expect(find.text('Augustine of Hippo'), findsOneWidget);
     expect(find.text(_firstSnippet), findsNothing);
 
     release.complete();

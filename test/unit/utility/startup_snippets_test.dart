@@ -34,8 +34,8 @@ void main() {
     final items = StartupSnippets.placeholders(AppLocalizationsEn());
     expect(items, hasLength(StartupSnippets.count));
     expect(items.map((item) => item.kind), StartupSnippets.kinds);
-    expect(items.first.body, 'Placeholder verse one for the opening screen.');
-    expect(items.first.attribution, 'Placeholder 1:1');
+    expect(items.first.body, 'The Lord is my shepherd; I shall not want.');
+    expect(items.first.attribution, 'Psalm 23:1');
     expect(
       items.any((item) => item.attribution.toLowerCase().contains('niv')),
       isFalse,

@@ -435,7 +435,7 @@ class _StartupSnippetText extends StatelessWidget {
         Text(
           snippet.body,
           textAlign: TextAlign.center,
-          maxLines: 2,
+          maxLines: 3,
           overflow: TextOverflow.ellipsis,
           style: GoogleFonts.sourceSerif4(
             fontSize: 16,

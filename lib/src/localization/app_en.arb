@@ -39,35 +39,35 @@
   "@startupSigningIn": {
     "description": "Startup progress while stored credentials sign the user in"
   },
-  "startupSnippetPlaceholderVerseOne": "Placeholder verse one for the opening screen.",
+  "startupSnippetPlaceholderVerseOne": "The Lord is my shepherd; I shall not want.",
   "@startupSnippetPlaceholderVerseOne": {
     "description": "Temporary opening-cover verse body. Replace when the product owner supplies real copy."
   },
-  "startupSnippetPlaceholderVerseOneAttribution": "Placeholder 1:1",
+  "startupSnippetPlaceholderVerseOneAttribution": "Psalm 23:1",
   "@startupSnippetPlaceholderVerseOneAttribution": {
     "description": "Temporary opening-cover verse reference. No Bible translation name."
   },
-  "startupSnippetPlaceholderQuoteOne": "Placeholder quote one for the opening screen.",
+  "startupSnippetPlaceholderQuoteOne": "Thou hast made us for thyself, O Lord, and our heart is restless until it rests in thee.",
   "@startupSnippetPlaceholderQuoteOne": {
     "description": "Temporary opening-cover quote body. Replace when the product owner supplies real copy."
   },
-  "startupSnippetPlaceholderQuoteOneAttribution": "Placeholder source A",
+  "startupSnippetPlaceholderQuoteOneAttribution": "Augustine of Hippo",
   "@startupSnippetPlaceholderQuoteOneAttribution": {
     "description": "Temporary opening-cover quote source."
   },
-  "startupSnippetPlaceholderVerseTwo": "Placeholder verse two for the opening screen.",
+  "startupSnippetPlaceholderVerseTwo": "Come unto me, all ye that labour and are heavy laden, and I will give you rest.",
   "@startupSnippetPlaceholderVerseTwo": {
     "description": "Temporary opening-cover verse body. Replace when the product owner supplies real copy."
   },
-  "startupSnippetPlaceholderVerseTwoAttribution": "Placeholder 2:2",
+  "startupSnippetPlaceholderVerseTwoAttribution": "Matthew 11:28",
   "@startupSnippetPlaceholderVerseTwoAttribution": {
     "description": "Temporary opening-cover verse reference. No Bible translation name."
   },
-  "startupSnippetPlaceholderQuoteTwo": "Placeholder quote two for the opening screen.",
+  "startupSnippetPlaceholderQuoteTwo": "Faith is to believe what you do not see; the reward of this faith is to see what you believe.",
   "@startupSnippetPlaceholderQuoteTwo": {
     "description": "Temporary opening-cover quote body. Replace when the product owner supplies real copy."
   },
-  "startupSnippetPlaceholderQuoteTwoAttribution": "Placeholder source B",
+  "startupSnippetPlaceholderQuoteTwoAttribution": "Augustine of Hippo",
   "@startupSnippetPlaceholderQuoteTwoAttribution": {
     "description": "Temporary opening-cover quote source."
   },

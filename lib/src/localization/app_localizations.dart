@@ -154,49 +154,49 @@ abstract class AppLocalizations {
   /// Temporary opening-cover verse body. Replace when the product owner supplies real copy.
   ///
   /// In en, this message translates to:
-  /// **'Placeholder verse one for the opening screen.'**
+  /// **'The Lord is my shepherd; I shall not want.'**
   String get startupSnippetPlaceholderVerseOne;
 
   /// Temporary opening-cover verse reference. No Bible translation name.
   ///
   /// In en, this message translates to:
-  /// **'Placeholder 1:1'**
+  /// **'Psalm 23:1'**
   String get startupSnippetPlaceholderVerseOneAttribution;
 
   /// Temporary opening-cover quote body. Replace when the product owner supplies real copy.
   ///
   /// In en, this message translates to:
-  /// **'Placeholder quote one for the opening screen.'**
+  /// **'Thou hast made us for thyself, O Lord, and our heart is restless until it rests in thee.'**
   String get startupSnippetPlaceholderQuoteOne;
 
   /// Temporary opening-cover quote source.
   ///
   /// In en, this message translates to:
-  /// **'Placeholder source A'**
+  /// **'Augustine of Hippo'**
   String get startupSnippetPlaceholderQuoteOneAttribution;
 
   /// Temporary opening-cover verse body. Replace when the product owner supplies real copy.
   ///
   /// In en, this message translates to:
-  /// **'Placeholder verse two for the opening screen.'**
+  /// **'Come unto me, all ye that labour and are heavy laden, and I will give you rest.'**
   String get startupSnippetPlaceholderVerseTwo;
 
   /// Temporary opening-cover verse reference. No Bible translation name.
   ///
   /// In en, this message translates to:
-  /// **'Placeholder 2:2'**
+  /// **'Matthew 11:28'**
   String get startupSnippetPlaceholderVerseTwoAttribution;
 
   /// Temporary opening-cover quote body. Replace when the product owner supplies real copy.
   ///
   /// In en, this message translates to:
-  /// **'Placeholder quote two for the opening screen.'**
+  /// **'Faith is to believe what you do not see; the reward of this faith is to see what you believe.'**
   String get startupSnippetPlaceholderQuoteTwo;
 
   /// Temporary opening-cover quote source.
   ///
   /// In en, this message translates to:
-  /// **'Placeholder source B'**
+  /// **'Augustine of Hippo'**
   String get startupSnippetPlaceholderQuoteTwoAttribution;
 
   /// Title for the people directory when showing all locations

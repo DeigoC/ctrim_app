@@ -40,33 +40,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startupSnippetPlaceholderVerseOne =>
-      'Placeholder verse one for the opening screen.';
+      'The Lord is my shepherd; I shall not want.';
 
   @override
-  String get startupSnippetPlaceholderVerseOneAttribution => 'Placeholder 1:1';
+  String get startupSnippetPlaceholderVerseOneAttribution => 'Psalm 23:1';
 
   @override
   String get startupSnippetPlaceholderQuoteOne =>
-      'Placeholder quote one for the opening screen.';
+      'Thou hast made us for thyself, O Lord, and our heart is restless until it rests in thee.';
 
   @override
   String get startupSnippetPlaceholderQuoteOneAttribution =>
-      'Placeholder source A';
+      'Augustine of Hippo';
 
   @override
   String get startupSnippetPlaceholderVerseTwo =>
-      'Placeholder verse two for the opening screen.';
+      'Come unto me, all ye that labour and are heavy laden, and I will give you rest.';
 
   @override
-  String get startupSnippetPlaceholderVerseTwoAttribution => 'Placeholder 2:2';
+  String get startupSnippetPlaceholderVerseTwoAttribution => 'Matthew 11:28';
 
   @override
   String get startupSnippetPlaceholderQuoteTwo =>
-      'Placeholder quote two for the opening screen.';
+      'Faith is to believe what you do not see; the reward of this faith is to see what you believe.';
 
   @override
   String get startupSnippetPlaceholderQuoteTwoAttribution =>
-      'Placeholder source B';
+      'Augustine of Hippo';
 
   @override
   String get volunteersTitle => 'People';
