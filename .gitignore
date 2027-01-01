@@ -57,7 +57,6 @@ app.*.map.json
 # Agent / Cursor guidance — keep local only when the GitHub repo is public
 /.cursor/
 /AGENTS.md
-/.github/copilot-instructions.md
 # Engineering handoffs under docs/ (stakeholder site under docs/stakeholders/ stays public)
 /docs/**
 !/docs/stakeholders/
