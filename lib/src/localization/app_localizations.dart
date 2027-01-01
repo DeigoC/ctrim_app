@@ -8581,11 +8581,23 @@ abstract class AppLocalizations {
   /// **'Not started'**
   String get devotionalsNotStarted;
 
-  /// List of today and the previous seven London dates
+  /// List of recent London journal dates on the writing page
   ///
   /// In en, this message translates to:
   /// **'Recent days'**
   String get devotionalsRecentDays;
+
+  /// Expands Recent days from the past three dates to the late-log week
+  ///
+  /// In en, this message translates to:
+  /// **'Show more days'**
+  String get devotionalsShowMoreDays;
+
+  /// Collapses Recent days back to the past three dates
+  ///
+  /// In en, this message translates to:
+  /// **'Show fewer days'**
+  String get devotionalsShowFewerDays;
 
   /// Label for the current London date
   ///

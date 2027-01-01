@@ -133,6 +133,7 @@ class _DevotionalsPageState extends State<DevotionalsPage>
   bool _openedChapter = false;
   bool _displayOpenedChapter = false;
   bool _displayReminderEnabled = false;
+  bool _recentDaysExpanded = false;
   bool _layoutAnimating = false;
   late final AnimationController _layoutFade;
   late final Animation<double> _layoutOpacity;
@@ -250,6 +251,7 @@ class _DevotionalsPageState extends State<DevotionalsPage>
     }
     _openDate = snapshot.openDate;
     _body = opening;
+    _revealRecentDaysIfNeeded();
     _snapLayoutFlags();
   }
 
@@ -384,6 +386,7 @@ class _DevotionalsPageState extends State<DevotionalsPage>
           _openedChapter = false;
         }
         _openDate = openDate;
+        _revealRecentDaysIfNeeded();
         if (!_layoutAnimating) _snapLayoutFlags();
         _loading = false;
         _error = null;
@@ -1249,72 +1252,110 @@ class _DevotionalsPageState extends State<DevotionalsPage>
     );
   }
 
+  void _revealRecentDaysIfNeeded() {
+    if (DevotionalLondonDate.recentPreviewHides(_openDate, today: _today)) {
+      _recentDaysExpanded = true;
+    }
+  }
+
   Widget _recentCard(AppLocalizations l10n) {
-    final window = DevotionalLondonDate.recentWindow(today: _today);
+    final dates = DevotionalLondonDate.recentPreview(
+      today: _today,
+      expanded: _recentDaysExpanded,
+    );
+    final canCollapse = _recentDaysExpanded &&
+        !DevotionalLondonDate.recentPreviewHides(_openDate, today: _today);
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return InfoSectionCard(
       icon: Icons.calendar_view_week_outlined,
       title: l10n.devotionalsRecentDays,
       content: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final date in window)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Material(
-                color: date == _openDate
-                    ? Theme.of(context)
-                        .colorScheme
-                        .primaryContainer
-                        .withValues(alpha: 0.45)
-                    : Theme.of(context).colorScheme.surface,
-                borderRadius: BorderRadius.circular(16),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: () => _openPlanDate(date),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 12,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                date == _today
-                                    ? l10n.devotionalsToday
-                                    : _formatDate(date),
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleSmall
-                                    ?.copyWith(fontWeight: FontWeight.w600),
-                              ),
-                              Text(
-                                _recentDays[date]?.reference ??
-                                    (date == _today
-                                        ? l10n.devotionalsChapterNotReady
-                                        : l10n.devotionalsChapterNotReadyDay),
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
-                                    ?.copyWith(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurfaceVariant,
-                                    ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Text(_statusLabel(l10n, date)),
-                      ],
-                    ),
-                  ),
+          AnimatedSize(
+            duration: reduceMotion
+                ? Duration.zero
+                : const Duration(milliseconds: 280),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: Column(
+              children: [
+                for (final date in dates) _recentDayRow(l10n, date),
+              ],
+            ),
+          ),
+          if (!_recentDaysExpanded || canCollapse)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: () {
+                  setState(() => _recentDaysExpanded = !_recentDaysExpanded);
+                },
+                child: Text(
+                  _recentDaysExpanded
+                      ? l10n.devotionalsShowFewerDays
+                      : l10n.devotionalsShowMoreDays,
                 ),
               ),
             ),
         ],
+      ),
+    );
+  }
+
+  Widget _recentDayRow(AppLocalizations l10n, String date) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: date == _openDate
+            ? Theme.of(context)
+                .colorScheme
+                .primaryContainer
+                .withValues(alpha: 0.45)
+            : Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => _openPlanDate(date),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 12,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        date == _today
+                            ? l10n.devotionalsToday
+                            : _formatDate(date),
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      Text(
+                        _recentDays[date]?.reference ??
+                            (date == _today
+                                ? l10n.devotionalsChapterNotReady
+                                : l10n.devotionalsChapterNotReadyDay),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+                Text(_statusLabel(l10n, date)),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

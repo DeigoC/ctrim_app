@@ -43,4 +43,29 @@ void main() {
       isFalse,
     );
   });
+
+  test('the writing-page preview is the past three dates until expanded', () {
+    expect(
+      DevotionalLondonDate.recentPreview(today: '2026-12-27', expanded: false),
+      ['2026-12-27', '2026-12-26', '2026-12-25'],
+    );
+    expect(
+      DevotionalLondonDate.recentPreview(today: '2026-12-27', expanded: true),
+      DevotionalLondonDate.recentWindow(today: '2026-12-27'),
+    );
+    expect(
+      DevotionalLondonDate.recentPreviewHides(
+        '2026-12-24',
+        today: '2026-12-27',
+      ),
+      isTrue,
+    );
+    expect(
+      DevotionalLondonDate.recentPreviewHides(
+        '2026-12-26',
+        today: '2026-12-27',
+      ),
+      isFalse,
+    );
+  });
 }

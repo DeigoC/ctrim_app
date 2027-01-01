@@ -4933,6 +4933,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get devotionalsRecentDays => 'Recent days';
 
   @override
+  String get devotionalsShowMoreDays => 'Show more days';
+
+  @override
+  String get devotionalsShowFewerDays => 'Show fewer days';
+
+  @override
   String get devotionalsToday => 'Today';
 
   @override

@@ -6245,7 +6245,15 @@
   },
   "devotionalsRecentDays": "Recent days",
   "@devotionalsRecentDays": {
-    "description": "List of today and the previous seven London dates"
+    "description": "List of recent London journal dates on the writing page"
+  },
+  "devotionalsShowMoreDays": "Show more days",
+  "@devotionalsShowMoreDays": {
+    "description": "Expands Recent days from the past three dates to the late-log week"
+  },
+  "devotionalsShowFewerDays": "Show fewer days",
+  "@devotionalsShowFewerDays": {
+    "description": "Collapses Recent days back to the past three dates"
   },
   "devotionalsToday": "Today",
   "@devotionalsToday": {

@@ -9,6 +9,9 @@ class DevotionalLondonDate {
   static const String timezoneName = 'Europe/London';
   static const int lateWindowDays = 7;
 
+  /// Collapsed **Recent days** preview on the writing page.
+  static const int recentPreviewCount = 3;
+
   static final RegExp isoDatePattern = RegExp(r'^\d{4}-\d{2}-\d{2}$');
 
   /// London calendar date of [instant] as `yyyy-MM-dd`.
@@ -78,6 +81,23 @@ class DevotionalLondonDate {
     return [
       for (var i = 0; i <= lateWindowDays; i++) addDays(end, -i),
     ];
+  }
+
+  /// Writing-page **Recent days**. Collapsed shows [recentPreviewCount] dates;
+  /// expanded shows the full late-log window.
+  static List<String> recentPreview({
+    String? today,
+    required bool expanded,
+  }) {
+    final window = recentWindow(today: today);
+    if (expanded || window.length <= recentPreviewCount) return window;
+    return window.take(recentPreviewCount).toList();
+  }
+
+  /// True when [date] is in the late-log window but hidden by the collapsed preview.
+  static bool recentPreviewHides(String date, {String? today}) {
+    if (!inLateWindow(date, today: today)) return false;
+    return !recentPreview(today: today, expanded: false).contains(date);
   }
 
   static bool inLateWindow(final String date, {String? today}) {

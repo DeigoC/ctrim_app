@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -403,6 +404,39 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('John 13'), findsWidgets);
+  });
+
+  testWidgets('recent days starts at three dates and expands to the week',
+      (tester) async {
+    debugDevotionalFetchMember = (_) async => DevotionalMember(
+          userId: member.id,
+          authId: member.authID,
+          optedInAt: DateTime.now(),
+        );
+    await pumpPage(tester, user: member);
+    final hiddenDate = DevotionalLondonDate.addDays(today, -4);
+    final hiddenParsed = DevotionalLondonDate.parseIso(hiddenDate)!;
+    final hiddenLabel = DateFormat.MMMEd().format(
+      DateTime(hiddenParsed.year, hiddenParsed.month, hiddenParsed.day),
+    );
+    await tester.ensureVisible(find.text('Recent days'));
+    await tester.pump();
+    expect(find.text('Today'), findsWidgets);
+    expect(find.text('Show more days'), findsOneWidget);
+    expect(find.text(hiddenLabel), findsNothing);
+    await tester.tap(find.text('Show more days'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.ensureVisible(find.text(hiddenLabel));
+    expect(find.text(hiddenLabel), findsOneWidget);
+    expect(find.text('Show fewer days'), findsOneWidget);
+    await tester.ensureVisible(find.text('Show fewer days'));
+    await tester.pump();
+    await tester.tap(find.text('Show fewer days'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text(hiddenLabel), findsNothing);
+    expect(find.text('Show more days'), findsOneWidget);
   });
 
   testWidgets('a member with no group sees the start gate', (tester) async {
