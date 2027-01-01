@@ -25,16 +25,27 @@ abstract final class QuillPdfExport {
     required String title,
     required String postId,
   }) {
+    return 'ctrim-post-${_shortTitle(title, fallback: postId)}.pdf';
+  }
+
+  static String surveyFilename({
+    required String title,
+    required String surveyId,
+  }) {
+    return 'ctrim-survey-${_shortTitle(title, fallback: surveyId)}.pdf';
+  }
+
+  static String _shortTitle(String title, {required String fallback}) {
     final slug = title
         .trim()
         .replaceAll(RegExp(r'[\\/:*?"<>|\n\r]+'), '-')
         .replaceAll(RegExp(r'\s+'), '-')
         .replaceAll(RegExp(r'-{2,}'), '-')
         .replaceAll(RegExp(r'^-+|-+$'), '');
-    final short = slug.isEmpty
-        ? postId
-        : (slug.length > 40 ? slug.substring(0, 40) : slug);
-    return 'ctrim-post-$short.pdf';
+    if (slug.isEmpty) {
+      return fallback;
+    }
+    return slug.length > 40 ? slug.substring(0, 40) : slug;
   }
 
   /// Journal PDF is the Quill body as shown: chapter, date, then the sections.
@@ -83,6 +94,78 @@ abstract final class QuillPdfExport {
     );
   }
 
+  /// Survey PDF: title, then each question and the submitted answer.
+  /// Survey description, due date, share cards, and linked posts stay off.
+  static Future<Uint8List> surveyAnswersPdf({
+    required String title,
+    required String surveyId,
+    required List<QuillPdfSurveySection> sections,
+    String pictureFailedMessage = pictureFailedDefault,
+    String noAnswerMessage = 'No answer',
+  }) async {
+    final leading = <pw.Widget>[
+      pw.Text(
+        title.trim().isEmpty ? surveyId : title.trim(),
+        style: pw.TextStyle(
+          fontSize: 22,
+          fontWeight: pw.FontWeight.bold,
+        ),
+      ),
+      pw.SizedBox(height: 14),
+    ];
+    final body = <pw.Widget>[];
+    for (final section in sections) {
+      body.add(
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(top: 8, bottom: 4),
+          child: pw.Text(
+            _QuillPdfBlocks.builtInFontText(section.prompt),
+            style: pw.TextStyle(
+              fontSize: 14,
+              fontWeight: pw.FontWeight.bold,
+            ),
+          ),
+        ),
+      );
+      if (section.quillBody != null) {
+        body.addAll(
+          await _QuillPdfBlocks.fromBody(
+            section.quillBody!,
+            pictureFailedMessage: pictureFailedMessage,
+          ),
+        );
+      } else if (section.noAnswer) {
+        body.add(
+          pw.Padding(
+            padding: const pw.EdgeInsets.only(bottom: 8),
+            child: pw.Text(
+              _QuillPdfBlocks.builtInFontText(noAnswerMessage),
+              style: pw.TextStyle(
+                fontSize: 12,
+                fontStyle: pw.FontStyle.italic,
+                color: PdfColors.grey700,
+              ),
+            ),
+          ),
+        );
+      } else {
+        for (final line in section.lines) {
+          body.add(
+            pw.Padding(
+              padding: const pw.EdgeInsets.only(bottom: 2),
+              child: pw.Text(
+                _QuillPdfBlocks.builtInFontText(line),
+                style: const pw.TextStyle(fontSize: 12),
+              ),
+            ),
+          );
+        }
+        body.add(pw.SizedBox(height: 8));
+      }
+    }
+    return _savePdf([...leading, ...body]);
+  }
+
   static Future<Uint8List> _buildPdf({
     List<pw.Widget> leading = const [],
     required List<dynamic> body,
@@ -92,15 +175,16 @@ abstract final class QuillPdfExport {
       body,
       pictureFailedMessage: pictureFailedMessage,
     );
+    return _savePdf([...leading, ...blocks]);
+  }
+
+  static Future<Uint8List> _savePdf(List<pw.Widget> widgets) async {
     final doc = pw.Document();
     doc.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(48),
-        build: (context) => [
-          ...leading,
-          ...blocks,
-        ],
+        build: (context) => widgets,
       ),
     );
     return doc.save();
@@ -152,6 +236,21 @@ abstract final class QuillPdfExport {
       return null;
     }
   }
+}
+
+/// One survey question and the submitted answer as the answer page shows it.
+class QuillPdfSurveySection {
+  const QuillPdfSurveySection({
+    required this.prompt,
+    this.quillBody,
+    this.lines = const [],
+    this.noAnswer = false,
+  });
+
+  final String prompt;
+  final List<dynamic>? quillBody;
+  final List<String> lines;
+  final bool noAnswer;
 }
 
 class _InlineSpan {
@@ -339,7 +438,7 @@ class _QuillPdfBlocks {
         (href != null ? PdfColors.blue800 : PdfColors.black);
     final background = _pdfColor(attrs['background']);
     return pw.TextSpan(
-      text: _builtInFontText(span.text),
+      text: builtInFontText(span.text),
       annotation: href == null ? null : pw.AnnotationUrl(href),
       style: pw.TextStyle(
         fontSize: size,
@@ -473,6 +572,8 @@ class _QuillPdfBlocks {
   }
 
   /// Built-in PDF fonts cannot draw the journal starter ellipsis or similar marks.
+  static String builtInFontText(String text) => _builtInFontText(text);
+
   static String _builtInFontText(String text) {
     return text
         .replaceAll('…', '...')

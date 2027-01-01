@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -13,7 +15,10 @@ import '../../models/user.dart';
 import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
 import '../../utility/dialog_manager.dart';
+import '../../utility/pdf_file_share.dart';
+import '../../utility/quill_pdf_export.dart';
 import '../../utility/survey_access.dart';
+import '../../utility/survey_pdf_export.dart';
 import '../../utility/survey_session_cache.dart';
 import '../../utility/survey_user_lookup.dart';
 import '../../widgets/catalog/colored_chip.dart';
@@ -80,6 +85,7 @@ class _PeerSubmissionRow {
 
 class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
   final SurveyRequestDBManager _db = SurveyRequestDBManager();
+  final GlobalKey _sharePdfButtonKey = GlobalKey();
   SurveyRequest? _survey;
   CellGroup? _group;
   List<EventHead> _posts = const [];
@@ -238,6 +244,22 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
   bool get _canEditAnswers =>
       !widget.preview && (!_submitted || _survey?.allowResubmit == true);
 
+  /// Current submission is in, the form is not a preview, and a resubmit
+  /// unlock or half-edited form is not on screen.
+  bool get _canExportSubmittedAnswers {
+    if (widget.preview || !_assigned || _loading || _error != null) {
+      return false;
+    }
+    final survey = _survey;
+    if (survey == null || !_submitted || _needsResubmit) {
+      return false;
+    }
+    if (survey.allowResubmit && _isDirty) {
+      return false;
+    }
+    return true;
+  }
+
   bool get _isDirty =>
       _canEditAnswers && _survey != null && _signature() != _initialSignature;
 
@@ -361,6 +383,62 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
       userId: appContext.currentUser.id,
     );
     await _load(keepText: true);
+  }
+
+  Future<void> _exportSurveyPdf() async {
+    final l10n = AppLocalizations.of(context)!;
+    final survey = _survey;
+    if (survey == null || !_canExportSubmittedAnswers) return;
+    final confirmed = await DialogManager.showConfirmationDialog(
+      context: context,
+      title: l10n.surveysSharePdfConfirmTitle,
+      content: l10n.surveysSharePdfConfirmBody,
+      confirmText: l10n.surveysSharePdfConfirmAction,
+      cancelText: l10n.cancel,
+      icon: Icons.picture_as_pdf_outlined,
+    );
+    if (!confirmed || !mounted) return;
+
+    final answers = _currentAnswers();
+    Uint8List? bytes;
+    final built = await DialogManager.runWithProgressDialog(
+      context: context,
+      title: l10n.sharePdfPreparing,
+      action: () async {
+        bytes = await QuillPdfExport.surveyAnswersPdf(
+          title: survey.title,
+          surveyId: survey.id,
+          sections: SurveyPdfExport.sections(
+            survey: survey,
+            answers: answers,
+          ),
+          pictureFailedMessage: l10n.sharePdfPictureFailed,
+          noAnswerMessage: l10n.surveysNoAnswer,
+        );
+      },
+    );
+    if (!built || bytes == null || !mounted) return;
+
+    final box =
+        _sharePdfButtonKey.currentContext?.findRenderObject() as RenderBox?;
+    final origin = box != null && box.hasSize
+        ? box.localToGlobal(Offset.zero) & box.size
+        : null;
+    final method = await PdfFileShare.share(
+      bytes: bytes!,
+      filename: SurveyPdfExport.filename(
+        title: survey.title,
+        surveyId: survey.id,
+      ),
+      sharePositionOrigin: origin,
+      subject: survey.title,
+    );
+    if (method == null || !mounted) return;
+    Provider.of<AppContext>(context, listen: false).analytics.logShare(
+          contentType: 'survey_answers_pdf',
+          method: method,
+          itemId: survey.id,
+        );
   }
 
   Future<void> _markSubmitted(
@@ -547,6 +625,15 @@ class _AnswerSurveyPageState extends State<AnswerSurveyPage> {
                             icon: const Icon(Icons.arrow_back),
                             onPressed: _maybePop,
                           )),
+                actions: [
+                  if (_canExportSubmittedAnswers)
+                    IconButton(
+                      key: _sharePdfButtonKey,
+                      tooltip: l10n.surveysSharePdfTooltip,
+                      onPressed: _exportSurveyPdf,
+                      icon: const Icon(Icons.picture_as_pdf_outlined),
+                    ),
+                ],
               ),
               if (_loading)
                 SliverFillRemaining(

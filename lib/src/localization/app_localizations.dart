@@ -8503,6 +8503,30 @@ abstract class AppLocalizations {
   /// **'Share PDF'**
   String get devotionalsSharePdfConfirmAction;
 
+  /// App bar action that exports the recipient's submitted survey answers as a PDF
+  ///
+  /// In en, this message translates to:
+  /// **'Share PDF'**
+  String get surveysSharePdfTooltip;
+
+  /// Title of the private-survey PDF confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Share these answers?'**
+  String get surveysSharePdfConfirmTitle;
+
+  /// Warns that a survey answers PDF leaves the app
+  ///
+  /// In en, this message translates to:
+  /// **'This file holds your private answers. Sharing it takes those answers outside the app.'**
+  String get surveysSharePdfConfirmBody;
+
+  /// Confirms building and sharing the survey answers PDF
+  ///
+  /// In en, this message translates to:
+  /// **'Share PDF'**
+  String get surveysSharePdfConfirmAction;
+
   /// Saves the journal without submitting
   ///
   /// In en, this message translates to:

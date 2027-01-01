@@ -28,12 +28,28 @@ abstract final class PdfFileShare {
           downloadFallbackEnabled: true,
         ),
       );
-      if (result.status == ShareResultStatus.success) {
-        return kIsWeb ? 'download' : 'share';
-      }
-      return null;
+      return methodForShareResult(
+        status: result.status,
+        isWeb: kIsWeb,
+      );
     } catch (_) {
       return null;
     }
+  }
+
+  /// `share_plus` 11.1.0 web reports a finished Web Share or download as
+  /// [ShareResultStatus.unavailable]. Native keeps that status as not done.
+  @visibleForTesting
+  static String? methodForShareResult({
+    required ShareResultStatus status,
+    required bool isWeb,
+  }) {
+    if (status == ShareResultStatus.success) {
+      return isWeb ? 'download' : 'share';
+    }
+    if (isWeb && status == ShareResultStatus.unavailable) {
+      return 'download';
+    }
+    return null;
   }
 }

@@ -4889,6 +4889,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get devotionalsSharePdfConfirmAction => 'Share PDF';
 
   @override
+  String get surveysSharePdfTooltip => 'Share PDF';
+
+  @override
+  String get surveysSharePdfConfirmTitle => 'Share these answers?';
+
+  @override
+  String get surveysSharePdfConfirmBody =>
+      'This file holds your private answers. Sharing it takes those answers outside the app.';
+
+  @override
+  String get surveysSharePdfConfirmAction => 'Share PDF';
+
+  @override
   String get devotionalsSaveDraft => 'Save draft';
 
   @override

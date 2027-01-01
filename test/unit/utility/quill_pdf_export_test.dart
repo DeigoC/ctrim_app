@@ -38,6 +38,20 @@ void main() {
     );
   });
 
+  test('survey filename strips path characters and falls back to the id', () {
+    expect(
+      QuillPdfExport.surveyFilename(
+        title: 'Cell / night',
+        surveyId: 'survey-1',
+      ),
+      'ctrim-survey-Cell-night.pdf',
+    );
+    expect(
+      QuillPdfExport.surveyFilename(title: '   ', surveyId: 'survey-1'),
+      'ctrim-survey-survey-1.pdf',
+    );
+  });
+
   test('a heading and list fixture yields a PDF', () async {
     final bytes = await QuillPdfExport.journalPdf(
       body: [
@@ -81,6 +95,38 @@ void main() {
           'insert': {'image': 'https://example.invalid/missing.jpg'},
         },
         {'insert': 'Caption\n'},
+      ],
+    );
+    expectPdf(bytes);
+  });
+
+  test('a composed survey answers fixture yields a PDF', () async {
+    final bytes = await QuillPdfExport.surveyAnswersPdf(
+      title: 'Cell night',
+      surveyId: 'survey-1',
+      sections: const [
+        QuillPdfSurveySection(
+          prompt: 'Which night?',
+          lines: ['Tuesday, Thursday'],
+        ),
+        QuillPdfSurveySection(
+          prompt: 'Rank the evenings',
+          lines: ['1. Tuesday', '2. Thursday'],
+        ),
+        QuillPdfSurveySection(
+          prompt: 'Anything else?',
+          noAnswer: true,
+        ),
+        QuillPdfSurveySection(
+          prompt: 'What stayed with you?',
+          quillBody: [
+            {'insert': 'A quiet song'},
+            {
+              'insert': '\n',
+              'attributes': {'header': 3},
+            },
+          ],
+        ),
       ],
     );
     expectPdf(bytes);

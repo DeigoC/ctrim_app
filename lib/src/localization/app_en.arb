@@ -6191,6 +6191,22 @@
   "@devotionalsSharePdfConfirmAction": {
     "description": "Confirms building and sharing the journal PDF"
   },
+  "surveysSharePdfTooltip": "Share PDF",
+  "@surveysSharePdfTooltip": {
+    "description": "App bar action that exports the recipient's submitted survey answers as a PDF"
+  },
+  "surveysSharePdfConfirmTitle": "Share these answers?",
+  "@surveysSharePdfConfirmTitle": {
+    "description": "Title of the private-survey PDF confirmation"
+  },
+  "surveysSharePdfConfirmBody": "This file holds your private answers. Sharing it takes those answers outside the app.",
+  "@surveysSharePdfConfirmBody": {
+    "description": "Warns that a survey answers PDF leaves the app"
+  },
+  "surveysSharePdfConfirmAction": "Share PDF",
+  "@surveysSharePdfConfirmAction": {
+    "description": "Confirms building and sharing the survey answers PDF"
+  },
   "devotionalsSaveDraft": "Save draft",
   "@devotionalsSaveDraft": {
     "description": "Saves the journal without submitting"
