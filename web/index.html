@@ -39,7 +39,12 @@
       justify-content: center;
       background-color: var(--splash-canvas);
       z-index: 9999;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.2s ease;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #flutter-splash {
+        transition: none;
+      }
     }
     #flutter-splash.fade-out {
       opacity: 0;
@@ -48,7 +53,8 @@
     #flutter-splash img {
       width: 96px;
       height: 96px;
-      border-radius: 20px;
+      border-radius: 28px;
+      object-fit: cover;
     }
     #flutter-splash h1 {
       margin: 16px 0 0;
@@ -104,7 +110,7 @@
 
 <body>
   <div id="flutter-splash" aria-hidden="true">
-    <img src="icons/Icon-192.png" alt="">
+    <img src="icons/ctrim_logo.png" alt="">
     <h1>CTRIM</h1>
     <p id="flutter-splash-status">Please wait…</p>
   </div>
@@ -113,6 +119,10 @@
     function removeFlutterSplash() {
       var splash = document.getElementById('flutter-splash');
       if (!splash) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        splash.remove();
+        return;
+      }
       splash.classList.add('fade-out');
       splash.addEventListener('transitionend', function () { splash.remove(); });
     }

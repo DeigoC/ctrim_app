@@ -118,6 +118,22 @@ void main() {
 
     release.complete();
     await tester.pump();
+    expect(find.text('CTRIM'), findsOneWidget);
+    expect(find.text('Bulletin'), findsOneWidget);
+    expect(
+      tester
+          .widgetList<IgnorePointer>(
+            find.ancestor(
+              of: find.text('Bulletin'),
+              matching: find.byType(IgnorePointer),
+            ),
+          )
+          .any((pointer) => pointer.ignoring),
+      isTrue,
+    );
+
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
     await tester.pump();
 
     expect(find.text('CTRIM'), findsNothing);
@@ -135,6 +151,38 @@ void main() {
     );
   });
 
+  testWidgets('reduced motion reveals the shell without a cover fade',
+      (tester) async {
+    final release = Completer<void>();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) {
+          return MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: child!,
+          );
+        },
+        home: StartupGate(
+          title: 'CTRIM',
+          messageFor: (_) => 'Opening CTRIM…',
+          loadStartup: (onProgress) => release.future,
+          child: const Text('Bulletin'),
+        ),
+      ),
+    );
+
+    await tester.pump();
+    expect(find.text('CTRIM'), findsOneWidget);
+
+    release.complete();
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('CTRIM'), findsNothing);
+    expect(find.text('Bulletin'), findsOneWidget);
+  });
+
   testWidgets('still reveals the shell when startup throws', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -150,6 +198,10 @@ void main() {
     );
 
     await tester.pump();
+    expect(find.text('CTRIM'), findsOneWidget);
+
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
     await tester.pump();
 
     expect(find.text('CTRIM'), findsNothing);

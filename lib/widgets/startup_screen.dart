@@ -6,6 +6,13 @@ import '../src/theme/app_theme.dart';
 import '../utility/startup_load.dart';
 import 'common/load_progress_body.dart';
 
+/// 200 ms cover fade. Zero when the platform asks for reduced motion.
+Duration startupRevealDuration(BuildContext context) {
+  return MediaQuery.disableAnimationsOf(context)
+      ? Duration.zero
+      : const Duration(milliseconds: 200);
+}
+
 /// First Flutter frame: theme + holding cover. No router and no shell.
 ///
 /// Hive, Firebase, and App Check start after this paints. A bootstrap failure
@@ -59,7 +66,8 @@ class StartupHoldingApp extends StatelessWidget {
 /// Covers the shell until [loadStartup] finishes, then reveals [child].
 ///
 /// The child stays mounted so the router keeps the incoming URL. Pointers and
-/// semantics are blocked until the bar completes.
+/// semantics stay blocked until the cover has faded. The crest settles slightly
+/// while that 200 ms fade runs.
 class StartupGate extends StatefulWidget {
   const StartupGate({
     super.key,
@@ -78,17 +86,39 @@ class StartupGate extends StatefulWidget {
   State<StartupGate> createState() => _StartupGateState();
 }
 
-class _StartupGateState extends State<StartupGate> {
+class _StartupGateState extends State<StartupGate>
+    with SingleTickerProviderStateMixin {
   bool _ready = false;
+  bool _revealed = false;
   bool _started = false;
   StartupLoadStep _step = StartupLoadStep.opening;
   int _completed = 0;
   int _total = 0;
+  late final AnimationController _reveal;
 
   @override
   void initState() {
     super.initState();
+    _reveal = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 200),
+    )..addListener(_onRevealTick);
     WidgetsBinding.instance.addPostFrameCallback((_) => _start());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final Duration next = startupRevealDuration(context);
+    if (_reveal.duration != next) {
+      _reveal.duration = next;
+    }
+  }
+
+  @override
+  void dispose() {
+    _reveal.dispose();
+    super.dispose();
   }
 
   Future<void> _start() async {
@@ -111,9 +141,24 @@ class _StartupGateState extends State<StartupGate> {
       debugPrint('Startup load failed: $e');
     } finally {
       if (mounted) {
-        setState(() => _ready = true);
+        _revealShell();
       }
     }
+  }
+
+  void _onRevealTick() {
+    if (_reveal.value >= 1 && mounted && !_revealed) {
+      setState(() => _revealed = true);
+    }
+  }
+
+  void _revealShell() {
+    setState(() => _ready = true);
+    if (_reveal.duration == Duration.zero) {
+      setState(() => _revealed = true);
+      return;
+    }
+    _reveal.forward();
   }
 
   @override
@@ -122,19 +167,25 @@ class _StartupGateState extends State<StartupGate> {
       fit: StackFit.expand,
       children: [
         IgnorePointer(
-          ignoring: !_ready,
+          ignoring: !_revealed,
           child: ExcludeSemantics(
-            excluding: !_ready,
+            excluding: !_revealed,
             child: widget.child,
           ),
         ),
-        if (!_ready)
+        if (!_revealed)
           Positioned.fill(
-            child: StartupScreen(
-              title: widget.title,
-              message: widget.messageFor(_step),
-              completedSteps: _completed,
-              totalSteps: _total,
+            child: FadeTransition(
+              opacity: Tween<double>(begin: 1, end: 0).animate(_reveal),
+              child: AbsorbPointer(
+                child: StartupScreen(
+                  title: widget.title,
+                  message: widget.messageFor(_step),
+                  completedSteps: _completed,
+                  totalSteps: _total,
+                  reveal: _reveal,
+                ),
+              ),
             ),
           ),
       ],
@@ -156,6 +207,7 @@ class StartupScreen extends StatelessWidget {
     this.error,
     this.errorStackTrace,
     this.onRetry,
+    this.reveal,
   });
 
   final String title;
@@ -165,6 +217,9 @@ class StartupScreen extends StatelessWidget {
   final Object? error;
   final StackTrace? errorStackTrace;
   final VoidCallback? onRetry;
+
+  /// 0 while the cover holds; 1 when the fade has finished.
+  final Animation<double>? reveal;
 
   @override
   Widget build(BuildContext context) {
@@ -188,7 +243,10 @@ class StartupScreen extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _StartupLogo(colorScheme: colorScheme),
+                _StartupLogo(
+                  colorScheme: colorScheme,
+                  reveal: reveal,
+                ),
                 const SizedBox(height: 24),
                 Text(
                   title,
@@ -215,13 +273,17 @@ class StartupScreen extends StatelessWidget {
 }
 
 class _StartupLogo extends StatelessWidget {
-  const _StartupLogo({required this.colorScheme});
+  const _StartupLogo({
+    required this.colorScheme,
+    this.reveal,
+  });
 
   final ColorScheme colorScheme;
+  final Animation<double>? reveal;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final crest = Container(
       width: 96,
       height: 96,
       decoration: BoxDecoration(
@@ -249,6 +311,20 @@ class _StartupLogo extends StatelessWidget {
           },
         ),
       ),
+    );
+
+    final animation = reveal;
+    if (animation == null) return crest;
+
+    return AnimatedBuilder(
+      animation: animation,
+      builder: (context, child) {
+        return Transform.scale(
+          scale: 1 - (0.08 * animation.value),
+          child: child,
+        );
+      },
+      child: crest,
     );
   }
 }
