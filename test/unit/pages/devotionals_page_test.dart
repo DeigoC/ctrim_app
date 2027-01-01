@@ -121,7 +121,20 @@ void main() {
     debugDevotionalOpenChapter = null;
   });
 
-  Future<void> pumpPage(WidgetTester tester, {required User user}) async {
+  Future<void> pumpPage(
+    WidgetTester tester, {
+    required User user,
+    bool embedded = false,
+    double bottomPadding = 0,
+  }) async {
+    if (embedded) {
+      tester.view.physicalSize = const Size(400, 1600);
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = FakeViewPadding(bottom: bottomPadding);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPadding);
+    }
     final appContext = AppContext(
       prefInstance: prefs,
       cacheDir: null,
@@ -141,7 +154,9 @@ void main() {
             GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: DevotionalsPage(),
+          home: embedded
+              ? Scaffold(body: DevotionalsPage(embedded: true))
+              : DevotionalsPage(),
         ),
       ),
     );
@@ -368,5 +383,28 @@ void main() {
     await pumpPage(tester, user: member);
     expect(find.text('Join a cell group to begin'), findsOneWidget);
     expect(find.text('Start my journal'), findsNothing);
+  });
+
+  testWidgets('embedded Journal pads the last cards above the phone pill',
+      (tester) async {
+    debugDevotionalFetchMember = (_) async => DevotionalMember(
+          userId: member.id,
+          authId: member.authID,
+          optedInAt: DateTime.now(),
+        );
+    await pumpPage(
+      tester,
+      user: member,
+      embedded: true,
+      bottomPadding: 80,
+    );
+    final padding = tester.widget<Padding>(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Padding &&
+            widget.padding == const EdgeInsets.fromLTRB(16, 8, 16, 112),
+      ),
+    );
+    expect(padding.padding, const EdgeInsets.fromLTRB(16, 8, 16, 112));
   });
 }

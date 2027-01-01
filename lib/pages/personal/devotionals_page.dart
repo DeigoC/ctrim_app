@@ -24,6 +24,8 @@ import '../../utility/dialog_manager.dart';
 import '../../utility/pdf_file_share.dart';
 import '../../utility/quill_pdf_export.dart';
 import '../../utility/load_error_guidance.dart';
+import '../../utility/responsive_layout.dart';
+import '../../utility/shell_nav_scroll.dart';
 import '../../widgets/catalog/colored_chip.dart';
 import '../../widgets/common/app_empty_state.dart';
 import '../../widgets/common/load_progress_body.dart';
@@ -822,7 +824,19 @@ class _DevotionalsPageState extends State<DevotionalsPage>
           SliverToBoxAdapter(
             child: ResponsiveContent(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  8,
+                  16,
+                  32 +
+                      (widget.embedded
+                          ? ShellNavScroll.listBottomInset(
+                              wide: ResponsiveLayout.isWideScreenOf(context),
+                              bottomPadding:
+                                  MediaQuery.paddingOf(context).bottom,
+                            )
+                          : 0),
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [

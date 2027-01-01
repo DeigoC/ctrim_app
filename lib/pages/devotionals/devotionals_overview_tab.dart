@@ -51,7 +51,6 @@ class _DevotionalsOverviewTabState extends State<DevotionalsOverviewTab> {
   bool _loading = true;
   bool _saving = false;
   Object? _error;
-  bool _started = false;
   bool _optedIn = false;
   bool _canStart = false;
   bool _reminderEnabled = false;
@@ -59,23 +58,45 @@ class _DevotionalsOverviewTabState extends State<DevotionalsOverviewTab> {
   DevotionalPlan? _plan;
   DevotionalDay? _day;
   DevotionalProgress? _todayProgress;
+  String? _sessionUserId;
+  int? _sessionEpoch;
+  int _loadGeneration = 0;
 
   String get _today => DevotionalLondonDate.todayIso();
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_started) return;
-    _started = true;
-    final appContext = Provider.of<AppContext>(context, listen: false);
+    final appContext = Provider.of<AppContext>(context);
+    final userId = appContext.currentUser.id;
+    final epoch = appContext.sessionEpoch;
+    if (_sessionUserId == userId && _sessionEpoch == epoch) return;
+    _sessionUserId = userId;
+    _sessionEpoch = epoch;
     if (appContext.isCurrentUserGuest) {
-      _loading = false;
+      _resetGuest();
       return;
     }
+    _loading = true;
+    _error = null;
     _load();
   }
 
+  void _resetGuest() {
+    _loadGeneration++;
+    _loading = false;
+    _error = null;
+    _optedIn = false;
+    _canStart = false;
+    _reminderEnabled = false;
+    _reminderTime = DevotionalReminder.defaultTime;
+    _plan = null;
+    _day = null;
+    _todayProgress = null;
+  }
+
   Future<void> _load() async {
+    final generation = ++_loadGeneration;
     setState(() {
       _loading = true;
       _error = null;
@@ -83,7 +104,7 @@ class _DevotionalsOverviewTabState extends State<DevotionalsOverviewTab> {
     try {
       final appContext = Provider.of<AppContext>(context, listen: false);
       if (appContext.isCurrentUserGuest) {
-        if (!mounted) return;
+        if (!mounted || generation != _loadGeneration) return;
         setState(() => _loading = false);
         return;
       }
@@ -147,13 +168,18 @@ class _DevotionalsOverviewTabState extends State<DevotionalsOverviewTab> {
               );
         todayProgress = progress[_today];
       }
+      if (!mounted || generation != _loadGeneration) return;
       DevotionalSessionCache.putPlan(plan);
       DevotionalSessionCache.putMember(member);
       DevotionalSessionCache.putCanStart(canStart);
       if (optedIn && day != null) {
         DevotionalSessionCache.putDay(_today, day);
       }
-      if (!mounted) return;
+      final latest = Provider.of<AppContext>(context, listen: false);
+      if (latest.isCurrentUserGuest) {
+        setState(() => _loading = false);
+        return;
+      }
       setState(() {
         _canStart = canStart;
         _optedIn = optedIn;
@@ -167,7 +193,7 @@ class _DevotionalsOverviewTabState extends State<DevotionalsOverviewTab> {
         _error = null;
       });
     } catch (error, stack) {
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       setState(() {
         _error = LoadFailure.capture(error, stack);
         _loading = false;

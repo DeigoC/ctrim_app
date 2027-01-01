@@ -81,7 +81,7 @@ void main() {
     debugDevotionalSaveReminder = null;
   });
 
-  Future<void> pumpOverview(
+  Future<AppContext> pumpOverview(
     WidgetTester tester, {
     User? user,
     VoidCallback? onOpenJournal,
@@ -119,6 +119,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
+    return appContext;
   }
 
   testWidgets('a guest sees teaching and a sign-in prompt', (tester) async {
@@ -173,5 +174,29 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(savedEnabled, isTrue);
     expect(find.text('On at 07:00'), findsOneWidget);
+  });
+
+  testWidgets('a guest who signs in then sees today, status, and reminder',
+      (tester) async {
+    debugDevotionalFetchMember = (_) async => DevotionalMember(
+          userId: member.id,
+          authId: member.authID,
+          optedInAt: DateTime.now(),
+        );
+    final appContext = await pumpOverview(tester);
+    expect(find.text('Sign in to write'), findsOneWidget);
+    expect(find.text('Read John 13'), findsNothing);
+    expect(find.text('Daily reminder'), findsNothing);
+
+    appContext.setCurrentUser(member);
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('Sign in to write'), findsNothing);
+    expect(find.text('John 13'), findsOneWidget);
+    expect(find.text('Read John 13'), findsOneWidget);
+    expect(find.text('Daily reminder'), findsOneWidget);
+    expect(find.text('Join a cell group to begin'), findsNothing);
   });
 }
