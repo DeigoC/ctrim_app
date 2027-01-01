@@ -74,7 +74,7 @@ When someone submits a survey you run, you can get a notification with their nam
 
 ## Devotionals
 
-Signed-in people with an active profile open **Devotionals** on Personal. The page keeps the large **Devotionals** title, then opens with a wide photograph before the start prompt, today’s chapter, and the journal. The church reads one Bible chapter together each day. The page names today’s chapter, for example **John 13**. Quiet chips choose **NIVUK**, **NKJV**, or **NLT**. **Read John 13** opens that chapter on YouVersion; **Bible Gateway** is the fallback. The journal stays on this page.
+Signed-in people with an active profile open **Devotionals** on Personal. The page keeps the large **Devotionals** title, then opens with a wide photograph before the start prompt, today’s chapter, and the journal. The church reads one Bible chapter together each day. The page names today’s chapter, for example **John 13**. Quiet chips choose **NIVUK**, **NKJV**, or **NLT**. **Read John 13** opens that chapter on YouVersion; **Bible Gateway** is the fallback. After that chapter opens, **Your notes** moves to the top of the page so you can start writing, and the chapter card moves to the bottom. The journal stays on this page.
 
 The journal stays empty until you **Start my journal**. An ordinary member needs to belong to a cell group to begin. A listed cell-group leader, and anyone marked as a Leader, can start without a group. After you begin, you can keep writing even if you later leave every group. Guests and placeholder names cannot take part.
 
@@ -82,7 +82,7 @@ Notes use five headings: Message Of God, Commands To Obey, Sins to avoid, Promis
 
 An area admin opens **Manage devotionals** from Personal, or from **Admin Tools**, to set the first chapter and later set today’s chapter to the one the church is on. Past days keep the chapter already stored. The same page also opens **Who has submitted**.
 
-After you start the journal, you can turn on a **Daily reminder** and choose a London time. The reminder is skipped if you have already submitted that day. Tapping it opens today’s journal. The notice never includes your notes. It needs notifications on this device.
+After you start the journal, you can turn on a **Daily reminder** and choose a London time. While the reminder is off, that card stays near the top of the page. Once it is on, the card moves to the bottom. The reminder is skipped if you have already submitted that day. Tapping it opens today’s journal. The notice never includes your notes. It needs notifications on this device.
 
 Signed-in people can open a profile and see a small **Devotionals** banner: which of those recent days were submitted, and which were not. Guests do not see it. The banner never shows the written notes.
 

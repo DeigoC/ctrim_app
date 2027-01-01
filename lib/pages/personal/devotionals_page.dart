@@ -14,6 +14,7 @@ import '../../utility/cell_group_roster_cache.dart';
 import '../../utility/devotional_access.dart';
 import '../../utility/devotional_journal_template.dart';
 import '../../utility/devotional_london_date.dart';
+import '../../utility/devotional_page_layout.dart';
 import '../../utility/devotional_reading_links.dart';
 import '../../utility/devotional_reminder.dart';
 import '../../utility/devotional_session_cache.dart';
@@ -78,6 +79,9 @@ Future<void> Function({
   required List<dynamic> body,
 })? debugDevotionalSubmit;
 
+@visibleForTesting
+Future<bool> Function({required bool gateway})? debugDevotionalOpenChapter;
+
 /// Personal journal: today's church chapter, drafts, and the late-log week.
 class DevotionalsPage extends StatefulWidget {
   const DevotionalsPage({
@@ -92,11 +96,13 @@ class DevotionalsPage extends StatefulWidget {
   State<DevotionalsPage> createState() => _DevotionalsPageState();
 }
 
-class _DevotionalsPageState extends State<DevotionalsPage> {
+class _DevotionalsPageState extends State<DevotionalsPage>
+    with SingleTickerProviderStateMixin {
   final DevotionalDBManager _db = DevotionalDBManager();
   final CloudFunctionManager _functions = CloudFunctionManager();
   final GlobalKey<QuillEditorWidgetState> _editorKey =
       GlobalKey<QuillEditorWidgetState>();
+  final GlobalKey _journalCardKey = GlobalKey();
 
   bool _loading = true;
   bool _saving = false;
@@ -118,16 +124,55 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
   );
   String _translationId = DevotionalReadingLinks.defaultTranslationId;
   String _openDate = '';
+  bool _openedChapter = false;
+  bool _displayOpenedChapter = false;
+  bool _displayReminderEnabled = false;
+  bool _layoutAnimating = false;
+  late final AnimationController _layoutFade;
+  late final Animation<double> _layoutOpacity;
+  late final Animation<Offset> _layoutSlide;
+
+  @override
+  void initState() {
+    super.initState();
+    _layoutFade = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 160),
+      value: 1,
+    );
+    _layoutOpacity = CurvedAnimation(
+      parent: _layoutFade,
+      curve: Curves.easeOutCubic,
+    );
+    _layoutSlide = Tween<Offset>(
+      begin: const Offset(0, 0.04),
+      end: Offset.zero,
+    ).animate(
+      CurvedAnimation(
+        parent: _layoutFade,
+        curve: Curves.easeOutCubic,
+      ),
+    );
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _layoutFade.duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 160);
     if (_started) return;
     _started = true;
     final appContext = Provider.of<AppContext>(context, listen: false);
     _translationId = appContext.sharedPref.devotionalTranslation;
     _hydrateFromCache();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _layoutFade.dispose();
+    super.dispose();
   }
 
   String get _today => DevotionalLondonDate.todayIso();
@@ -191,8 +236,17 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
           );
     _progress = snapshot.progress;
     _recentDays = snapshot.recentDays;
+    if (_openDate.isNotEmpty && _openDate != snapshot.openDate) {
+      _openedChapter = false;
+    }
     _openDate = snapshot.openDate;
     _body = opening;
+    _snapLayoutFlags();
+  }
+
+  void _snapLayoutFlags() {
+    _displayOpenedChapter = _openedChapter;
+    _displayReminderEnabled = _reminderEnabled;
   }
 
   Future<void> _load() async {
@@ -316,7 +370,11 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
         }
         _progress = progress;
         _recentDays = recentDays;
+        if (_openDate.isNotEmpty && _openDate != openDate) {
+          _openedChapter = false;
+        }
         _openDate = openDate;
+        if (!_layoutAnimating) _snapLayoutFlags();
         _loading = false;
         _error = null;
       });
@@ -542,25 +600,29 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
             translation: translation,
           );
     var opened = false;
-    try {
-      opened = await launchUrlString(
-        primary,
-        mode: LaunchMode.externalApplication,
-      );
-    } catch (_) {
-      opened = false;
-    }
-    if (!opened && !gateway) {
+    if (debugDevotionalOpenChapter != null) {
+      opened = await debugDevotionalOpenChapter!(gateway: gateway);
+    } else {
       try {
         opened = await launchUrlString(
-          DevotionalReadingLinks.bibleGatewayUrl(
-            chapter: chapter,
-            translation: translation,
-          ),
+          primary,
           mode: LaunchMode.externalApplication,
         );
       } catch (_) {
         opened = false;
+      }
+      if (!opened && !gateway) {
+        try {
+          opened = await launchUrlString(
+            DevotionalReadingLinks.bibleGatewayUrl(
+              chapter: chapter,
+              translation: translation,
+            ),
+            mode: LaunchMode.externalApplication,
+          );
+        } catch (_) {
+          opened = false;
+        }
       }
     }
     if (!mounted) return;
@@ -568,6 +630,9 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
       Provider.of<AppContext>(context, listen: false)
           .analytics
           .logDevotionalRead(translation.id);
+      setState(() => _openedChapter = true);
+      await _animateLayoutIfNeeded();
+      if (mounted) _revealJournalAfterRead();
       return;
     }
     DialogManager.showSnackBar(
@@ -627,6 +692,7 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
         _reminderEnabled = enabled;
         _reminderTime = clock;
       });
+      await _animateLayoutIfNeeded();
     } catch (error) {
       if (!mounted) return;
       DialogManager.showSnackBar(
@@ -819,18 +885,102 @@ class _DevotionalsPageState extends State<DevotionalsPage> {
       );
     }
 
-    return Column(
+    final sections = DevotionalPageLayout.sections(
+      openedChapter: _displayOpenedChapter,
+      reminderEnabled: _displayReminderEnabled,
+    );
+    final cards = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _chapterCard(l10n),
-        const SizedBox(height: 16),
-        _reminderCard(l10n),
-        const SizedBox(height: 16),
-        _journalCard(l10n),
-        const SizedBox(height: 16),
-        _recentCard(l10n),
+        for (var i = 0; i < sections.length; i++) ...[
+          if (i > 0) const SizedBox(height: 16),
+          KeyedSubtree(
+            key: ValueKey(sections[i]),
+            child: _sectionCard(l10n, sections[i]),
+          ),
+        ],
       ],
     );
+    if (MediaQuery.disableAnimationsOf(context)) return cards;
+    return FadeTransition(
+      opacity: _layoutOpacity,
+      child: SlideTransition(
+        position: _layoutSlide,
+        child: cards,
+      ),
+    );
+  }
+
+  Future<void> _animateLayoutIfNeeded() async {
+    final targetKey = DevotionalPageLayout.orderKey(
+      openedChapter: _openedChapter,
+      reminderEnabled: _reminderEnabled,
+    );
+    final displayKey = DevotionalPageLayout.orderKey(
+      openedChapter: _displayOpenedChapter,
+      reminderEnabled: _displayReminderEnabled,
+    );
+    if (targetKey == displayKey) {
+      _displayOpenedChapter = _openedChapter;
+      _displayReminderEnabled = _reminderEnabled;
+      return;
+    }
+    if (_layoutAnimating) return;
+    _layoutAnimating = true;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    if (!reduceMotion) {
+      await _layoutFade.reverse();
+    }
+    if (!mounted) return;
+    setState(_snapLayoutFlags);
+    if (reduceMotion) {
+      _layoutFade.value = 1;
+    } else {
+      await _layoutFade.forward();
+    }
+    if (!mounted) return;
+    _layoutAnimating = false;
+    final stillPending = DevotionalPageLayout.orderKey(
+          openedChapter: _openedChapter,
+          reminderEnabled: _reminderEnabled,
+        ) !=
+        DevotionalPageLayout.orderKey(
+          openedChapter: _displayOpenedChapter,
+          reminderEnabled: _displayReminderEnabled,
+        );
+    if (stillPending) await _animateLayoutIfNeeded();
+  }
+
+  Widget _sectionCard(AppLocalizations l10n, DevotionalPageSection section) {
+    switch (section) {
+      case DevotionalPageSection.chapter:
+        return _chapterCard(l10n);
+      case DevotionalPageSection.reminder:
+        return _reminderCard(l10n);
+      case DevotionalPageSection.journal:
+        return KeyedSubtree(
+          key: _journalCardKey,
+          child: _journalCard(l10n),
+        );
+      case DevotionalPageSection.recent:
+        return _recentCard(l10n);
+    }
+  }
+
+  void _revealJournalAfterRead() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final target = _journalCardKey.currentContext;
+      if (target == null) return;
+      final reduceMotion = MediaQuery.disableAnimationsOf(context);
+      await Scrollable.ensureVisible(
+        target,
+        duration:
+            reduceMotion ? Duration.zero : const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
+        alignment: 0.04,
+      );
+    });
   }
 
   Widget _chapterCard(AppLocalizations l10n) {
