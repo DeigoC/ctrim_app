@@ -154,6 +154,7 @@ void main() {
     await pumpPage(tester, user: member);
     expect(find.text('Keep a journal here'), findsOneWidget);
     expect(find.text('Start my journal'), findsOneWidget);
+    expect(find.byTooltip('Share PDF'), findsNothing);
   });
 
   testWidgets('an opted-in member sees today\'s chapter', (tester) async {
@@ -167,6 +168,7 @@ void main() {
     expect(find.text('Read John 13'), findsOneWidget);
     expect(find.text('NIVUK'), findsOneWidget);
     expect(find.text('Your notes'), findsOneWidget);
+    expect(find.byTooltip('Share PDF'), findsOneWidget);
     expect(
       find.text(
         'You can insert an image using the insert image button in the toolbar.',

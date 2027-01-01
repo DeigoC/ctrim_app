@@ -4822,7 +4822,7 @@ abstract class AppLocalizations {
   /// Subtitle of the open-post share sheet
   ///
   /// In en, this message translates to:
-  /// **'Send the link, or the write-up'**
+  /// **'Send the link, the write-up, or a PDF'**
   String get sharePostSheetSubtitle;
 
   /// Action that shares only the post address
@@ -4848,6 +4848,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Title, link, and the About text'**
   String get sharePostWriteUpSubtitle;
+
+  /// Action that shares the About write-up as a PDF
+  ///
+  /// In en, this message translates to:
+  /// **'Share PDF'**
+  String get sharePostPdfTitle;
+
+  /// Explains what the PDF share includes
+  ///
+  /// In en, this message translates to:
+  /// **'Title, link, and the About text with formatting'**
+  String get sharePostPdfSubtitle;
+
+  /// Progress title while a Quill PDF is being built
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the PDF…'**
+  String get sharePdfPreparing;
+
+  /// Line placed in a PDF when a picture could not be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'Picture could not be included'**
+  String get sharePdfPictureFailed;
+
+  /// Snack when building or sharing a PDF fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not share the PDF'**
+  String get sharePdfFailed;
 
   /// Confirmation after the post address is copied
   ///
@@ -8448,6 +8478,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can insert an image using the insert image button in the toolbar.'**
   String get devotionalsImageHint;
+
+  /// App bar action that exports the open journal day as a PDF
+  ///
+  /// In en, this message translates to:
+  /// **'Share PDF'**
+  String get devotionalsSharePdfTooltip;
+
+  /// Title of the private-journal PDF confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Share these notes?'**
+  String get devotionalsSharePdfConfirmTitle;
+
+  /// Warns that a journal PDF leaves the app
+  ///
+  /// In en, this message translates to:
+  /// **'This file holds your private notes. Sharing it takes those notes outside the app.'**
+  String get devotionalsSharePdfConfirmBody;
+
+  /// Confirms building and sharing the journal PDF
+  ///
+  /// In en, this message translates to:
+  /// **'Share PDF'**
+  String get devotionalsSharePdfConfirmAction;
 
   /// Saves the journal without submitting
   ///

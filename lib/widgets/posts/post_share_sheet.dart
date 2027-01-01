@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -8,12 +9,15 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
+import '../../utility/dialog_manager.dart';
 import '../../utility/event_context.dart';
+import '../../utility/pdf_file_share.dart';
 import '../../utility/post_share_text.dart';
+import '../../utility/quill_pdf_export.dart';
 import '../common/action_sheet.dart';
 import '../common/app_dialog.dart';
 
-/// App-bar share sheet for an open post: the permalink, or the About write-up.
+/// App-bar share sheet for an open post: the permalink, the About write-up, or a PDF.
 Future<void> showPostShareSheet({
   required BuildContext context,
   required EventContext eventContext,
@@ -70,6 +74,21 @@ Future<void> showPostShareSheet({
                     ));
                   },
                 ),
+                const SizedBox(height: 8),
+                ActionSheetOption(
+                  icon: Icons.picture_as_pdf_outlined,
+                  color: colorScheme.secondary,
+                  title: l10n.sharePostPdfTitle,
+                  subtitle: l10n.sharePostPdfSubtitle,
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    unawaited(_sharePdf(
+                      context,
+                      eventContext,
+                      sharePositionOrigin,
+                    ));
+                  },
+                ),
               ],
             ),
           ),
@@ -115,6 +134,47 @@ Future<void> _shareWriteUp(
     sharePositionOrigin: sharePositionOrigin,
     quietCopy: false,
   );
+}
+
+Future<void> _sharePdf(
+  BuildContext context,
+  EventContext eventContext,
+  Rect? sharePositionOrigin,
+) async {
+  final l10n = AppLocalizations.of(context)!;
+  Uint8List? bytes;
+  final built = await DialogManager.runWithProgressDialog(
+    context: context,
+    title: l10n.sharePdfPreparing,
+    action: () async {
+      bytes = await QuillPdfExport.postPdf(
+        title: eventContext.head.title,
+        postId: eventContext.id,
+        body: eventContext.body,
+        pictureFailedMessage: l10n.sharePdfPictureFailed,
+      );
+    },
+  );
+  if (!built || bytes == null || !context.mounted) {
+    return;
+  }
+  final method = await PdfFileShare.share(
+    bytes: bytes!,
+    filename: QuillPdfExport.postFilename(
+      title: eventContext.head.title,
+      postId: eventContext.id,
+    ),
+    sharePositionOrigin: sharePositionOrigin,
+    subject: eventContext.head.title,
+  );
+  if (method == null || !context.mounted) {
+    return;
+  }
+  Provider.of<AppContext>(context, listen: false).analytics.logShare(
+        contentType: 'post_pdf',
+        method: method,
+        itemId: eventContext.id,
+      );
 }
 
 /// Presents the system share sheet. A link with no sheet is copied at once.

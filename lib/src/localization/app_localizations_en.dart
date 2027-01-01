@@ -2757,7 +2757,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sharePostSheetTitle => 'Share post';
 
   @override
-  String get sharePostSheetSubtitle => 'Send the link, or the write-up';
+  String get sharePostSheetSubtitle => 'Send the link, the write-up, or a PDF';
 
   @override
   String get sharePostLinkTitle => 'Share link';
@@ -2770,6 +2770,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sharePostWriteUpSubtitle => 'Title, link, and the About text';
+
+  @override
+  String get sharePostPdfTitle => 'Share PDF';
+
+  @override
+  String get sharePostPdfSubtitle =>
+      'Title, link, and the About text with formatting';
+
+  @override
+  String get sharePdfPreparing => 'Preparing the PDF…';
+
+  @override
+  String get sharePdfPictureFailed => 'Picture could not be included';
+
+  @override
+  String get sharePdfFailed => 'Could not share the PDF';
 
   @override
   String get sharePostLinkCopied => 'Link copied';
@@ -4858,6 +4874,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get devotionalsImageHint =>
       'You can insert an image using the insert image button in the toolbar.';
+
+  @override
+  String get devotionalsSharePdfTooltip => 'Share PDF';
+
+  @override
+  String get devotionalsSharePdfConfirmTitle => 'Share these notes?';
+
+  @override
+  String get devotionalsSharePdfConfirmBody =>
+      'This file holds your private notes. Sharing it takes those notes outside the app.';
+
+  @override
+  String get devotionalsSharePdfConfirmAction => 'Share PDF';
 
   @override
   String get devotionalsSaveDraft => 'Save draft';

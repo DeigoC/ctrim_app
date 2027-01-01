@@ -3554,7 +3554,7 @@
   "@sharePostSheetTitle": {
     "description": "Title of the sheet that shares an open post"
   },
-  "sharePostSheetSubtitle": "Send the link, or the write-up",
+  "sharePostSheetSubtitle": "Send the link, the write-up, or a PDF",
   "@sharePostSheetSubtitle": {
     "description": "Subtitle of the open-post share sheet"
   },
@@ -3573,6 +3573,26 @@
   "sharePostWriteUpSubtitle": "Title, link, and the About text",
   "@sharePostWriteUpSubtitle": {
     "description": "Explains what the write-up share includes"
+  },
+  "sharePostPdfTitle": "Share PDF",
+  "@sharePostPdfTitle": {
+    "description": "Action that shares the About write-up as a PDF"
+  },
+  "sharePostPdfSubtitle": "Title, link, and the About text with formatting",
+  "@sharePostPdfSubtitle": {
+    "description": "Explains what the PDF share includes"
+  },
+  "sharePdfPreparing": "Preparing the PDF…",
+  "@sharePdfPreparing": {
+    "description": "Progress title while a Quill PDF is being built"
+  },
+  "sharePdfPictureFailed": "Picture could not be included",
+  "@sharePdfPictureFailed": {
+    "description": "Line placed in a PDF when a picture could not be loaded"
+  },
+  "sharePdfFailed": "Could not share the PDF",
+  "@sharePdfFailed": {
+    "description": "Snack when building or sharing a PDF fails"
   },
   "sharePostLinkCopied": "Link copied",
   "@sharePostLinkCopied": {
@@ -6154,6 +6174,22 @@
   "devotionalsImageHint": "You can insert an image using the insert image button in the toolbar.",
   "@devotionalsImageHint": {
     "description": "Hint under the journal editor for adding a picture"
+  },
+  "devotionalsSharePdfTooltip": "Share PDF",
+  "@devotionalsSharePdfTooltip": {
+    "description": "App bar action that exports the open journal day as a PDF"
+  },
+  "devotionalsSharePdfConfirmTitle": "Share these notes?",
+  "@devotionalsSharePdfConfirmTitle": {
+    "description": "Title of the private-journal PDF confirmation"
+  },
+  "devotionalsSharePdfConfirmBody": "This file holds your private notes. Sharing it takes those notes outside the app.",
+  "@devotionalsSharePdfConfirmBody": {
+    "description": "Warns that a journal PDF leaves the app"
+  },
+  "devotionalsSharePdfConfirmAction": "Share PDF",
+  "@devotionalsSharePdfConfirmAction": {
+    "description": "Confirms building and sharing the journal PDF"
   },
   "devotionalsSaveDraft": "Save draft",
   "@devotionalsSaveDraft": {

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -7,6 +9,7 @@ import '../../firebase/db_managers/devotional_db_manager.dart';
 import '../../firebase/functions_manager.dart';
 import '../../models/devotional_journal.dart';
 import '../../models/devotional_plan.dart';
+import '../../models/user.dart';
 import '../../src/localization/app_localizations.dart';
 import '../../utility/app_context.dart';
 import '../../utility/app_links.dart';
@@ -20,6 +23,8 @@ import '../../utility/devotional_reminder.dart';
 import '../../utility/devotional_session_cache.dart';
 import '../../utility/dialog_manager.dart';
 import '../../utility/landing_photo_urls.dart';
+import '../../utility/pdf_file_share.dart';
+import '../../utility/quill_pdf_export.dart';
 import '../../utility/load_error_guidance.dart';
 import '../../utility/notifications/notification_permission_prompt.dart';
 import '../../widgets/catalog/colored_chip.dart';
@@ -103,6 +108,7 @@ class _DevotionalsPageState extends State<DevotionalsPage>
   final GlobalKey<QuillEditorWidgetState> _editorKey =
       GlobalKey<QuillEditorWidgetState>();
   final GlobalKey _journalCardKey = GlobalKey();
+  final GlobalKey _sharePdfButtonKey = GlobalKey();
 
   bool _loading = true;
   bool _saving = false;
@@ -402,6 +408,71 @@ class _DevotionalsPageState extends State<DevotionalsPage>
     if (_submitted) return false;
     return DevotionalJournalTemplate.normalize(_currentBody()) !=
         DevotionalJournalTemplate.normalize(_journal?.body ?? _body);
+  }
+
+  bool _canExportJournal({
+    required User user,
+    required bool outsideWindow,
+  }) {
+    if (_loading || _error != null) return false;
+    if (!DevotionalAccess.showsJournal(
+      guest: false,
+      profileActive: user.isProfileActive,
+      placeholder: user.isPlaceholder,
+    )) {
+      return false;
+    }
+    if (outsideWindow || !_optedIn) return false;
+    final plan = _plan;
+    if (plan == null) return false;
+    if (DevotionalLondonDate.daysBetween(_today, plan.startDate) > 0) {
+      return false;
+    }
+    return true;
+  }
+
+  Future<void> _exportJournalPdf() async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await DialogManager.showConfirmationDialog(
+      context: context,
+      title: l10n.devotionalsSharePdfConfirmTitle,
+      content: l10n.devotionalsSharePdfConfirmBody,
+      confirmText: l10n.devotionalsSharePdfConfirmAction,
+      cancelText: l10n.cancel,
+      icon: Icons.picture_as_pdf_outlined,
+    );
+    if (!confirmed || !mounted) return;
+
+    Uint8List? bytes;
+    final built = await DialogManager.runWithProgressDialog(
+      context: context,
+      title: l10n.sharePdfPreparing,
+      action: () async {
+        bytes = await QuillPdfExport.journalPdf(
+          body: _currentBody(),
+          pictureFailedMessage: l10n.sharePdfPictureFailed,
+        );
+      },
+    );
+    if (!built || bytes == null || !mounted) return;
+
+    final box =
+        _sharePdfButtonKey.currentContext?.findRenderObject() as RenderBox?;
+    final origin = box != null && box.hasSize
+        ? box.localToGlobal(Offset.zero) & box.size
+        : null;
+    final method = await PdfFileShare.share(
+      bytes: bytes!,
+      filename: QuillPdfExport.journalFilename(_openDate),
+      sharePositionOrigin: origin,
+      subject: l10n.devotionalsTitle,
+    );
+    if (method == null || !mounted) return;
+    Provider.of<AppContext>(context, listen: false).analytics.logShare(
+          contentType: 'devotional_journal_pdf',
+          method: method,
+          itemId: _openDate,
+        );
   }
 
   Future<bool> _confirmLeave() async {
@@ -760,10 +831,15 @@ class _DevotionalsPageState extends State<DevotionalsPage>
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     context.select((AppContext c) => c.sessionEpoch);
+    final user = Provider.of<AppContext>(context, listen: false).currentUser;
     final requested = _requestedDate;
     final outsideWindow = requested.isNotEmpty &&
         widget.date != null &&
         !DevotionalLondonDate.inLateWindow(requested, today: _today);
+    final canExport = _canExportJournal(
+      user: user,
+      outsideWindow: outsideWindow,
+    );
 
     return PopScope(
       canPop: !_dirty,
@@ -786,6 +862,15 @@ class _DevotionalsPageState extends State<DevotionalsPage>
                 onLeave: _confirmLeave,
               ),
               title: Text(l10n.devotionalsTitle),
+              actions: [
+                if (canExport)
+                  IconButton(
+                    key: _sharePdfButtonKey,
+                    tooltip: l10n.devotionalsSharePdfTooltip,
+                    onPressed: _exportJournalPdf,
+                    icon: const Icon(Icons.picture_as_pdf_outlined),
+                  ),
+              ],
             ),
             if (_loading)
               SliverFillRemaining(

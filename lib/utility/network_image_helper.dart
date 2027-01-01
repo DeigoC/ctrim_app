@@ -50,8 +50,13 @@ class NetworkImageHelper {
   /// On other platforms, or for non-Drive URLs, returns the original URL.
   static String getImageUrl(String url) {
     if (kIsWeb && needsCorsProxy(url)) {
-      return '$_corsProxy${Uri.encodeComponent(url)}';
+      return corsProxyUrl(url);
     }
     return url;
+  }
+
+  /// Always wraps [url] in the web CORS proxy. Used as a fetch fallback.
+  static String corsProxyUrl(String url) {
+    return '$_corsProxy${Uri.encodeComponent(url)}';
   }
 }
