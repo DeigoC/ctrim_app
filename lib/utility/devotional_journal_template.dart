@@ -116,7 +116,11 @@ class DevotionalJournalTemplate {
         'attributes': {'header': 1, 'align': 'center'},
       });
     }
-    ops.add({'insert': '${formattedDate(date)}\n'});
+    ops.add({'insert': formattedDate(date)});
+    ops.add({
+      'insert': '\n',
+      'attributes': {'align': 'right'},
+    });
     ops.add({'insert': '\n'});
     for (var i = 0; i < headings.length; i++) {
       ops.add({'insert': '${headings[i]} (${codes[i]})'});
@@ -177,6 +181,42 @@ class DevotionalJournalTemplate {
           .map((op) => Map<String, dynamic>.from(op))
           .toList();
 
+  /// Starting page used while the date was left-aligned normal text.
+  static List<Map<String, dynamic>> previousLeftAlignedDateDelta({
+    required String date,
+    String chapter = '',
+  }) {
+    final ops = <Map<String, dynamic>>[];
+    final title = chapter.trim();
+    if (title.isNotEmpty) {
+      ops.add({'insert': title});
+      ops.add({
+        'insert': '\n',
+        'attributes': {'header': 1, 'align': 'center'},
+      });
+    }
+    ops.add({'insert': '${formattedDate(date)}\n'});
+    ops.add({'insert': '\n'});
+    for (var i = 0; i < headings.length; i++) {
+      ops.add({'insert': '${headings[i]} (${codes[i]})'});
+      ops.add({
+        'insert': '\n',
+        'attributes': {'header': 3},
+      });
+      ops.add({'insert': '${starterLine(date: date, sectionIndex: i)}\n'});
+      ops.add({'insert': '\n'});
+    }
+    return ops;
+  }
+
+  static List<dynamic> previousLeftAlignedDateJson({
+    required String date,
+    String chapter = '',
+  }) =>
+      previousLeftAlignedDateDelta(date: date, chapter: chapter)
+          .map((op) => Map<String, dynamic>.from(op))
+          .toList();
+
   /// Starting page used while the date was a right-aligned heading 2.
   static List<Map<String, dynamic>> previousRightAlignedDateDelta({
     required String date,
@@ -218,8 +258,8 @@ class DevotionalJournalTemplate {
           .toList();
 
   /// Body to open in the editor. An untouched heading-only, previous starter,
-  /// or previous right-aligned date draft is upgraded to that day's current
-  /// template. Written notes stay as stored.
+  /// previous right-aligned heading date, or previous left-aligned date draft
+  /// is upgraded to that day's current template. Written notes stay as stored.
   static List<dynamic> openingBody({
     required String date,
     String chapter = '',
@@ -260,6 +300,10 @@ class DevotionalJournalTemplate {
     if (normalized == normalize(previousStarterJson(date: date))) return true;
     if (normalized ==
         normalize(previousRightAlignedDateJson(date: date, chapter: chapter))) {
+      return true;
+    }
+    if (normalized ==
+        normalize(previousLeftAlignedDateJson(date: date, chapter: chapter))) {
       return true;
     }
     return false;

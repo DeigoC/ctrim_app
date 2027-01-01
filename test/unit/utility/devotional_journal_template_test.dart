@@ -40,14 +40,10 @@ void main() {
     }
 
     expect(attrsFor(chapter), {'header': 1, 'align': 'center'});
-    Map<String, dynamic>? dateAttrs;
-    final dateLine = '${DevotionalJournalTemplate.formattedDate(date)}\n';
-    for (final op in ops) {
-      if (op is Map && op['insert'] == dateLine) {
-        dateAttrs = Map<String, dynamic>.from(op['attributes'] as Map? ?? {});
-      }
-    }
-    expect(dateAttrs, isEmpty);
+    expect(
+      attrsFor(DevotionalJournalTemplate.formattedDate(date)),
+      {'align': 'right'},
+    );
     for (var i = 0; i < DevotionalJournalTemplate.headings.length; i++) {
       expect(
         attrsFor(
@@ -108,6 +104,17 @@ void main() {
     expect(
       DevotionalJournalTemplate.differsFromDefault(
         DevotionalJournalTemplate.previousRightAlignedDateJson(
+          date: date,
+          chapter: chapter,
+        ),
+        date: date,
+        chapter: chapter,
+      ),
+      isFalse,
+    );
+    expect(
+      DevotionalJournalTemplate.differsFromDefault(
+        DevotionalJournalTemplate.previousLeftAlignedDateJson(
           date: date,
           chapter: chapter,
         ),
@@ -178,6 +185,17 @@ void main() {
         date: date,
         chapter: chapter,
         stored: DevotionalJournalTemplate.previousRightAlignedDateJson(
+          date: date,
+          chapter: chapter,
+        ),
+      ),
+      defaultBody(),
+    );
+    expect(
+      DevotionalJournalTemplate.openingBody(
+        date: date,
+        chapter: chapter,
+        stored: DevotionalJournalTemplate.previousLeftAlignedDateJson(
           date: date,
           chapter: chapter,
         ),

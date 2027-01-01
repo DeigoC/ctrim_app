@@ -75,7 +75,7 @@ void main() {
     expectPdf(bytes);
   });
 
-  test('a centred chapter and normal date fixture yields a PDF', () async {
+  test('a centred chapter and right-aligned date fixture yields a PDF', () async {
     final bytes = await QuillPdfExport.journalPdf(
       body: DevotionalJournalTemplate.defaultJson(
         date: '2027-01-01',

@@ -33,7 +33,7 @@ Save under `assets/images/`.
 | [ ] | `home-cell-groups-overview.png` | Cell Groups → Overview: Life in small groups on the photograph, then Find a group | Cell Groups |
 | [ ] | `home-personal.png` | Personal signed in: greeting with a wide photograph, then full-width Surveys, For You, and People & Teams shortcuts, then dashboard cards | Personal |
 | [ ] | `home-devotionals-overview.png` | Devotionals → Overview signed in: photo, today’s chapter and Read, today’s status, daily reminder, Who has submitted for a leader | Devotionals |
-| [ ] | `home-devotionals-journal.png` | Devotionals → Journal: chapter, translation chips, Read, Share PDF, the journal with a centred chapter title, the date as ordinary text, starter lines, the image hint, and the image button. Recent days shows three dates and **Show more days**. After Read, Your notes is at the top and the chapter card is at the bottom. | Devotionals |
+| [ ] | `home-devotionals-journal.png` | Devotionals → Journal: chapter, translation chips, Read, Share PDF, the journal with a centred chapter title, the date as ordinary text aligned to the right, starter lines, the image hint, and the image button. Recent days shows three dates and **Show more days**. After Read, Your notes is at the top and the chapter card is at the bottom. | Devotionals |
 | [ ] | `personal-devotionals-manage.png` | Area admin → Manage devotionals: reading plan and who has submitted | Devotionals |
 | [ ] | `profile-devotionals.png` | Signed-in profile: Devotionals banner with submitted / not submitted days | Personal / Devotionals |
 | [ ] | `devotionals-week-grid.png` | Cell group or **Who has submitted**: week grid of recent journal days, with Submitted / Not submitted / Draft as whole words | Devotionals / Cell Groups |
