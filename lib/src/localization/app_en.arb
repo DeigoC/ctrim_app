@@ -39,6 +39,38 @@
   "@startupSigningIn": {
     "description": "Startup progress while stored credentials sign the user in"
   },
+  "startupSnippetPlaceholderVerseOne": "Placeholder verse one for the opening screen.",
+  "@startupSnippetPlaceholderVerseOne": {
+    "description": "Temporary opening-cover verse body. Replace when the product owner supplies real copy."
+  },
+  "startupSnippetPlaceholderVerseOneAttribution": "Placeholder 1:1",
+  "@startupSnippetPlaceholderVerseOneAttribution": {
+    "description": "Temporary opening-cover verse reference. No Bible translation name."
+  },
+  "startupSnippetPlaceholderQuoteOne": "Placeholder quote one for the opening screen.",
+  "@startupSnippetPlaceholderQuoteOne": {
+    "description": "Temporary opening-cover quote body. Replace when the product owner supplies real copy."
+  },
+  "startupSnippetPlaceholderQuoteOneAttribution": "Placeholder source A",
+  "@startupSnippetPlaceholderQuoteOneAttribution": {
+    "description": "Temporary opening-cover quote source."
+  },
+  "startupSnippetPlaceholderVerseTwo": "Placeholder verse two for the opening screen.",
+  "@startupSnippetPlaceholderVerseTwo": {
+    "description": "Temporary opening-cover verse body. Replace when the product owner supplies real copy."
+  },
+  "startupSnippetPlaceholderVerseTwoAttribution": "Placeholder 2:2",
+  "@startupSnippetPlaceholderVerseTwoAttribution": {
+    "description": "Temporary opening-cover verse reference. No Bible translation name."
+  },
+  "startupSnippetPlaceholderQuoteTwo": "Placeholder quote two for the opening screen.",
+  "@startupSnippetPlaceholderQuoteTwo": {
+    "description": "Temporary opening-cover quote body. Replace when the product owner supplies real copy."
+  },
+  "startupSnippetPlaceholderQuoteTwoAttribution": "Placeholder source B",
+  "@startupSnippetPlaceholderQuoteTwoAttribution": {
+    "description": "Temporary opening-cover quote source."
+  },
   "volunteersTitle": "People",
   "@volunteersTitle": {
     "description": "Title for the people directory when showing all locations"

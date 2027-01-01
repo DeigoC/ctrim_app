@@ -1,12 +1,45 @@
 import 'dart:async';
 
+import 'package:ctrim_app/src/localization/app_localizations.dart';
 import 'package:ctrim_app/src/settings/settings_controller.dart';
 import 'package:ctrim_app/src/settings/settings_service.dart';
 import 'package:ctrim_app/utility/startup_load.dart';
+import 'package:ctrim_app/utility/startup_snippets.dart';
 import 'package:ctrim_app/widgets/startup_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+const _firstSnippet = 'Placeholder verse one for the opening screen.';
+const _secondSnippet = 'Placeholder quote one for the opening screen.';
+
+Widget _localizedApp({
+  required Widget home,
+  bool disableAnimations = false,
+}) {
+  return MaterialApp(
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    builder: disableAnimations
+        ? (context, child) {
+            return MediaQuery(
+              data: MediaQuery.of(context).copyWith(disableAnimations: true),
+              child: child!,
+            );
+          }
+        : null,
+    home: home,
+  );
+}
+
+StartupGate _heldGate(Completer<void> release) {
+  return StartupGate(
+    title: 'CTRIM',
+    messageFor: (_) => 'Opening CTRIM…',
+    loadStartup: (onProgress) => release.future,
+    child: const Text('Bulletin'),
+  );
+}
 
 void main() {
   testWidgets('holding cover prepares the app without fetch labels',
@@ -33,6 +66,7 @@ void main() {
           .value,
       isNull,
     );
+    expect(find.text(_firstSnippet), findsNothing);
   });
 
   testWidgets('holding cover stays on a bootstrap error', (tester) async {
@@ -55,6 +89,10 @@ void main() {
     expect(find.text('Copy error details'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
     expect(find.text('Loading people…'), findsNothing);
+
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.text(_firstSnippet), findsNothing);
+    expect(find.text('Copy error details'), findsOneWidget);
   });
 
   testWidgets('covers the shell with a stepped bar, then reveals it',
@@ -63,7 +101,7 @@ void main() {
     final reports = <StartupLoadStep>[];
 
     await tester.pumpWidget(
-      MaterialApp(
+      _localizedApp(
         home: StartupGate(
           title: 'CTRIM',
           messageFor: (step) {
@@ -96,6 +134,7 @@ void main() {
 
     expect(find.text('CTRIM'), findsOneWidget);
     expect(find.text('Opening CTRIM…'), findsOneWidget);
+    expect(find.text(_firstSnippet), findsNothing);
     expect(find.text('Bulletin'), findsOneWidget);
 
     await tester.pump();
@@ -138,6 +177,7 @@ void main() {
 
     expect(find.text('CTRIM'), findsNothing);
     expect(find.text('Bulletin'), findsOneWidget);
+    expect(find.text(_firstSnippet), findsNothing);
     expect(
       tester
           .widgetList<IgnorePointer>(
@@ -156,19 +196,9 @@ void main() {
     final release = Completer<void>();
 
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, child) {
-          return MediaQuery(
-            data: MediaQuery.of(context).copyWith(disableAnimations: true),
-            child: child!,
-          );
-        },
-        home: StartupGate(
-          title: 'CTRIM',
-          messageFor: (_) => 'Opening CTRIM…',
-          loadStartup: (onProgress) => release.future,
-          child: const Text('Bulletin'),
-        ),
+      _localizedApp(
+        disableAnimations: true,
+        home: _heldGate(release),
       ),
     );
 
@@ -185,7 +215,7 @@ void main() {
 
   testWidgets('still reveals the shell when startup throws', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      _localizedApp(
         home: StartupGate(
           title: 'CTRIM',
           messageFor: (_) => 'Opening CTRIM…',
@@ -206,5 +236,102 @@ void main() {
 
     expect(find.text('CTRIM'), findsNothing);
     expect(find.text('Bulletin'), findsOneWidget);
+  });
+
+  testWidgets('holding cover shows no snippet before 2 s', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    final settingsController = SettingsController(SettingsService(preferences));
+    await settingsController.loadSettings();
+
+    await tester.pumpWidget(
+      StartupHoldingApp(settingsController: settingsController),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1999));
+
+    expect(find.text('Getting the app ready…'), findsOneWidget);
+    expect(find.text(_firstSnippet), findsNothing);
+  });
+
+  testWidgets('held cover fades in the first snippet after 2 s',
+      (tester) async {
+    final release = Completer<void>();
+
+    await tester.pumpWidget(_localizedApp(home: _heldGate(release)));
+    await tester.pump();
+
+    expect(find.text('Opening CTRIM…'), findsOneWidget);
+    expect(find.text(_firstSnippet), findsNothing);
+
+    await tester.pump(StartupSnippets.appearAfter);
+    expect(find.text(_firstSnippet), findsOneWidget);
+    expect(find.text('Placeholder 1:1'), findsOneWidget);
+    expect(find.text('Opening CTRIM…'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text(_firstSnippet), findsOneWidget);
+
+    release.complete();
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump();
+
+    expect(find.text(_firstSnippet), findsNothing);
+    expect(find.text('CTRIM'), findsNothing);
+    expect(find.text('Bulletin'), findsOneWidget);
+  });
+
+  testWidgets('held cover rotates to the next snippet after 5 s',
+      (tester) async {
+    final release = Completer<void>();
+
+    await tester.pumpWidget(_localizedApp(home: _heldGate(release)));
+    await tester.pump();
+    await tester.pump(StartupSnippets.appearAfter);
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.text(_firstSnippet), findsOneWidget);
+    expect(find.text(_secondSnippet), findsNothing);
+
+    await tester.pump(StartupSnippets.rotateEvery);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump(const Duration(milliseconds: 1));
+    await tester.pump();
+
+    expect(find.text(_secondSnippet), findsOneWidget);
+    expect(find.text('Placeholder source A'), findsOneWidget);
+    expect(find.text(_firstSnippet), findsNothing);
+
+    release.complete();
+    await tester.pump();
+  });
+
+  testWidgets('reduced motion shows a snippet after 2 s without a fade',
+      (tester) async {
+    final release = Completer<void>();
+
+    await tester.pumpWidget(
+      _localizedApp(
+        disableAnimations: true,
+        home: _heldGate(release),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1999));
+    expect(find.text(_firstSnippet), findsNothing);
+
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(find.text(_firstSnippet), findsOneWidget);
+
+    await tester.pump(StartupSnippets.rotateEvery);
+    expect(find.text(_secondSnippet), findsOneWidget);
+    expect(find.text(_firstSnippet), findsNothing);
+
+    release.complete();
+    await tester.pump();
   });
 }

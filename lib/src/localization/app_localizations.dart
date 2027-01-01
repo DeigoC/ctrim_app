@@ -151,6 +151,54 @@ abstract class AppLocalizations {
   /// **'Signing in…'**
   String get startupSigningIn;
 
+  /// Temporary opening-cover verse body. Replace when the product owner supplies real copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Placeholder verse one for the opening screen.'**
+  String get startupSnippetPlaceholderVerseOne;
+
+  /// Temporary opening-cover verse reference. No Bible translation name.
+  ///
+  /// In en, this message translates to:
+  /// **'Placeholder 1:1'**
+  String get startupSnippetPlaceholderVerseOneAttribution;
+
+  /// Temporary opening-cover quote body. Replace when the product owner supplies real copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Placeholder quote one for the opening screen.'**
+  String get startupSnippetPlaceholderQuoteOne;
+
+  /// Temporary opening-cover quote source.
+  ///
+  /// In en, this message translates to:
+  /// **'Placeholder source A'**
+  String get startupSnippetPlaceholderQuoteOneAttribution;
+
+  /// Temporary opening-cover verse body. Replace when the product owner supplies real copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Placeholder verse two for the opening screen.'**
+  String get startupSnippetPlaceholderVerseTwo;
+
+  /// Temporary opening-cover verse reference. No Bible translation name.
+  ///
+  /// In en, this message translates to:
+  /// **'Placeholder 2:2'**
+  String get startupSnippetPlaceholderVerseTwoAttribution;
+
+  /// Temporary opening-cover quote body. Replace when the product owner supplies real copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Placeholder quote two for the opening screen.'**
+  String get startupSnippetPlaceholderQuoteTwo;
+
+  /// Temporary opening-cover quote source.
+  ///
+  /// In en, this message translates to:
+  /// **'Placeholder source B'**
+  String get startupSnippetPlaceholderQuoteTwoAttribution;
+
   /// Title for the people directory when showing all locations
   ///
   /// In en, this message translates to:

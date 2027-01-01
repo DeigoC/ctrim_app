@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../src/localization/app_localizations.dart';
 import '../src/settings/settings_controller.dart';
 import '../src/theme/app_theme.dart';
 import '../utility/startup_load.dart';
+import '../utility/startup_snippets.dart';
 import 'common/load_progress_body.dart';
 
 /// 200 ms cover fade. Zero when the platform asks for reduced motion.
@@ -263,11 +267,194 @@ class StartupScreen extends StatelessWidget {
                   errorStackTrace: errorStackTrace,
                   onRetry: onRetry,
                 ),
+                if (error == null) const _StartupSnippetBand(),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Fades in a verse or quote after a delay, then rotates while the cover holds.
+class _StartupSnippetBand extends StatefulWidget {
+  const _StartupSnippetBand();
+
+  @override
+  State<_StartupSnippetBand> createState() => _StartupSnippetBandState();
+}
+
+class _StartupSnippetBandState extends State<_StartupSnippetBand>
+    with TickerProviderStateMixin {
+  Timer? _appear;
+  Timer? _rotate;
+  int _index = 0;
+  int? _previousIndex;
+  bool _shown = false;
+  late final AnimationController _fade;
+  late final AnimationController _cross;
+
+  @override
+  void initState() {
+    super.initState();
+    _fade = AnimationController(
+      vsync: this,
+      duration: StartupSnippets.fade,
+    );
+    _cross = AnimationController(
+      vsync: this,
+      duration: StartupSnippets.fade,
+      value: 1,
+    )..addStatusListener(_onCrossStatus);
+    _appear = Timer(StartupSnippets.appearAfter, _onAppear);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final Duration next = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : StartupSnippets.fade;
+    if (_fade.duration != next) {
+      _fade.duration = next;
+    }
+    if (_cross.duration != next) {
+      _cross.duration = next;
+    }
+  }
+
+  @override
+  void dispose() {
+    _appear?.cancel();
+    _rotate?.cancel();
+    _cross.removeStatusListener(_onCrossStatus);
+    _fade.dispose();
+    _cross.dispose();
+    super.dispose();
+  }
+
+  void _onAppear() {
+    if (!mounted) return;
+    setState(() => _shown = true);
+    if (_fade.duration == Duration.zero) {
+      _fade.value = 1;
+    } else {
+      _fade.forward(from: 0);
+    }
+    _rotate = Timer.periodic(StartupSnippets.rotateEvery, (_) => _onRotate());
+  }
+
+  void _onRotate() {
+    if (!mounted || !_shown) return;
+    final int next = StartupSnippets.nextIndex(_index);
+    if (_cross.duration == Duration.zero) {
+      setState(() {
+        _previousIndex = null;
+        _index = next;
+      });
+      return;
+    }
+    setState(() {
+      _previousIndex = _index;
+      _index = next;
+    });
+    _cross.forward(from: 0);
+  }
+
+  void _onCrossStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed &&
+        mounted &&
+        _previousIndex != null) {
+      setState(() => _previousIndex = null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_shown) return const SizedBox.shrink();
+
+    final l10n = AppLocalizations.of(context);
+    if (l10n == null) return const SizedBox.shrink();
+
+    final items = StartupSnippets.placeholders(l10n);
+    if (items.isEmpty) return const SizedBox.shrink();
+
+    final colorScheme = Theme.of(context).colorScheme;
+    final current = _StartupSnippetText(
+      snippet: StartupSnippets.at(items, _index),
+      colorScheme: colorScheme,
+    );
+    final previous = _previousIndex;
+
+    return FadeTransition(
+      opacity: _fade,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: previous == null
+              ? current
+              : Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    FadeTransition(
+                      opacity: Tween<double>(begin: 1, end: 0).animate(_cross),
+                      child: _StartupSnippetText(
+                        snippet: StartupSnippets.at(items, previous),
+                        colorScheme: colorScheme,
+                      ),
+                    ),
+                    FadeTransition(
+                      opacity: _cross,
+                      child: current,
+                    ),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StartupSnippetText extends StatelessWidget {
+  const _StartupSnippetText({
+    super.key,
+    required this.snippet,
+    required this.colorScheme,
+  });
+
+  final StartupSnippet snippet;
+  final ColorScheme colorScheme;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          snippet.body,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: GoogleFonts.sourceSerif4(
+            fontSize: 16,
+            fontStyle: FontStyle.italic,
+            height: 1.35,
+            color: colorScheme.onSurface,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          snippet.attribution,
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
+        ),
+      ],
     );
   }
 }

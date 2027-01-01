@@ -39,6 +39,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startupSigningIn => 'Signing in…';
 
   @override
+  String get startupSnippetPlaceholderVerseOne =>
+      'Placeholder verse one for the opening screen.';
+
+  @override
+  String get startupSnippetPlaceholderVerseOneAttribution => 'Placeholder 1:1';
+
+  @override
+  String get startupSnippetPlaceholderQuoteOne =>
+      'Placeholder quote one for the opening screen.';
+
+  @override
+  String get startupSnippetPlaceholderQuoteOneAttribution =>
+      'Placeholder source A';
+
+  @override
+  String get startupSnippetPlaceholderVerseTwo =>
+      'Placeholder verse two for the opening screen.';
+
+  @override
+  String get startupSnippetPlaceholderVerseTwoAttribution => 'Placeholder 2:2';
+
+  @override
+  String get startupSnippetPlaceholderQuoteTwo =>
+      'Placeholder quote two for the opening screen.';
+
+  @override
+  String get startupSnippetPlaceholderQuoteTwoAttribution =>
+      'Placeholder source B';
+
+  @override
   String get volunteersTitle => 'People';
 
   @override
