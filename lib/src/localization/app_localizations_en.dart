@@ -4856,6 +4856,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get devotionalsJournalTitle => 'Your notes';
 
   @override
+  String get devotionalsImageHint =>
+      'You can insert an image using the insert image button in the toolbar.';
+
+  @override
   String get devotionalsSaveDraft => 'Save draft';
 
   @override

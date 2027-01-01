@@ -168,6 +168,12 @@ void main() {
     expect(find.text('NIVUK'), findsOneWidget);
     expect(find.text('Your notes'), findsOneWidget);
     expect(
+      find.text(
+        'You can insert an image using the insert image button in the toolbar.',
+      ),
+      findsOneWidget,
+    );
+    expect(
       find.byTooltip('Insert image').evaluate().isNotEmpty ||
           find.byTooltip('Insert image from URL').evaluate().isNotEmpty,
       isTrue,

@@ -177,6 +177,8 @@ class _DevotionalsPageState extends State<DevotionalsPage>
 
   String get _today => DevotionalLondonDate.todayIso();
 
+  String get _journalChapter => _day?.reference ?? '';
+
   String get _requestedDate {
     final raw = (widget.date ?? '').trim();
     if (raw.isEmpty) return _today;
@@ -217,6 +219,7 @@ class _DevotionalsPageState extends State<DevotionalsPage>
         ? snapshot.journal!.body.toList()
         : DevotionalJournalTemplate.openingBody(
             date: snapshot.openDate,
+            chapter: snapshot.day?.reference ?? '',
             stored: snapshot.journal?.body,
           );
     _canStart = snapshot.canStart;
@@ -348,6 +351,7 @@ class _DevotionalsPageState extends State<DevotionalsPage>
           ? journal!.body.toList()
           : DevotionalJournalTemplate.openingBody(
               date: openDate,
+              chapter: day?.reference ?? '',
               stored: journal?.body,
             );
       setState(() {
@@ -508,7 +512,11 @@ class _DevotionalsPageState extends State<DevotionalsPage>
   Future<void> _submit() async {
     final l10n = AppLocalizations.of(context)!;
     final body = _currentBody();
-    if (!DevotionalJournalTemplate.differsFromDefault(body, date: _openDate)) {
+    if (!DevotionalJournalTemplate.differsFromDefault(
+      body,
+      date: _openDate,
+      chapter: _journalChapter,
+    )) {
       return;
     }
     final confirmed = await DialogManager.showConfirmationDialog(
@@ -1106,6 +1114,13 @@ class _DevotionalsPageState extends State<DevotionalsPage>
               onDocumentChanged: (json) => _body = json,
             ),
           if (!submitted) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.devotionalsImageHint,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+            ),
             const SizedBox(height: 12),
             FilledButton.tonal(
               onPressed: _saving ? null : _saveDraft,
@@ -1119,6 +1134,7 @@ class _DevotionalsPageState extends State<DevotionalsPage>
                       !DevotionalJournalTemplate.differsFromDefault(
                         _currentBody(),
                         date: _openDate,
+                        chapter: _journalChapter,
                       )
                   ? null
                   : _submit,

@@ -8443,6 +8443,12 @@ abstract class AppLocalizations {
   /// **'Your notes'**
   String get devotionalsJournalTitle;
 
+  /// Hint under the journal editor for adding a picture
+  ///
+  /// In en, this message translates to:
+  /// **'You can insert an image using the insert image button in the toolbar.'**
+  String get devotionalsImageHint;
+
   /// Saves the journal without submitting
   ///
   /// In en, this message translates to:

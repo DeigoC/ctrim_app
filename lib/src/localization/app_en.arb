@@ -6151,6 +6151,10 @@
   "@devotionalsJournalTitle": {
     "description": "Journal editor heading"
   },
+  "devotionalsImageHint": "You can insert an image using the insert image button in the toolbar.",
+  "@devotionalsImageHint": {
+    "description": "Hint under the journal editor for adding a picture"
+  },
   "devotionalsSaveDraft": "Save draft",
   "@devotionalsSaveDraft": {
     "description": "Saves the journal without submitting"

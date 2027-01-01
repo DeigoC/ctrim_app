@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'devotional_london_date.dart';
+
 /// Five-heading Quill document for one journal day.
 ///
 /// Starter lines live in [starters]. Edit those lists to add or reword a
@@ -67,13 +69,64 @@ class DevotionalJournalTemplate {
     return options[hash % options.length];
   }
 
-  static List<Map<String, dynamic>> defaultDelta({required String date}) {
+  static const List<String> _weekdays = [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday',
+  ];
+
+  static const List<String> _months = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+
+  /// Fixed English date so the stored journal does not follow the device locale.
+  static String formattedDate(final String iso) {
+    final parsed = DevotionalLondonDate.parseIso(iso);
+    if (parsed == null) return iso;
+    final local = DateTime(parsed.year, parsed.month, parsed.day);
+    return '${_weekdays[local.weekday - 1]}, ${local.day} '
+        '${_months[local.month - 1]} ${local.year}';
+  }
+
+  static List<Map<String, dynamic>> defaultDelta({
+    required String date,
+    String chapter = '',
+  }) {
     final ops = <Map<String, dynamic>>[];
+    final title = chapter.trim();
+    if (title.isNotEmpty) {
+      ops.add({'insert': title});
+      ops.add({
+        'insert': '\n',
+        'attributes': {'header': 1, 'align': 'center'},
+      });
+    }
+    ops.add({'insert': formattedDate(date)});
+    ops.add({
+      'insert': '\n',
+      'attributes': {'header': 2, 'align': 'right'},
+    });
+    ops.add({'insert': '\n'});
     for (var i = 0; i < headings.length; i++) {
       ops.add({'insert': '${headings[i]} (${codes[i]})'});
       ops.add({
         'insert': '\n',
-        'attributes': {'header': 2},
+        'attributes': {'header': 3},
       });
       ops.add({'insert': '${starterLine(date: date, sectionIndex: i)}\n'});
       ops.add({'insert': '\n'});
@@ -81,8 +134,11 @@ class DevotionalJournalTemplate {
     return ops;
   }
 
-  static List<dynamic> defaultJson({required String date}) =>
-      defaultDelta(date: date)
+  static List<dynamic> defaultJson({
+    required String date,
+    String chapter = '',
+  }) =>
+      defaultDelta(date: date, chapter: chapter)
           .map((op) => Map<String, dynamic>.from(op))
           .toList();
 
@@ -103,17 +159,41 @@ class DevotionalJournalTemplate {
   static List<dynamic> legacyDefaultJson() =>
       legacyDefaultDelta().map((op) => Map<String, dynamic>.from(op)).toList();
 
-  /// Body to open in the editor. An untouched heading-only draft is upgraded
-  /// to that day's starters. Written notes stay as stored.
+  /// Starter template used before the chapter title, date, and image hint.
+  static List<Map<String, dynamic>> previousStarterDelta({
+    required String date,
+  }) {
+    final ops = <Map<String, dynamic>>[];
+    for (var i = 0; i < headings.length; i++) {
+      ops.add({'insert': '${headings[i]} (${codes[i]})'});
+      ops.add({
+        'insert': '\n',
+        'attributes': {'header': 2},
+      });
+      ops.add({'insert': '${starterLine(date: date, sectionIndex: i)}\n'});
+      ops.add({'insert': '\n'});
+    }
+    return ops;
+  }
+
+  static List<dynamic> previousStarterJson({required String date}) =>
+      previousStarterDelta(date: date)
+          .map((op) => Map<String, dynamic>.from(op))
+          .toList();
+
+  /// Body to open in the editor. An untouched heading-only or previous starter
+  /// draft is upgraded to that day's current template. Written notes stay as
+  /// stored.
   static List<dynamic> openingBody({
     required String date,
+    String chapter = '',
     List<dynamic>? stored,
   }) {
     if (stored == null || stored.isEmpty) {
-      return defaultJson(date: date);
+      return defaultJson(date: date, chapter: chapter);
     }
-    if (normalize(stored) == normalize(legacyDefaultJson())) {
-      return defaultJson(date: date);
+    if (_isUntouchedTemplate(stored, date: date)) {
+      return defaultJson(date: date, chapter: chapter);
     }
     return [
       for (final item in stored)
@@ -124,11 +204,24 @@ class DevotionalJournalTemplate {
   static bool differsFromDefault(
     final List<dynamic>? body, {
     required String date,
+    String chapter = '',
   }) {
     final normalized = normalize(body);
-    if (normalized == normalize(defaultJson(date: date))) return false;
-    if (normalized == normalize(legacyDefaultJson())) return false;
+    if (normalized == normalize(defaultJson(date: date, chapter: chapter))) {
+      return false;
+    }
+    if (_isUntouchedTemplate(body, date: date)) return false;
     return true;
+  }
+
+  static bool _isUntouchedTemplate(
+    final List<dynamic>? body, {
+    required String date,
+  }) {
+    final normalized = normalize(body);
+    if (normalized == normalize(legacyDefaultJson())) return true;
+    if (normalized == normalize(previousStarterJson(date: date))) return true;
+    return false;
   }
 
   /// Canonical JSON of a Quill delta, ignoring a trailing empty document.

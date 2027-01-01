@@ -141,11 +141,12 @@ class DevotionalDBManager {
     if (existing?.submitted == true) {
       throw StateError('This day is already submitted');
     }
+    final chapter = (await fetchDay(date))?.reference ?? '';
     final batch = FirebaseFirestore.instance.batch();
     batch.set(_journals(userId).doc(date), {
       'Date': date,
       'Body': body.isEmpty
-          ? DevotionalJournalTemplate.defaultJson(date: date)
+          ? DevotionalJournalTemplate.defaultJson(date: date, chapter: chapter)
           : body,
       'UpdatedAt': FieldValue.serverTimestamp(),
     });
@@ -179,7 +180,12 @@ class DevotionalDBManager {
     if (existing?.submitted == true) {
       throw StateError('This day is already submitted');
     }
-    if (!DevotionalJournalTemplate.differsFromDefault(body, date: date)) {
+    final chapter = (await fetchDay(date))?.reference ?? '';
+    if (!DevotionalJournalTemplate.differsFromDefault(
+      body,
+      date: date,
+      chapter: chapter,
+    )) {
       throw StateError('Write in the journal before submitting');
     }
     final stamp = FieldValue.serverTimestamp();
